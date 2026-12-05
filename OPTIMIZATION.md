@@ -33,7 +33,7 @@ npm run test:public    # 28 个自足 eval
 
 本机执行结果：
 
-- `npm run check`：12/12 配置检查通过，TypeScript 无错误。
+- `npm run check`：13/13 配置检查通过，TypeScript 无错误。
 - `npm run test:public`：28/28 通过。
 - `npm run audit:memory`：4/4 热路径查询使用索引。
 - `npm run postinstall`：8/8 依赖契约通过，6 个补丁全部应用。

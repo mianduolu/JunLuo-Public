@@ -32,7 +32,7 @@ export type AppearanceFontId =
 export const XIAOLAI_FONT_ASSET = Object.freeze({
   fontId: 'xiaolai' as const,
   familyName: 'Xiaolai' as const,
-  assetVersion: '3.126' as const,
+  assetVersion: '3.126-subset-1' as const,
   extension: 'ttf' as const,
   licenseId: 'OFL-1.1' as const,
 });
@@ -46,7 +46,7 @@ export type AppearanceFontChoice = {
 export type AppearanceFontObject = {
   fontId: 'xiaolai';
   familyName: 'Xiaolai';
-  assetVersion: '3.126';
+  assetVersion: '3.126-subset-1';
   extension: 'ttf';
   licenseId: 'OFL-1.1';
   objectId: string;

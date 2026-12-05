@@ -32,7 +32,7 @@ jobs:
         run: npm run verify:release-config
       - name: Memory schema query plans
         working-directory: app
-        run: npm run audit:memory
+        run: python3 scripts/audit-memory-schema.py
       - name: Public eval suite
         working-directory: app
         run: npm run test:public
