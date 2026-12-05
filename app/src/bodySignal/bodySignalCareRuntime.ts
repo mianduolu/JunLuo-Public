@@ -2,7 +2,7 @@ import { AppState } from 'react-native';
 
 import { bodySignalBaselineThresholds, buildBodySignalPersonalBaseline } from './bodySignalBaseline';
 import {
-  activeBodySignalActivityAt,
+  createBodySignalActivityResolver,
   BODY_SIGNAL_ACTIVITY_MAX_AGE_MS,
   BODY_SIGNAL_RESTING_MIN_MS,
   isMovementActivity,
@@ -46,7 +46,6 @@ import {
 import type {
   BodySignalCareEvent,
   BodySignalContextBucket,
-  BodySignalContextObservation,
   BodySignalPersonalBaseline,
   BodySignalSleepSession,
   BodySignalWorkoutSession,
@@ -78,7 +77,7 @@ export type BodySignalCareRuntimeSnapshot = {
 };
 
 type EvidenceCache = {
-  activity: BodySignalContextObservation[];
+  activityAt: ReturnType<typeof createBodySignalActivityResolver>;
   activitySupport: BodySignalActivityContextSupport;
   bootSessionId?: string;
   navigation: PhoneActivityLog[];
@@ -137,7 +136,7 @@ function checkActivityRegistrationHealth(): Promise<void> {
 function scheduleRestingBoundaryEvaluation(now: number, cache: EvidenceCache) {
   if (restingBoundaryTimer) clearTimeout(restingBoundaryTimer);
   restingBoundaryTimer = undefined;
-  const activity = activeBodySignalActivityAt(now, cache.activity, cache.bootSessionId, true);
+  const activity = cache.activityAt(now, cache.bootSessionId, true);
   if (activity?.activity !== 'still' || activity.transition !== 'enter') return;
   const dueAt = activity.startedAt + BODY_SIGNAL_RESTING_MIN_MS;
   if (dueAt <= now) return;
@@ -167,9 +166,8 @@ function contextAt(
     : undefined;
   return resolveBodySignalContext(at, {
     activity: allowActivityEvidence
-      ? activeBodySignalActivityAt(
+      ? cache.activityAt(
           at,
-          cache.activity,
           cache.bootSessionId,
           options.requireCurrentBoot === true,
         )
@@ -202,7 +200,7 @@ async function loadEvidence(now: number, readOnly = false): Promise<EvidenceCach
     loadBodySignalWorkoutSessionsSince(now - BASELINE_WINDOW_MS),
   ]);
   if (!readOnly) emit({ activitySupport: support });
-  return { activity, activitySupport: support, bootSessionId: support.bootSessionId,
+  return { activityAt: createBodySignalActivityResolver(activity), activitySupport: support, bootSessionId: support.bootSessionId,
     navigation: navigation.filter((log) => log.kind === BODY_SIGNAL_NAVIGATION_ENTER_KIND
       || log.kind === BODY_SIGNAL_NAVIGATION_EXIT_KIND
       || isNavigationAppLabel(`${log.source} ${log.title}`)),
@@ -395,7 +393,7 @@ export async function loadHeartCareObservation(since: number, now = Date.now(), 
       ...evaluatedReading(r), context: resolve(r.measuredAt).context, deviceProfileId: profile.id,
     })),
   });
-  const activity = activityAllowed ? activeBodySignalActivityAt(latest.measuredAt, cache.activity, cache.bootSessionId, true) : undefined;
+  const activity = activityAllowed ? cache.activityAt(latest.measuredAt, cache.bootSessionId, true) : undefined;
   const references = new Map<BodySignalContextBucket, BodySignalPersonalBaseline | undefined>([[resolved.context, baseline]]);
   let latestNormal: HeartCareObservation['latestNormal'];
   for (const reading of [...currentReadings].reverse()) {

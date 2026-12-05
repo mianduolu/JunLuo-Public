@@ -37,15 +37,43 @@ export function activeBodySignalActivityAt(
   bootSessionId?: string,
   requireCurrentBoot = false,
 ): BodySignalContextObservation | undefined {
-  const state = new Map<BodySignalActivityType, BodySignalContextObservation>();
-  let recentlyExitedStill: BodySignalContextObservation | undefined;
-  let recentlyExitedStillAt: number | undefined;
   const ordered = observations
     .filter((item) => !requireCurrentBoot || !bootSessionId || item.bootSessionId === bootSessionId)
     .filter((item) => item.startedAt <= at && item.startedAt >= at - BODY_SIGNAL_ACTIVITY_MAX_AGE_MS)
     .sort((left, right) => left.startedAt - right.startedAt);
 
-  for (const item of ordered) {
+  return resolveOrderedActivityAt(at, ordered, 0, ordered.length);
+}
+
+/** One evidence batch shares its ordering across all historical reading queries. */
+export function createBodySignalActivityResolver(observations: readonly BodySignalContextObservation[]) {
+  const ordered = observations.filter(item => Number.isFinite(item.startedAt))
+    .sort((left, right) => left.startedAt - right.startedAt);
+  const bound = (at: number, inclusive: boolean) => {
+    let low = 0, high = ordered.length;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (ordered[middle].startedAt < at || (inclusive && ordered[middle].startedAt === at)) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  return (at: number, bootSessionId?: string, requireCurrentBoot = false): BodySignalContextObservation | undefined => {
+    if (!Number.isFinite(at)) return activeBodySignalActivityAt(at, observations, bootSessionId, requireCurrentBoot);
+    return resolveOrderedActivityAt(at, ordered, bound(at - BODY_SIGNAL_ACTIVITY_MAX_AGE_MS, false), bound(at, true),
+      bootSessionId, requireCurrentBoot);
+  };
+}
+
+function resolveOrderedActivityAt(at: number, ordered: readonly BodySignalContextObservation[], from: number, through: number,
+  bootSessionId?: string, requireCurrentBoot = false): BodySignalContextObservation | undefined {
+  const state = new Map<BodySignalActivityType, BodySignalContextObservation>();
+  let recentlyExitedStill: BodySignalContextObservation | undefined;
+  let recentlyExitedStillAt: number | undefined;
+
+  for (let index = from; index < through; index++) {
+    const item = ordered[index];
+    if (requireCurrentBoot && bootSessionId && item.bootSessionId !== bootSessionId) continue;
     if (item.transition === 'exit') {
       const previous = state.get(item.activity);
       state.delete(item.activity);
