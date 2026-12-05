@@ -1776,8 +1776,9 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
     usagePresent: transportObservation.bodyParseFailure ? undefined : Boolean(payload?.usage),
   });
 
-  // Keep null's existing non-retry failure, but do not lose the finished transport evidence.
-  if (payload === null && (response.ok || (response.status !== 401 && response.status !== 403))) {
+  // An HTTP failure keeps its status even when its error body is null.
+  // A successful HTTP response still requires a usable payload.
+  if (payload === null && response.ok) {
     throw Object.assign(new TypeError('Provider response payload is null'), {
       bodyParseFailure: transportObservation.bodyParseFailure,
     });
@@ -1795,7 +1796,7 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
         httpStatus: response.status, providerErrorCode, bodyParseFailure: transportObservation.bodyParseFailure,
       });
     }
-    throw new AiRequestError(payload.error?.message || `服务返回错误状态 ${response.status}。`, 'provider_http', {
+    throw new AiRequestError(payload?.error?.message || `服务返回错误状态 ${response.status}。`, 'provider_http', {
       httpStatus: response.status, providerErrorCode, bodyParseFailure: transportObservation.bodyParseFailure,
     });
   }
