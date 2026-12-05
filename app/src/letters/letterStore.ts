@@ -275,8 +275,8 @@ export async function markProactiveLetterSourcesSaved(input: {
   });
 }
 
-export async function getMailboxLock(): Promise<MailboxLock> {
-  const letters = await loadLetters();
+export async function getMailboxLock(snapshot?: readonly LetterEntry[]): Promise<MailboxLock> {
+  const letters = snapshot ?? await loadLetters();
   const waiting = letters.find((letter) =>
     letter.kind === 'exchange' &&
     letter.direction === 'you-to-ai' &&

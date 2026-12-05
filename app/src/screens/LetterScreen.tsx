@@ -230,15 +230,15 @@ export function LetterScreen({ navigate }: Props) {
     const version = ++refreshVersion.current;
     const loaded = await runBackupRestoreDataEpochCommit(dataEpoch, async () => {
       await migrateKeywordCountersToNotebook().catch(() => undefined);
-      return Promise.all([
+      const [nextLetters, nextCounters, nextNotebook] = await Promise.all([
         loadLetters(),
-        getMailboxLock(),
         loadKeywordCounterSnapshot(),
         loadNotebookSnapshot(),
       ]);
+      return { nextLetters, nextLock: await getMailboxLock(nextLetters), nextCounters, nextNotebook };
     });
     if (!loaded.committed || !canCommitBackupRestoreDataEpoch(dataEpoch) || version !== refreshVersion.current) return false;
-    const [nextLetters, nextLock, nextCounters, nextNotebook] = loaded.value;
+    const { nextLetters, nextLock, nextCounters, nextNotebook } = loaded.value;
     setLetters(nextLetters);
     setLock(nextLock);
     setKeywordCounterSnapshot(nextCounters);
