@@ -465,16 +465,20 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
       scheduleDeferredAiStartup(DEFERRED_AI_COLD_START_DELAY_MS, 'cold');
     });
 
-    const incomingInterval = setInterval(() => {
-      if (AppState.currentState === 'active') void receiveProtected(false);
-      if (AppState.currentState === 'active') void chatReminderRunTask.run();
-    }, INCOMING_MESSAGE_POLL_INTERVAL_MS);
-    const phoneActivityInterval = setInterval(() => {
-      if (AppState.currentState === 'active') void phoneActivityTask.run();
+    // One foreground clock drives phone-activity, incoming-message and life
+    // ticks. The cadences are integer multiples of the 2s base tick, so this
+    // keeps the old due times while removing two independent timers.
+    let foregroundTickMs = 0;
+    const foregroundInterval = setInterval(() => {
+      if (AppState.currentState !== 'active') return;
+      void phoneActivityTask.run();
+      foregroundTickMs += PHONE_ACTIVITY_MESSAGE_POLL_INTERVAL_MS;
+      if (foregroundTickMs % INCOMING_MESSAGE_POLL_INTERVAL_MS === 0) {
+        void receiveProtected(false);
+        void chatReminderRunTask.run();
+      }
+      if (foregroundTickMs % LIFE_ENGINE_FOREGROUND_INTERVAL_MS === 0) void lifeTask.run();
     }, PHONE_ACTIVITY_MESSAGE_POLL_INTERVAL_MS);
-    const lifeInterval = setInterval(() => {
-      if (AppState.currentState === 'active') void lifeTask.run();
-    }, LIFE_ENGINE_FOREGROUND_INTERVAL_MS);
 
     const stopAlarmObserver = subscribeAlarmRecordsChanged(() => {
       void musicAlarmArmTask.run();
@@ -586,9 +590,7 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
       if (deferredAiTimer) clearTimeout(deferredAiTimer);
       if (musicAlarmTimer) clearTimeout(musicAlarmTimer);
       if (chatReminderTimer) clearTimeout(chatReminderTimer);
-      clearInterval(incomingInterval);
-      clearInterval(phoneActivityInterval);
-      clearInterval(lifeInterval);
+      clearInterval(foregroundInterval);
       stopAlarmObserver();
       stopScheduleObserver();
       stopLetterObserver();

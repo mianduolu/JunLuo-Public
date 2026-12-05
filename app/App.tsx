@@ -6,12 +6,7 @@ import { SafeAreaProvider, SafeAreaView as InsetsSafeAreaView } from 'react-nati
 
 import { AiConfigPreferencesProvider, useAiConfigPreferences } from './src/ai/AiConfigPreferences';
 import { PhoneRestrictionRecoveryNotice } from './src/components/PhoneRestrictionRecoveryNotice';
-import { startBodySignalCompanionRuntime } from './src/bodySignal/bodySignalCompanionRuntime';
-import { startBodySignalCareRuntime } from './src/bodySignal/bodySignalCareRuntime';
-import { startBodySignalGuardianRuntime } from './src/bodySignal/bodySignalGuardianRuntime';
-import { startMiBand6BatteryRuntime } from './src/bodySignal/miBand6BatteryRuntime';
-import { startMiBand6ActivityRuntime } from './src/bodySignal/miBand6ActivityRuntime';
-import { startMiBand6SleepRuntime } from './src/bodySignal/miBand6SleepRuntime';
+import { useCompanionBodyRuntimes } from './src/runtime/useCompanionBodyRuntimes';
 import type { SubjectiveMessage } from './src/ai/subjectiveMessages';
 import { referenceFromBook, type ReadingReference } from './src/reading/readingReference';
 import { BackgroundPreferencesProvider, useBackgroundPreferences } from './src/backgrounds/BackgroundPreferences';
@@ -460,6 +455,7 @@ function AppContent({
   initialRoute?: ScreenName;
 }) {
   useCameraPerceptionRuntime(!emergencyRebuildActive);
+  useCompanionBodyRuntimes(emergencyRebuildActive);
   const initialPhoneGuardLaunchRef = useRef(consumeInitialPhoneGuardLaunchRequest());
   const initialScreen: ScreenName = initialRoute === 'chat' || isFreshPhoneGuardLaunchRequest(initialPhoneGuardLaunchRef.current)
     ? 'chat'
@@ -1559,25 +1555,6 @@ function AppContent({
     handleVoiceCallAppStateChange(AppState.currentState);
     return () => subscription.remove();
   }, [clearVoiceCallBackgroundCleanupTimer, finishLiveKitVoiceCall, voiceCallMode, voiceCallState]);
-
-  useEffect(() => {
-    if (emergencyRebuildActive) return undefined;
-    return startBodySignalCompanionRuntime();
-  }, [emergencyRebuildActive]);
-
-  useEffect(() => {
-    if (emergencyRebuildActive) return undefined;
-    return startBodySignalCareRuntime();
-  }, [emergencyRebuildActive]);
-
-  useEffect(() => {
-    if (emergencyRebuildActive) return undefined;
-    const stopGuardian = startBodySignalGuardianRuntime();
-    const stopBattery = startMiBand6BatteryRuntime();
-    const stopActivity = startMiBand6ActivityRuntime();
-    const stopSleep = startMiBand6SleepRuntime();
-    return () => { stopSleep(); stopActivity(); stopBattery(); stopGuardian(); };
-  }, [emergencyRebuildActive]);
 
   const scheduleChatRefresh = (delayMs = 700, afterInteractions = true) => {
     if (chatRefreshTimerRef.current) {

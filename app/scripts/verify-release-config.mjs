@@ -155,7 +155,7 @@ check('no-root-sync-barrel-imports', () => {
   };
   walk(srcDir);
   if (hits.length) throw new Error(`root sync barrel imported by: ${hits.slice(0, 6).join(', ')}`);
-  return 'app code imports sync modules directly; 427-export barrel is not bundled';
+  return 'app code imports sync modules directly; root 427-export barrel is not imported';
 });
 
 check('barrel-and-app-import-budget', () => {
@@ -164,8 +164,16 @@ check('barrel-and-app-import-budget', () => {
   const app = read('app/App.tsx');
   const imports = (app.match(/^import /gm) || []).length;
   if (exports > 427) throw new Error(`sync barrel grew to ${exports} exports (budget 427)`);
-  if (imports > 93) throw new Error(`App.tsx grew to ${imports} imports (budget 93)`);
-  return `sync exports=${exports}/427, App imports=${imports}/93`;
+  if (imports > 88) throw new Error(`App.tsx grew to ${imports} imports (budget 88)`);
+  return `sync exports=${exports}/427, App imports=${imports}/88`;
+});
+
+check('runtime-single-foreground-clock', () => {
+  const text = read('app/src/runtime/useAppRuntimeScheduler.ts');
+  const intervals = (text.match(/setInterval\(/g) || []).length;
+  if (intervals !== 1) throw new Error(`expected one foreground setInterval, found ${intervals}`);
+  if (!text.includes('foregroundTickMs')) throw new Error('foreground tick accumulator missing');
+  return 'one 2s clock; 60s/240s cadences derived from it';
 });
 
 check('model-endpoint-policy-present', () => {
