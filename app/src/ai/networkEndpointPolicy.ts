@@ -60,3 +60,33 @@ export function modelFetch(url: string, init?: Parameters<typeof fetch>[1]): Pro
   assertModelEndpointAllowed(url);
   return fetch(url, init);
 }
+
+const GUARD_FLAG = Symbol.for('junluo.modelEndpointFetchGuard');
+type GuardedFetch = typeof fetch & { [GUARD_FLAG]?: true };
+
+function isModelApiPath(url: string): boolean {
+  try {
+    const path = new URL(url).pathname.replace(/\/+$/, '');
+    return /\/(chat\/completions|completions|embeddings|responses|messages)$/.test(path);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Installs one process-wide guard for model calls that bypass `modelFetch`
+ * (scheduled jobs, headless tasks, older modules). Non-model HTTP is untouched.
+ */
+export function installModelEndpointFetchGuard(): void {
+  const current = globalThis.fetch as GuardedFetch | undefined;
+  if (!current || current[GUARD_FLAG]) return;
+  const guarded = ((input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const url = typeof input === 'string' ? input
+      : input instanceof URL ? input.toString()
+        : (input as { url?: string }).url;
+    if (typeof url === 'string' && isModelApiPath(url)) assertModelEndpointAllowed(url);
+    return current(input, init);
+  }) as GuardedFetch;
+  guarded[GUARD_FLAG] = true;
+  globalThis.fetch = guarded;
+}

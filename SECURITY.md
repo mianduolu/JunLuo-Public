@@ -9,7 +9,7 @@ claim that every device build has been independently audited.
 
 | Boundary | What crosses it | Current control |
 | --- | --- | --- |
-| Model provider | Chat text, memory/persona material, tool schemas; tool calls come back | `modelFetch` / `assertModelEndpointAllowed`: HTTPS, or HTTP only for loopback/private/link-local hosts; user-supplied API key stays in the device store |
+| Model provider | Chat text, memory/persona material, tool schemas; tool calls come back | `modelFetch` / `assertModelEndpointAllowed`: HTTPS, or HTTP only for loopback/private/link-local hosts; a process-wide `installModelEndpointFetchGuard` covers headless/older call sites; user-supplied API key stays in the device store |
 | Tool agent → device | App launch, accessibility snapshots/clicks/text input, files, HTTP, camera observation, credentials | `toolAgentPermissionGate`, `toolPermissionPrompt`, `toolAgentConfirmationPresenter`, `toolAgentSideEffectGatePolicy`, `toolAuditStore`; review the gate before enabling automatic tool use |
 | Accessibility service | Window content, gestures, text injection across apps | `canRetrieveWindowContent` + `canPerformGestures` are required for phone restriction and the tool bridge; keep the service off unless those features are needed |
 | Notification listener | App label + notification event metadata (not body text) | Reported as `private` activity; no notification body is read by `JunLuoNotificationListenerService` |

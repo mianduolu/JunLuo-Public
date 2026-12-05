@@ -182,7 +182,8 @@ check('model-endpoint-policy-present', () => {
   const transport = read('app/src/ai/chatCompletionTransport.ts');
   if (!provider.includes('modelFetch')) throw new Error('provider does not route through modelFetch');
   if (!transport.includes('assertModelEndpointAllowed')) throw new Error('transport does not validate endpoint');
-  return 'HTTPS or private-network HTTP only; provider and transport guarded';
+  if (!read('app/index.ts').includes('installModelEndpointFetchGuard')) throw new Error('process-wide model fetch guard not installed');
+  return 'HTTPS or private-network HTTP only; provider, transport and process-wide fetch guarded';
 });
 
 check('bundled-font-is-subset', () => {

@@ -7,7 +7,7 @@
 | 项 | 变更 | 证据 |
 | --- | --- | --- |
 | 备份隐私 | 14 个数据库及其 `-wal`/`-shm`、AsyncStorage 的 `RKStorage` 全部加入两份备份规则；12 个用户媒体/工具目录从 `files/` 备份排除；`SecureStore` 继续排除 | `backup-rules-cover-all-databases`、`backup-rules-cover-user-files` |
-| 模型端点 | 新增 `src/ai/networkEndpointPolicy.ts`；所有模型 HTTP 走 `modelFetch`，只允许 HTTPS 或回环/私有网段 HTTP；公网明文在请求前拒绝 | `network-endpoint-policy-eval` 19 项；`connection-test-error-eval` 23 项 |
+| 模型端点 | 新增 `src/ai/networkEndpointPolicy.ts`；模型 HTTP 走 `modelFetch`，并在 `index.ts` 安装进程级 fetch guard，覆盖 headless/旧模块的 `/chat/completions`、`/embeddings` 等调用；只允许 HTTPS 或回环/私有网段 HTTP | `network-endpoint-policy-eval` 20 项；`connection-test-error-eval` 23 项 |
 | 字体包体 | `Xiaolai-Regular.ttf` 22.2 MB → `Xiaolai-Subset.ttf` 3.0 MB；GB2312 + Latin + 仓库文本字符，缺失字符由系统字体回退。`expo export` 全量资产 53.4 MB → 34.3 MB（−19.1 MB） | `scripts/subset-font.py` 报告 `missingCharacters: 0`；`bundled-font-is-subset` |
 | ABI 包体 | Gradle 开启四 ABI splits，关闭 universal APK | `abi-splits-enabled` |
 | Release 签名 | 移除 release 的 debug 回退；新增本地 keystore 属性与 `verifyReleaseSigning`，缺失时直接失败 | `release-signing-not-debug`；`npm run postinstall` 通过 |

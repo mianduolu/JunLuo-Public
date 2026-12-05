@@ -17,7 +17,7 @@ const context = {
 vm.createContext(context);
 vm.runInContext(`(function(require,module,exports){${compiled}\n})`, context)(
   () => { throw Error('unexpected dependency'); }, moduleObject, moduleObject.exports);
-const { isPrivateOrLocalHostname, isModelEndpointUrlAllowed, assertModelEndpointAllowed, modelFetch } = moduleObject.exports;
+const { isPrivateOrLocalHostname, isModelEndpointUrlAllowed, assertModelEndpointAllowed, modelFetch, installModelEndpointFetchGuard } = moduleObject.exports;
 
 const cases = [
   ['public HTTPS is allowed', () => assert.equal(isModelEndpointUrlAllowed('https://api.example.com/v1'), true)],
@@ -47,6 +47,18 @@ const cases = [
   ['modelFetch blocks public cleartext before calling fetch', () => {
     assert.throws(() => modelFetch('http://example.com/chat/completions', { method: 'POST' }), /model-endpoint-requires-https-or-private-network/);
     assert.equal(calls.length, 1);
+  }],
+  ['global guard covers model calls that bypass modelFetch', async () => {
+    const original = context.fetch;
+    let underlying = 0;
+    context.fetch = async () => { underlying++; return { ok: true, status: 200 }; };
+    installModelEndpointFetchGuard();
+    assert.throws(() => context.fetch('http://example.com/v1/chat/completions'), /model-endpoint-requires-https-or-private-network/);
+    assert.equal(underlying, 0);
+    await context.fetch('https://example.com/v1/chat/completions');
+    await context.fetch('http://example.com/api/voice-call/token');
+    assert.equal(underlying, 2);
+    context.fetch = original;
   }],
 ];
 

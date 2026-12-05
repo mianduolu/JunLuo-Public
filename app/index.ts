@@ -2,6 +2,10 @@ import { AppRegistry } from 'react-native';
 import { registerRootComponent } from 'expo';
 import { registerGlobals } from '@livekit/react-native';
 
+import { installModelEndpointFetchGuard } from './src/ai/networkEndpointPolicy';
+
+// Covers model calls in headless tasks and older modules that predate modelFetch.
+installModelEndpointFetchGuard();
 registerGlobals();
 const App = require('./App').default;
 AppRegistry.registerComponent('JunLuoPhoneLockChat', () => require('./src/phoneRestriction/phoneLockChatSurface').PhoneLockChatSurface);
