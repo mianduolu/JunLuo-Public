@@ -119,3 +119,9 @@ export function isAutonomyFeatureEnabled(settings: AutonomySettings, key: Exclud
   if (key === 'masterEnabled') return settings.masterEnabled;
   return settings.masterEnabled && settings[key] === true;
 }
+
+/** All automatic work on I's saved schedules shares the same pause switch. */
+export async function isOwnScheduleAutomationEnabled(): Promise<boolean> {
+  try { return isAutonomyFeatureEnabled(await loadAutonomySettings({ strict: true }), 'dailyPlanningEnabled'); }
+  catch { return false; }
+}

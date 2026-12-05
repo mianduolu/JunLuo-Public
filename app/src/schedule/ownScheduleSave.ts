@@ -5,6 +5,7 @@ export { ownScheduleEntryIsFinal } from './ownScheduleSaveState';
 export { normalizeOwnScheduleSave } from './ownScheduleSaveState';
 export type { OwnScheduleSave } from './ownScheduleSaveState';
 import type { JunLuoToolCall } from '../tools/toolTypes';
+import { isOwnScheduleAutomationEnabled } from '../life/autonomySettings';
 import { canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import { readingMessageRevision, readingMessageSourcesCurrent } from '../chat/chatReadingReferences';
 
@@ -134,10 +135,12 @@ export async function resumeOwnScheduleSaves(dataEpoch: number) {
   for (const record of await loadRecentToolCalls(200)) {
     const state = record.scheduleSave;
     if (!state || state.dataEpoch !== dataEpoch || !['pending', 'unknown'].includes(state.stage)) continue;
+    if (record.source === 'life_agent' && !await isOwnScheduleAutomationEnabled()) continue;
     const call: JunLuoToolCall = { callId: record.callId, toolId: 'schedule.save_own', input: {},
       requestedBy: record.source, createdAt: record.createdAt };
     const sourceValid = async () => {
       if (!canCommitBackupRestoreDataEpoch(dataEpoch)) return false;
+      if (record.source === 'life_agent' && !await isOwnScheduleAutomationEnabled()) return false;
       if (record.source === 'chat') {
         if (!state.source) return false;
         if (!await ownScheduleSourceCurrent(state.source)) return false;
