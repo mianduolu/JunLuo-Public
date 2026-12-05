@@ -417,11 +417,12 @@ export async function createFutureLetter({
   });
 }
 
-export async function replyToAiLetter(letterId: string, replyContent: string) {
+export async function replyToAiLetter(letterId: string, replyContent: string, options: { onlyIfWaiting?: boolean } = {}) {
   const now = Date.now();
   let hadReply = false;
   const saved = await runLetterMutation(async () => {
     const previous = (await loadLetters()).find(letter => letter.id === letterId);
+    if (options.onlyIfWaiting && previous?.status !== 'waiting_user') return null;
     hadReply = !!previous?.replyContent?.trim();
     return updateLetterWithinMutation(letterId, {
       completedAt: previous?.replyContent?.trim() ? previous.completedAt : now,

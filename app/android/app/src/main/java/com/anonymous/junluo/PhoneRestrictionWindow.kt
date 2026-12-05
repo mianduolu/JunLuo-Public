@@ -114,6 +114,8 @@ object PhoneRestrictionWindow {
             // A one-shot expiry still works if sampling stops; no duration is restarted.
             handler.postDelayed(deadlineReached, (nextChange - now).coerceAtLeast(1))
         }
+        val screenInteractive = (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false
+        if (!screenInteractive) return@onMain true
         val allowed = PhoneRestrictionRuntime.phoneAllowedPackages(context, now)
         val host = activity.get()?.takeUnless { it.isFinishing || it.isDestroyed }
         host?.lockView?.render(deadline, now, allowed)
@@ -157,7 +159,6 @@ object PhoneRestrictionWindow {
         (root?.takeIf { it.isAttachedToWindow } ?: host?.lockView)?.let { PhoneRestrictionChatSurface.show(it.chatSlot) }
         // Activity supplies keyguard hosting; ordinary overlays have different platform scope.
         val activityMissing = host == null || !host.lockView.isAttachedToWindow || host.lockView.windowVisibility != View.VISIBLE
-        val screenInteractive = (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false
         if (activityMissing && screenInteractive && canRetryPresentation(lastActivityAttemptElapsed, elapsedNow)) {
             if (lastLaunchedFor == foregroundPackage && lastActivityAttemptAt > 0L) {
                 // A background launch may be declined without throwing; a request is not display evidence.

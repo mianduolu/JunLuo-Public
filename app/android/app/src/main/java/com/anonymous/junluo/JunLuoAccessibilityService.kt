@@ -23,25 +23,33 @@ class JunLuoAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         activeService = this
         if (event == null) return
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            event.eventType != AccessibilityEvent.TYPE_TOUCH_INTERACTION_START) return
         val sourcePackage = event.packageName?.toString().orEmpty()
         if (sourcePackage == applicationContext.packageName && PhoneRestrictionWindow.isOverlayWindow(event.windowId)) return
-        val sourceWindow = windows.firstOrNull { it.id == event.windowId }
+        val observedWindows = windows
+        val sourceWindow = observedWindows.firstOrNull { it.id == event.windowId }
         if (PhoneFocusPolicy.ignoreOwnWindow(
                 sourcePackage == applicationContext.packageName,
                 sourceWindow?.type?.let { it == AccessibilityWindowInfo.TYPE_APPLICATION },
                 PhoneFocusOverlay.isOwnOverlayEvent(event.className?.toString().orEmpty()),
             )) return
         val occurredAt = System.currentTimeMillis() - (SystemClock.uptimeMillis() - event.eventTime).coerceAtLeast(0)
+        val observedPackage = PhoneFocusPolicy.eventPackage(sourcePackage,
+            sourceWindow?.type?.let { it == AccessibilityWindowInfo.TYPE_APPLICATION },
+            sourceWindow?.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD,
+            foregroundWindowPackage(observedWindows), PhoneUsageEnvironment.isSystemUiPackage(sourcePackage))
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
-                val packageName = event.packageName?.toString().orEmpty()
+                val packageName = observedPackage ?: return
                 PhoneActivityCollectorService.notifyForegroundPackage(applicationContext, packageName, occurredAt)
                 PhoneActivityCollectorService.notifyUserInteraction(applicationContext, packageName, occurredAt)
             }
             AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> {
+                val packageName = observedPackage ?: return
                 PhoneActivityCollectorService.notifyUserInteraction(
                     applicationContext,
-                    event.packageName?.toString().orEmpty(),
+                    packageName,
                     occurredAt,
                 )
             }
@@ -243,6 +251,21 @@ class JunLuoAccessibilityService : AccessibilityService() {
         private var activeService: JunLuoAccessibilityService? = null
 
         fun isActive(): Boolean = activeService != null
+        /** Current window evidence only; never infer foreground from a background window. */
+        fun foregroundWindowPackage(observedWindows: List<AccessibilityWindowInfo>? = null): String? = runCatching {
+            val windows = observedWindows ?: activeService?.windows ?: return@runCatching null
+            val focused = windows.firstOrNull { it.isFocused }
+            fun packageOf(window: AccessibilityWindowInfo?): String? {
+                val root = window?.root ?: return null
+                return try { root.packageName?.toString()?.takeIf { it.isNotBlank() } }
+                finally { @Suppress("DEPRECATION") root.recycle() }
+            }
+            if (focused?.type == AccessibilityWindowInfo.TYPE_APPLICATION) return@runCatching packageOf(focused)
+            if (focused != null && focused.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+                return@runCatching packageOf(focused)?.takeIf { PhoneUsageEnvironment.isSystemUiPackage(it) }
+            }
+            packageOf(windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isActive })
+        }.getOrNull()
         fun restrictionOverlayContext(): JunLuoAccessibilityService? = activeService
         fun snapshot(maxNodes: Int = 80): String = activeService?.snapshotJson(maxNodes) ?: JSONObject().put("ok", false).put("reason", "ACCESSIBILITY_NOT_RUNNING").toString()
         fun clickText(text: String): String = activeService?.clickByText(text) ?: JSONObject().put("ok", false).put("reason", "ACCESSIBILITY_NOT_RUNNING").toString()

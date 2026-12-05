@@ -591,7 +591,7 @@ object PhoneFocusOverlay {
             }
             elevation = 8f * context.resources.displayMetrics.density
             setOnClickListener {
-                val clickedRoot = rootView
+                val clickedRoot = PhoneFocusOverlay.rootView
                 val clickedTriggerId = currentTriggerId
                 if (currentRuleId.isNotBlank()) PhoneFocusRules.recordLaunchRequest(context, currentRuleId, currentTriggerId, System.currentTimeMillis())
                 val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -607,7 +607,7 @@ object PhoneFocusOverlay {
                 val usageRuleId = restrictionUsageRuleId ?: currentRuleId
                 if (usageRuleId.isNotBlank()) PhoneFocusRules.recordOverlayExit(context, usageRuleId, System.currentTimeMillis())
                 handler.postDelayed({
-                    if (rootView === clickedRoot && currentTriggerId == clickedTriggerId) dismiss(context)
+                    if (PhoneFocusOverlay.rootView === clickedRoot && currentTriggerId == clickedTriggerId) dismiss(context)
                 }, 700L)
             }
         }

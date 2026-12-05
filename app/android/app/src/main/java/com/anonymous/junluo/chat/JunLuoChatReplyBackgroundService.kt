@@ -27,9 +27,9 @@ class JunLuoChatReplyBackgroundService : Service(), HeadlessJsTaskEventListener 
     override fun onCreate() {
         super.onCreate()
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(NotificationChannel(
-                CHANNEL_ID, "君落聊天回复", NotificationManager.IMPORTANCE_LOW))
+                CHANNEL_ID, "君落聊天回复", NotificationManager.IMPORTANCE_HIGH))
         }
         val open = PendingIntent.getActivity(this, 47023,
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),

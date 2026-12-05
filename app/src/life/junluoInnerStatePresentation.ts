@@ -148,10 +148,15 @@ export function latestDesireChangeReason(
   const latest = changes[0];
   if (latest) {
     const label = JUNLUO_DIARY_DESIRE_LABELS[latest.id];
-    if (latest.kind === 'satisfaction') return `最近一次状态整理记下了“${label}”已经有所满足。`;
-    return `“${label}”最近有过一次结构化变化。`;
+    const reason = latest.kind === 'satisfaction' ? `「${label}」得到了一些满足。` : `「${label}」的意愿有变化。`;
+    const date = new Date(latest.at);
+    if (latest.at <= 0 || !Number.isFinite(date.getTime())) return reason;
+    const time = date.toLocaleString('zh-CN', {
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+    });
+    return `${reason}\n记录时间：${time}`;
   }
-  return '现在还没有新的结构化变化记录。';
+  return '还没有意愿变化记录。';
 }
 
 export function groupActiveThoughts(thoughts: readonly JunluoInnerThoughtV2[]) {

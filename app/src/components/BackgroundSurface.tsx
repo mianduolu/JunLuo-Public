@@ -8,6 +8,7 @@ import { SkyBackground } from './SkyBackground';
 
 type Props = PropsWithChildren<{
   active?: boolean;
+  effectsReady?: boolean;
   settings: BackgroundSettings;
   skyTheme: SkyTheme;
   weatherKind?: WeatherKind;
@@ -15,6 +16,7 @@ type Props = PropsWithChildren<{
 
 export function BackgroundSurface({
   active = true,
+  effectsReady = true,
   children,
   settings,
   skyTheme,
@@ -33,7 +35,7 @@ export function BackgroundSurface({
   }
 
   return (
-    <SkyBackground active={active} theme={skyTheme} weatherKind={weatherKind}>
+    <SkyBackground active={active} effectsReady={effectsReady} theme={skyTheme} weatherKind={weatherKind}>
       {children}
     </SkyBackground>
   );

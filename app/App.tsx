@@ -264,7 +264,7 @@ function messageForVoiceAudioFailure(result: VoiceAudioAcceptResult) {
 }
 
 function isChatMessageNotificationData(data: Record<string, unknown> | undefined) {
-  return data?.kind === 'proactive-message' || data?.kind === 'life-message';
+  return data?.kind === 'proactive-message' || data?.kind === 'life-message' || data?.kind === 'chat-reply';
 }
 
 function isReminderNotificationData(data: Record<string, unknown> | undefined) {
@@ -546,7 +546,7 @@ function AppContent({
     profile,
   } = useAiConfigPreferences();
   const { settings: backgroundSettings } = useBackgroundPreferences();
-  const { enabled: weatherAnimationsEnabled, setEnabled: setWeatherAnimationsEnabled } = useWeatherAnimationPreferences();
+  const { enabled: weatherAnimationsEnabled, isReady: weatherAnimationsReady, setEnabled: setWeatherAnimationsEnabled } = useWeatherAnimationPreferences();
   const aiConfigRef = useRef({ chatConnection, chatKey, profile });
   useEffect(() => {
     aiConfigRef.current = { chatConnection, chatKey, profile };
@@ -1792,6 +1792,7 @@ function AppContent({
             navigate={navigate}
             skyTheme={sky}
             weatherAnimationsEnabled={weatherAnimationsEnabled}
+            weatherAnimationsReady={weatherAnimationsReady}
           />
         </View>
       ) : null}

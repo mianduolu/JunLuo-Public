@@ -418,12 +418,12 @@ export async function loadTodayPhoneActivityLogs(limit = 100) {
   return rows.map(fromRow);
 }
 
-export async function loadPhoneActivityLogsForDate(dateKey: string, limit = 100) {
+export async function loadPhoneActivityLogsForDate(dateKey: string, limit = 100, readOnly = false) {
   const [year, month, day] = dateKey.split('-').map((value) => Number(value));
   const since = new Date(year, month - 1, day).getTime();
   const until = new Date(year, month - 1, day + 1).getTime();
   const syncLimit = dateKey === localDateKey(Date.now()) ? Math.max(limit, 200) : 3000;
-  await syncNativePhoneActivityLogs(since, syncLimit);
+  if (!readOnly) await syncNativePhoneActivityLogs(since, syncLimit);
   const database = await getDatabase();
   const rows = await database.getAllAsync<PhoneActivityRow>(
     'SELECT * FROM phone_activity_logs WHERE created_at >= ? AND created_at < ? ORDER BY created_at DESC LIMIT ?',

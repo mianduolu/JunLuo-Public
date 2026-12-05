@@ -47,13 +47,14 @@ export function normalizeProactiveLiteMessagesWithDiagnostics(
 ): { messages: string[]; diagnostics: ProactiveLiteNormalizationDiagnostics } {
   const reasonSet = new Set<string>();
   const accepted = messages
-    .map((raw) => ({
-      clean: cleanAssistantMessageContent(raw).trim(),
-      raw: raw.trim(),
-    }))
+    .map((candidate) => {
+      const raw = readProactiveHistoryBody(candidate) ?? candidate.trim();
+      return { clean: cleanAssistantMessageContent(raw).trim(), raw };
+    })
     .filter(({ clean, raw }) => {
       const reasons: string[] = [];
       if (!clean) reasons.push('清洗为空');
+      if (looksLikeProactiveHistoryRecord(clean)) reasons.push('消息记录格式未读出正文');
       if (
         !options.allowExternalActionClaims &&
         (EXTERNAL_ACTION_COMPLETION_CLAIM_PATTERN.test(clean) || EXTERNAL_ACTION_COMPLETION_CLAIM_PATTERN.test(raw))
@@ -76,6 +77,42 @@ export function normalizeProactiveLiteMessagesWithDiagnostics(
 
 export function parseOrdinaryProactiveLiteResponse(content: string) {
   return parseOrdinaryProactiveLiteResponseWithDiagnostics(content).messages;
+}
+
+function looksLikeProactiveHistoryRecord(text: string) {
+  return /^\s*\{/u.test(text)
+    && /"role"\s*:/u.test(text) && /"time"\s*:/u.test(text) && /"content"\s*:/u.test(text);
+}
+
+/** Read only the body of a complete I history record. */
+export function readProactiveHistoryBody(content: string): string | undefined {
+  if (!looksLikeProactiveHistoryRecord(content)) return undefined;
+  let parsed: unknown;
+  try { parsed = JSON.parse(content); } catch { return undefined; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined;
+  const record = parsed as Record<string, unknown>;
+  const keys = Object.keys(record);
+  if (keys.length !== 3 || keys.some(key => !['role', 'time', 'content'].includes(key))
+    || record.role !== 'I' || typeof record.time !== 'string'
+    || typeof record.content !== 'string' || !record.content.trim()
+    || looksLikeProactiveHistoryRecord(record.content)) return undefined;
+  // Exactly three literal string fields also rejects duplicate keys discarded by JSON.parse.
+  const field = '"(?:role|time|content)"\\s*:\\s*"(?:[^"\\\\]|\\\\.)*"';
+  if (!new RegExp('^\\s*\\{\\s*' + field + '\\s*,\\s*' + field + '\\s*,\\s*' + field + '\\s*\\}\\s*$').test(content)) return undefined;
+  if (/<\/?(?:state|internal|messages?|responseEvidence)(?:\s|>|$)/iu.test(record.content)) return undefined;
+  const visible = extractVisibleReplyFromRaw({ raw: JSON.stringify({ messages: [record.content] }),
+    allowPlainText: false, expectedStructure: 'single_root_json' });
+  if (visible.status !== 'visible') return undefined;
+  const time = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2}):(\d{2})$/.exec(record.time);
+  if (!time) return undefined;
+  const [year, month, day, hour, minute, second] = time.slice(1, 7).map(Number);
+  if (month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59 || second > 59
+    || Number(time[8]) > 23 || Number(time[9]) > 59) return undefined;
+  const calendar = new Date(0);
+  calendar.setUTCFullYear(year, month - 1, day);
+  calendar.setUTCHours(hour, minute, second, 0);
+  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month - 1 || calendar.getUTCDate() !== day) return undefined;
+  return record.content;
 }
 
 /** Complete visible structure only; never adopts internal fields or tool calls. */

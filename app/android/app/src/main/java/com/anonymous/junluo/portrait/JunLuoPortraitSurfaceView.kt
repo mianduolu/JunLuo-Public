@@ -12,6 +12,7 @@ import android.opengl.Matrix
 import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
+import com.anonymous.junluo.BuildConfig
 import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.imagehelper.ResourceDrawableIdHelper
@@ -23,6 +24,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Random
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -59,6 +61,9 @@ internal class JunLuoPortraitSurfaceView(
   private val lastDecodeMs = AtomicLong(0)
   private val lastUploadMs = AtomicLong(0)
   private val bitmapLock = Any()
+  private var retryGeneration = -1
+  private var decodeRetryCount = 0
+  private var retryAtMs = Long.MAX_VALUE
 
   @Volatile private var currentSourceName: String? = null
   private var pendingBitmap: Bitmap? = null
@@ -98,6 +103,7 @@ internal class JunLuoPortraitSurfaceView(
   private val frameCallback = Choreographer.FrameCallback {
     frameCallbackPosted = false
     if (disposed.get() || isRenderingPaused() || !isAttachedToWindow) return@FrameCallback
+    retryFailedDecode()
     requestRender()
     postNextFrameCallback()
   }
@@ -150,7 +156,7 @@ internal class JunLuoPortraitSurfaceView(
     if (hostPaused.get()) return
     startFrameCallbacks()
     val sourceName = currentSourceName ?: return
-    requestDecode(sourceName, sourceGeneration.get())
+    requestResumeDecode(sourceName, sourceGeneration.get())
   }
 
   override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -212,6 +218,8 @@ internal class JunLuoPortraitSurfaceView(
     if (nextTextureId == 0) {
       bitmap.recycle()
       latestQueuedDecodeGeneration.compareAndSet(generation, -1)
+      scheduleDecodeRetry(generation)
+      logDiagnostics("texture_unavailable")
       return
     }
 
@@ -280,24 +288,47 @@ internal class JunLuoPortraitSurfaceView(
     GLES20.glDisableVertexAttribArray(textureCoordinateHandle)
   }
 
-  private fun requestDecode(sourceName: String, generation: Int) {
-    if (disposed.get() || decodeExecutor.isShutdown) return
-    if (uploadedGeneration.get() == generation || hasPendingBitmapFor(generation)) return
-    if (latestQueuedDecodeGeneration.getAndSet(generation) == generation) return
+  private fun requestResumeDecode(sourceName: String, generation: Int) {
+    if (requestDecode(sourceName, generation)) return
+    if (disposed.get() || decodeExecutor.isShutdown || isRenderingPaused()
+      || uploadedGeneration.get() == generation || hasPendingBitmapFor(generation)) return
+    // An explicit resume may meet the old decoder before its finally clears the claim.
+    // Let that original task finish, then try this same source once on the same executor.
+    try {
+      decodeExecutor.execute {
+        if (!disposed.get() && !isRenderingPaused() && generation == sourceGeneration.get()) {
+          try {
+            requestDecode(sourceName, generation)
+          } catch (error: RejectedExecutionException) {
+            if (!disposed.get()) throw error
+          }
+        }
+      }
+    } catch (error: RejectedExecutionException) {
+      if (!disposed.get()) throw error
+    }
+  }
+
+  private fun requestDecode(sourceName: String, generation: Int): Boolean {
+    if (disposed.get() || decodeExecutor.isShutdown) return false
+    if (uploadedGeneration.get() == generation || hasPendingBitmapFor(generation)) return false
+    if (latestQueuedDecodeGeneration.getAndSet(generation) == generation) return false
     if (uploadedGeneration.get() == generation || hasPendingBitmapFor(generation)) {
       latestQueuedDecodeGeneration.compareAndSet(generation, -1)
-      return
+      return false
     }
     decodeExecutor.execute {
       var handedToGl = false
       try {
-        if (disposed.get() || generation != sourceGeneration.get()) return@execute
+        if (disposed.get() || isRenderingPaused() || generation != sourceGeneration.get()) return@execute
         val startedAt = SystemClock.elapsedRealtimeNanos()
         decodeCountValue.incrementAndGet()
-        val bitmap = runCatching { decodeBitmap(sourceName) }.getOrNull()
+        val decoded = runCatching { decodeBitmap(sourceName) }
+        val bitmap = decoded.getOrNull()
         lastDecodeMs.set((SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000_000L)
         if (bitmap == null) {
-          logDiagnostics("decode_failed")
+          scheduleDecodeRetry(generation)
+          logDiagnostics("decode_failed", decoded.exceptionOrNull()?.javaClass?.simpleName ?: "empty_bitmap")
           return@execute
         }
         if (generation != sourceGeneration.get() || disposed.get() || isRenderingPaused()) {
@@ -318,6 +349,36 @@ internal class JunLuoPortraitSurfaceView(
         }
       }
     }
+    return true
+  }
+
+  private fun scheduleDecodeRetry(generation: Int) = synchronized(bitmapLock) {
+    if (disposed.get() || generation != sourceGeneration.get()) return@synchronized
+    if (retryGeneration != generation) {
+      retryGeneration = generation
+      decodeRetryCount = 0
+    }
+    if (decodeRetryCount >= 1) return@synchronized
+    decodeRetryCount += 1
+    retryAtMs = SystemClock.uptimeMillis() + 1_000L
+  }
+
+  private fun retryFailedDecode() {
+    if (disposed.get() || isRenderingPaused() || !isAttachedToWindow) return
+    val sourceName = currentSourceName ?: return
+    val generation = sourceGeneration.get()
+    val due = synchronized(bitmapLock) {
+      if (retryGeneration != generation || SystemClock.uptimeMillis() < retryAtMs) false
+      else if (uploadedGeneration.get() == generation || hasPendingBitmapFor(generation)) {
+        retryAtMs = Long.MAX_VALUE
+        false
+      } else true
+    }
+    if (due && requestDecode(sourceName, generation)) {
+      synchronized(bitmapLock) {
+        if (retryGeneration == generation) retryAtMs = Long.MAX_VALUE
+      }
+    }
   }
 
   private fun decodeBitmap(sourceName: String): Bitmap? {
@@ -326,9 +387,18 @@ internal class JunLuoPortraitSurfaceView(
       inPreferredConfig = Bitmap.Config.ARGB_8888
     }
     if (sourceName.startsWith("http://") || sourceName.startsWith("https://")) {
+      if (BuildConfig.DEBUG) {
+        val path = Uri.parse(sourceName).path.orEmpty()
+        val local = debugHomePortraitPath(path)
+        if (local != null) {
+          val bitmap = reactContext.assets.open(local).use { BitmapFactory.decodeStream(it, null, options) }
+          if (bitmap != null) logDiagnostics("packaged_debug_decoded")
+          return bitmap
+        }
+      }
       val connection = URL(sourceName).openConnection() as HttpURLConnection
-      connection.connectTimeout = 5_000
-      connection.readTimeout = 5_000
+      connection.connectTimeout = 10_000
+      connection.readTimeout = 10_000
       connection.useCaches = true
       return try {
         connection.inputStream.use { stream ->
@@ -347,6 +417,11 @@ internal class JunLuoPortraitSurfaceView(
     return resourceId.takeIf { it != 0 }?.let { id ->
       BitmapFactory.decodeResource(resources, id, options)
     }
+  }
+
+  private fun debugHomePortraitPath(path: String): String? {
+    val match = DEBUG_HOME_PORTRAIT_PATH.matchEntire(path) ?: return null
+    return "home-portraits/${match.groupValues[1]}/${match.groupValues[2]}.png"
   }
 
   private fun hasPendingBitmapFor(generation: Int): Boolean = synchronized(bitmapLock) {
@@ -373,7 +448,7 @@ internal class JunLuoPortraitSurfaceView(
     if (!displayActive.get()) return
     startFrameCallbacks()
     val sourceName = currentSourceName ?: return
-    requestDecode(sourceName, sourceGeneration.get())
+    requestResumeDecode(sourceName, sourceGeneration.get())
   }
 
   override fun onHostPause() {
@@ -450,12 +525,12 @@ internal class JunLuoPortraitSurfaceView(
     frameCallbackPosted = false
   }
 
-  private fun logDiagnostics(event: String) {
+  private fun logDiagnostics(event: String, decodeError: String = "none") {
     val decodeCount = decodeCountValue.get()
     val uploadCount = uploadCountValue.get()
     Log.i(
       TAG,
-      "event=$event source_changes=${sourceChangeCount.get()} decode_count=$decodeCount " +
+      "event=$event decode_error=$decodeError source_changes=${sourceChangeCount.get()} decode_count=$decodeCount " +
         "upload_count=$uploadCount delete_count=${deleteCountValue.get()} " +
         "live_textures=$liveTextureCount peak_live_textures=$peakLiveTextureCount " +
         "stale_decodes=${staleDecodeCount.get()} last_decode_ms=${lastDecodeMs.get()} " +
@@ -547,6 +622,7 @@ internal class JunLuoPortraitSurfaceView(
     private val OWNER_LOCK = Any()
     private var currentOwner: WeakReference<JunLuoPortraitSurfaceView>? = null
     private const val TAG = "JunLuoPortraitSurface"
+    private val DEBUG_HOME_PORTRAIT_PATH = Regex("/assets/assets/images/(baiyun-status|black-cloud-status)/([a-z]+)\\.png")
     private const val CONTENT_SCALE = 60f / 70f
     private const val MOTION_LOOP_MS = 24_000f
     private const val FRAME_INTERVAL_MS = 50L

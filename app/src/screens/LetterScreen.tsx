@@ -3,13 +3,16 @@ import {
   ActivityIndicator,
   Alert,
   Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
+  type TextInput as NativeTextInput,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { notebookPageIndexFromInput, paginateNotebook } from '../letters/notebookPagination';
 import { NotebookSourceExcerpt } from '../letters/NotebookSourceExcerpt';
 import { NotebookManagement } from '../letters/NotebookManagement';
@@ -189,6 +192,9 @@ export function LetterScreen({ navigate }: Props) {
   const [content, setContent] = useState('');
   const [delayHours, setDelayHours] = useState(4);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [replyLetter, setReplyLetter] = useState<LetterEntry | null>(null);
+  const replyInput = useRef<NativeTextInput>(null);
+  const replySubmitting = useRef(false);
   const [expandedLetterIds, setExpandedLetterIds] = useState<Record<string, boolean>>({});
   const [letterFilter, setLetterFilter] = useState<LetterFilter>('all');
   const [notebookExpanded, setNotebookExpanded] = useState(false);
@@ -363,33 +369,49 @@ export function LetterScreen({ navigate }: Props) {
     }
   };
 
+  const closeReply = () => {
+    if (replySubmitting.current) return;
+    Keyboard.dismiss();
+    setReplyLetter(null);
+  };
+
   const replyToLetter = async (letter: LetterEntry) => {
     const text = replyDrafts[letter.id]?.trim();
-    if (!text || busy) return;
+    if (!text || busy || replySubmitting.current) return;
+    const showSaveError = () => Alert.alert('回信暂时没寄出', '草稿还在，可以再试一次。');
     const dataEpoch = captureBackupRestoreDataEpoch();
-    if (dataEpoch === null) return;
+    if (dataEpoch === null) { showSaveError(); return; }
+    replySubmitting.current = true;
     setBusy(true);
     try {
       const replied = await runBackupRestoreDataEpochCommit(dataEpoch, async () => {
-        const completed = await replyToAiLetter(letter.id, text);
+        const completed = await replyToAiLetter(letter.id, text, { onlyIfWaiting: true });
         if (completed) {
           await recordGlobalInteraction('letter', completed.completedAt ?? Date.now())
             .catch(() => undefined);
         }
         return completed;
       });
-      if (!replied.committed) return;
+      if (!replied.committed || !canCommitBackupRestoreDataEpoch(dataEpoch)) { showSaveError(); return; }
       const completed = replied.value;
-      if (completed) {
-        const persisted = await runBackupRestoreDataEpochCommit(dataEpoch, () => (
-          persistDeliveredLetterContext(completed, { continuationAi, dataEpoch })
-        )).catch(() => null);
-        if (persisted && !persisted.committed) return;
+      if (!completed) {
+        Alert.alert('这封信已不能回信', '来信状态已经变化，草稿还在。');
+        await refresh(dataEpoch).catch(() => undefined);
+        return;
       }
-      if (!canCommitBackupRestoreDataEpoch(dataEpoch)) return;
       setReplyDrafts((current) => ({ ...current, [letter.id]: '' }));
-      await refresh(dataEpoch);
+      setLetters(current => current.map(item => item.id === completed.id ? completed : item));
+      setLock(current => current?.letter.id === completed.id ? null : current);
+      Keyboard.dismiss();
+      setReplyLetter(null);
+      await runBackupRestoreDataEpochCommit(dataEpoch, () => (
+        persistDeliveredLetterContext(completed, { continuationAi, dataEpoch })
+      )).catch(() => undefined);
+      await refresh(dataEpoch).catch(() => undefined);
+    } catch {
+      showSaveError();
     } finally {
+      replySubmitting.current = false;
       setBusy(false);
     }
   };
@@ -902,24 +924,10 @@ export function LetterScreen({ navigate }: Props) {
                 ) : null}
 
                 {letter.status === 'waiting_user' ? (
-                  <View style={styles.replyComposer}>
-                    <TextInput
-                      multiline
-                      onChangeText={(text) => setReplyDrafts((current) => ({ ...current, [letter.id]: text }))}
-                      placeholder="给白云小姐回信..."
-                      placeholderTextColor="#8AA0B4"
-                      style={styles.replyInput}
-                      textAlignVertical="top"
-                      value={replyDrafts[letter.id] ?? ''}
-                    />
-                    <Pressable
-                      disabled={!replyDrafts[letter.id]?.trim() || busy}
-                      onPress={() => replyToLetter(letter)}
-                      style={[styles.smallButton, (!replyDrafts[letter.id]?.trim() || busy) && styles.disabled]}
-                    >
-                      <Text style={styles.smallButtonText}>回信</Text>
-                    </Pressable>
-                  </View>
+                  <Pressable accessibilityRole="button" disabled={busy} onPress={() => setReplyLetter(letter)}
+                    style={[styles.smallButton, busy && styles.disabled]}>
+                    <Text style={styles.smallButtonText}>{replyDrafts[letter.id]?.trim() ? '继续写回信' : '写回信'}</Text>
+                  </Pressable>
                 ) : null}
 
                 {letter.status === 'ready_to_open' ? (
@@ -952,6 +960,31 @@ export function LetterScreen({ navigate }: Props) {
         </> : null}
       </ScrollView>
       )}
+      {replyLetter ? (
+        <Modal animationType="slide" onRequestClose={closeReply} onShow={() => replyInput.current?.focus()}>
+          <SafeAreaProvider style={styles.page}>
+            <SafeAreaView style={styles.page}>
+              <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.replyEditor}>
+                <View style={styles.replyEditorHeader}>
+                  <Pressable accessibilityRole="button" onPress={closeReply} disabled={busy} style={styles.replyBack}>
+                    <Text style={styles.letterGhostButtonText}>返回</Text>
+                  </Pressable>
+                  <Text style={styles.replyEditorTitle} numberOfLines={1}>{replyLetter.title}</Text>
+                </View>
+                <TextInput ref={replyInput} accessibilityLabel="回信正文" multiline editable={!busy}
+                  onChangeText={text => setReplyDrafts(current => ({ ...current, [replyLetter.id]: text }))}
+                  placeholder="给白云小姐回信..." placeholderTextColor="#72869A"
+                  style={styles.replyInput} textAlignVertical="top" value={replyDrafts[replyLetter.id] ?? ''} />
+                <Pressable accessibilityRole="button" disabled={!replyDrafts[replyLetter.id]?.trim() || busy}
+                  onPress={() => void replyToLetter(replyLetter)}
+                  style={[styles.smallButton, (!replyDrafts[replyLetter.id]?.trim() || busy) && styles.disabled]}>
+                  <Text style={styles.smallButtonText}>{busy ? '正在寄出…' : '寄出回信'}</Text>
+                </Pressable>
+              </KeyboardAvoidingView>
+            </SafeAreaView>
+          </SafeAreaProvider>
+        </Modal>
+      ) : null}
       <Modal animationType="fade" transparent visible={drawerVisible} onRequestClose={() => setDrawerVisible(false)}>
         <View style={styles.drawerOverlay}>
           <Pressable accessibilityLabel="关闭往来侧边栏" style={StyleSheet.absoluteFillObject} onPress={() => setDrawerVisible(false)} />
@@ -1576,10 +1609,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
   },
-  replyComposer: {
-    gap: 8,
-  },
+  replyEditor: { flex: 1, gap: 12, padding: 16 },
+  replyEditorHeader: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  replyBack: { justifyContent: 'center', minHeight: 48, minWidth: 48 },
+  replyEditorTitle: { flex: 1, color: colors.ink, fontSize: 20, fontWeight: '800' },
   replyInput: {
+    flex: 1,
     backgroundColor: '#F8FCFF',
     borderColor: '#DDEAF6',
     borderRadius: 12,
@@ -1587,7 +1622,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
     fontSize: 14,
     lineHeight: 21,
-    minHeight: 86,
+    minHeight: 0,
     paddingHorizontal: 11,
     paddingVertical: 9,
   },

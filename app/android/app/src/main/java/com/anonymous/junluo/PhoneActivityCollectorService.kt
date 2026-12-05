@@ -422,6 +422,13 @@ class PhoneActivityCollectorService : Service() {
             restrictionUsageSnapshot = null
             try {
                 val now = System.currentTimeMillis()
+                if (!isScreenAvailable()) {
+                    evaluateTimingState(now)
+                    evaluateCurrentFocusRule(now)
+                    updateTimingDebugStatus(now)
+                    updateCareUsageSnapshot(now)
+                    return@withLock
+                }
                 val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
                     ?: return@withLock
                 val queryStart = if (lastUsageQueryAt > 0L) {
@@ -458,6 +465,15 @@ class PhoneActivityCollectorService : Service() {
                 lastUsageQueryAt = now
                 lastObservationAt = now
                 lastObservationSource = "usageQuery"
+
+                // Input methods/other floating windows can outlive their event in the
+                // usage stream. Reconcile with a currently focused application, when known.
+                val windowPackage = JunLuoAccessibilityService.foregroundWindowPackage()
+                if (windowPackage != null && windowPackage != foregroundPackage) {
+                    foregroundPackage = windowPackage
+                    foregroundStartedAt = if (windowPackage != lastReportedPackage) now else lastPackageStartedAt
+                    if (windowPackage != lastReportedPackage) latestForegroundAt = maxOf(latestForegroundAt, now)
+                }
 
                 val cleanPackage = foregroundPackage?.trim().orEmpty()
                 if (cleanPackage.isBlank()) {

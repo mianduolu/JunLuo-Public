@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.os.Build
+import android.os.PowerManager
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -38,7 +39,8 @@ class PhoneRestrictionLockView(context: Context, private val emergency: () -> Un
     private var skyAnimating = false
     private val animateSky = object : Runnable {
         override fun run() {
-            if (!isAttachedToWindow || windowVisibility != View.VISIBLE || !isShown || !skyBackground.isNight) {
+            if (!isAttachedToWindow || windowVisibility != View.VISIBLE || !isShown || !skyBackground.isNight
+                || !isScreenInteractive()) {
                 skyAnimating = false
                 return
             }
@@ -238,6 +240,7 @@ class PhoneRestrictionLockView(context: Context, private val emergency: () -> Un
     }
     private fun syncSkyAnimation() {
         val active = isAttachedToWindow && windowVisibility == View.VISIBLE && isShown && skyBackground.isNight
+            && isScreenInteractive()
         if (active && !skyAnimating) {
             skyAnimating = true
             post(animateSky)
@@ -246,6 +249,8 @@ class PhoneRestrictionLockView(context: Context, private val emergency: () -> Un
             skyAnimating = false
         }
     }
+    private fun isScreenInteractive(): Boolean =
+        (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false
     override fun onAttachedToWindow() { super.onAttachedToWindow(); syncSkyAnimation() }
     override fun onDetachedFromWindow() {
         removeCallbacks(animateSky); skyAnimating = false

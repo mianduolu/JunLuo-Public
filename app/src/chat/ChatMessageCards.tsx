@@ -159,7 +159,7 @@ export function ChatSchedulePlanCard({ card, onAdjust, onConfirm, onDiscard, sav
   const plan = card.plan;
   const actionable = card.status === 'pending' || card.status === 'conflict';
   return (
-    <View style={styles.groupScheduleCard}>
+    <View style={[styles.groupScheduleCard, styles.chatSchedulePlanCard]}>
       <View style={styles.groupScheduleHeader}>
         <View>
           <Text style={styles.candidateLabel}>
@@ -221,14 +221,14 @@ export function ChatSchedulePlanCard({ card, onAdjust, onConfirm, onDiscard, sav
       ) : null}
       </>}
       {actionable ? (
-        <View style={styles.groupScheduleActions}>
-          <Pressable disabled={saving} hitSlop={10} onPress={onDiscard} style={styles.groupScheduleGhost}>
+        <View style={[styles.groupScheduleActions, styles.wrappingCardActions]}>
+          <Pressable disabled={saving} onPress={onDiscard} style={[styles.groupScheduleGhost, styles.wrappingCardButton]}>
             <Text style={styles.candidateDismissText}>不想排了</Text>
           </Pressable>
-          <Pressable disabled={saving} hitSlop={10} onPress={onAdjust} style={styles.groupScheduleGhost}>
+          <Pressable disabled={saving} onPress={onAdjust} style={[styles.groupScheduleGhost, styles.wrappingCardButton]}>
             <Text style={styles.candidateDismissText}>调整</Text>
           </Pressable>
-          <Pressable disabled={saving} hitSlop={10} onPress={onConfirm} style={styles.groupScheduleSave}>
+          <Pressable disabled={saving} onPress={onConfirm} style={[styles.groupScheduleSave, styles.wrappingCardButton]}>
             <Text style={styles.candidateSaveText}>{saving ? '保存中' : plan.dayPlan?.entries.some((entry) => entry.saved) ? '重试未成功项' : '就这样'}</Text>
           </Pressable>
         </View>
@@ -319,11 +319,9 @@ export function ChatToolCallCards({ cards, messageId, onProposalAdjusted, wishBu
               card.status === 'error' || card.status === 'permission_denied' || card.status === 'cancelled' ? styles.toolCallCardError : null,
             ]}>
             <View style={styles.toolCallHeader}>
-              <View style={styles.groupScheduleTask}>
-                <Text numberOfLines={2} style={styles.toolCallTitle}>{card.toolName}</Text>
-              </View>
               <Text style={[styles.toolCallStatus, statusStyle]}>{statusText}</Text>
             </View>
+            <Text style={styles.toolCallTitle}>{card.toolName}</Text>
             {memoryCorrection && pendingConfirmation && card.confirmationPresentation ? (
               <ChatMemoryCorrectionFields
                 key={card.proposalId}

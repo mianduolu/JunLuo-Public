@@ -120,6 +120,7 @@ export function ChatMessageBubble({
   const assistantTechnicalFailure = message.role === 'I'
     && message.deliveryStatus === 'failed'
     && !!message.deliveryError?.trim();
+  const hasWideCard = !!(message.schedulePlanCard || message.reminderPlanCard || message.expensePlanCard || message.toolCallCards?.length);
   const imageTextBubble = hasImages && !!displayedContent && !hasVoice && !hasSticker && !assistantTechnicalFailure;
   const canSwipeReply = !messageSelectionMode;
   const replyPanResponder = PanResponder.create({
@@ -147,7 +148,7 @@ export function ChatMessageBubble({
   ) : null;
 
   const bubble = (
-    <View style={[styles.messageRow, message.role === 'you' ? styles.youMessageRow : null]}>
+    <View style={[styles.messageRow, hasWideCard && styles.wideCardMessageRow, message.role === 'you' ? styles.youMessageRow : null]}>
       {message.role === 'I' && !assistantTechnicalFailure ? (
         <View style={styles.avatarActionColumn}>
           <PokeAvatar
@@ -173,7 +174,7 @@ export function ChatMessageBubble({
       ) : (
         <View style={styles.messageAvatar} />
       )}
-      <View style={[styles.messageBody, message.role === 'you' ? styles.youMessageBody : null]}>
+      <View style={[styles.messageBody, hasWideCard && styles.wideCardMessageBody, message.role === 'you' ? styles.youMessageBody : null]}>
         <View style={[styles.messageMeta, message.role === 'you' ? styles.youMessageMeta : null]}>
           <Text style={[styles.messageName, titleTextStyle]}>
             {assistantTechnicalFailure ? '君落' : message.role === 'I' ? '白云小姐' : '小仓鼠'}

@@ -1,6 +1,6 @@
 import { Platform, unstable_batchedUpdates } from 'react-native';
 import type { AiConnection, AiProfile } from '../ai/types';
-import { beginChatReplyBackground } from './chatReplyBackground';
+import { beginChatReplyBackground, notifySavedBackgroundChatReply } from './chatReplyBackground';
 import { loadChatRequestHistory } from './chatRequestHistory';
 import { assertQwenChatMessages, isLocalQwenChatConnection, isSiliconQwenChatConnection } from '../ai/qwenChatLayout';
 import { isOfficialQwen397bConnection } from '../ai/modelParameters';
@@ -1146,6 +1146,14 @@ export function createChatReplyController({
       return false;
     }
     // Resolve a retained body before configuration/material/model work. This branch is local-only.
+    let replyNotificationHandled = false;
+    const notifySavedReply = (messages: readonly SubjectiveMessage[]) => {
+      const first = messages.find(message => message.role === 'I' && message.content.trim()
+        && message.deliveryStatus !== 'failed');
+      if (!first || replyNotificationHandled || options.sleepClaim) return;
+      replyNotificationHandled = true;
+      void notifySavedBackgroundChatReply(first.id, () => canCommitBackupRestoreDataEpoch(dataEpoch), first.content);
+    };
     const canResumeOrdinary = !options.cameraObservationReply && !options.expenseReceipt && !options.dayPlanReceipt
       && !options.dayPlanAdjustment && !options.interactionInstruction && !options.interactionKind
       && !options.pokeInteraction && !options.sleepClaim;
@@ -1182,6 +1190,9 @@ export function createChatReplyController({
               const removed = new Set(ids);
               commitSessionMessages(sessionId, resident().filter(message => !removed.has(message.id)));
             },
+            bodySaved: () => {
+              if (!pending.sleepingSourceIds.length) notifySavedReply(pending.messages);
+            },
             receiptPending: () => {
               if (mountedRef.current && activeSessionRef.current === sessionId) setError('回复已保存，部分交付确认等待本地补存。');
             },
@@ -1215,16 +1226,22 @@ export function createChatReplyController({
         && await cameraResponse.current();
       try {
         let saved: Awaited<ReturnType<typeof appendMessagesToChatSession>> | undefined;
+        let addsNewBody = false;
         for (let attempt = 0; attempt < 4 && await current(); attempt += 1) {
           try {
             saved = await appendMessagesToChatSession(sessionId, cameraDraft.messages,
-              { dataEpoch, beforeAppend: current });
+              { dataEpoch, beforeAppend: async stored => {
+                if (!await current()) return false;
+                addsNewBody ||= cameraDraft.messages.some(message => !stored.some(existing => existing.id === message.id));
+                return true;
+              } });
             if (cameraDraft.messages.every(message => saved?.messages.some(item => item.id === message.id
               && item.role === 'I' && item.content === message.content))) break;
           } catch { /* Retry only the same local draft and stable message IDs. */ }
         }
         if (!saved || !cameraDraft.messages.every(message => saved!.messages.some(item => item.id === message.id
           && item.role === 'I' && item.content === message.content))) throw new Error(CHAT_REPLY_PERSIST_FAILURE_CODE);
+        if (addsNewBody) notifySavedReply(cameraDraft.messages);
         const resident = activeSessionRef.current === sessionId && messagesSessionIdRef.current === sessionId
           ? messagesRef.current : sessionsRef.current.find(session => session.id === sessionId)?.messages ?? [];
         const additions = cameraDraft.messages.filter(message => !resident.some(item => item.id === message.id));
@@ -1921,6 +1938,7 @@ export function createChatReplyController({
             requireActiveSession: true, dataEpoch, beforeAppend: current,
           });
           const delivered = saved.messages.filter(message => additions.some(item => item.id === message.id));
+          notifySavedReply(delivered);
           await completeCameraResponseDelivery({ observationIds, sessionId, dataEpoch, messageIds: delivered.map(message => message.id) });
           emitChatMessagesAppended({ sessionId, messages: delivered, source: 'camera-same-turn' });
           return delivered;
@@ -2463,6 +2481,7 @@ export function createChatReplyController({
         );
       }
       replyPersisted = true;
+      notifySavedReply(insertedAssistantMessages);
       await confirmSavedSleepingMessages();
       await completeCameraResponseDelivery({ observationIds: [...new Set([
         ...(cameraResponse ? [cameraResponse.record.observationId] : []), ...cameraObservationIdsFromResults(toolResultsAtRequest),

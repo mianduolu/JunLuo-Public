@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, View, type TextInput as NativeTextInput } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { randomUUID } from 'expo-crypto';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, subscribeBackupRestoreRuntimeState } from '../backup/backupRestoreCoordinator';
@@ -10,12 +11,14 @@ import { giftDate, giftErrorText } from './giftPresentation';
 import { giftStyles as s } from './giftStyles';
 import type { GiftEchoThread, GiftVersion } from './giftTypes';
 
-export function GiftEchoPanel({ gift, onGuardChange }: {
-  gift: GiftVersion; onGuardChange?: (guard: (() => Promise<boolean>) | null) => void;
+export function GiftEchoPanel({ gift, title, onGuardChange }: {
+  gift: GiftVersion; title: string; onGuardChange?: (guard: (() => Promise<boolean>) | null) => void;
 }) {
   const [thread, setThread] = useState<GiftEchoThread | null>(null), [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [requesting, setRequesting] = useState(false);
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState(false);
+  const editorInput = useRef<NativeTextInput>(null);
   const alive = useRef(true), serial = useRef(0), lock = useRef(false), requestingRef = useRef(false);
   const epoch = useRef(captureBackupRestoreDataEpoch()).current;
   const draftRef = useRef(draft); draftRef.current = draft;
@@ -36,7 +39,7 @@ export function GiftEchoPanel({ gift, onGuardChange }: {
     alive.current = true; void refresh();
     const gifts = subscribeGiftChanges(() => { if (current()) void refresh(); });
     const restore = subscribeBackupRestoreRuntimeState(state => {
-      if (state.status !== 'ready') { serial.current++; setThread(null); setDraft(''); attempt.current = null; setBusy(false); setError(''); }
+      if (state.status !== 'ready') { serial.current++; setThread(null); setDraft(''); attempt.current = null; setBusy(false); setError(''); setEditing(false); }
     });
     return () => { alive.current = false; serial.current++; gifts(); restore(); };
   }, [gift.id, gift.revision]);
@@ -67,6 +70,7 @@ export function GiftEchoPanel({ gift, onGuardChange }: {
       const saved = await appendGiftYouEcho(thread.token, input);
       if (!current()) return;
       setDraft(''); draftRef.current = ''; attempt.current = null;
+      setEditing(false);
       setThread(previous => previous ? { ...previous,
         messages: [...previous.messages.filter(item => item.id !== saved.id), saved].sort((a, b) => a.sequence - b.sequence),
         pendingYouIds: [...new Set([...previous.pendingYouIds, saved.id])] } : previous);
@@ -74,6 +78,7 @@ export function GiftEchoPanel({ gift, onGuardChange }: {
     } catch (cause) { if (current()) setError(giftErrorText(cause)); }
     finally { lock.current = false; if (current()) setBusy(false); }
   };
+  const closeEditor = () => { if (!lock.current) setEditing(false); };
   return <View style={s.section}>
     <Text style={s.ink}>回音</Text>
     {loading && <ActivityIndicator accessibilityLabel="正在读取回音" color="#697184" />}
@@ -83,17 +88,37 @@ export function GiftEchoPanel({ gift, onGuardChange }: {
       <Text selectable style={s.ink}>{item.content}</Text>
       {thread.pendingYouIds.includes(item.id) && <Text style={s.muted}>等待回应</Text>}
     </View>)}
-    {!!thread && <>
-      <TextInput accessibilityLabel="礼物回音" value={draft} editable={!busy} multiline placeholder="继续聊聊这份礼物"
-        style={[s.input, s.note]} onChangeText={value => { setDraft(value); if (attempt.current?.content !== value) attempt.current = null; }} />
-      <View style={s.row}>
-        <Pressable accessibilityRole="button" disabled={busy || !draft.trim()} style={[s.button, s.primary, (busy || !draft.trim()) && s.disabled]}
-          onPress={() => { void send(); }}><Text style={s.ink}>发送回音</Text></Pressable>
-        {!!thread.pendingYouIds.length && <Pressable accessibilityRole="button" disabled={busy || requesting}
-          style={[s.button, (busy || requesting) && s.disabled]} onPress={requestReply}><Text style={s.ink}>重试回应</Text></Pressable>}
-      </View>
-    </>}
-    {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+    {!!thread && <View style={s.row}>
+      <Pressable accessibilityRole="button" style={[s.button, s.primary]} onPress={() => setEditing(true)}>
+        <Text style={s.ink}>{draft.trim() ? '继续写回音' : '写回音'}</Text>
+      </Pressable>
+      {!!thread.pendingYouIds.length && <Pressable accessibilityRole="button" disabled={busy || requesting}
+        style={[s.button, (busy || requesting) && s.disabled]} onPress={requestReply}><Text style={s.ink}>重试回应</Text></Pressable>}
+    </View>}
+    {!editing && !!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
     {!thread && !loading && <Pressable accessibilityRole="button" style={s.button} onPress={() => { setError(''); setLoading(true); void refresh(); }}><Text style={s.link}>重新读取回音</Text></Pressable>}
+    {!!thread && editing && <Modal animationType="slide" onRequestClose={closeEditor} onShow={() => editorInput.current?.focus()}>
+      <SafeAreaProvider style={s.page}>
+        <SafeAreaView style={s.page}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.echoEditor}>
+            <View style={s.row}>
+              <Pressable accessibilityRole="button" disabled={busy} style={s.smallButton} onPress={closeEditor}>
+                <Text style={s.link}>返回礼物</Text>
+              </Pressable>
+              <View style={s.echoEditorHeading}>
+                <Text style={s.sheetTitle}>写回音</Text>
+                <Text style={s.muted} numberOfLines={1}>{title || '未命名的礼物'}</Text>
+              </View>
+            </View>
+            <TextInput ref={editorInput} accessibilityLabel="礼物回音" value={draft} editable={!busy} multiline
+              placeholder="继续聊聊这份礼物" style={[s.input, s.echoEditorInput]}
+              onChangeText={value => { setDraft(value); if (attempt.current?.content !== value) attempt.current = null; }} />
+            {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+            <Pressable accessibilityRole="button" disabled={busy || !draft.trim()} style={[s.button, s.primary, (busy || !draft.trim()) && s.disabled]}
+              onPress={() => { void send(); }}><Text style={s.ink}>{busy ? '正在发送…' : '发送回音'}</Text></Pressable>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </Modal>}
   </View>;
 }

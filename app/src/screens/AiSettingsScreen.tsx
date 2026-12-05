@@ -2,7 +2,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_READ_TIMEOUT_MS, useSettingsRead, withSettingsTimeout, type SettingsReadState } from './useSettingsRead';
-import { Alert, AppState, BackHandler, Image, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, AppState, BackHandler, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { loadChatReplyNotificationPreview, saveChatReplyNotificationPreview, type ChatReplyNotificationPreview } from '../chat/chatReplyBackground';
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { ModelAccountBalanceCard } from './ModelAccountBalanceCard';
@@ -309,6 +310,8 @@ export function AiSettingsScreen({ navigate, section }: Props) {
   const [visionTestBusy, setVisionTestBusy] = useState(false);
   const [visionTestResult, setVisionTestResult] = useState<CameraVisionAnalysisSuccessV1>();
   const [proactiveSettings, setProactiveSettings] = useState<ProactiveMessageSettings | null>(null);
+  const [replyPreview, setReplyPreview] = useState<ChatReplyNotificationPreview | null>(null);
+  const [replyPreviewSaving, setReplyPreviewSaving] = useState(false);
   const [autonomySettings, setAutonomySettings] = useState<AutonomySettings>(defaultAutonomySettings);
   const [automaticRemoteAiPolicy, setAutomaticRemoteAiPolicy] = useState<AutomaticRemoteAiPolicy>(
     defaultAutomaticRemoteAiPolicy,
@@ -393,6 +396,13 @@ export function AiSettingsScreen({ navigate, section }: Props) {
     setNotice(null);
     const readSection = async () => {
       if (section === 'proactive-settings') {
+        if (Platform.OS === 'android') {
+          void loadChatReplyNotificationPreview().then(preview => {
+            if (active) setReplyPreview(preview);
+          }).catch(() => {
+            if (active) setReplyPreview('private');
+          });
+        }
         const [proactive, automatic, autonomy] = await withSettingsTimeout(Promise.all([
           loadProactiveMessageSettings({ strict: true }), loadAutomaticRemoteAiPolicy({ strict: true }), loadAutonomySettings({ strict: true }),
         ]), SETTINGS_READ_TIMEOUT_MS, '主动联系设置读取超时');
@@ -458,6 +468,19 @@ export function AiSettingsScreen({ navigate, section }: Props) {
   const updateProactiveSettings = (next: ProactiveMessageSettings) => {
     setProactiveSettings(next);
     void saveProactiveMessageSettings(next);
+  };
+
+  const updateReplyPreview = async (preview: ChatReplyNotificationPreview) => {
+    if (preview === replyPreview || replyPreviewSaving) return;
+    setReplyPreviewSaving(true);
+    try {
+      await saveChatReplyNotificationPreview(preview);
+      setReplyPreview(preview);
+    } catch {
+      setNotice({ kind: 'error', text: '聊天回复通知设置没能保存。' });
+    } finally {
+      setReplyPreviewSaving(false);
+    }
   };
 
   const updateAutonomySettings = (patch: Partial<AutonomySettings>) => {
@@ -2227,6 +2250,22 @@ export function AiSettingsScreen({ navigate, section }: Props) {
 
         </>) : null}
         {section === 'proactive-settings' ? (<>
+        {Platform.OS === 'android' ? <>
+          <Text style={[styles.sectionTitle, styles.memoryTitle]}>聊天回复通知</Text>
+          <Text style={styles.memorySwitchText}>显示内容时，通知会预览这轮的第一条消息。</Text>
+          <View style={styles.previewRow}>
+            {(['private', 'full'] as const).map(mode => (
+              <Pressable key={mode} accessibilityRole="radio"
+                accessibilityState={{ checked: replyPreview === mode, disabled: replyPreview === null || replyPreviewSaving }}
+                disabled={replyPreview === null || replyPreviewSaving} onPress={() => { void updateReplyPreview(mode); }}
+                style={[styles.previewChip, replyPreview === mode && styles.previewChipSelected]}>
+                <Text style={replyPreview === mode ? styles.previewChipSelectedText : styles.previewChipText}>
+                  {mode === 'private' ? '只提示有回复' : '显示消息内容'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </> : null}
         <Text style={[styles.sectionTitle, styles.memoryTitle]}>后台模型花费</Text>
         <View style={styles.memorySwitchCard}>
           <View style={styles.memorySwitchCopy}>

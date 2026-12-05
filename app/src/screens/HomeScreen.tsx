@@ -68,6 +68,7 @@ type Props = {
   navigate: Navigate;
   skyTheme: SkyTheme;
   weatherAnimationsEnabled: boolean;
+  weatherAnimationsReady?: boolean;
 };
 
 type FeatureButton = {
@@ -212,6 +213,7 @@ export function HomeScreen({
   navigate,
   skyTheme,
   weatherAnimationsEnabled,
+  weatherAnimationsReady = true,
 }: Props) {
   const { chatConnection, chatKey, lifeCreativeConnection, lifeCreativeKey, loaded: aiConfigLoaded, profile } = useAiConfigPreferences();
   const lifeCreativeConnectionForUse = lifeCreativeConnection ?? chatConnection;
@@ -455,6 +457,7 @@ export function HomeScreen({
 
   return (
     <BackgroundSurface active={active}
+      effectsReady={weatherAnimationsReady}
       settings={backgroundSettings}
       skyTheme={sky}
       weatherKind={FORCE_DIAGNOSTIC_HOME_DUST ? 'dust' : FORCE_DIAGNOSTIC_HOME_FOG ? 'fog' : FORCE_DIAGNOSTIC_HOME_HAIL ? 'hail' : FORCE_DIAGNOSTIC_HOME_SNOW ? 'snow' : FORCE_DIAGNOSTIC_HOME_RAIN ? 'rain' : displayedWeatherKind}

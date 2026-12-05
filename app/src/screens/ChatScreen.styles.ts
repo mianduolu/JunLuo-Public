@@ -901,6 +901,8 @@ export const styles = StyleSheet.create({
     maxWidth: '86%',
     alignItems: 'flex-start',
   },
+  wideCardMessageRow: { width: '100%', maxWidth: '100%' },
+  wideCardMessageBody: { flex: 1, minWidth: 0, maxWidth: '100%' },
   youMessageBody: {
     alignItems: 'flex-end',
   },
@@ -1233,6 +1235,9 @@ export const styles = StyleSheet.create({
     marginHorizontal: 12,
     padding: 13,
   },
+  chatSchedulePlanCard: { alignSelf: 'stretch', marginHorizontal: 0 },
+  wrappingCardActions: { flexWrap: 'wrap', paddingTop: 10 },
+  wrappingCardButton: { minWidth: 0, maxWidth: '100%', minHeight: 44, flexShrink: 1, paddingHorizontal: 10 },
   groupSchedulePrompt: { color: colors.ink, fontSize: 14, lineHeight: 20, marginBottom: 10 },
   groupScheduleHeader: { alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between' },
   groupScheduleDate: { color: colors.ink, fontSize: 16, fontWeight: '600' },
@@ -1249,6 +1254,7 @@ export const styles = StyleSheet.create({
   unscheduledText: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   adjustmentHint: { color: '#6B64B9', fontSize: 12, lineHeight: 17, marginBottom: 8 },
   toolCallCardStack: {
+    alignSelf: 'stretch',
     gap: 8,
     marginTop: 6,
   },
@@ -1268,10 +1274,12 @@ export const styles = StyleSheet.create({
     borderColor: '#E9C7C0',
   },
   toolCallHeader: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: 6,
     justifyContent: 'space-between',
+    marginBottom: 6,
   },
   toolCallTitle: {
     color: colors.ink,
@@ -1280,6 +1288,7 @@ export const styles = StyleSheet.create({
     lineHeight: 19,
   },
   toolCallStatus: {
+    maxWidth: '100%',
     borderRadius: 10,
     fontSize: 11,
     fontWeight: '800',

@@ -136,6 +136,7 @@ type LightningSpriteRequest = {
 let layerId = 0;
 let stableCloudSpritePool: CloudSprite[] | null = null;
 let stableCloudSpritePoolRequest: Promise<CloudSprite[]> | null = null;
+let stableCloudSpriteConsumers = 0;
 let lightningSpriteCache: LightningSpriteSet | null = null;
 let lightningSpriteRequest: LightningSpriteRequest | null = null;
 const FAST_WEATHER_FRAME_INTERVAL_MS = 1000 / 24;
@@ -219,24 +220,25 @@ export const WeatherOverlay = memo(function WeatherOverlay({
   const starSeed = getNightStarSeed(new Date(time));
   const stars = useMemo(() => createStars(starSeed), [starSeed]);
   const diagnosticRainParticles = useMemo(
-    () => createParticles('rain', R3A_FIXED_RAIN_SEED),
-    [],
+    () => kind === 'rain' && diagnosticRainMode !== undefined ? createParticles('rain', R3A_FIXED_RAIN_SEED) : [],
+    [kind, diagnosticRainMode],
   );
   const diagnosticHailParticles = useMemo(
-    () => createParticles('hail', R3H_FIXED_HAIL_SEED),
-    [],
+    () => kind === 'hail' && diagnosticHailMode !== undefined ? createParticles('hail', R3H_FIXED_HAIL_SEED) : [],
+    [kind, diagnosticHailMode],
   );
   const diagnosticSnowParticles = useMemo(
-    () => createParticles('snow', R3S_FIXED_SNOW_SEED),
-    [],
+    () => kind === 'snow' && diagnosticSnowMode !== undefined ? createParticles('snow', R3S_FIXED_SNOW_SEED) : [],
+    [kind, diagnosticSnowMode],
   );
   const diagnosticFogParticles = useMemo(
-    () => createParticles('fog', R3F_FIXED_FOG_SEED),
-    [],
+    () => kind === 'fog' && (diagnosticFogMode.startsWith('native-') || diagnosticFogMode === 'canvas-static')
+      ? createParticles('fog', R3F_FIXED_FOG_SEED) : [],
+    [kind, diagnosticFogMode],
   );
   const diagnosticDustParticles = useMemo(
-    () => createParticles('dust', R5D_FIXED_DUST_SEED),
-    [],
+    () => kind === 'dust' && diagnosticDustMode !== undefined ? createParticles('dust', R5D_FIXED_DUST_SEED) : [],
+    [kind, diagnosticDustMode],
   );
   const diagnosticFogCandidateParticles = useMemo(
     () => diagnosticFogParticles.slice(0, R4F_FOG_PARTICLE_COUNT),
@@ -1152,7 +1154,7 @@ function WeatherCanvas({
   const particleKind: ParticleKind = kind === 'thunderstorm' ? 'rain' : kind;
   const particles = useMemo(() => createParticles(particleKind, seed), [particleKind, seed]);
   const tone = useMemo(() => getSkyTone(theme), [theme]);
-  const cloudSprites = useCloudSprites(particleKind, particles, cloudSpriteRenderingMode);
+  const cloudSprites = useCloudSprites(particleKind, particles, cloudSpriteRenderingMode, isAppActive);
 
   if (!isAppActive) return null;
 
@@ -2312,10 +2314,12 @@ function useCloudSprites(
   kind: ParticleKind,
   particles: Particle[],
   renderingMode: CloudSpriteRenderingMode,
+  active = true,
 ) {
   const [sprites, setSprites] = useState<CloudSprite[]>([]);
 
   useEffect(() => {
+    if (!active) return;
     if (kind !== 'cloudy') {
       setSprites([]);
       return;
@@ -2324,6 +2328,7 @@ function useCloudSprites(
     let cancelled = false;
 
     if (renderingMode === 'stable-pool') {
+      stableCloudSpriteConsumers += 1;
       setSprites([]);
       void getStableCloudSpritePool().then(
         (pool) => {
@@ -2340,15 +2345,19 @@ function useCloudSprites(
       );
       return () => {
         cancelled = true;
+        stableCloudSpriteConsumers -= 1;
       };
     }
 
     const createdSprites: CloudSprite[] = [];
+    const disposeCreated = () => createdSprites.splice(0).forEach(sprite => sprite.image.dispose());
     setSprites([]);
 
     void (async () => {
       try {
         for (const particle of particles) {
+          await yieldCloudPreparation();
+          if (cancelled) return;
           const sprite = await createCloudSprite(particle);
           if (cancelled) {
             sprite.image.dispose();
@@ -2358,16 +2367,16 @@ function useCloudSprites(
         }
         if (!cancelled) setSprites(createdSprites);
       } catch {
-        createdSprites.forEach((sprite) => sprite.image.dispose());
+        disposeCreated();
         if (!cancelled) setSprites([]);
       }
     })();
 
     return () => {
       cancelled = true;
-      createdSprites.forEach((sprite) => sprite.image.dispose());
+      disposeCreated();
     };
-  }, [kind, particles, renderingMode]);
+  }, [active, kind, particles, renderingMode]);
 
   return sprites;
 }
@@ -2381,6 +2390,8 @@ function getStableCloudSpritePool() {
     try {
       const particles = createParticles('cloudy', THUNDERSTORM_CLOUD_SEED);
       for (const particle of particles) {
+        await yieldCloudPreparation();
+        if (stableCloudSpriteConsumers === 0) throw new Error('cloud-preparation-inactive');
         createdSprites.push(await createCloudSprite(particle));
       }
       stableCloudSpritePool = createdSprites;
@@ -2401,6 +2412,10 @@ function getStableCloudSpritePool() {
     },
   );
   return request;
+}
+
+function yieldCloudPreparation() {
+  return new Promise<void>(resolve => setTimeout(resolve, 16));
 }
 
 async function createCloudSprite(particle: Particle) {

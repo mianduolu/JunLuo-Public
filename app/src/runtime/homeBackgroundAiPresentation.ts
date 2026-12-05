@@ -4,6 +4,7 @@ import type { StoredUnifiedContactState } from '../proactive/unifiedContactStore
 
 type Tone = 'neutral' | 'busy' | 'warning' | 'error';
 type Observation = { domain: string; at: number; text: string; failure?: boolean; success?: boolean };
+const HOME_BACKGROUND_SUMMARY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const lifeLabels = {
   wants: '十维', affect: '感受', 'near-status': '近况', 'sleep-status': '睡眠近况',
@@ -163,7 +164,9 @@ export function presentHomeBackgroundAi(input: {
   }
   const latest = new Map<string, Observation>();
   const failures = new Map<string, Observation>();
+  const inSummaryWindow = ({ at }: Observation) => at > 0 && at <= input.now && input.now - at <= HOME_BACKGROUND_SUMMARY_WINDOW_MS;
   for (const observation of [...observations].sort((a, b) => a.at - b.at)) {
+    if (!inSummaryWindow(observation)) continue;
     latest.set(observation.domain, observation);
     if (observation.success) failures.delete(observation.domain);
     else if (observation.failure) failures.set(observation.domain, observation);
@@ -181,7 +184,8 @@ export function presentHomeBackgroundAi(input: {
   if (recent && recent.text !== lastFailure) details.push(`最近处理\n${recent.text}`);
   if (lastFailure) details.push(`最近问题\n${lastFailure}`);
   if (!recent && !lastFailure) details.push(observations.length
-    ? '暂未记录生活状态或主动消息的处理结果。'
+    ? observations.some(inSummaryWindow) ? '暂未记录生活状态或主动消息的处理结果。'
+      : '近 24 小时暂无可显示的处理结果。历史可在「更多记录」查看。'
     : '暂无后台处理记录，不能据此判断模型成功或失败。');
   // Keep all retained technical observations available on demand, without
   // letting generic scheduler callbacks crowd the default summary.

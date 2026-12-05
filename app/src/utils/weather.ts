@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { AppState } from 'react-native';
 
 import { loadNearbyWorldSnapshot } from '../nearby/nearbyWorldStore';
 import {
@@ -228,7 +229,10 @@ async function requestCurrentWeather(): Promise<WeatherState> {
     return requestWeatherForLocation(nearbyLocation.latitude, nearbyLocation.longitude, nearbyLocation.placeLabel);
   }
 
-  const permission = await Location.requestForegroundPermissionsAsync();
+  let permission = await Location.getForegroundPermissionsAsync();
+  if (!permission.granted && AppState.currentState === 'active') {
+    permission = await Location.requestForegroundPermissionsAsync();
+  }
 
   if (permission.status !== 'granted') {
     return {
@@ -324,6 +328,7 @@ async function getCurrentLocationWithTimeout() {
   return Promise.race([
     Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
+      mayShowUserSettingsDialog: AppState.currentState === 'active',
     }),
     new Promise<Location.LocationObject>((_, reject) => {
       setTimeout(() => reject(new Error('location-timeout')), LOCATION_REQUEST_TIMEOUT_MS);

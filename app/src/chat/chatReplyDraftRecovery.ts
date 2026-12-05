@@ -134,6 +134,7 @@ type RecoveryPorts = {
   interruptedForLifecycle?(): boolean;
   deliver(draft: ChatReplyDraft, current: () => Promise<boolean>): Promise<SubjectiveMessage[]>;
   removeTentative(ids: readonly string[]): void;
+  bodySaved?(): void;
   receiptPending?(): void;
 };
 
@@ -183,6 +184,7 @@ export async function recoverChatReplyDraft(draft: ChatReplyDraft, ports: Recove
           if (attempt === 3) throw error;
         }
       }
+      if (bodySaved) ports.bodySaved?.();
     }
     // The delivery path already updated the UI. An already durable body belongs
     // to history loading; replaying this cached copy could undo a concurrent edit/delete.

@@ -1,12 +1,18 @@
 import type { SubjectiveMessage } from '../ai/subjectiveMessages';
 import { cleanReplyTransportFormatting } from '../ai/replyTransportFormatting';
+import { readProactiveHistoryBody } from '../proactive/proactiveLitePrompt';
 
 export function isLetterChatProjection(message: Pick<SubjectiveMessage, 'id' | 'source'>) {
   return message.source === 'letter' || /^letter-.+-(original|reply)$/.test(message.id);
 }
 
 export function getDisplayedChatMessageContent(message: SubjectiveMessage) {
-  return message.role === 'I' ? cleanReplyTransportFormatting(message.content) : message.content;
+  return message.role === 'I' ? cleanReplyTransportFormatting(getChatMessageContentWithoutHistoryRecord(message)) : message.content;
+}
+
+export function getChatMessageContentWithoutHistoryRecord(message: SubjectiveMessage) {
+  if (message.role !== 'I' || message.source !== 'proactive-message') return message.content;
+  return readProactiveHistoryBody(message.content) ?? message.content;
 }
 
 export function isLatestLoadedMessage(
@@ -55,7 +61,7 @@ export function buildReplyToMessage(message: SubjectiveMessage) {
   return {
     id: message.id,
     role: message.role,
-    content: compactReplyText(message.content, 140),
+    content: compactReplyText(getChatMessageContentWithoutHistoryRecord(message), 140),
     createdAt: message.createdAt,
   };
 }

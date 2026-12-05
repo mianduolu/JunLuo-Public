@@ -46,8 +46,29 @@ export function isReplyOnlyHistoryLabels(content: string) {
   return content.trim().length > 0 && stripEchoedHistoryLabels(content, false) === '';
 }
 
+// A complete sent-I record echoed as one bubble; its model time is never adopted.
+function unwrapSentIRecord(content: string) {
+  const raw = content.trim();
+  if (!raw.startsWith('{') || !raw.endsWith('}')) return content;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return content;
+    const record = value as Record<string, unknown>;
+    const keys = Object.keys(record);
+    if (keys.length !== 4 || keys.some(key => !['role', 'time', 'content', 'status'].includes(key))
+      || record.role !== 'I' || record.status !== '已发送'
+      || typeof record.time !== 'string' || typeof record.content !== 'string' || !record.content.trim()
+      || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{2}:\d{2}$/u.test(record.time)) return content;
+    // Four literal fields also reject duplicate keys discarded by JSON.parse.
+    const field = '"(?:role|time|content|status)"\\s*:\\s*"(?:[^"\\\\]|\\\\.)*"';
+    if (!new RegExp('^\\s*\\{\\s*' + field + '\\s*,\\s*' + field + '\\s*,\\s*'
+      + field + '\\s*,\\s*' + field + '\\s*\\}\\s*$').test(raw)) return content;
+    return record.content;
+  } catch { return content; }
+}
+
 /** Formatting only: no rewriting, fallback sentences, tool execution or storage changes. */
 export function cleanReplyTransportFormatting(content: string) {
   const wrapped = readParenthesizedReply(content);
-  return stripEchoedHistoryLabels(wrapped ? wrapped.messages.join('\n\n') : content);
+  return stripEchoedHistoryLabels(unwrapSentIRecord(wrapped ? wrapped.messages.join('\n\n') : content));
 }

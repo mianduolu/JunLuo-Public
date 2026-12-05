@@ -7,6 +7,7 @@ const WEATHER_ANIMATION_SETTINGS_KEY = 'junluo.weatherAnimationEnabled';
 
 type WeatherAnimationPreferencesValue = {
   enabled: boolean;
+  isReady: boolean;
   setEnabled: (enabled: boolean) => void;
 };
 
@@ -17,12 +18,14 @@ export function WeatherAnimationPreferencesProvider({ children }: PropsWithChild
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    const startedAt = __DEV__ ? Date.now() : 0;
     AsyncStorage.getItem(WEATHER_ANIMATION_SETTINGS_KEY).then((storedValue) => {
       if (storedValue !== null) {
         setEnabled(storedValue !== 'false');
       }
 
       setIsReady(true);
+      if (__DEV__) console.info('[perf][weather-settings-ready]', { startedAt, ms: Date.now() - startedAt });
     });
   }, []);
 
@@ -32,7 +35,7 @@ export function WeatherAnimationPreferencesProvider({ children }: PropsWithChild
     }
   }, [enabled, isReady]);
 
-  const value = useMemo(() => ({ enabled, setEnabled }), [enabled]);
+  const value = useMemo(() => ({ enabled, isReady, setEnabled }), [enabled, isReady]);
 
   return (
     <WeatherAnimationPreferencesContext.Provider value={value}>

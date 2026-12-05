@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -94,25 +94,6 @@ function sourceLabel(entry: AssistantTimelineEntry) {
   return '日常';
 }
 
-function compactEntries(entries: AssistantTimelineEntry[]) {
-  return entries.filter((entry, index) => {
-    const previous = entries[index - 1];
-    if (!previous) return true;
-    return !(
-      previous.segmentId &&
-      entry.segmentId &&
-      previous.segmentId === entry.segmentId &&
-      previous.source === entry.source &&
-      previous.deviationType === entry.deviationType &&
-      previous.title === entry.title &&
-      previous.activity === entry.activity &&
-      previous.moodId === entry.moodId &&
-      (previous.cloudForm ?? 'white') === (entry.cloudForm ?? 'white') &&
-      previous.lifeMode === entry.lifeMode
-    );
-  });
-}
-
 function MoodDot({ moodId, cloudForm }: { moodId: AssistantMoodId; cloudForm?: AssistantCloudForm }) {
   return <Image source={getAssistantPortrait(moodId, cloudForm)} resizeMode="contain" style={styles.moodDot} />;
 }
@@ -136,14 +117,11 @@ function AssistantCard({
   entries: AssistantTimelineEntry[];
   segments: AssistantLifeSegment[];
 }) {
-  const visibleEntries = entries.slice(0, MAX_ITEMS_PER_COLUMN);
-  const extraCount = entries.length - visibleEntries.length;
-
-  if (!visibleEntries.length) return null;
+  if (!entries.length) return null;
 
   return (
     <View style={styles.assistantEntries}>
-      {visibleEntries.map((entry) => {
+      {entries.map((entry) => {
         const entryPlace = segments.find((item) => item.id === entry.segmentId)?.place;
         return (
           <View key={entry.id} style={styles.noteItem}>
@@ -164,7 +142,6 @@ function AssistantCard({
           </View>
         );
       })}
-      {extraCount > 0 ? <Text style={styles.moreText}>还有 {extraCount} 条脚印</Text> : null}
     </View>
   );
 }
@@ -205,42 +182,66 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
   const [day, setDay] = useState<AssistantLifeDay | null>(null);
   const [phoneLogs, setPhoneLogs] = useState<PhoneActivityLog[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [readError, setReadError] = useState('');
+  const loadGeneration = useRef(0);
 
   const sections = useMemo(() => buildHourSections(selectedDateKey, now), [now, selectedDateKey]);
-  const assistantTimelineEntries = useMemo(() => compactEntries(day?.timelineEntries ?? []), [day]);
+  const assistantTimelineEntries = useMemo(() => day?.timelineEntries ?? [], [day]);
 
-  const loadLocalTimeline = useCallback(async (targetDateKey: string, targetNow = Date.now()) => {
+  const loadLocalTimeline = useCallback(async (targetDateKey: string, targetNow: number, canCommit: () => boolean) => {
     const today = getLocalDateKey(new Date(targetNow));
-    if (targetDateKey === today) await ensureAssistantLifeDay(targetNow);
-    const [keys, nextDay, nextPhoneLogs] = await Promise.all([
-      listAssistantLifeDays(14),
-      loadAssistantLifeDay(targetDateKey),
-      loadPhoneActivityLogsForDate(targetDateKey),
+    const readPhone = async () => {
+      const showLogs = (logs: PhoneActivityLog[]) => {
+        if (canCommit()) setPhoneLogs(logs.filter(log => log.sensitive_level !== 'blocked' && isVisiblePhoneActivityLog(log)));
+      };
+      try { showLogs(await loadPhoneActivityLogsForDate(targetDateKey, 100, true)); }
+      catch { /* The original native-import read can still recover a failed cached read. */ }
+      if (canCommit()) showLogs(await loadPhoneActivityLogsForDate(targetDateKey));
+    };
+    const readDay = async () => {
+      if (targetDateKey === today) await ensureAssistantLifeDay(targetNow);
+      if (!canCommit()) return;
+      const nextDay = await loadAssistantLifeDay(targetDateKey);
+      if (canCommit()) setDay(nextDay);
+    };
+    const results = await Promise.allSettled([
+      listAssistantLifeDays(14).then(keys => {
+        if (canCommit()) setDateKeys(keys.includes(today) ? keys : [today, ...keys].slice(0, 14));
+      }),
+      readDay(),
+      readPhone(),
     ]);
-    setDateKeys(keys.includes(today) ? keys : [today, ...keys].slice(0, 14));
-    setDay(nextDay);
-    setPhoneLogs(nextPhoneLogs.filter((log) => log.sensitive_level !== 'blocked' && isVisiblePhoneActivityLog(log)));
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure?.status === 'rejected') throw failure.reason;
   }, []);
 
   const reload = useCallback(async () => {
+    const generation = ++loadGeneration.current;
+    const canCommit = () => generation === loadGeneration.current;
     setIsRefreshing(true);
+    setReadError('');
     const nextNow = Date.now();
     setNow(nextNow);
     try {
-      await loadLocalTimeline(selectedDateKey, nextNow);
-      if (selectedDateKey === getLocalDateKey(new Date(nextNow))) {
+      await loadLocalTimeline(selectedDateKey, nextNow, canCommit);
+      if (canCommit() && selectedDateKey === getLocalDateKey(new Date(nextNow))) {
         await refreshAssistantLifeState({ apiKey: lifeCreativeKeyForUse, connection: lifeCreativeConnectionForUse, now: nextNow, profile });
         const refreshedNow = Date.now();
-        setNow(refreshedNow);
-        await loadLocalTimeline(selectedDateKey, refreshedNow);
+        if (canCommit()) {
+          setNow(refreshedNow);
+          await loadLocalTimeline(selectedDateKey, refreshedNow, canCommit);
+        }
       }
+    } catch {
+      if (canCommit()) setReadError('部分记录读取失败，已有记录保留，请点刷新重试。');
     } finally {
-      setIsRefreshing(false);
+      if (canCommit()) setIsRefreshing(false);
     }
   }, [lifeCreativeConnectionForUse, lifeCreativeKeyForUse, loadLocalTimeline, profile, selectedDateKey]);
 
   useEffect(() => {
     void reload();
+    return () => { loadGeneration.current += 1; };
   }, [reload]);
 
   return (
@@ -256,7 +257,7 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
               {formatDateLabel(selectedDateKey)} · {selectedDateKey === getLocalDateKey() ? '从现在向下回看' : '从夜晚向下回看'}
             </Text>
           </View>
-          <Pressable onPress={() => void reload()} style={styles.refreshButton}>
+          <Pressable disabled={isRefreshing} onPress={() => void reload()} style={styles.refreshButton}>
             <Text style={styles.refreshText}>{isRefreshing ? '刷新中' : '刷新'}</Text>
           </Pressable>
         </View>
@@ -268,7 +269,11 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
               return (
                 <Pressable
                   key={dateKey}
-                  onPress={() => setSelectedDateKey(dateKey)}
+                  onPress={() => {
+                    if (dateKey === selectedDateKey) return;
+                    loadGeneration.current += 1;
+                    setDay(null); setPhoneLogs([]); setReadError(''); setSelectedDateKey(dateKey);
+                  }}
                   style={[styles.dayTab, selected && styles.dayTabActive]}
                 >
                   <Text style={[styles.dayTabText, selected && styles.dayTabTextActive]}>
@@ -278,6 +283,8 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
               );
             })}
           </ScrollView>
+
+          {readError ? <Text accessibilityRole="alert" style={styles.moreText}>{readError}</Text> : null}
 
           {sections.map((section) => {
             const assistantEntries = assistantTimelineEntries

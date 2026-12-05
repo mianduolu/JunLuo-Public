@@ -110,8 +110,21 @@ tasks.register('syncPhoneRestrictionAppearanceAssets', Sync) {
 }
 tasks.named('preBuild').configure { dependsOn 'syncPhoneRestrictionAppearanceAssets' }
 
+def debugHomePortraitAssets = file("$buildDir/generated/debugHomePortraitAssets")
+def syncDebugHomePortraitAssets = tasks.register('syncDebugHomePortraitAssets', Sync) {
+    from("$projectRoot/assets/images") {
+        include 'baiyun-status/*.png', 'black-cloud-status/*.png'
+        into 'home-portraits'
+    }
+    into debugHomePortraitAssets
+}
+tasks.configureEach {
+    if (name == 'mergeDebugAssets') dependsOn syncDebugHomePortraitAssets
+}
+
 android {
     sourceSets.main.assets.srcDir phoneRestrictionAppearanceAssets
+    sourceSets.debug.assets.srcDir debugHomePortraitAssets
     ndkVersion rootProject.ext.ndkVersion
 
     // play-services-location 21.4.0 exposes Kotlin 2.3 metadata, while the
@@ -331,8 +344,9 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
     // AGP's external artifact transforms snapshot parameter paths without wiring
     // their producer task. Run the compiler before any bytecode consumer.
     tasks.configureEach { task ->
-        if (task.name in ["mergeExtDex${variantName}", "transform${variantName}ClassesWithAsm",
-                "minify${variantName}WithR8"]) {
+        if (task.name in ["mergeExtDex${variantName}".toString(),
+                "transform${variantName}ClassesWithAsm".toString(),
+                "minify${variantName}WithR8".toString()]) {
             task.dependsOn compilePatch
         }
     }

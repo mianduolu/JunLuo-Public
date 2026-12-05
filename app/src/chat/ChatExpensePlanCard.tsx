@@ -116,7 +116,7 @@ export function ChatExpensePlanCard(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { marginTop: 8, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#DDD1E9', backgroundColor: '#F7F2FB', gap: 8 },
+  card: { alignSelf: 'stretch', marginTop: 8, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#DDD1E9', backgroundColor: '#F7F2FB', gap: 8 },
   title: { color: '#514858', fontSize: 15, fontWeight: '600' },
   row: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#E7E1EF', gap: 7 },
   inline: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },

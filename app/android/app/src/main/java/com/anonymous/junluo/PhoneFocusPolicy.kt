@@ -46,6 +46,17 @@ object PhoneFocusPolicy {
     fun ignoreOwnWindow(ownPackage: Boolean, applicationWindow: Boolean?, knownOverlay: Boolean): Boolean =
         ownPackage && (applicationWindow == false || (applicationWindow == null && knownOverlay))
 
+    fun eventPackage(source: String, applicationWindow: Boolean?, inputMethod: Boolean,
+        foregroundWindow: String?, systemBoundary: Boolean): String? = when {
+        systemBoundary -> source
+        source.isBlank() -> foregroundWindow ?: source
+        inputMethod -> foregroundWindow
+        foregroundWindow != null && foregroundWindow != source -> null
+        applicationWindow == true -> source
+        applicationWindow == false -> null
+        else -> source
+    }
+
     fun returnEligible(sameRule: Boolean, exitedAt: Long, windowMs: Long, now: Long): Boolean =
         sameRule && exitedAt > 0 && now - exitedAt in 0..windowMs
 }

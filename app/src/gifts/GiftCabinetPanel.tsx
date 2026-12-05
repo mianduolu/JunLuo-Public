@@ -183,7 +183,8 @@ export function GiftCabinetPanel({ covered = false, onOpenDrawer }: { covered?: 
             </View>)}
           </View>
           {selected.gift.deliveryStatus === 'delivered' && selected.gift.openedAt !== null
-            ? <GiftEchoPanel key={selected.gift.id + ':' + selected.gift.revision} gift={selected.gift} onGuardChange={guard => { echoGuard.current = guard; }} />
+            ? <GiftEchoPanel key={selected.gift.id + ':' + selected.gift.revision} gift={selected.gift} title={selected.gift.title}
+                onGuardChange={guard => { echoGuard.current = guard; }} />
             : <Text style={s.info}>打开后可继续聊。</Text>}
         </>}
       </> : <>

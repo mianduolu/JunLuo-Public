@@ -113,7 +113,7 @@ export function buildShiyingArchiveRows(input: {
   loadingExpandedLifeDate: string | null;
   hasMoreArchiveGroups: boolean;
 }) {
-  const rows: ShiyingArchiveRow[] = [];
+  const rows: ShiyingArchiveRow[] = [{ key: 'pickup-toolbar', kind: 'pickup_toolbar' }];
   const deliveryEntryIds = new Set(
     input.deliveryGroups.flatMap((group) => group.entries.map((entry) => entry.id)),
   );
@@ -136,7 +136,6 @@ export function buildShiyingArchiveRows(input: {
       }
     }
   }
-  rows.push({ key: 'pickup-toolbar', kind: 'pickup_toolbar' });
   rows.push({ key: 'archive-title', kind: 'archive_title' });
 
   if (input.loadingArchive) {
