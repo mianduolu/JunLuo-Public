@@ -129,3 +129,15 @@ export function requestObservedChatCompletion(options: {
     }
   });
 }
+
+export type TechnicalErrorMessage = { message: string; messageChars: number; redacted?: boolean; truncated?: boolean };
+export function sanitizeTechnicalErrorMessage(value: unknown, apiKey = ''): TechnicalErrorMessage | undefined {
+  if (typeof value !== 'string') return undefined;
+  let message = value;
+  if (apiKey.trim()) message = message.split(apiKey.trim()).join('[密钥已隐藏]');
+  message = message.replace(/\bBearer\s+[^\s"'<>]+/giu, 'Bearer [密钥已隐藏]')
+    .replace(/\bsk[-_][a-z0-9_.-]+/giu, '[密钥已隐藏]')
+    .replace(/[\u0000-\u001f\u007f]/gu, ' ').trim();
+  return { message: message.slice(0, 1000), messageChars: value.length,
+    ...(message !== value ? { redacted: true } : {}), ...(message.length > 1000 ? { truncated: true } : {}) };
+}

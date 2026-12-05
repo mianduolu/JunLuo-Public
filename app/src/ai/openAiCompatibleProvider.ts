@@ -1,3 +1,4 @@
+import { formatConnectionTestHttpError } from './connectionTestError';
 import { Platform } from 'react-native';
 import { bailianTextRequestTimeoutMs } from './bailianTextRequestTimeout';
 import type { AiConnection, AiProfile } from './types';
@@ -688,10 +689,13 @@ export async function testOpenAiCompatibleConnection({ apiKey, connection }: Tes
     });
 
     let payload: ChatCompletionResponse = {};
+    let raw = '';
+    let bodyReadFailed = false;
     try {
-      payload = (await response.json()) as ChatCompletionResponse;
+      raw = await response.text();
+      try { payload = JSON.parse(raw) as ChatCompletionResponse; } catch { /* Keep non-JSON errors for display. */ }
     } catch {
-      // Some compatible services do not return a JSON body for failed requests.
+      bodyReadFailed = true;
     }
     cacheMetric.recordUsage(payload?.usage);
 
@@ -699,13 +703,9 @@ export async function testOpenAiCompatibleConnection({ apiKey, connection }: Tes
       return { ok: true, detail: '连接成功，模型服务可以访问。' };
     }
 
-    if (response.status === 401 || response.status === 403) {
-      return { ok: false, detail: '连接失败，请检查 API Key 是否正确。' };
-    }
-
     return {
       ok: false,
-      detail: payload.error?.message || `服务返回错误状态 ${response.status}，请检查 Base URL 或模型参数。`,
+      detail: formatConnectionTestHttpError({ status: response.status, payload, raw, apiKey, bodyReadFailed }),
     };
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
