@@ -2,7 +2,7 @@
 
 ## 下载
 
-打开[试用安装包下载页](https://github.com/mianduolu/JunLuo-Public/releases/tag/trial-2026-10-27)，展开 Assets，下载 `JunLuo-Trial-20261027.apk`，在 Android 手机上安装。页面自动附带的 Source code 压缩包用于改源码，不是安装包。
+打开[试用安装包下载页](https://github.com/mianduolu/JunLuo-Public/releases/tag/trial-2026-12-05)，展开 Assets，下载 `JunLuo-Trial-1.0.2.apk`，在 Android 手机上安装。1.0.2沿用原试用包名和签名，可覆盖更新旧试用版。页面自动附带的 Source code 压缩包用于改源码，不是安装包。
 
 App 名称为“君落试用”，包名为 `com.anonymous.junluo.trial`，资料与原“君落”分别保存。这份现成 APK 是默认图片试用版，使用示例立绘、头像、图标，以及部分白云／小仓鼠称呼与本地台词。
 

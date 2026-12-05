@@ -4,7 +4,7 @@
 
 ## 选择下载
 
-- **先体验默认图片版：** [下载君落试用 APK](https://github.com/mianduolu/JunLuo-Public/releases/download/trial-2026-10-27/JunLuo-Trial-20261027.apk)，直接安装，使用现成的立绘、头像和图标。也可以打开[发布页](https://github.com/mianduolu/JunLuo-Public/releases/tag/trial-2026-10-27)查看附件。
+- **先体验默认图片版：** [下载君落试用 1.0.2 APK](https://github.com/mianduolu/JunLuo-Public/releases/download/trial-2026-12-05/JunLuo-Trial-1.0.2.apk)，直接安装，使用现成的立绘、头像和图标。也可以打开[发布页](https://github.com/mianduolu/JunLuo-Public/releases/tag/trial-2026-12-05)查看更新内容与附件。沿用原试用签名，可覆盖更新旧试用版；旧版发布页保留。
 - **想换自己的立绘等内置图片：** [下载源码 ZIP](https://github.com/mianduolu/JunLuo-Public/archive/refs/heads/main.zip)，按照 [CUSTOMIZATION.md](CUSTOMIZATION.md) 替换素材，再重新打包 APK。
 
 安装与首次设置见 [USING_TRIAL.md](USING_TRIAL.md)。角色核心设定仍可在 App 里填写，现有的相册换背景功能也照常可用；替换内置立绘、头像和图标走源码换图流程。
