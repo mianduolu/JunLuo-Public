@@ -21,7 +21,8 @@ function harness(candidate,response){
  'src/proactive/unifiedContact.ts':{CONTACT_AFFECT_AFTER_CHAT:{}},'src/proactive/contactWaiting.ts':{formatContactWaiting:()=>''},
  'src/music/musicPlaybackMaterial.ts':{formatMusicPlaybackMaterial:events=>events.map(x=>x.text).join('\n')},
  'src/reading/readingReference.ts':{formatReadingReference:()=>''},'src/chat/chatSummaryCorrection.ts':{CHAT_SUMMARY_CORRECTION_INSTRUCTION:''},
- 'src/ai/shortJsonObjects.ts':{readJsonObjects:()=>[]},'src/posts/baiyunPostData.ts':{orderPostComments:x=>x}
+ 'src/ai/shortJsonObjects.ts':{readJsonObjects:()=>[]},'src/posts/baiyunPostData.ts':{orderPostComments:x=>x},
+ 'src/ai/networkEndpointPolicy.ts':{assertModelEndpointAllowed:()=>{},modelFetch:(url,options)=>syntheticFetch(url,options)}
  };
  const syntheticFetch=async(url,options)=>{
   wire.push({url,body:JSON.parse(options.body)});

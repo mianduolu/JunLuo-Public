@@ -10,7 +10,7 @@ const compile = source => ts.transpileModule(source, {
 const modules = new Map();
 function load(name) {
   if (modules.has(name)) return modules.get(name);
-  assert(['modelParameters', 'chatCompletionTransport', 'connectionTestError'].includes(name));
+  assert(['modelParameters', 'chatCompletionTransport', 'networkEndpointPolicy', 'connectionTestError'].includes(name));
   const exports = {};
   modules.set(name, exports);
   vm.runInNewContext(compile(fs.readFileSync(path.join(__dirname, '../src/ai', name + '.ts'), 'utf8')), {
@@ -39,6 +39,9 @@ const context = {
       async text() { reads++; if (response.readFailure) throw Error('fixture body read'); return response.raw; },
       async json() { throw Error('must read body exactly once as text'); } };
   },
+  // The provider now routes all model HTTP through modelFetch; the extracted
+  // function body only needs the transport port, not the policy module.
+  modelFetch: async (url, options) => context.fetch(url, options),
 };
 vm.createContext(context);
 vm.runInContext(compile(declaration('shouldDisableThinkingForSiliconFlowQwen35') + '\n'

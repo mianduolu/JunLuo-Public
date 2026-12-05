@@ -53,7 +53,8 @@ async function run(source, extra = {}, responseKind = 'ok') {
   }, extractPromptCacheUsageFromResponseUsage: value => ({ hitTokens: value?.prompt_tokens_details?.cached_tokens }) };
   const imports = { './builtInSystemPrompt': {}, './promptCacheMetrics': metrics,
     './promptDiagnostics': { recordPromptRuntimeSnapshot: () => events.push('snapshot') },
-    './subjectiveMessages': {}, './promptContextProfile': {}, './promptCacheRequest': helper };
+    './subjectiveMessages': {}, './promptContextProfile': {}, './promptCacheRequest': helper,
+    './networkEndpointPolicy': { assertModelEndpointAllowed: () => {}, modelFetch: (url, init) => fetchMock(url, init) } };
   const fetchMock = async (_url, options) => {
     events.push('fetch'); bodies.push(options.body);
     if (options.signal.aborted || responseKind === 'abort') { const e = new Error('synthetic'); e.name = 'AbortError'; throw e; }

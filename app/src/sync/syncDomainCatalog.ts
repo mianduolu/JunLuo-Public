@@ -621,7 +621,7 @@ const IMPLEMENTATION_OVERRIDES: Readonly<
     sourceRefs: [
       'app/src/fonts/FontPreferences.tsx',
       'app/src/fonts/fontCatalog.ts',
-      'app/assets/fonts/Xiaolai-Regular.ttf',
+      'app/assets/fonts/Xiaolai-Subset.ttf',
       'app/assets/fonts/OFL-Xiaolai.txt',
       'app/src/sync/syncAppearanceFonts.ts',
       'app/src/sync/syncAppearanceFontsApply.ts',

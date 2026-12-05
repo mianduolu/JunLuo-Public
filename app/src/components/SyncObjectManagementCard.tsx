@@ -6,11 +6,11 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import {
-  createAndroidSyncObjectManagementController,
-  type AndroidManagedObjectItem,
-  type AndroidObjectManagementSnapshot,
-} from '../sync';
+import { createAndroidSyncObjectManagementController } from '../sync/syncAndroidObjectManagementExpo';
+import type {
+  AndroidManagedObjectItem,
+  AndroidObjectManagementSnapshot,
+} from '../sync/syncAndroidObjectManagementCore';
 import { AppText as Text } from './AppText';
 
 function errorMessage(error: unknown) {

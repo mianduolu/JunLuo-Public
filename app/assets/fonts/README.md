@@ -4,8 +4,19 @@ The app follows the system font by default. Optional bundled fonts live in this 
 
 Included font:
 
-- `Xiaolai-Regular.ttf`: Xiaolai / small handwriting font, from the official `lxgw/kose-font` release `v3.126`.
+- `Xiaolai-Subset.ttf`: the bundled font (about 3 MB, generated from `Xiaolai-Regular.ttf`). It covers GB2312, Latin, punctuation and every character used by the repository's text sources. Characters absent from the source font fall back to the platform font.
+- `Xiaolai-Regular.ttf`: the full 21 MB source font, kept for regeneration only. It is not bundled.
+- `Xiaolai-Subset.report.json`: generated coverage/size report.
 - `OFL-Xiaolai.txt`: the accompanying SIL Open Font License 1.1 text.
+
+Regenerate the subset after changing UI copy or adding a source font:
+
+```bash
+cd app
+python scripts/subset-font.py
+```
+
+The script fails if any character covered by the full font is missing from the subset.
 
 To add another selectable font:
 

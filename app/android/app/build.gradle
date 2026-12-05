@@ -148,6 +148,14 @@ android {
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            universalApk false
+        }
+    }
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -155,15 +163,31 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            // Keep the trial signing material local. Set these in
+            // ~/.gradle/gradle.properties or pass -PjunluoReleaseStoreFile=...:
+            //   junluoReleaseStoreFile, junluoReleaseStorePassword,
+            //   junluoReleaseKeyAlias, junluoReleaseKeyPassword
+            def releaseStore = findProperty('junluoReleaseStoreFile')
+            if (releaseStore) {
+                storeFile file(releaseStore)
+                storePassword findProperty('junluoReleaseStorePassword')
+                keyAlias findProperty('junluoReleaseKeyAlias')
+                keyPassword findProperty('junluoReleaseKeyPassword')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Never fall back to the debug key for a distributed APK. The
+            // verifyReleaseSigning task fails the build when no release key is
+            // configured, so a public release cannot be silently mis-signed.
+            if (findProperty('junluoReleaseStoreFile')) {
+                signingConfig signingConfigs.release
+            }
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
@@ -356,4 +380,24 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
     }
     variant.instrumentation.setAsmFramesComputationMode(
             FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
+}
+
+// A release APK must not be signed with the public debug key. Set
+// junluoReleaseStoreFile / junluoReleaseStorePassword / junluoReleaseKeyAlias /
+// junluoReleaseKeyPassword in ~/.gradle/gradle.properties (or pass -P...).
+tasks.register('verifyReleaseSigning') {
+    group = 'verification'
+    description = 'Fail release builds that have no local signing key configured.'
+    doLast {
+        if (!findProperty('junluoReleaseStoreFile')) {
+            throw new GradleException(
+                    'junluoReleaseStoreFile is not configured. Release builds require a local ' +
+                    'keystore; never commit it and never sign a distributed APK with debug.keystore.')
+        }
+    }
+}
+tasks.configureEach { task ->
+    if (task.name == 'assembleRelease' || task.name == 'bundleRelease') {
+        task.dependsOn tasks.named('verifyReleaseSigning')
+    }
 }

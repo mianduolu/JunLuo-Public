@@ -213,8 +213,8 @@ test('later delivered contact clears only previous contact failure', () => {
   }); assert.equal(present(value).lastFailure, undefined);
   value.lifeDiagnostics = [life()]; assert.match(present(value).lastFailure, /近况/);
 });
-test('historical failure keeps its actual date without TTL or claims that the current model is broken', () => {
-  const result = present(input({ now: start + 45 * 86400000, lifeDiagnostics: [life()] }));
+test('a failure inside the 24-hour summary window keeps its actual date without claiming the current model is broken', () => {
+  const result = present(input({ now: start + 3600000, lifeDiagnostics: [life()] }));
   assert.match(result.lastFailure, /2026-10-28 12:00.*上次近况/);
   assert.equal(result.title, '当前没有正在执行的任务');
 });

@@ -37,9 +37,12 @@ function fixture(root=sourceRoot){
   setTimeout:(fn,delay)=>{const token={};timers.set(token,{fn,delay});return token;},clearTimeout:token=>timers.delete(token),
   fetch:async(...args)=>{fetchCalls++;bodies.push(String(args[1]?.body));return f.fetch(...args);}
  };
+ // The deadline suite exercises transport/retry timing, not endpoint policy;
+ // keep the policy as a thin passthrough so existing fixtures stay valid.
+ mocks['ai/networkEndpointPolicy']={assertModelEndpointAllowed:()=>{},modelFetch:(url,init)=>context.fetch(url,init)};
  function load(key){
   if(mocks[key])return mocks[key];if(cache.has(key))return cache.get(key).exports;
-  if(!['ai/openAiCompatibleProvider','ai/chatCompletionTransport','ai/visibleReplyExtraction','ai/replyTransportFormatting','ai/responseEvidenceWire','ai/promptCacheRequest'].includes(key))return {};
+  if(!['ai/openAiCompatibleProvider','ai/chatCompletionTransport','ai/networkEndpointPolicy','ai/bailianTextRequestTimeout','ai/visibleReplyExtraction','ai/replyTransportFormatting','ai/responseEvidenceWire','ai/promptCacheRequest'].includes(key))return {};
   const file=path.join(key==='ai/openAiCompatibleProvider'?root:workspace,'app/src',key+'.ts'),module={exports:{}};cache.set(key,module);
   const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2023}}).outputText;
   vm.runInNewContext('(function(require,module,exports){'+js+'\n})',context)(name=>load(name.startsWith('.')?path.posix.normalize(path.posix.join(path.posix.dirname(key),name)):name),module,module.exports);

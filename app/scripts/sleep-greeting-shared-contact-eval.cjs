@@ -424,7 +424,7 @@ async function suite(){
     assert.equal(h.messages.length,2);
   });
   await test('lifeEngine public sleep entry routes a ready ordinary through selection before activeTick',async()=>{
-    assert.match(fs.readFileSync(path.join(sourceRoot,'life/lifeEngine.ts'),'utf8'),/runSleepPlanTick\(\{ now, allowRequest: !localOnly \}\)/);
+    assert.match(fs.readFileSync(path.join(sourceRoot,'life/lifeEngine.ts'),'utf8'),/runSleepPlanTick\(\{ now, allowRequest: !localOnly(?:, naturalEarlyWakeOwner)? \}\)/);
     const h=harness(),d=h.night();delete d.nightSleepPlan.actualSleepAt;d.sleepTargetAt=AT+30*MIN;
     d.nightSleepPlan.originalSleepAt=d.sleepTargetAt;d.nightSleepPlan.events=[];h.writeNight(d);h.state.wakeSource=undefined;h.state.manualWakeUntil=undefined;
     h.enableDispatch();const s=h.load('proactive/unifiedContactStore');

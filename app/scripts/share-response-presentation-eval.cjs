@@ -17,9 +17,12 @@ function load(relative) {
   return module.exports;
 }
 const { projectBaiyunShareResponsePresentation: project } = load('ai/behavior/actionShareResponsePresentation.ts');
+// The projection applies the real 24-hour wait window, so fixtures must be
+// relative to the current clock rather than the historical epoch 1000.
+const NOW = Date.now();
 const share = (id, overrides = {}) => ({ id, sessionId: 'chat-one', origin: 'letter', invitationKind: 'self_driven',
   sourceMessageIds: [`letter-${id}-original`], responseDriveKeys: ['reflection'], excerpt: `synthetic ${id}`,
-  state: 'waiting', createdAt: 1_000, ...overrides });
+  state: 'waiting', createdAt: NOW - 60_000, ...overrides });
 let passed = 0;
 async function check(name, run) { await run(); console.log(`PASS ${++passed} ${name}`); }
 const ids = records => records.map(record => record.id);
@@ -32,7 +35,7 @@ const ids = records => records.map(record => record.id);
     assert.deepEqual(records, before); assert.equal(records[0], record);
   });
   await check('deleted letters are hidden from all recent terminal states too', () => {
-    const records = ['engaged', 'declined', 'unanswered'].map((state, index) => share(String(index), { state, resolvedAt: 2_000 + index }));
+    const records = ['engaged', 'declined', 'unanswered'].map((state, index) => share(String(index), { state, resolvedAt: NOW - 1_000 + index }));
     assert.equal(project(records, []).recentEnded.length, 0);
     assert.deepEqual(ids(project(records, [{ id: '1' }]).recentEnded), ['1']);
   });
@@ -61,14 +64,14 @@ const ids = records => records.map(record => record.id);
     assert.deepEqual(ids(project([record], [{ id: 'two' }]).active), ['group']);
   });
   await check('source filtering happens before the four recent results are selected', () => {
-    const gone = Array.from({ length: 4 }, (_, index) => share(`gone-${index}`, { state: 'engaged', resolvedAt: 10_000 + index }));
-    const kept = Array.from({ length: 5 }, (_, index) => share(`kept-${index}`, { origin: 'web_voyage', state: 'engaged', resolvedAt: 1_000 + index }));
+    const gone = Array.from({ length: 4 }, (_, index) => share(`gone-${index}`, { state: 'engaged', resolvedAt: NOW - 10_000 + index }));
+    const kept = Array.from({ length: 5 }, (_, index) => share(`kept-${index}`, { origin: 'web_voyage', state: 'engaged', resolvedAt: NOW - 100_000 + index }));
     assert.deepEqual(ids(project([...gone, ...kept], []).recentEnded), ['kept-4', 'kept-3', 'kept-2', 'kept-1']);
   });
   await check('session selection and active ordering retain the original presentation rules', () => {
-    const records = [share('late', { origin: 'chat_action', sourceMessageIds: ['chat-late'], createdAt: 3 }),
-      share('early', { origin: 'chat_action', sourceMessageIds: ['chat-early'], createdAt: 1 }),
-      share('other', { origin: 'web_voyage', sessionId: 'chat-two', state: 'engaged', resolvedAt: 5 })];
+    const records = [share('late', { origin: 'chat_action', sourceMessageIds: ['chat-late'], createdAt: NOW - 1_000 }),
+      share('early', { origin: 'chat_action', sourceMessageIds: ['chat-early'], createdAt: NOW - 3_000 }),
+      share('other', { origin: 'web_voyage', sessionId: 'chat-two', state: 'engaged', resolvedAt: NOW - 500 })];
     assert.deepEqual(ids(project(records, [], 'chat-one').active), ['early', 'late']);
     assert.equal(project(records, [], 'chat-one').recentEnded.length, 0);
   });

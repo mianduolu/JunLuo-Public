@@ -41,7 +41,12 @@ const subjective = load('ai/subjectiveMessages', {
 const inspector = load('ai/behavior/actionChatFixedEnvelope', {
   '../visibleReplyExtraction': visible, '../../wishPool/wishPoolChatContract': load('wishPool/wishPoolChatContract'),
 });
-const display = load('chat/chatMessageDisplay', { '../ai/replyTransportFormatting': transport });
+const proactiveLitePrompt = load('proactive/proactiveLitePrompt', {
+  '../ai/subjectiveMessages': subjective, '../ai/visibleReplyExtraction': visible,
+});
+const display = load('chat/chatMessageDisplay', {
+  '../ai/replyTransportFormatting': transport, '../proactive/proactiveLitePrompt': proactiveLitePrompt,
+});
 // Supply its real lexical dependency without loading the HTTP provider module.
 const providerAst = ts.createSourceFile('provider', read('ai/openAiCompatibleProvider'), ts.ScriptTarget.Latest, true);
 const envelopeNode = providerAst.statements.find(item => ts.isFunctionDeclaration(item)

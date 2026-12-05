@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    name: TypeScript + release config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install (patches applied)
+        working-directory: app
+        run: npm ci
+      - name: Typecheck
+        working-directory: app
+        run: npm run typecheck
+      - name: Dependency patch contract
+        working-directory: app
+        run: npm run verify:deps
+      - name: Release configuration
+        working-directory: app
+        run: npm run verify:release-config
+      - name: Memory schema query plans
+        working-directory: app
+        run: npm run audit:memory
+      - name: Public eval suite
+        working-directory: app
+        run: npm run test:public
+
+  android:
+    name: Android debug compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install (patches applied)
+        working-directory: app
+        run: npm ci
+      - name: Compile debug Kotlin
+        working-directory: app/android
+        run: ./gradlew :app:compileDebugKotlin --stacktrace

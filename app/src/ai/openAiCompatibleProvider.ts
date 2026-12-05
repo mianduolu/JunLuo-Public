@@ -1,4 +1,5 @@
 import { formatConnectionTestHttpError } from './connectionTestError';
+import { modelFetch } from './networkEndpointPolicy';
 import { Platform } from 'react-native';
 import { bailianTextRequestTimeoutMs } from './bailianTextRequestTimeout';
 import type { AiConnection, AiProfile } from './types';
@@ -678,7 +679,7 @@ export async function testOpenAiCompatibleConnection({ apiKey, connection }: Tes
       max_tokens: 16,
     });
     cacheMetric = beginPromptCacheMetric({ connection, contextProfile: 'connection-test', contextSource: 'connection.test' });
-    const response = await fetch(`${baseUrl}/chat/completions`, {
+    const response = await modelFetch(`${baseUrl}/chat/completions`, {
       body,
       headers: {
         Authorization: `Bearer ${apiKey.trim()}`,
@@ -710,6 +711,9 @@ export async function testOpenAiCompatibleConnection({ apiKey, connection }: Tes
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
       return { ok: false, detail: '连接超时，请检查网络或服务地址。' };
+    }
+    if (error instanceof Error && error.message === 'model-endpoint-requires-https-or-private-network') {
+      return { ok: false, detail: '模型地址必须使用 HTTPS；HTTP 只允许本机或私有网段。' };
     }
 
     return { ok: false, detail: '无法访问服务，请检查网络与 Base URL。' };
@@ -763,7 +767,7 @@ export async function sendTheaterCompletion({
       temperature: Math.max(0, Math.min(2, temperature ?? 0.8)),
     });
     cacheMetric = beginPromptCacheMetric({ connection, contextProfile: 'theater', contextSource: 'theater.reply' });
-    const response = await fetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+    const response = await modelFetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
       body,
       headers: {
         Authorization: `Bearer ${apiKey.trim()}`,
@@ -853,7 +857,7 @@ export async function generateTheaterStoryState({
       ...buildChatModelParameterPayload(connection.modelParameters), temperature: 0.2,
     });
     cacheMetric = beginPromptCacheMetric({ connection, contextProfile: 'theater', contextSource: 'theater.summary' });
-    const response = await fetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+    const response = await modelFetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
       body,
       headers: {
         Authorization: `Bearer ${apiKey.trim()}`,
@@ -1663,7 +1667,7 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
             if (!requestSignal.signal.aborted) {
               beginTransportEvidence();
             }
-            return fetch(url, { body, headers, method: 'POST', signal: requestSignal.signal });
+            return modelFetch(url, { body, headers, method: 'POST', signal: requestSignal.signal });
           })();
         // A transport which ignores cancellation can settle after the caller has finished.
         if (requestSignal.signal.aborted) return received;
@@ -1749,6 +1753,9 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
         throw new AiRequestError('模型服务等待超时，这不一定是网络故障，请稍后重试。', 'timeout', {
           stopCause: transportObservation.stopCause,
         });
+      }
+      if (error instanceof Error && error.message === 'model-endpoint-requires-https-or-private-network') {
+        throw new AiRequestError('模型地址必须使用 HTTPS；HTTP 只允许本机或私有网段。', 'network');
       }
 
       if (error instanceof Error && error.message) {
@@ -2194,7 +2201,7 @@ export async function describeImageWithVisionModel({
     requestStarted = true;
     cacheMetric = beginPromptCacheMetric({ connection, contextProfile: 'vision',
       contextSource: chatImageMaterial ? 'image.chat' : 'image.describe', stablePrefixText: chatPrompt?.systemPrompt });
-    const response = await fetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+    const response = await modelFetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
       body,
       headers: {
         Authorization: `Bearer ${apiKey.trim()}`,
@@ -2268,7 +2275,7 @@ export async function requestCompiledVisionMaterial(input: {
     ready();
     started = true;
     cacheMetric = beginPromptCacheMetric({ connection: input.connection, contextProfile: 'vision', contextSource: 'image.shiying' });
-    const response = await fetch(`${input.connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+    const response = await modelFetch(`${input.connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
       method: 'POST', body, signal: requestSignal.signal,
       headers: { Authorization: `Bearer ${input.apiKey.trim()}`, 'Content-Type': 'application/json' },
     });
@@ -2313,7 +2320,7 @@ export async function describeImageGroupWithVisionModel({
     if (!requestSignal.signal.aborted) {
       cacheMetric = beginPromptCacheMetric({ connection, contextProfile: 'vision', contextSource: 'image.post' });
     }
-    const response = await fetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+    const response = await modelFetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
       body,
       headers: {
         Authorization: `Bearer ${apiKey.trim()}`,

@@ -1,22 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
   <cloud-backup>
-    <!-- Keystore material is device-bound; keep all other existing backup policy unchanged. -->
+    <!-- Keystore material and per-device session state stay local. -->
     <exclude domain="sharedpref" path="SecureStore" />
     <exclude domain="sharedpref" path="junluo_camera_perception_session_v1.xml" />
     <exclude domain="sharedpref" path="junluo_camera_manual_save_destination_v1.xml" />
     <exclude domain="sharedpref" path="junluo_camera_sensitive_backup_policy_v1.xml" />
+
+    <!-- User-content and health databases are excluded from Android cloud backup. -->
+    <exclude domain="database" path="junluo-memory.db" />
+    <exclude domain="database" path="junluo-memory.db-wal" />
+    <exclude domain="database" path="junluo-memory.db-shm" />
+    <exclude domain="database" path="junluo-schedule.db" />
+    <exclude domain="database" path="junluo-schedule.db-wal" />
+    <exclude domain="database" path="junluo-schedule.db-shm" />
+    <exclude domain="database" path="junluo-todo.db" />
+    <exclude domain="database" path="junluo-todo.db-wal" />
+    <exclude domain="database" path="junluo-todo.db-shm" />
+    <exclude domain="database" path="junluo-expense.db" />
+    <exclude domain="database" path="junluo-expense.db-wal" />
+    <exclude domain="database" path="junluo-expense.db-shm" />
+    <exclude domain="database" path="junluo-focus.db" />
+    <exclude domain="database" path="junluo-focus.db-wal" />
+    <exclude domain="database" path="junluo-focus.db-shm" />
+    <exclude domain="database" path="junluo-period.db" />
+    <exclude domain="database" path="junluo-period.db-wal" />
+    <exclude domain="database" path="junluo-period.db-shm" />
+    <exclude domain="database" path="junluo-theater.db" />
+    <exclude domain="database" path="junluo-theater.db-wal" />
+    <exclude domain="database" path="junluo-theater.db-shm" />
+    <exclude domain="database" path="junluo-phone-activity.db" />
+    <exclude domain="database" path="junluo-phone-activity.db-wal" />
+    <exclude domain="database" path="junluo-phone-activity.db-shm" />
+    <exclude domain="database" path="junluo-body-signal.db" />
+    <exclude domain="database" path="junluo-body-signal.db-wal" />
+    <exclude domain="database" path="junluo-body-signal.db-shm" />
+    <exclude domain="database" path="junluo-shiying.db" />
+    <exclude domain="database" path="junluo-shiying.db-wal" />
+    <exclude domain="database" path="junluo-shiying.db-shm" />
     <exclude domain="database" path="junluo-camera-observation.db" />
     <exclude domain="database" path="junluo-camera-observation.db-wal" />
     <exclude domain="database" path="junluo-camera-observation.db-shm" />
+    <exclude domain="database" path="junluo-sync.db" />
+    <exclude domain="database" path="junluo-sync.db-wal" />
+    <exclude domain="database" path="junluo-sync.db-shm" />
+    <exclude domain="database" path="junluo-sync-v2.db" />
+    <exclude domain="database" path="junluo-sync-v2.db-wal" />
+    <exclude domain="database" path="junluo-sync-v2.db-shm" />
+    <exclude domain="database" path="RKStorage" />
+    <exclude domain="database" path="RKStorage-wal" />
+    <exclude domain="database" path="RKStorage-shm" />
+
+    <exclude domain="file" path="voice-messages" />
+    <exclude domain="file" path="gift-originals" />
+    <exclude domain="file" path="post-images" />
+    <exclude domain="file" path="together-walked" />
+    <exclude domain="file" path="reading" />
+    <exclude domain="file" path="baiyun-stickers" />
+    <exclude domain="file" path="shiying-media" />
+    <exclude domain="file" path="tool-file-cache" />
+    <exclude domain="file" path="junluo-sync-objects-v1" />
+    <exclude domain="file" path="backgrounds" />
+    <exclude domain="file" path="memory-duplicate-cleanup-rollback" />
+    <exclude domain="file" path="backup-snapshots" />
   </cloud-backup>
   <device-transfer>
     <exclude domain="sharedpref" path="SecureStore" />
     <exclude domain="sharedpref" path="junluo_camera_perception_session_v1.xml" />
     <exclude domain="sharedpref" path="junluo_camera_manual_save_destination_v1.xml" />
     <exclude domain="sharedpref" path="junluo_camera_sensitive_backup_policy_v1.xml" />
+
+    <exclude domain="database" path="junluo-memory.db" />
+    <exclude domain="database" path="junluo-memory.db-wal" />
+    <exclude domain="database" path="junluo-memory.db-shm" />
+    <exclude domain="database" path="junluo-schedule.db" />
+    <exclude domain="database" path="junluo-schedule.db-wal" />
+    <exclude domain="database" path="junluo-schedule.db-shm" />
+    <exclude domain="database" path="junluo-todo.db" />
+    <exclude domain="database" path="junluo-todo.db-wal" />
+    <exclude domain="database" path="junluo-todo.db-shm" />
+    <exclude domain="database" path="junluo-expense.db" />
+    <exclude domain="database" path="junluo-expense.db-wal" />
+    <exclude domain="database" path="junluo-expense.db-shm" />
+    <exclude domain="database" path="junluo-focus.db" />
+    <exclude domain="database" path="junluo-focus.db-wal" />
+    <exclude domain="database" path="junluo-focus.db-shm" />
+    <exclude domain="database" path="junluo-period.db" />
+    <exclude domain="database" path="junluo-period.db-wal" />
+    <exclude domain="database" path="junluo-period.db-shm" />
+    <exclude domain="database" path="junluo-theater.db" />
+    <exclude domain="database" path="junluo-theater.db-wal" />
+    <exclude domain="database" path="junluo-theater.db-shm" />
+    <exclude domain="database" path="junluo-phone-activity.db" />
+    <exclude domain="database" path="junluo-phone-activity.db-wal" />
+    <exclude domain="database" path="junluo-phone-activity.db-shm" />
+    <exclude domain="database" path="junluo-body-signal.db" />
+    <exclude domain="database" path="junluo-body-signal.db-wal" />
+    <exclude domain="database" path="junluo-body-signal.db-shm" />
+    <exclude domain="database" path="junluo-shiying.db" />
+    <exclude domain="database" path="junluo-shiying.db-wal" />
+    <exclude domain="database" path="junluo-shiying.db-shm" />
     <exclude domain="database" path="junluo-camera-observation.db" />
     <exclude domain="database" path="junluo-camera-observation.db-wal" />
     <exclude domain="database" path="junluo-camera-observation.db-shm" />
+    <exclude domain="database" path="junluo-sync.db" />
+    <exclude domain="database" path="junluo-sync.db-wal" />
+    <exclude domain="database" path="junluo-sync.db-shm" />
+    <exclude domain="database" path="junluo-sync-v2.db" />
+    <exclude domain="database" path="junluo-sync-v2.db-wal" />
+    <exclude domain="database" path="junluo-sync-v2.db-shm" />
+    <exclude domain="database" path="RKStorage" />
+    <exclude domain="database" path="RKStorage-wal" />
+    <exclude domain="database" path="RKStorage-shm" />
+
+    <exclude domain="file" path="voice-messages" />
+    <exclude domain="file" path="gift-originals" />
+    <exclude domain="file" path="post-images" />
+    <exclude domain="file" path="together-walked" />
+    <exclude domain="file" path="reading" />
+    <exclude domain="file" path="baiyun-stickers" />
+    <exclude domain="file" path="shiying-media" />
+    <exclude domain="file" path="tool-file-cache" />
+    <exclude domain="file" path="junluo-sync-objects-v1" />
+    <exclude domain="file" path="backgrounds" />
+    <exclude domain="file" path="memory-duplicate-cleanup-rollback" />
+    <exclude domain="file" path="backup-snapshots" />
   </device-transfer>
 </data-extraction-rules>

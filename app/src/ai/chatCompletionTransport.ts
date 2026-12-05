@@ -1,4 +1,6 @@
 // Fixed technical values only: exception messages, URLs and stacks stay out of diagnostics.
+import { assertModelEndpointAllowed } from './networkEndpointPolicy';
+
 const TRANSPORT_ERROR_NAMES = new Set(['Error', 'TypeError', 'AbortError', 'TimeoutError', 'SyntaxError', 'AggregateError']);
 const TRANSPORT_ERROR_CODES = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN',
   'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE', 'ABORT_ERR', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT',
@@ -56,6 +58,7 @@ export function requestObservedChatCompletion(options: {
   onSend?: () => void;
   onProgress: (observation: ChatCompletionTransportObservation) => void;
 }): Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }> {
+  assertModelEndpointAllowed(options.url);
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const observation: ChatCompletionTransportObservation = {};

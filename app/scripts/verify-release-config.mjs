@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+// Static release-configuration checks for the public JunLuo tree.
+// Run from app/: node scripts/verify-release-config.mjs
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(appDir, '..');
+const read = (path) => readFileSync(resolve(repoRoot, path), 'utf8');
+const exists = (path) => existsSync(resolve(repoRoot, path));
+
+const DATABASES = [
+  'junluo-memory.db', 'junluo-schedule.db', 'junluo-todo.db', 'junluo-expense.db',
+  'junluo-focus.db', 'junluo-period.db', 'junluo-theater.db', 'junluo-phone-activity.db',
+  'junluo-body-signal.db', 'junluo-shiying.db', 'junluo-camera-observation.db',
+  'junluo-sync.db', 'junluo-sync-v2.db', 'RKStorage',
+];
+
+const USER_FILE_DIRECTORIES = [
+  'voice-messages', 'gift-originals', 'post-images', 'together-walked', 'reading',
+  'baiyun-stickers', 'shiying-media', 'tool-file-cache', 'junluo-sync-objects-v1',
+  'backgrounds', 'memory-duplicate-cleanup-rollback', 'backup-snapshots',
+];
+
+const checks = [];
+const warnings = [];
+function check(name, fn) {
+  try {
+    const detail = fn();
+    checks.push({ name, ok: true, detail: detail || 'ok' });
+  } catch (error) {
+    checks.push({ name, ok: false, detail: error instanceof Error ? error.message : String(error) });
+  }
+}
+
+check('backup-rules-cover-all-databases', () => {
+  const legacy = read('app/android/app/src/main/res/xml/junluo_backup_rules.xml');
+  const modern = read('app/android/app/src/main/res/xml/junluo_data_extraction_rules.xml');
+  const missing = [];
+  for (const db of DATABASES) {
+    for (const sidecar of ['', '-wal', '-shm']) {
+      const name = db + sidecar;
+      if ((legacy.match(new RegExp(`path="${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g')) || []).length < 1) missing.push(`legacy:${name}`);
+      if ((modern.match(new RegExp(`path="${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g')) || []).length < 2) missing.push(`modern:${name}`);
+    }
+  }
+  if (missing.length) throw new Error(`missing excludes: ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? '…' : ''}`);
+  return `${DATABASES.length} databases × sidecars excluded from legacy and modern backup`;
+});
+
+check('backup-rules-cover-user-files', () => {
+  const legacy = read('app/android/app/src/main/res/xml/junluo_backup_rules.xml');
+  const modern = read('app/android/app/src/main/res/xml/junluo_data_extraction_rules.xml');
+  const missing = [];
+  for (const dir of USER_FILE_DIRECTORIES) {
+    const needle = `domain="file" path="${dir}"`;
+    if (!legacy.includes(needle)) missing.push(`legacy:${dir}`);
+    if ((modern.match(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length < 2) missing.push(`modern:${dir}`);
+  }
+  if (missing.length) throw new Error(`missing file excludes: ${missing.slice(0, 8).join(', ')}`);
+  return `${USER_FILE_DIRECTORIES.length} user-media/tool directories excluded from backup`;
+});
+
+check('abi-splits-enabled', () => {
+  const gradle = read('app/android/app/build.gradle');
+  if (!/splits\s*\{[\s\S]*?abi\s*\{[\s\S]*?universalApk\s+false/.test(gradle)) throw new Error('ABI splits with universalApk=false not found');
+  for (const abi of ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']) if (!gradle.includes(`'${abi}'`)) throw new Error(`missing ABI ${abi}`);
+  return 'four ABI splits, no universal APK';
+});
+
+check('release-signing-not-debug', () => {
+  const gradle = read('app/android/app/build.gradle');
+  const buildTypes = /buildTypes\s*\{([\s\S]*?)\n\s*\}\s*\n\s*packagingOptions/.exec(gradle)?.[1] ?? '';
+  const releaseIndex = buildTypes.indexOf('release {');
+  if (releaseIndex < 0) throw new Error('release buildType not found');
+  const releaseBlock = buildTypes.slice(releaseIndex);
+  if (/signingConfigs\.debug/.test(releaseBlock)) throw new Error('release buildType still references signingConfigs.debug');
+  if (!gradle.includes('junluoReleaseStoreFile')) throw new Error('junluoReleaseStoreFile hook missing');
+  if (!gradle.includes('verifyReleaseSigning')) throw new Error('verifyReleaseSigning task missing');
+  return 'release requires a local key; debug fallback removed';
+});
+
+check('node-version-pinned', () => {
+  const nvmrc = read('.nvmrc').trim();
+  const pkg = JSON.parse(read('app/package.json'));
+  if (!/^2[0-2]$/.test(nvmrc)) throw new Error(`unexpected .nvmrc: ${nvmrc}`);
+  if (!pkg.engines?.node) throw new Error('package.json engines.node missing');
+  return `.nvmrc=${nvmrc}, engines=${pkg.engines.node}`;
+});
+
+check('single-lockfile', () => {
+  if (exists('app/pnpm-lock.yaml')) throw new Error('pnpm-lock.yaml still present');
+  if (!exists('app/package-lock.json')) throw new Error('package-lock.json missing');
+  return 'npm lockfile only';
+});
+
+check('candidate-barrel-removed', () => {
+  if (exists('app/src/sync/index.candidate.ts')) throw new Error('sync/index.candidate.ts still present');
+  return 'no duplicate sync barrel';
+});
+
+check('native-templates-match-checked-in-sources', () => {
+  const normalize = (text) => text
+    .replace(/\r\n/g, '\n')
+    .replace(/__PACKAGE_NAME__/g, 'com.anonymous.junluo')
+    .replace(/\{packageName\}/g, 'com.anonymous.junluo')
+    .trimEnd();
+  const pairs = [];
+  const camTemplateDir = resolve(repoRoot, 'app/plugins/withJunLuoCameraAndroid/templates/main');
+  for (const file of readdirSync(camTemplateDir)) {
+    if (file.endsWith('.kt')) pairs.push([
+      `app/plugins/withJunLuoCameraAndroid/templates/main/${file}`,
+      `app/android/app/src/main/java/com/anonymous/junluo/camera/${file}`,
+    ]);
+  }
+  const recentTemplateDir = resolve(repoRoot, 'app/plugins/withJunLuoRecentDeviceUseAndroid/templates');
+  for (const file of readdirSync(recentTemplateDir)) {
+    if (file.endsWith('.kt')) pairs.push([
+      `app/plugins/withJunLuoRecentDeviceUseAndroid/templates/${file}`,
+      `app/android/app/src/main/java/com/anonymous/junluo/recentuse/${file}`,
+    ]);
+  }
+  const callTemplateDir = resolve(repoRoot, 'app/plugins/incoming-call/android');
+  for (const file of readdirSync(callTemplateDir)) {
+    if (file.endsWith('.java')) pairs.push([
+      `app/plugins/incoming-call/android/${file}`,
+      `app/android/app/src/main/java/com/anonymous/junluo/incomingcall/${file}`,
+    ]);
+  }
+  const drift = pairs.filter(([a, b]) => {
+    if (!exists(b)) return true;
+    const left = normalize(read(a));
+    const right = normalize(read(b));
+    return createHash('sha256').update(left).digest('hex') !== createHash('sha256').update(right).digest('hex');
+  });
+  if (drift.length) throw new Error(`template drift: ${drift.map(([a]) => relative(repoRoot, resolve(repoRoot, a))).join(', ')}`);
+  return `${pairs.length} native template pairs normalized and matched`;
+});
+
+check('no-root-sync-barrel-imports', () => {
+  const srcDir = resolve(repoRoot, 'app/src');
+  const hits = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== 'sync') walk(full);
+      } else if (/\.(ts|tsx)$/.test(entry.name)) {
+        const text = readFileSync(full, 'utf8');
+        if (/from ['"](?:\.\.\/)+sync['"]/.test(text)) hits.push(relative(repoRoot, full));
+      }
+    }
+  };
+  walk(srcDir);
+  if (hits.length) throw new Error(`root sync barrel imported by: ${hits.slice(0, 6).join(', ')}`);
+  return 'app code imports sync modules directly; 427-export barrel is not bundled';
+});
+
+check('barrel-and-app-import-budget', () => {
+  const barrel = read('app/src/sync/index.ts');
+  const exports = (barrel.match(/^export \*/gm) || []).length;
+  const app = read('app/App.tsx');
+  const imports = (app.match(/^import /gm) || []).length;
+  if (exports > 427) throw new Error(`sync barrel grew to ${exports} exports (budget 427)`);
+  if (imports > 93) throw new Error(`App.tsx grew to ${imports} imports (budget 93)`);
+  return `sync exports=${exports}/427, App imports=${imports}/93`;
+});
+
+check('model-endpoint-policy-present', () => {
+  if (!exists('app/src/ai/networkEndpointPolicy.ts')) throw new Error('networkEndpointPolicy.ts missing');
+  const provider = read('app/src/ai/openAiCompatibleProvider.ts');
+  const transport = read('app/src/ai/chatCompletionTransport.ts');
+  if (!provider.includes('modelFetch')) throw new Error('provider does not route through modelFetch');
+  if (!transport.includes('assertModelEndpointAllowed')) throw new Error('transport does not validate endpoint');
+  return 'HTTPS or private-network HTTP only; provider and transport guarded';
+});
+
+check('bundled-font-is-subset', () => {
+  const catalog = read('app/src/fonts/fontCatalog.ts');
+  const subsetPath = resolve(repoRoot, 'app/assets/fonts/Xiaolai-Subset.ttf');
+  if (!catalog.includes('Xiaolai-Subset.ttf')) throw new Error('fontCatalog does not reference the subset');
+  if (catalog.includes('Xiaolai-Regular.ttf')) throw new Error('fontCatalog still bundles the full 21 MB font');
+  if (!existsSync(subsetPath)) throw new Error('Xiaolai-Subset.ttf missing; run python scripts/subset-font.py');
+  const mb = statSync(subsetPath).size / 1024 / 1024;
+  if (mb > 8) throw new Error(`subset is ${mb.toFixed(1)} MB; expected <= 8 MB`);
+  return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
+});
+
+let failed = 0;
+for (const item of checks) {
+  if (!item.ok) failed++;
+  console.log(`${item.ok ? 'PASS' : 'FAIL'}  ${item.name.padEnd(42)} ${item.detail}`);
+}
+for (const warning of warnings) console.log(`WARN  ${warning}`);
+console.log(`\n${checks.length - failed}/${checks.length} checks passed${warnings.length ? `, ${warnings.length} warning(s)` : ''}.`);
+process.exitCode = failed ? 1 : 0;

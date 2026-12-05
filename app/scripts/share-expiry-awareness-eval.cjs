@@ -242,7 +242,7 @@ async function main() {
     assert.equal(selected.length, 1);
   });
   await test('current letter resolver canCommit guards preserved in candidate', async () => {
-    const source = read(storeFile);
+    const source = read(storeFile).replace(/\r\n/g, '\n');
     const begin = source.indexOf('export async function resolveBaiyunPendingShareResponses(');
     const end = source.indexOf('\nexport async function commitBaiyunFixedShareResponseLedger(', begin);
     const current = fs.readFileSync(path.join(project, storeFile), 'utf8').replace(/\r\n/g, '\n');

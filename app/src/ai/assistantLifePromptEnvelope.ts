@@ -1,4 +1,5 @@
 import { buildCompiledSystemPromptResult } from './builtInSystemPrompt';
+import { modelFetch } from './networkEndpointPolicy';
 import type { AssistantLifeGenerationFailureReason } from './assistantLifeGenerationShared';
 import {
   beginPromptCacheMetric,
@@ -296,7 +297,7 @@ export async function fetchAssistantLifeCompletion({
       metric = beginPromptCacheMetric({ connection, contextProfile: envelope.contextProfile,
         contextSource: metricContextSource ?? contextSource, stablePrefixText: envelope.stablePrefixText });
       metric.observeSerializedRequest(body);
-      response = await fetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+      response = await modelFetch(`${connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
         body,
         headers: { Authorization: `Bearer ${apiKey.trim()}`, 'Content-Type': 'application/json' },
         method: 'POST',

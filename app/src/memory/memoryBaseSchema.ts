@@ -133,6 +133,17 @@ export const MEMORY_BASE_SCHEMA_SQL = `
           ON memory_recall_feedback(memory_id, created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_memory_timeline_members_thread
           ON memory_timeline_members(thread_id, position ASC);
+        -- Hot paths: processing queue scans by updated_at, lifecycle filters by
+        -- type/archived state, weekly context filters by source/date, and recall
+        -- maintenance orders by last_active_at.
+        CREATE INDEX IF NOT EXISTS idx_memories_updated_at
+          ON memories(updated_at ASC, id ASC);
+        CREATE INDEX IF NOT EXISTS idx_memories_type_archived
+          ON memories(type, archived_at);
+        CREATE INDEX IF NOT EXISTS idx_memories_source_date
+          ON memories(source, date);
+        CREATE INDEX IF NOT EXISTS idx_memories_last_active
+          ON memories(last_active_at ASC, id ASC);
       `;
 
 export const MEMORY_FTS_SCHEMA_SQL = `

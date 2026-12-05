@@ -1,4 +1,5 @@
 import type { AiConnection } from './types';
+import { modelFetch } from './networkEndpointPolicy';
 import { buildChatModelParameterPayload } from './modelParameters';
 import { beginPromptCacheMetric } from './promptCacheMetrics';
 import { parseOpenAiToolCalls, toolDefinitionToOpenAiTool, type JunLuoToolInvocation } from '../tools/toolCallProtocol';
@@ -53,7 +54,7 @@ export async function requestGiftCreation(input: Input): Promise<GiftCreationRes
     contextProfile: 'chat-full', contextSource: 'gift.creation' });
   try {
     if (input.signal?.aborted) fail('cancelled');
-    const response = await Promise.race([fetch(`${base.href.replace(/\/+$/, '')}/chat/completions`, {
+    const response = await Promise.race([modelFetch(`${base.href.replace(/\/+$/, '')}/chat/completions`, {
       method: 'POST', headers: { Authorization: `Bearer ${input.apiKey}`, 'Content-Type': 'application/json' },
       body, signal: controller.signal,
     }), interrupted]);

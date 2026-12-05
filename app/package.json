@@ -1,15 +1,24 @@
 {
   "name": "junluo-app",
-  "version": "1.0.0",
+  "version": "1.0.2",
+  "private": true,
   "main": "index.ts",
+  "engines": {
+    "node": ">=20 <23"
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "verify:release-config": "node scripts/verify-release-config.mjs",
+    "verify:deps": "node scripts/assert-patched-dependencies.mjs",
+    "audit:memory": "python scripts/audit-memory-schema.py",
+    "test:public": "node scripts/run-public-evals.mjs",
+    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config",
     "generate:you-portraits": "node scripts/generate-you-portraits.js",
-    "postinstall": "node scripts/patch-reanimated-keyboard-teardown.js && node scripts/patch-skia-view-teardown.js && node scripts/patch-expo-runtime-lifecycle.js && node scripts/patch-webrtc-audio-lifecycle.cjs && node scripts/patch-expo-jni-deallocator.cjs && node scripts/patch-expo-sqlite-lifecycle.cjs"
+    "postinstall": "node scripts/assert-patched-dependencies.mjs --if-installed && node scripts/patch-reanimated-keyboard-teardown.js && node scripts/patch-skia-view-teardown.js && node scripts/patch-expo-runtime-lifecycle.js && node scripts/patch-webrtc-audio-lifecycle.cjs && node scripts/patch-expo-jni-deallocator.cjs && node scripts/patch-expo-sqlite-lifecycle.cjs"
   },
   "dependencies": {
     "@config-plugins/react-native-webrtc": "^13.0.0",
@@ -63,6 +72,5 @@
     "@types/react": "~19.1.0",
     "babel-preset-expo": "~54.0.12",
     "typescript": "~5.9.2"
-  },
-  "private": true
+  }
 }

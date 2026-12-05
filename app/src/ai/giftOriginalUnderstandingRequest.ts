@@ -1,4 +1,5 @@
 import type { AiConnection } from './types';
+import { modelFetch } from './networkEndpointPolicy';
 import { AUDIO_INPUT_BASE64_LIMIT, audioInputAdapterFor } from './audioInputCompatibility';
 import { buildChatModelParameterPayload } from './modelParameters';
 import { beginPromptCacheMetric } from './promptCacheMetrics';
@@ -162,7 +163,7 @@ async function requestCompiledGift(input: CompiledRequestInput): Promise<string>
     ready();
     metric = beginPromptCacheMetric({ connection: { model: input.connection.model, baseUrl: input.connection.baseUrl },
       contextProfile: 'chat-full', contextSource: input.kind === 'reception' ? 'gift.reception' : 'gift.original' });
-    const response = await Promise.race([fetch(`${input.connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+    const response = await Promise.race([modelFetch(`${input.connection.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
       method: 'POST', headers: { Authorization: `Bearer ${input.apiKey.trim()}`, 'Content-Type': 'application/json' },
       body, signal: controller.signal,
     }), aborted]);
