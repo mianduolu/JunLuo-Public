@@ -19,7 +19,7 @@ export function unwrapParenthesizedReplyEnvelope(content: string) {
   return readParenthesizedReply(content)?.payload ?? content;
 }
 
-function stripEchoedHistoryLabels(content: string, preserveEmpty = true) {
+export function stripEchoedHistoryLabels(content: string, preserveEmpty = true) {
   if (!content.includes('消息序号')) return content;
   const lines = content.split('\n');
   const label = /^ {0,3}消息序号[ \t]+\d+[ \t]*[｜|][ \t]*发送时间[ \t]+\d{4}-\d{2}-\d{2}[ \t]+\d{2}:\d{2}[ \t]*\r?$/u;
@@ -34,8 +34,11 @@ function stripEchoedHistoryLabels(content: string, preserveEmpty = true) {
     }
     if (!fence && label.test(line)) labels.push(index);
   });
-  // One label must lead the whole reply; repeated history labels may also follow a preface.
-  if (!labels.length || (labels.length === 1 && lines.slice(0, labels[0]).some(line => line.trim()))) return content;
+  // One label leads the reply or its explicitly named, otherwise empty body heading.
+  // An explanation before one quoted label remains prose; code fences remain literal.
+  const bodyHeading = /^(?:\*\*)?(?:消息正文(?:\*\*)?[：:]|【消息正文】(?:\*\*)?[：:]?)(?:\*\*)?$/u;
+  if (!labels.length || (labels.length === 1 && lines.slice(0, labels[0])
+    .some(line => line.trim() && !bodyHeading.test(line.trim())))) return content;
   const indexes = new Set(labels);
   const body = lines.filter((_, index) => !indexes.has(index)).join('\n').trim();
   return body || (preserveEmpty ? content : '');
