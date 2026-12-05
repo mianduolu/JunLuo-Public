@@ -131,7 +131,6 @@ function parseCandidate(
     || !SHIYING_CATEGORIES.includes(candidate.category as ShiyingCategory)
     || typeof candidate.body !== 'string'
     || !candidate.body.trim()
-    || candidate.body.length > 2_000
     || !Array.isArray(candidate.sourceRefs)
     || candidate.sourceRefs.length < 1
   ) {
