@@ -422,7 +422,7 @@ export async function replyToAiLetter(letterId: string, replyContent: string, op
   let hadReply = false;
   const saved = await runLetterMutation(async () => {
     const previous = (await loadLetters()).find(letter => letter.id === letterId);
-    if (options.onlyIfWaiting && previous?.status !== 'waiting_user') return null;
+    if (options.onlyIfWaiting && (previous?.status !== 'waiting_user' || previous.direction !== 'ai-to-you')) return null;
     hadReply = !!previous?.replyContent?.trim();
     return updateLetterWithinMutation(letterId, {
       completedAt: previous?.replyContent?.trim() ? previous.completedAt : now,
