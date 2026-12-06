@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     color: '#668381',
     fontSize: 16,
     fontWeight: '800',
-    marginLeft: 7,
+    marginLeft: 0,
     marginBottom: 9,
     marginTop: 8,
   },

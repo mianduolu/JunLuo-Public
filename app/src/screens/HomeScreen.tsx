@@ -487,7 +487,7 @@ export function HomeScreen({
             <ScalePressable accessibilityRole="button" onPress={() => navigate('assistant-diary')}>
               <Text style={styles.aiTitle}>{assistantStatus.title}</Text>
             </ScalePressable>
-            <ScrollView style={{ maxHeight: styles.aiStatus.lineHeight * 3 * fontScale + styles.aiStatus.marginTop }} nestedScrollEnabled showsVerticalScrollIndicator>
+            <ScrollView style={{ maxHeight: (styles.aiStatus.lineHeight * 3 + 40) * fontScale }} nestedScrollEnabled showsVerticalScrollIndicator>
               <Text style={styles.aiStatus}>{assistantStatus.activity}</Text>
               <HomeBackgroundAiStatus active={active} />
             </ScrollView>
@@ -561,12 +561,12 @@ const styles = StyleSheet.create({
   },
   settingsSlot: {
     position: 'absolute',
-    right: 18,
+    right: 20,
     top: 44,
   },
   settingsButton: {
-    width: 46,
-    height: 46,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },

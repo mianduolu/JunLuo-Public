@@ -27,6 +27,7 @@ export const colors = {
   info: '#BDE2FF',
   infoSoft: '#E7F4FF',
   infoBorder: '#D6EAFB',
+  drawerSurface: '#F5FAFF',
   successSoft: '#E8F6EB',
   warningSoft: '#FFF3D8',
 } as const;

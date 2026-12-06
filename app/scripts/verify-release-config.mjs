@@ -205,6 +205,22 @@ check('bundled-font-is-subset', () => {
   return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
 });
 
+check('ui-alignment-rules', () => {
+  const home = read('app/src/screens/HomeScreen.tsx');
+  if (!/right: 20,\s*top: 44,/.test(home)) throw new Error('home settings slot is off the 20dp grid');
+  if (!/width: 48,\s*height: 48,[\s\S]*?settingsIcon/.test(home)) throw new Error('home settings touch target is below 48dp');
+  if (!/lineHeight \* 3 \+ 40\) \* fontScale/.test(home)) throw new Error('greeting status region can clip text again');
+  const settings = read('app/src/screens/SettingsScreen.tsx');
+  if (!/sectionTitle: \{[\s\S]*?marginLeft: 0,/.test(settings)) throw new Error('section title is indented from list items');
+  const chatStyles = read('app/src/screens/ChatScreen.styles.ts');
+  if (!/drawerHeading: \{[\s\S]*?paddingHorizontal: 0,/.test(chatStyles)) throw new Error('drawer heading is indented from buttons');
+  if (!/chatTools: \{[\s\S]*?marginRight: 14,/.test(chatStyles)) throw new Error('secondary buttons are not aligned to the app bar margin');
+  if (!/headerButton: \{\s*width: 48,\s*height: 48,/.test(chatStyles)) throw new Error('app bar touch target is below 48dp');
+  if (!/headerActions: \{\s*width: 96,/.test(chatStyles)) throw new Error('app bar action width does not match 48dp targets');
+  if (!/backgroundColor: colors\.drawerSurface,/.test(chatStyles)) throw new Error('drawer panel is translucent and leaks background text');
+  return '48dp targets, zero-offset labels, opaque drawer, no clipped greeting status';
+});
+
 check('nonlinear-motion-system', () => {
   if (!exists('app/src/theme/motion.ts')) throw new Error('motion token module missing');
   const tokens = read('app/src/theme/motion.ts');

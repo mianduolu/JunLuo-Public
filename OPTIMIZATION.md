@@ -106,6 +106,7 @@ WSL（Ubuntu 24.04）验证：
 - 聊天入场：`ChatEntrance.tsx` 提供 `ChatBubbleEntrance`（70ms 预备回拉 → 过冲弹簧 → 淡入延后 70ms，按角色左右分向）与 `ChatAvatarEntrance`（互补 scaleX/scaleY 做体积守恒挤压拉伸、旋转跟随、等待回复时轻微浮动）。只有 `createdAt` 在 2 秒窗口内的最新消息会入场，历史消息不重播。全部尊重系统“减弱动效”。
 - 真机验证：Android 16 设备重装后首页与设置页视觉一致；设置页显示“模型连接 已连接”；`font_scale=1.3` 下首页文字放大后未裁切，恢复 `1.0`。截图见临时目录 `junluo-ui-home.png`、`junluo-ui-settings.png`、`junluo-ui-large.png`。
 - 动效真机复验（小米 14 / 23049RAD8C / Android 16 / 1080×2400，改用 `adb tcpip 5555` 无线连接避免 USB 掉线）：重新安装 release APK；设置页前进与系统返回、`设置 → 模型连接 → 返回` 回到上一级、`聊天 → 返回` 回首页均正确；抽屉弹簧终态正常；连续帧确认用户气泡先出元信息/头像、气泡延迟淡入，本地模型回复时白云头像与气泡经历缩放淡入后稳定；logcat 无 `FATAL EXCEPTION` / `E AndroidRuntime` / 未处理 Promise 异常。本地 Qwen4 连接及全部文本用途已在新机重新写入并验证，模型实际回复成功。截图见临时目录 `dr*.png`、`send*.png`、`rep*.png`。
+- 周期性截图批判：新增 `app/src/theme/UI_REVIEW.md`，规定每批 UI 改动后的 8 个固定采样点与 6 个批判维度，按 Android 规范约束 48dp 触控目标、8dp 网格、分组标题与卡片零偏移、文字不得半行裁切。第一轮已修：首页问候卡状态区裁切、设置分组标题 7dp 缩进、抽屉“功能”标题 4dp 缩进、聊天次级按钮 6dp 右伸出、顶栏与首页设置按钮触控目标不足 48dp。第二轮在小米 14 复拍量化确认：分组标题与卡片左边界同为 x=50；聊天三个顶栏图标边界同为 `[…,108]–[…,240]`，“整理回忆/自选整理”右边界与齿轮同为 1042；抽屉标题与按钮左右边界同为 41/844；问候卡“后台 自动 AI 已关闭 ›”完整显示。抽屉面板改为不透明语义色 `colors.drawerSurface`，像素对比显示修复前后差异 ≤8/255。截图：`align-home.png`、`align-settings.png`、`align-drawer.png`、`align-drawer2.png`。
 - 待迁移：`MemoryScreen`（280 处 hex）、`DeviceSyncSettingsScreen`（128）、`LetterScreen`（108）等长尾页面；完整骨架屏/空状态/错误反馈与深色主题属于下一轮设计工作，不改人格与模型文案。
 
 ## 仍需发布/功能验证
