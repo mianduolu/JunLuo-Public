@@ -72,10 +72,21 @@ WSL（Ubuntu 24.04）验证：
   - `run-public-evals.mjs`：**29/29 通过**
 - Android 构建使用 Windows 便携工具链完成；WSL 用于 Linux 侧脚本/评测交叉验证。
 
-## 仍需真机/发布验证
+## 真机验证（2026-12-06）
 
-- 发布页要求的原 trial 签名未在本机提供；本次 release 产物使用临时 keystore，不能覆盖已安装的旧试用版。
-- 真机安装、首启、升级资料读回、无障碍/相机/手环/锁机浮层、后台耗电和厂商兼容性仍未验证；构建时 `adb devices` 为空，没有连接设备。
+设备：Xiaomi 25128PNA1C，Android 16 / SDK 36，arm64-v8a，`adb` 已授权。
+
+- MIUI 的 ADB 直装被 `INSTALL_FAILED_USER_RESTRICTED` 拦截；改用系统包安装器确认安装，包名 `com.anonymous.junluo.trial`，版本 **1.0.2 (3)**，targetSdk 36，primaryCpuAbi **arm64-v8a**。
+- 首次启动：出现“使用情况访问权限”高风险确认，勾选并确认后进入独立“君落检查”页；检查页显示 `main_activity_resumed`、无异常、包名/版本/ABI 正确。点击“打开君落试用”后主界面正常渲染（时钟、天气、功能卡、聊天入口），字体子集中文显示正常。
+- 冷启动：`am force-stop` 后 `am start -W` 结果为 `LaunchState: COLD`，**TotalTime 111 ms / WaitTime 115 ms**。
+- 运行状态：主进程存在，`TOTAL PSS 347,493 KB`，`Native Heap 74,848 KB`，`Java Heap 13,912 KB`。
+- logcat：未发现 `FATAL EXCEPTION`、`AndroidRuntime` 崩溃或 `ReactNativeJS` 报错。
+- 安装后截图：主界面渲染、图标与“君落检查”入口均存在。
+
+## 仍需发布/功能验证
+
+- 发布页要求的原 trial 签名未在本机提供；本次安装包使用临时 keystore，**不能覆盖**维护者签名的旧试用版。需要 `junluoReleaseStoreFile` 及口令才能验证升级资料读回。
+- 模型连接、同步配对、蓝牙手环、相机观察、手机限制/无障碍浮层、后台耗电与长期运行尚未在本机验证（没有模型 Key/配对设备/手环）。
 - `morning-fresh-handoff-eval.cjs` 已 33/33 通过；测试在 near-status owner 释放后重新触发前台 tick，不改变生产调度边界。
 
 ## 后续可继续
