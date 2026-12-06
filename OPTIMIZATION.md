@@ -56,6 +56,7 @@ npm run test:public    # 28 个自足 eval
   - x86_64 87,970,796 B
   - x86 84,296,628 B
 - `apksigner verify --print-certs`：arm64 release 签名通过；证书 SHA-256 为临时测试证书 `e07e2bd6…`，**不是**发布页的 trial 证书 `f945a841…`，仅用于构建链验证。
+- `zipalign -c -v 4`：arm64 release **Verification successful**。
 - Release arm64 包内检查：`lib/` 只有 `arm64-v8a`；字体为 `res/IS.ttf` 3,132,732 B（子集），无 22 MB 全量字体；JS bundle `assets/index.android.bundle` 18,215,004 B。
 - 编译后的 Manifest/备份规则：`fullBackupContent`、`dataExtractionRules` 均存在；`res/WK.xml`、`res/31.xml` 中可见 `junluo-memory.db`、`junluo-body-signal.db`、`RKStorage`、`voice-messages` 等排除项。
 - `:app:verifyReleaseSigning`：未传 `junluoReleaseStoreFile` 时 **FAILED** 并给出明确错误；传入临时 keystore 后 **SUCCESSFUL**。
@@ -72,7 +73,7 @@ WSL（Ubuntu 24.04）验证：
 ## 仍需真机/发布验证
 
 - 发布页要求的原 trial 签名未在本机提供；本次 release 产物使用临时 keystore，不能覆盖已安装的旧试用版。
-- 真机安装、首启、升级资料读回、无障碍/相机/手环/锁机浮层、后台耗电和厂商兼容性仍未验证。
+- 真机安装、首启、升级资料读回、无障碍/相机/手环/锁机浮层、后台耗电和厂商兼容性仍未验证；构建时 `adb devices` 为空，没有连接设备。
 - `morning-fresh-handoff-eval.cjs` 的等待夹具仍是已知历史问题，未在本轮修复；公开套件不包含它。
 
 ## 后续可继续
