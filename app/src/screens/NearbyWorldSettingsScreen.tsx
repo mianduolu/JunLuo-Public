@@ -6,6 +6,7 @@ import {
   captureBackupRestoreDataEpoch,
 } from '../backup/backupRestoreCoordinator';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { runNearbyWorldDataEpochCommit } from '../nearby/nearbyWorldEpochCoordinator';
 import {
   pauseNearbyWorldAutoTogetherForCurrentTrip,
@@ -256,15 +257,13 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回设置" onPress={() => navigate('settings')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.title}>附近世界</Text>
-          <Text style={styles.subtitle}>让白云知道一点外面的风</Text>
-        </View>
-        <View style={styles.headerSpacer} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="附近世界"
+          subtitle="让白云知道一点外面的风"
+          variant="back"
+          onNavigateBack={() => navigate('settings')}
+        />
       </View>
 
       <ScrollView

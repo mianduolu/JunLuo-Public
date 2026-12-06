@@ -27,6 +27,7 @@ import {
   setCameraSensitiveBackupPolicy,
 } from '../backup/cameraBackupPrivacy';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 
@@ -282,12 +283,12 @@ export function BackupScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable onPress={() => navigate('settings')} style={styles.backButton}>
-          <Text style={styles.backText}>回</Text>
-        </Pressable>
-        <Text style={styles.title}>备份与迁移</Text>
-        <View style={styles.backButton} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="备份与迁移"
+          variant="back"
+          onNavigateBack={() => navigate('settings')}
+        />
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.intro}>

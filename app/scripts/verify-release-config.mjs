@@ -237,6 +237,11 @@ check('shared-app-header-adoption', () => {
     'app/src/screens/AppearanceSettingsScreen.tsx',
     'app/src/screens/VoiceCallSettingsScreen.tsx',
     'app/src/screens/PromptDiagnosticsScreen.tsx',
+    'app/src/screens/BackupScreen.tsx',
+    'app/src/screens/SecretPackageScreen.tsx',
+    'app/src/screens/CameraPerceptionSettingsScreen.tsx',
+    'app/src/screens/NearbyWorldSettingsScreen.tsx',
+    'app/src/screens/BodySignalScreen.tsx',
   ];
   for (const path of migrated) if (!read(path).includes('<AppHeader')) throw new Error(`${path} not using shared AppHeader`);
   return `${migrated.length} sub screens on the shared header`;

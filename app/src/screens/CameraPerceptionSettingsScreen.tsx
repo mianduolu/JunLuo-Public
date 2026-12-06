@@ -67,6 +67,7 @@ import {
   type CameraPerceptionSettings,
 } from '../camera/cameraPerceptionSettings';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 
@@ -1161,10 +1162,12 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回设置" onPress={() => navigate('settings')} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-        <View style={styles.headerCopy}><Text style={styles.eyebrow}>CAMERA PERCEPTION</Text><Text style={styles.title}>白云的视线</Text></View>
-        <View style={styles.headerSpacer} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="白云的视线"
+          variant="back"
+          onNavigateBack={() => navigate('settings')}
+        />
       </View>
       {manualActionNotice ? <View style={[styles.notice, styles.topNotice, manualActionNotice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{manualActionNotice.text}</Text></View> : null}
 

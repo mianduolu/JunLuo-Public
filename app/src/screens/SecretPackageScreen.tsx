@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import {
   commitAndroidSecretPackageImportV1,
   countExportableLocalSecretsV1,
@@ -235,22 +236,12 @@ export function SecretPackageScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityLabel="返回设置"
-          onPress={() => {
-            resetSensitiveUi();
-            navigate('settings');
-          }}
-          style={({ pressed }) => [styles.backButton, pressed && styles.buttonPressed]}
-        >
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.eyebrow}>PRIVATE · PORTABLE</Text>
-          <Text style={styles.title}>君落秘密包</Text>
-        </View>
-        <View style={styles.headerSpacer} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="君落秘密包"
+          variant="back"
+          onNavigateBack={() => { resetSensitiveUi(); navigate('settings'); }}
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
