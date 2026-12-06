@@ -51,13 +51,13 @@ npm run test:public    # 28 个自足 eval
   - x86_64 95,826,480 B
   - x86 91,787,328 B
 - `:app:assembleRelease`（临时 keystore）：**BUILD SUCCESSFUL**，产出 4 个 ABI 包：
-  - arm64-v8a 81,717,648 B
-  - armeabi-v7a 69,349,188 B
-  - x86_64 87,970,796 B
-  - x86 84,296,628 B
+  - arm64-v8a 81,717,652 B
+  - armeabi-v7a 69,349,192 B
+  - x86_64 87,970,800 B
+  - x86 84,296,632 B
 - `apksigner verify --print-certs`：arm64 release 签名通过；证书 SHA-256 为临时测试证书 `e07e2bd6…`，**不是**发布页的 trial 证书 `f945a841…`，仅用于构建链验证。
 - `zipalign -c -v 4`：arm64 release **Verification successful**。
-- Release arm64 包内检查：`lib/` 只有 `arm64-v8a`；字体为 `res/IS.ttf` 3,132,732 B（子集），无 22 MB 全量字体；JS bundle `assets/index.android.bundle` 18,215,004 B。
+- Release arm64 包内检查：`lib/` 只有 `arm64-v8a`；字体为 `res/IS.ttf` 3,132,732 B（子集），无 22 MB 全量字体；JS bundle `assets/index.android.bundle` 18,215,008 B。
 - 编译后的 Manifest/备份规则：`fullBackupContent`、`dataExtractionRules` 均存在；`res/WK.xml`、`res/31.xml` 中可见 `junluo-memory.db`、`junluo-body-signal.db`、`RKStorage`、`voice-messages` 等排除项。
 - `:app:verifyReleaseSigning`：未传 `junluoReleaseStoreFile` 时 **FAILED** 并给出明确错误；传入临时 keystore 后 **SUCCESSFUL**。
 - 构建网络：`settings.gradle` 增加 Aliyun `gradle-plugin` 镜像，绕开当前网络对 `plugins.gradle.org` 的 TLS 重置；构建仍使用项目原有 Aliyun Google/Central 镜像。
