@@ -205,6 +205,15 @@ check('bundled-font-is-subset', () => {
   return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
 });
 
+check('screen-transition-applied', () => {
+  const app = read('app/App.tsx');
+  if (!/style=\{\[styles\.transitionHost, transitionStyle\]\}/.test(app)) throw new Error('transitionStyle is computed but not applied to the transition host');
+  if (!/backgroundActive=\{!splashVisible\}/.test(app)) throw new Error('home sky layer is tied to screen active and can rebuild clouds');
+  const home = read('app/src/screens/HomeScreen.tsx');
+  if (!/backgroundActive = true/.test(home) || !/<BackgroundSurface active=\{backgroundActive\}/.test(home)) throw new Error('HomeScreen does not keep its sky layer alive across screens');
+  return 'transition style applied; home sky survives screen changes';
+});
+
 check('startup-fish-animation', () => {
   if (!exists('app/src/components/StartupSplash.tsx')) throw new Error('StartupSplash component missing');
   const splash = read('app/src/components/StartupSplash.tsx');

@@ -64,6 +64,8 @@ import type { Navigate, ScreenName } from '../types/navigation';
 
 type Props = {
   active: boolean;
+  /** Sky/weather layer stays alive while other screens are on top, so returning home never rebuilds clouds. */
+  backgroundActive?: boolean;
   backgroundReadability: HomeBackgroundReadability;
   backgroundSettings: BackgroundSettings;
   navigate: Navigate;
@@ -209,6 +211,7 @@ function BaiyunPortrait({ active, mood, cloudForm }: { active: boolean; mood: As
 
 export function HomeScreen({
   active,
+  backgroundActive = true,
   backgroundReadability,
   backgroundSettings,
   navigate,
@@ -457,7 +460,7 @@ export function HomeScreen({
 
 
   return (
-    <BackgroundSurface active={active}
+    <BackgroundSurface active={backgroundActive}
       effectsReady={weatherAnimationsReady}
       settings={backgroundSettings}
       skyTheme={sky}

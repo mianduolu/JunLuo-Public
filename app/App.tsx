@@ -1800,7 +1800,7 @@ function AppContent({
   return (
     <NavigationContext.Provider value={navValue}>
     <View style={[styles.root, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
-    <Animated.View style={styles.transitionHost}>
+    <Animated.View style={[styles.transitionHost, transitionStyle]}>
       <StatusBar
         style={usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'}
         translucent
@@ -1812,6 +1812,7 @@ function AppContent({
         >
           <HomeScreen
             active={screen === 'home' && !splashVisible}
+            backgroundActive={!splashVisible}
             backgroundReadability={homeReadability}
             backgroundSettings={backgroundSettings}
             navigate={navigate}
