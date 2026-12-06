@@ -1,17 +1,18 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, Animated, BackHandler, Easing } from 'react-native';
 
-import { motion } from '../theme/tokens';
+import { curve, transition } from '../theme/motion';
 import type { Navigate, ScreenName } from '../types/navigation';
 
 type BackEntry = { id: string; handler: () => boolean; priority: number; active: boolean };
+export type TransitionDirection = 'forward' | 'back' | 'root';
 
 export type NavigationValue = {
   screen: ScreenName;
   navigate: Navigate;
   goBack: () => boolean;
   registerBackHandler: (id: string, handler: () => boolean, priority?: number, active?: boolean) => () => void;
-  transitionStyle: { opacity: Animated.AnimatedInterpolation<number>; transform: { translateY: Animated.AnimatedInterpolation<number> }[] };
+  transitionStyle: ReturnType<typeof useScreenTransition>;
 };
 
 export const NavigationContext = createContext<NavigationValue | null>(null);
@@ -33,9 +34,15 @@ export function useNavigationBack(handler: () => boolean, active = true, priorit
   useEffect(() => registerBackHandler(id, handler, priority, active));
 }
 
-export function useScreenTransition(screen: ScreenName) {
+/**
+ * Direction-aware nonlinear screen transition.
+ * Forward enters from the right with a soft-settle curve; back enters from the left
+ * faster; returning home only breathes in place. Reduced motion skips the animation.
+ */
+export function useScreenTransition(screen: ScreenName, direction: TransitionDirection) {
   const progress = useRef(new Animated.Value(1)).current;
   const first = useRef(true);
+
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -45,21 +52,32 @@ export function useScreenTransition(screen: ScreenName) {
     let animation: Animated.CompositeAnimation | undefined;
     void AccessibilityInfo.isReduceMotionEnabled().then((reduceMotion) => {
       if (cancelled) return;
-      if (reduceMotion) { progress.setValue(1); return; }
+      if (reduceMotion) {
+        progress.setValue(1);
+        return;
+      }
       progress.setValue(0);
+      const isBack = direction === 'back';
+      const points = isBack ? curve.soft : curve.enter;
       animation = Animated.timing(progress, {
         toValue: 1,
-        duration: motion.normal,
-        easing: Easing.out(Easing.cubic),
+        duration: isBack ? transition.back : direction === 'root' ? transition.root : transition.forward,
+        easing: Easing.bezier(points[0], points[1], points[2], points[3]),
         useNativeDriver: true,
       });
       animation.start();
     });
     return () => { cancelled = true; animation?.stop(); };
-  }, [screen, progress]);
+  }, [screen, direction, progress]);
+
+  const isBack = direction === 'back';
+  const slide = direction === 'root' ? 0 : isBack ? -22 : 28;
   return {
-    opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0.65, 1] }),
-    transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+    opacity: progress.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.35, 0.92, 1] }),
+    transform: [
+      { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [slide, 0] }) },
+      { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) },
+    ],
   };
 }
 

@@ -101,6 +101,9 @@ WSL（Ubuntu 24.04）验证：
 - UI 交互反馈：已给首页“设置”与“来说说话吧”入口补 `hitSlop` 与 `accessibilityRole/Label`；聊天输入区原本已有 hitSlop 与发送/停止标签。
 - 设计系统统一（保留手绘治愈风）：新增 `src/theme/tokens.ts`（间距、圆角、字号层级、动效时长），扩展 `colors.ts` 语义角色（surface/text/outline/onPrimary/success/warning/danger/info 等）；`HomeScreen` 时间、日期、角色卡、功能标签、计时数字、聊天入口已迁移到 token；`AiSettingsScreen` 硬编码颜色 228→110，圆角统一到 token。
 - 删除从未被使用的 `components/BottomNav.tsx`：其悬浮底栏与实际导航模型（首页功能卡 + 设置抽屉）冲突，是风格漂移来源。
+- 导航统一：新增 `src/navigation/navigation.tsx` 路由栈与返回注册中心。`App.tsx` 用 `history` 栈替代单一 `screen`，`navigate/goBack` 统一压栈/出栈；屏幕局部的返回处理（弹窗、抽屉、语音、记忆浏览器、剧场、手机限制）通过 `useNavigationBack(id, handler, priority, active)` 注册，根 `BackHandler` 先跑局部处理器再回退到栈，二级页面现在都能通过系统返回手势回到上一级。
+- 非线性动效：新增 `src/theme/motion.ts`（贝塞尔曲线、弹簧参数、转场时长、入场时序）。转场按方向区分：前进从右侧 28px 滑入（`curve.enter`, 360ms）、返回从左侧 22px 更快滑回（`curve.soft`, 300ms）、回首页仅原地呼吸；动画层嵌在静态根容器内，避免转场露底。抽屉由线性计时换成 `springSpec.panel` 弹簧并带轻微过冲。
+- 聊天入场：`ChatEntrance.tsx` 提供 `ChatBubbleEntrance`（70ms 预备回拉 → 过冲弹簧 → 淡入延后 70ms，按角色左右分向）与 `ChatAvatarEntrance`（互补 scaleX/scaleY 做体积守恒挤压拉伸、旋转跟随、等待回复时轻微浮动）。只有 `createdAt` 在 2 秒窗口内的最新消息会入场，历史消息不重播。全部尊重系统“减弱动效”。
 - 真机验证：Android 16 设备重装后首页与设置页视觉一致；设置页显示“模型连接 已连接”；`font_scale=1.3` 下首页文字放大后未裁切，恢复 `1.0`。截图见临时目录 `junluo-ui-home.png`、`junluo-ui-settings.png`、`junluo-ui-large.png`。
 - 待迁移：`MemoryScreen`（280 处 hex）、`DeviceSyncSettingsScreen`（128）、`LetterScreen`（108）等长尾页面；完整骨架屏/空状态/错误反馈与深色主题属于下一轮设计工作，不改人格与模型文案。
 

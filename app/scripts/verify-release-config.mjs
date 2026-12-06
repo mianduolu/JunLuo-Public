@@ -205,6 +205,22 @@ check('bundled-font-is-subset', () => {
   return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
 });
 
+check('nonlinear-motion-system', () => {
+  if (!exists('app/src/theme/motion.ts')) throw new Error('motion token module missing');
+  const tokens = read('app/src/theme/motion.ts');
+  for (const key of ['curve', 'springSpec', 'transition', 'entrance']) {
+    if (!tokens.includes(`export const ${key}`)) throw new Error(`motion token ${key} missing`);
+  }
+  const nav = read('app/src/navigation/navigation.tsx');
+  if (!nav.includes('useScreenTransition') || !nav.includes('Easing.bezier')) throw new Error('screen transitions are not nonlinear');
+  if (!nav.includes('isReduceMotionEnabled')) throw new Error('screen transitions ignore reduced motion');
+  const chat = read('app/src/chat/ChatEntrance.tsx');
+  if (!chat.includes('withSpring') || !chat.includes('useReducedMotion')) throw new Error('chat entrance lacks spring/reduced-motion support');
+  const drawer = read('app/src/chat/ChatDrawer.tsx');
+  if (!drawer.includes('springSpec.panel')) throw new Error('drawer still uses linear timing');
+  return 'bezier transitions, spring panel and reduced-motion-aware chat entrances';
+});
+
 let failed = 0;
 for (const item of checks) {
   if (!item.ok) failed++;

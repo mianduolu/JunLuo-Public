@@ -18,6 +18,7 @@ import { MusicMessageCard } from '../music/MusicMessageCard';
 import { scheduleReminderPersonaLabel } from '../schedule/scheduleReminderPersona';
 import { styles } from '../screens/ChatScreen.styles';
 import { PokeAvatar } from './ChatPokeAvatar';
+import { ChatAvatarEntrance, ChatBubbleEntrance } from './ChatEntrance';
 import { formatChatBubbleDateTime, getReplyAuthorLabel } from './chatMessageDisplay';
 import { VoiceMessageBubble } from './VoiceMessageBubble';
 import type { MusicControlAction } from '../tools/musicPlaybackBridge';
@@ -27,6 +28,8 @@ import { ChatReadingReferenceCard } from './ChatReadingReferenceCard';
 const REPLY_SWIPE_TRIGGER_DX = 54;
 
 type ChatMessageBubbleProps = {
+  animateEntrance?: boolean;
+  avatarWaiting?: boolean;
   modalActionsDisabled?: boolean;
   portraitSource?: number;
   assistantRoundLiked: boolean;
@@ -69,6 +72,8 @@ function imageStatusLabel(image: NonNullable<SubjectiveMessage['images']>[number
 }
 
 export function ChatMessageBubble({
+  animateEntrance = false,
+  avatarWaiting = false,
   modalActionsDisabled = false,
   portraitSource = homeImages.youPortraitNeutral,
   assistantRoundLiked,
@@ -150,27 +155,31 @@ export function ChatMessageBubble({
   const bubble = (
     <View style={[styles.messageRow, hasWideCard && styles.wideCardMessageRow, message.role === 'you' ? styles.youMessageRow : null]}>
       {message.role === 'I' && !assistantTechnicalFailure ? (
-        <View style={styles.avatarActionColumn}>
-          <PokeAvatar
-            bubble={pokeBubble}
-            doubleTapDisabled={messageSelectionMode}
-            imageStyle={styles.messageAvatar}
-            onDoubleTap={onPoke}
-            source={portraitSource}
-          />
-          {!messageSelectionMode ? (
-            <Pressable
-              accessibilityLabel="回复这条消息"
-              hitSlop={8}
-              onPress={onReply}
-              style={styles.avatarReplyButton}
-            >
-              <Text style={styles.avatarReplyText}>↩</Text>
-            </Pressable>
-          ) : null}
-        </View>
+        <ChatAvatarEntrance animate={animateEntrance} waiting={avatarWaiting}>
+          <View style={styles.avatarActionColumn}>
+            <PokeAvatar
+              bubble={pokeBubble}
+              doubleTapDisabled={messageSelectionMode}
+              imageStyle={styles.messageAvatar}
+              onDoubleTap={onPoke}
+              source={portraitSource}
+            />
+            {!messageSelectionMode ? (
+              <Pressable
+                accessibilityLabel="回复这条消息"
+                hitSlop={8}
+                onPress={onReply}
+                style={styles.avatarReplyButton}
+              >
+                <Text style={styles.avatarReplyText}>↩</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </ChatAvatarEntrance>
       ) : message.role === 'you' ? (
-        <Image resizeMode="contain" source={homeImages.mePortraitDefault} style={styles.messageAvatar} />
+        <ChatAvatarEntrance animate={animateEntrance}>
+          <Image resizeMode="contain" source={homeImages.mePortraitDefault} style={styles.messageAvatar} />
+        </ChatAvatarEntrance>
       ) : (
         <View style={styles.messageAvatar} />
       )}
@@ -205,6 +214,7 @@ export function ChatMessageBubble({
           ) : null}
         </View>
         {assistantTechnicalFailure || displayedContent || message.voice || hasImages || hasSticker || message.replyTo || message.readingReference ? (
+          <ChatBubbleEntrance animate={animateEntrance} role={message.role}>
           <View style={styles.swipeReplyFrame} {...replyPanResponder.panHandlers}>
             <Pressable
               onLongPress={onLongPress}
@@ -259,6 +269,7 @@ export function ChatMessageBubble({
               )}
             </Pressable>
           </View>
+          </ChatBubbleEntrance>
         ) : null}
         {cards}
         {message.role === 'you' && message.deliveryStatus === 'failed' ? (

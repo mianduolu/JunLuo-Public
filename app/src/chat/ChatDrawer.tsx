@@ -7,7 +7,8 @@ import {
   useState,
 } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { springSpec } from '../theme/motion';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { Navigate } from '../types/navigation';
 import { AppText as Text } from '../components/AppText';
@@ -36,6 +37,7 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
   const drawerProgress = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
 
   const closeDrawer = () => {
     openRef.current = false;
@@ -54,15 +56,25 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
   }));
 
   useEffect(() => {
-    drawerProgress.value = withTiming(open ? 1 : 0, { duration: open ? 170 : 130 });
-  }, [drawerProgress, open]);
+    if (reduceMotion) {
+      drawerProgress.value = open ? 1 : 0;
+      return;
+    }
+    drawerProgress.value = withSpring(open ? 1 : 0, springSpec.panel);
+  }, [drawerProgress, open, reduceMotion]);
 
   const drawerLayerAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: drawerProgress.value,
+    opacity: Math.min(1, Math.max(0, drawerProgress.value)),
   }));
-  const drawerPanelAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: -420 * (1 - drawerProgress.value) }],
-  }));
+  const drawerPanelAnimatedStyle = useAnimatedStyle(() => {
+    const progress = drawerProgress.value;
+    return {
+      transform: [
+        { translateX: -420 * (1 - progress) },
+        { scale: 0.98 + 0.02 * progress },
+      ],
+    };
+  });
 
   const closeAndNavigate = (target: Parameters<Navigate>[0]) => {
     closeDrawer();

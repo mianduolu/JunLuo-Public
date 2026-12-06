@@ -154,6 +154,7 @@ import { useChatWishController } from '../chat/useChatWishController';
 import { deleteGeneratedMemoriesForSourceRange } from '../memory/memoryStore';
 import { describeMemoryProvision } from '../memory/memoryDebugExplanation';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
+import { entrance } from '../theme/motion';
 import {
   dateKey,
   hasScheduleConflict,
@@ -2185,6 +2186,9 @@ export function ChatScreen({
       loadedMessageStartIndex,
       messages.length,
     );
+    // Only freshly arrived messages animate; history and reopened chats stay still.
+    const animateEntrance = isLatestMessage && Date.now() - message.createdAt < entrance.freshWindowMs;
+    const avatarWaiting = isLatestMessage && message.role === 'I' && visibleReplyBusy;
     const assistantRound = message.role === 'I' ? getAssistantReplyRound(message) : null;
     const isAssistantRoundStart = assistantRound?.firstId === message.id;
     const assistantRoundLiked = assistantRound ? likedStyleReferenceIds.includes(assistantRound.firstId) : false;
@@ -2276,6 +2280,8 @@ export function ChatScreen({
 
     return (
       <ChatMessageBubble
+        animateEntrance={animateEntrance}
+        avatarWaiting={avatarWaiting}
         modalActionsDisabled={phoneLockChatVisible}
         portraitSource={phoneLockChatVisible && assistantStatus.lifeMode === 'sleeping' ? baiyunStatusPortraits.asleep : undefined}
         assistantRoundLiked={assistantRoundLiked}

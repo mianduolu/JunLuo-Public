@@ -8,6 +8,7 @@ import {
   installRootBackHandler,
   useScreenTransition,
   type NavigationValue,
+  type TransitionDirection,
 } from './src/navigation/navigation';
 import { SafeAreaProvider, SafeAreaView as InsetsSafeAreaView } from 'react-native-safe-area-context';
 
@@ -468,6 +469,7 @@ function AppContent({
     ? 'chat'
     : 'home';
   const [history, setHistory] = useState<ScreenName[]>([initialScreen]);
+  const [direction, setDirection] = useState<TransitionDirection>('root');
   const screen = history[history.length - 1];
   const historyRef = useRef(history);
   historyRef.current = history;
@@ -685,6 +687,7 @@ function AppContent({
       if (nextScreen !== top) {
         const nextHistory: ScreenName[] = nextScreen === 'home' ? ['home'] : [...previous, nextScreen];
         historyRef.current = nextHistory;
+        setDirection(nextScreen === 'home' ? 'root' : 'forward');
         setHistory(nextHistory);
       }
       if (nextScreen === 'chat') mountChatAfterFrame();
@@ -700,6 +703,7 @@ function AppContent({
     if (previous.length <= 1) return false;
     const next = previous.slice(0, -1);
     historyRef.current = next;
+    setDirection(next[next.length - 1] === 'home' ? 'root' : 'back');
     setHistory(next);
     if (next[next.length - 1] === 'chat') mountChatAfterFrame();
     return true;
@@ -1774,7 +1778,7 @@ function AppContent({
     };
   }, [aiConfigLoaded]);
 
-  const transitionStyle = useScreenTransition(screen);
+  const transitionStyle = useScreenTransition(screen, direction);
   const navValue: NavigationValue = {
     screen,
     navigate,
@@ -1786,7 +1790,8 @@ function AppContent({
 
   return (
     <NavigationContext.Provider value={navValue}>
-    <Animated.View style={[styles.root, transitionStyle, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
+    <View style={[styles.root, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
+    <Animated.View style={styles.transitionHost}>
       <StatusBar
         style={usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'}
         translucent
@@ -2020,6 +2025,7 @@ function AppContent({
         technicalNotices={[voiceCallBudgetNotice, voiceCallDurationNotice].filter((item): item is string => Boolean(item))}
       />
     </Animated.View>
+    </View>
     </NavigationContext.Provider>
   );
 }
@@ -2063,6 +2069,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.skyFallback,
+  },
+  transitionHost: {
+    flex: 1,
   },
   safeArea: {
     flex: 1,
