@@ -1,8 +1,9 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Alert, BackHandler, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { useNavigationBack } from '../navigation/navigation';
 import type { TheaterSetupDraft, TheaterSetupErrors } from './theaterSetupDraft';
 import type { TheaterSetupSession } from './theaterSetupSession';
 import { TheaterFullScreenEditor } from './TheaterFullScreen';
@@ -87,16 +88,13 @@ export function TheaterSetupPanel({ session, onLeave, renderHistoryActions, hist
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const insets = useSafeAreaInsets();
   useEffect(() => { void session.refresh(); }, [session]);
-  useEffect(() => {
-    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      const current = session.getSnapshot();
-      if (current.saving || current.dialog) return true;
-      if (current.editor) session.history();
-      else session.requestLeave(onLeave);
-      return true;
-    });
-    return () => listener.remove();
-  }, [session, onLeave]);
+  useNavigationBack(() => {
+    const current = session.getSnapshot();
+    if (current.saving || current.dialog) return true;
+    if (current.editor) session.history();
+    else session.requestLeave(onLeave);
+    return true;
+  }, true, 20);
   useEffect(() => {
     const dialog = state.dialog;
     if (!dialog) return;

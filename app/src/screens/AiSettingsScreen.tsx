@@ -2,10 +2,11 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_READ_TIMEOUT_MS, useSettingsRead, withSettingsTimeout, type SettingsReadState } from './useSettingsRead';
-import { Alert, AppState, BackHandler, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, AppState, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { loadChatReplyNotificationPreview, saveChatReplyNotificationPreview, type ChatReplyNotificationPreview } from '../chat/chatReplyBackground';
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
+import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import { ModelAccountBalanceCard } from './ModelAccountBalanceCard';
 import {
   canCommitBackupRestoreDataEpoch,
@@ -458,13 +459,8 @@ export function AiSettingsScreen({ navigate, section }: Props) {
     };
   }, [section, loadRevision]);
 
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      navigate('settings');
-      return true;
-    });
-    return () => subscription.remove();
-  }, [navigate]);
+  const goBack = useGoBack();
+  useNavigationBack(() => { goBack(); return true; });
 
   const updateProactiveSettings = (next: ProactiveMessageSettings) => {
     setProactiveSettings(next);

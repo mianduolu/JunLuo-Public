@@ -4,7 +4,6 @@ import {
 } from 'react';
 import {
   Alert,
-  BackHandler,
   DeviceEventEmitter,
   FlatList,
   InteractionManager,
@@ -20,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './ChatScreen.styles';
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
+import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import {
   describeAssistantAvailability,
   refreshAssistantLifeState,
@@ -907,25 +907,19 @@ export function ChatScreen({
     };
   }, [active, historyLoaded]);
 
-  useEffect(() => {
-    if (!active) return;
-    const backSubscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (hasActiveVoiceOperation()) {
-        void cancelVoiceRecording();
-        return true;
-      }
-      if (drawerRef.current?.isOpen()) {
-        closeDrawer();
-        return true;
-      }
-      navigate('home');
+  const goBack = useGoBack();
+  useNavigationBack(() => {
+    if (hasActiveVoiceOperation()) {
+      void cancelVoiceRecording();
       return true;
-    });
-
-    return () => {
-      backSubscription.remove();
-    };
-  }, [active, navigate]);
+    }
+    if (drawerRef.current?.isOpen()) {
+      closeDrawer();
+      return true;
+    }
+    goBack();
+    return true;
+  }, active);
 
   useEffect(() => {
     if (!active || !historyLoaded || !activeSessionId) return;

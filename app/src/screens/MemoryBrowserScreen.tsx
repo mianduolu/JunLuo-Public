@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { actOnMemoryBrowserCandidate, readMemoryBrowserItem, readMemoryBrowserPage, subscribeMemoryBrowserChanges } from '../memory/memoryBrowser';
+import { useNavigationBack } from '../navigation/navigation';
 import type { MemoryBrowserAction, MemoryBrowserDetail, MemoryBrowserPage, MemoryBrowserRequest, MemoryBrowserSection } from '../memory/memoryBrowserTypes';
 import { memoryCandidateEditableFields, type MemoryCandidateReview } from '../memory/memoryCandidateReview';
 import { getAnchorKindLabel } from '../memory/memoryAnchorContext';
@@ -236,10 +237,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       }
     } finally { actionBusy.current = false; if (live.current) setBusy(false); }
   };
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => { void run('leave', true); return true; });
-    return () => subscription.remove();
-  }, []);
+  useNavigationBack(() => { void run('leave', true); return true; }, true, 20);
   const candidate = detail?.candidate;
   const epochInvalid = selected !== null && !canCommitBackupRestoreDataEpoch(editorEpoch.current);
   const saveDisabled = busy || epochInvalid || candidateHandled || !!conflict || !!detail?.waiting || detail?.status !== 'current';

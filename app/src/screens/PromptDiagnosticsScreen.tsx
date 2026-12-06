@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
+import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import { buildCompiledSystemPromptResult } from '../ai/builtInSystemPrompt';
 import {
   armProactiveRequestCapture,
@@ -156,13 +157,8 @@ function SectionRows({
 }
 
 export function PromptDiagnosticsScreen({ navigate }: Props) {
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      navigate('ai-diagnostics');
-      return true;
-    });
-    return () => subscription.remove();
-  }, [navigate]);
+  const goBack = useGoBack();
+  useNavigationBack(() => { goBack(); return true; });
   const { loaded, profile } = useAiConfigPreferences();
   const [selectedProfile, setSelectedProfile] = useState<PromptContextProfile>('chat-full');
   const [summary, setSummary] = useState<PromptCacheMetricsSummary | null>(null);

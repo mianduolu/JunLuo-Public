@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text } from '../components/AppText';
 import { captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
@@ -16,6 +16,7 @@ import { usePhoneUsagePanel } from './usePhoneUsagePanel';
 import { formatPhoneUsageDuration, formatPhoneUsageUpdatedAt } from './phoneUsageFormatting';
 import { usePhoneJealousySettings } from './usePhoneJealousySettings';
 import { usePhoneRestrictionFeature } from './usePhoneRestrictionFeature';
+import { useNavigationBack } from '../navigation/navigation';
 
 type Page = 'home' | 'usage' | 'settings' | 'plans' | 'care' | 'rule' | 'plan' | 'praise' | 'jealousy' | 'status' | 'lockSettings';
 type RuleDraft = { rule: PhoneActivityRule; times: PhoneRestrictionAppTimes };
@@ -77,11 +78,11 @@ export function PhoneRestrictionFeature({ active, backgroundReadability, navigat
     setSwitchDraft(old => ({ enabled: feature.rules!.enabled, jealousyEnabled: feature.rules!.jealousyEnabled === true, ...old, [key]: value }));
   };
   const latestBack = useRef(back); latestBack.current = back;
-  useEffect(() => {
-    if (!active) return;
-    const listener = BackHandler.addEventListener('hardwareBackPress', () => { if (page === 'home' && !dirty.current) return false; latestBack.current(); return true; });
-    return () => listener.remove();
-  }, [active, page]);
+  useNavigationBack(() => {
+    if (page === 'home' && !dirty.current) return false;
+    latestBack.current();
+    return true;
+  }, active, 20);
   const pickApps = (title: string, packages: string[], onSelect: (packages: string[]) => void) => {
     setPicker({ title, selected: packages, onSelect }); if (!feature.apps.length) void feature.loadApps();
   };

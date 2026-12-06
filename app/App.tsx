@@ -1,7 +1,14 @@
 import { StatusBar } from 'expo-status-bar';
 import { usePhoneLockChatVisibility } from './src/phoneRestriction/phoneLockChatSurface';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, DeviceEventEmitter, InteractionManager, LogBox, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, DeviceEventEmitter, InteractionManager, LogBox, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import {
+  NavigationContext,
+  createBackRegistry,
+  installRootBackHandler,
+  useScreenTransition,
+  type NavigationValue,
+} from './src/navigation/navigation';
 import { SafeAreaProvider, SafeAreaView as InsetsSafeAreaView } from 'react-native-safe-area-context';
 
 import { AiConfigPreferencesProvider, useAiConfigPreferences } from './src/ai/AiConfigPreferences';
@@ -460,7 +467,11 @@ function AppContent({
   const initialScreen: ScreenName = initialRoute === 'chat' || isFreshPhoneGuardLaunchRequest(initialPhoneGuardLaunchRef.current)
     ? 'chat'
     : 'home';
-  const [screen, setScreen] = useState<ScreenName>(initialScreen);
+  const [history, setHistory] = useState<ScreenName[]>([initialScreen]);
+  const screen = history[history.length - 1];
+  const historyRef = useRef(history);
+  historyRef.current = history;
+  const backRegistry = useRef(createBackRegistry()).current;
   const [pendingReadingReference, setPendingReadingReference] = useState<ReadingReference | null>(null);
   const clearSavedReadingReference = useCallback((sent: ReadingReference) => {
     setPendingReadingReference(current => current === sent ? null : current);
@@ -667,20 +678,32 @@ function AppContent({
   });
   const navigate = useCallback((nextScreen: ScreenName) => {
     const proceed = () => {
-    setShiyingOpenRequest(null);
-    setBodyDataDestination(undefined);
-    if (nextScreen === 'chat') {
-      setScreen(nextScreen);
-      mountChatAfterFrame();
-      return;
-    }
-    if (nextScreen === 'home') setHomeMounted(true);
-    if (nextScreen === 'schedule') setScheduleMounted(true);
-    setScreen(nextScreen);
+      setShiyingOpenRequest(null);
+      setBodyDataDestination(undefined);
+      const previous = historyRef.current;
+      const top = previous[previous.length - 1];
+      if (nextScreen !== top) {
+        const nextHistory: ScreenName[] = nextScreen === 'home' ? ['home'] : [...previous, nextScreen];
+        historyRef.current = nextHistory;
+        setHistory(nextHistory);
+      }
+      if (nextScreen === 'chat') mountChatAfterFrame();
+      if (nextScreen === 'home') setHomeMounted(true);
+      if (nextScreen === 'schedule') setScheduleMounted(true);
     };
     if (screenRef.current === 'period' && nextScreen !== 'period') theater.requestLeave(proceed);
     else proceed();
   }, [mountChatAfterFrame, theater.requestLeave]);
+
+  const goBack = useCallback(() => {
+    const previous = historyRef.current;
+    if (previous.length <= 1) return false;
+    const next = previous.slice(0, -1);
+    historyRef.current = next;
+    setHistory(next);
+    if (next[next.length - 1] === 'chat') mountChatAfterFrame();
+    return true;
+  }, [mountChatAfterFrame]);
   theaterNavigateRef.current = () => navigate('chat');
 
   const openShiyingNotification = useCallback((request: ShiyingOpenRequest) => {
@@ -1601,7 +1624,7 @@ function AppContent({
   const openPhoneGuardChat = () => {
     setScheduleBannerQueue([]);
     setChatMounted(true);
-    setScreen('chat');
+    navigate('chat');
     schedulePhoneGuardChatRefresh();
     flushPhoneGuardMessageNow();
   };
@@ -1751,8 +1774,19 @@ function AppContent({
     };
   }, [aiConfigLoaded]);
 
+  const transitionStyle = useScreenTransition(screen);
+  const navValue: NavigationValue = {
+    screen,
+    navigate,
+    goBack,
+    registerBackHandler: backRegistry.register,
+    transitionStyle,
+  };
+  useEffect(() => installRootBackHandler(() => backRegistry.run(), goBack), [backRegistry, goBack]);
+
   return (
-    <View style={[styles.root, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
+    <NavigationContext.Provider value={navValue}>
+    <Animated.View style={[styles.root, transitionStyle, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
       <StatusBar
         style={usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'}
         translucent
@@ -1985,7 +2019,8 @@ function AppContent({
         state={voiceCallState}
         technicalNotices={[voiceCallBudgetNotice, voiceCallDurationNotice].filter((item): item is string => Boolean(item))}
       />
-    </View>
+    </Animated.View>
+    </NavigationContext.Provider>
   );
 }
 

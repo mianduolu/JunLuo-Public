@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
-  BackHandler,
   DeviceEventEmitter,
   Keyboard,
   KeyboardAvoidingView,
@@ -14,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { runBackupProtectedTask } from '../backup/backupService';
+import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import {
   canCommitBackupRestoreDataEpoch,
   captureBackupRestoreDataEpoch,
@@ -1740,34 +1740,16 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
   const closeHabitManager = useStableCallback(() => setHabitManagerVisible(false));
   const closeWeekReview = useStableCallback(() => setWeekReviewVisible(false));
 
-  useEffect(() => {
-    if (!active) return undefined;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (goalManagerVisible) {
-        closeGoalManager();
-        return true;
-      }
-      if (habitManagerVisible) {
-        closeHabitManager();
-        return true;
-      }
-      if (weekReviewVisible) {
-        closeWeekReview();
-        return true;
-      }
-      if (dayTemplateVisible) {
-        closeDayTemplate();
-        return true;
-      }
-      if (drawerVisible) {
-        closeDrawer();
-        return true;
-      }
-      navigate('home');
-      return true;
-    });
-    return () => subscription.remove();
-  }, [active, closeDayTemplate, closeDrawer, closeGoalManager, closeHabitManager, closeWeekReview, dayTemplateVisible, drawerVisible, goalManagerVisible, habitManagerVisible, navigate, weekReviewVisible]);
+  const goBack = useGoBack();
+  useNavigationBack(() => {
+    if (goalManagerVisible) { closeGoalManager(); return true; }
+    if (habitManagerVisible) { closeHabitManager(); return true; }
+    if (weekReviewVisible) { closeWeekReview(); return true; }
+    if (dayTemplateVisible) { closeDayTemplate(); return true; }
+    if (drawerVisible) { closeDrawer(); return true; }
+    goBack();
+    return true;
+  }, active);
   const refreshWeekReview = useStableCallback(() => void createWeekReview(true));
   const closeQuickAdd = useStableCallback(() => setQuickAddVisible(false));
   const closeChoiceSheet = useStableCallback(() => setChoiceSheet(null));

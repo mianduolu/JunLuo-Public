@@ -164,8 +164,8 @@ check('barrel-and-app-import-budget', () => {
   const app = read('app/App.tsx');
   const imports = (app.match(/^import /gm) || []).length;
   if (exports > 427) throw new Error(`sync barrel grew to ${exports} exports (budget 427)`);
-  if (imports > 88) throw new Error(`App.tsx grew to ${imports} imports (budget 88)`);
-  return `sync exports=${exports}/427, App imports=${imports}/88`;
+  if (imports > 89) throw new Error(`App.tsx grew to ${imports} imports (budget 89)`);
+  return `sync exports=${exports}/427, App imports=${imports}/89`;
 });
 
 check('runtime-single-foreground-clock', () => {
