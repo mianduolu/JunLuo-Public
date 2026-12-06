@@ -30,4 +30,6 @@ export const colors = {
   drawerSurface: '#F5FAFF',
   successSoft: '#E8F6EB',
   warningSoft: '#FFF3D8',
+  nightDeep: '#1A2038',
+  night: '#242B4A',
 } as const;

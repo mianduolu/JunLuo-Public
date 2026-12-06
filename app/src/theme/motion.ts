@@ -38,3 +38,13 @@ export const stagger = {
   step: 45,
   max: 180,
 } as const;
+
+export const splash = {
+  // Short enough to feel like a warm-up, long enough to read the scene.
+  holdMs: 1400,
+  fadeOutMs: 320,
+  fishPeriod: 2600,
+  fishSegments: 10,
+  waveFrequency: 1.5,
+  wavePhase: 0.55,
+} as const;

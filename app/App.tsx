@@ -14,6 +14,7 @@ import { SafeAreaProvider, SafeAreaView as InsetsSafeAreaView } from 'react-nati
 
 import { AiConfigPreferencesProvider, useAiConfigPreferences } from './src/ai/AiConfigPreferences';
 import { PhoneRestrictionRecoveryNotice } from './src/components/PhoneRestrictionRecoveryNotice';
+import { StartupSplash } from './src/components/StartupSplash';
 import { useCompanionBodyRuntimes } from './src/runtime/useCompanionBodyRuntimes';
 import type { SubjectiveMessage } from './src/ai/subjectiveMessages';
 import { referenceFromBook, type ReadingReference } from './src/reading/readingReference';
@@ -113,6 +114,7 @@ import {
   recordAppResidencySnapshot,
 } from './src/runtime/appResidencyDiagnostics';
 import { colors } from './src/theme/colors';
+import { splash } from './src/theme/motion';
 import { getSkyBackgroundReadability, resolveBackgroundReadability } from './src/theme/homeReadability';
 import type { ScreenName } from './src/types/navigation';
 import { ensureSecretPackageImportRecoveryV1 } from './src/secretPackage/secretPackageAndroidController';
@@ -470,6 +472,8 @@ function AppContent({
     : 'home';
   const [history, setHistory] = useState<ScreenName[]>([initialScreen]);
   const [direction, setDirection] = useState<TransitionDirection>('root');
+  const [splashVisible, setSplashVisible] = useState(true);
+  const [splashMounted, setSplashMounted] = useState(true);
   const screen = history[history.length - 1];
   const historyRef = useRef(history);
   historyRef.current = history;
@@ -1778,6 +1782,11 @@ function AppContent({
     };
   }, [aiConfigLoaded]);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setSplashVisible(false), splash.holdMs);
+    return () => clearTimeout(timer);
+  }, []);
+
   const transitionStyle = useScreenTransition(screen, direction);
   const navValue: NavigationValue = {
     screen,
@@ -1802,7 +1811,7 @@ function AppContent({
           style={[styles.homeHost, screen !== 'home' && styles.dormantHome]}
         >
           <HomeScreen
-            active={screen === 'home'}
+            active={screen === 'home' && !splashVisible}
             backgroundReadability={homeReadability}
             backgroundSettings={backgroundSettings}
             navigate={navigate}
@@ -2026,6 +2035,9 @@ function AppContent({
       />
     </Animated.View>
     </View>
+    {splashMounted ? (
+      <StartupSplash onFinished={() => setSplashMounted(false)} visible={splashVisible} />
+    ) : null}
     </NavigationContext.Provider>
   );
 }

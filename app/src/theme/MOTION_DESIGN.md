@@ -1,0 +1,115 @@
+# 交互切换清单与非线性动效设计
+
+## 一、按钮交互后的界面切换调查
+
+统计方式：`scripts/audit-navigation-interactions.mjs` 扫描全部 `src/**/*.{ts,tsx}`、`App.tsx`、`index.ts`；位置来自小米 14 真机 `uiautomator dump` 的坐标。
+
+### 总量
+
+| 项目 | 数量 |
+|---|---|
+| `ScreenName` 声明的屏幕 | 37 |
+| `App.tsx` 实际渲染分支 | 31 |
+| 字面量 `navigate('x')` 调用点 | 84 |
+| 动态 `navigate(variable)` 调用点 | 6 |
+| 字面量目标屏幕 | 22 |
+| 页面内 UI 状态切换（抽屉/弹窗/标签/展开） | 195 |
+
+`navigate` 触发最多的源文件：`ChatScreen.tsx` 7、`HomeScreen.tsx` 7、`useAppRuntimeScheduler.ts` 6、`MemoryScreen.tsx` 6、`App.tsx` 6、`PhoneRestrictionFeature.tsx` 4、`LetterScreen.tsx` 4。
+
+目标频率：`chat` 18、`home` 14、`settings` 13、`period` 7、`letter` 4、`ai-settings` 4，其余 16 个目标各 1–3 次。
+
+UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35、`PeriodScreen.tsx` 22、`ChatScreen.tsx` 14、`AppearanceSettingsScreen.tsx` 10、`LetterScreen.tsx` 9。
+
+### 入口位置（真机 1080×2400）
+
+首页 11 个页面入口：
+
+| 入口 | 目标 | 位置（中心点） |
+|---|---|---|
+| 设置齿轮 | settings | (967, 184) |
+| 白云问候卡（画像/标题） | assistant-diary | (192, 607) |
+| 往来 | letter | (205, 954) |
+| 记忆 | memory | (541, 954) |
+| 与你 | period | (876, 954) |
+| 记账 | expense | (205, 1290) |
+| 日程 | schedule | (541, 1290) |
+| 共读 | co-reading | (876, 1290) |
+| 专注 25:00 | focus | (286, 1734) |
+| 现在该做 | today-timeline | (795, 1734) |
+| 来说说话吧 | chat | (540, 2136) |
+
+设置页 8 个跳转入口，纵向排列于 x∈[50,1031]，y 起点依次为 459 / 696 / 932 / 1169 / 1405 / 1642 / 1878 / 2131：模型连接、答卷诊断与维护、本机小管家、记忆设置、主动联系与生活、相处与表情、白云小姐语音通话、君落草稿箱。左上角返回按钮在 (50,163)–(171,284)。
+
+聊天抽屉 9 个操作：搜索聊天记录、白云与连接、近况、认识、往来、与你、日程、爱心语料、记忆本、返回主页（含遮罩关闭）。
+
+6 个动态导航站点：`ChatDrawer`、`ChatScreen`（记忆整理回调）、`HomeScreen`（功能网格）、`MemoryScreen`、`SettingsScreen`（分区入口）、`TheaterSearchPanel`。另有 `useAppRuntimeScheduler.ts` 的 6 处定时/事件自动跳转。
+
+### 切换分类
+
+| 类别 | 数量级 | 现有动效 |
+|---|---|---|
+| 路由切换（screen 变化） | 31 个渲染分支、90 个调用点 | ✅ 方向感知贝塞尔转场 |
+| 抽屉/侧栏 | 4 个主要抽屉 + 多处面板 | ✅ 仅聊天抽屉弹簧；其余待接入 |
+| 模态/弹窗/底部动作单 | 195 处状态切换中占比最大 | ⚠️ 多为直接显隐，缺统一入场 |
+| 标签/分段切换 | 各页面内 10+ 处 | ⚠️ 多为瞬间切换 |
+| 列表新条目插入 | 聊天消息为主 | ✅ 消息入场；通用列表待接入 |
+| 按钮按压反馈 | 全页面 | ✅ `ScalePressable` |
+| 对话头像/气泡 | 每条新消息 | ✅ 预备—弹簧—跟随 |
+| 启动加载 | 1 | 🆕 程序鱼动画 |
+
+## 二、非线性动效体系
+
+所有曲线与弹簧集中在 `theme/motion.ts`，禁止 `linear` 与裸写时长。
+
+### 1. 路由转场
+
+- 前进：从右 28dp 滑入 + 透明度 0.35→1，`curve.enter [0.22,1,0.36,1]`，360ms。
+- 返回：从左 22dp 滑回，`curve.soft [0.33,1,0.68,1]`，300ms。
+- 回首页：仅原地呼吸 + 淡入，280ms。
+- 动画层嵌在静态根容器内，不露底；系统“减弱动效”直接跳终态。
+
+### 2. 抽屉与面板
+
+- `springSpec.panel`（duration 320 / dampingRatio 0.92）驱动位移与轻微缩放过冲。
+- 遮罩用同一进度值钳制透明度，避免闪跳。
+- 其他抽屉（记忆侧栏、与你功能栏、往来侧栏）后续复用同一 `usePanelSpring`。
+
+### 3. 模态、底部动作单
+
+- 入场：70ms 预备缩小至 0.96 → `springSpec.bubble` 过冲回 1，同时 translateY 24→0。
+- 遮罩淡入 180ms `curve.soft`。
+- 出场：更快，`curve.exit [0.42,0,1,1]`，160ms，不回弹。
+- 一次只强调一个主角；内容列表晚 45ms 跟随（stagger.step）。
+
+### 4. 标签与分段切换
+
+- 指示条用 `springSpec.snap`（220ms / dampingRatio 1）滑到新位置。
+- 内容用 0.65→1 透明度 + 8dp 位移，`curve.soft`，避免整页重绘感。
+- 用户快速连点时取消前一次动画，以最新目标为准。
+
+### 5. 列表插入与移除
+
+- 新条目：`ChatBubbleEntrance` 的预备回拉 + 弹簧过冲；透明度延后 70ms。
+- 移除：不立即抽走高度，先 160ms 淡出与缩到 0.96，再提交数据变更，避免列表跳动。
+- 滚动惯性与入场互不覆盖：入场只作用于 `createdAt` 在 2 秒窗口内的新消息。
+
+### 6. 对话头像与气泡
+
+- 头像：互补 `scaleX = 2 - s` / `scaleY = s` 做体积守恒挤压拉伸；预备压缩到 0.9 → `springSpec.avatar`（420ms / dampingRatio 0.6）回弹；旋转 -14°→0° 跟随；等待回复时 900ms 周期 ±2.5dp 非线性浮动。
+- 气泡：按角色左右分向，70ms 预备回拉 → `springSpec.bubble` 过冲；淡入延后 70ms，让头像先出场，避免两个主角同时动。
+- 减弱动效下两者直接落到终态，不做浮动。
+
+### 7. 启动加载动画（程序鱼）
+
+参考 `vibe-motion/procedural-fish`：12 节链脊，头部沿闭合样条运动，后续关节按固定弧长跟随，横向波动从头部向尾部逐渐放大，鳍随局部脊线角度旋转，尾鳍随总弯曲展开。此处用 Reanimated 工作值在 UI 线程以正弦波近似：
+
+- 每条鱼 10 段椭圆，段半径从头到尾递减；第 i 段横向位移 `sin(t * 2π * freq - i * phase) * amp * (i / n)`，即波向尾部放大。
+- 鱼群沿 3 条轨道用 `withRepeat(withTiming(1, curve.soft), -1, true)` 往返游动，各自不同延迟。
+- 背景叠加缓慢上升的气泡与漂移微粒，全部非线性缓动。
+- 启动 1400ms 后整层淡出并卸载；减弱动效时静态显示后直接结束。
+- 组件：`src/components/StartupSplash.tsx`，挂载点 `App.tsx` 根容器。
+
+## 三、验收规则
+
+按 `UI_REVIEW.md` 的 8 个采样点复拍，其中动画类必须包含：转场连续帧、抽屉弹簧帧、消息入场帧、启动动画连续帧。每次改动后跑 `npm run check`、`npm run test:public`，并在真机核对 `FATAL EXCEPTION` 为 0。

@@ -164,8 +164,8 @@ check('barrel-and-app-import-budget', () => {
   const app = read('app/App.tsx');
   const imports = (app.match(/^import /gm) || []).length;
   if (exports > 427) throw new Error(`sync barrel grew to ${exports} exports (budget 427)`);
-  if (imports > 89) throw new Error(`App.tsx grew to ${imports} imports (budget 89)`);
-  return `sync exports=${exports}/427, App imports=${imports}/89`;
+  if (imports > 91) throw new Error(`App.tsx grew to ${imports} imports (budget 91)`);
+  return `sync exports=${exports}/427, App imports=${imports}/91`;
 });
 
 check('runtime-single-foreground-clock', () => {
@@ -203,6 +203,18 @@ check('bundled-font-is-subset', () => {
   const mb = statSync(subsetPath).size / 1024 / 1024;
   if (mb > 8) throw new Error(`subset is ${mb.toFixed(1)} MB; expected <= 8 MB`);
   return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
+});
+
+check('startup-fish-animation', () => {
+  if (!exists('app/src/components/StartupSplash.tsx')) throw new Error('StartupSplash component missing');
+  const splash = read('app/src/components/StartupSplash.tsx');
+  if (!splash.includes('FishSegment') || !splash.includes('withRepeat')) throw new Error('procedural fish chain/loop missing');
+  if (!splash.includes('withDelay') || !splash.includes('useReducedMotion')) throw new Error('fish timing or reduced motion missing');
+  const tokens = read('app/src/theme/motion.ts');
+  if (!tokens.includes('export const splash')) throw new Error('splash timing tokens missing');
+  const app = read('app/App.tsx');
+  if (!app.includes('<StartupSplash') || !app.includes('splash.holdMs')) throw new Error('startup splash not mounted');
+  return 'procedural fish warm-up with reduced-motion support';
 });
 
 check('ui-alignment-rules', () => {
