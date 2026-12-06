@@ -3,6 +3,7 @@ import { Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 import {
@@ -362,12 +363,8 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回设置" onPress={() => navigate('settings')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <Text style={styles.title}>语音通话</Text>
-        <View style={styles.headerSpacer} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader title="语音通话" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
 
       <Pressable

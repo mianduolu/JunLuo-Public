@@ -22,6 +22,7 @@ import type {
   BackupRestoreSyncGateSnapshot,
 } from '../backup/backupRestoreSyncGateCore';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { SyncObjectManagementCard } from '../components/SyncObjectManagementCard';
 import {
   createAndroidDeviceManagementController,
@@ -1133,16 +1134,8 @@ export function DeviceSyncSettingsScreen({
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityLabel="返回设置"
-          onPress={() => navigate('settings')}
-          style={styles.backButton}
-        >
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <Text style={styles.title}>设备与同步</Text>
-        <View style={styles.headerSpacer} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader title="设备与同步" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
       <ScrollView
         contentContainerStyle={styles.content}

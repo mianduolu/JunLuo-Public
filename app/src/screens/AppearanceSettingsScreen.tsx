@@ -9,6 +9,7 @@ import {
   type TextToneChoice,
 } from '../backgrounds/BackgroundPreferences';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import {
   WeatherOverlay,
   type CloudSpriteRenderingMode,
@@ -97,12 +98,12 @@ export function AppearanceSettingsScreen({
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable onPress={() => navigate('settings')} style={styles.backButton}>
-          <Text style={styles.backText}>回</Text>
-        </Pressable>
-        <Text style={styles.title}>外观衣柜</Text>
-        <View style={styles.backButton} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="外观衣柜"
+          variant="back"
+          onNavigateBack={() => navigate('settings')}
+        />
       </View>
       <ScrollView
         contentContainerStyle={styles.content}

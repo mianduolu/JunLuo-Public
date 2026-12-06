@@ -28,6 +28,7 @@ import {
   type PromptContextProfile,
 } from '../ai/promptContextProfile';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import {
   formatPromptCacheChannel,
   formatPromptCacheGroupMeta,
@@ -233,14 +234,17 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回答卷诊断与维护" onPress={() => navigate('ai-diagnostics')} style={styles.iconButton}>
-          <Text style={styles.iconText}>‹</Text>
-        </Pressable>
-        <Text style={styles.title}>Prompt 与缓存</Text>
-        <Pressable accessibilityLabel="刷新诊断" onPress={handleRefresh} style={styles.iconButton}>
-          <Text style={styles.refreshText}>↻</Text>
-        </Pressable>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="Prompt 与缓存"
+          variant="back"
+          onNavigateBack={() => navigate('ai-diagnostics')}
+          actionSlot={
+            <Pressable accessibilityLabel="刷新诊断" onPress={handleRefresh} style={styles.iconButton}>
+              <Text style={styles.refreshText}>↻</Text>
+            </Pressable>
+          }
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

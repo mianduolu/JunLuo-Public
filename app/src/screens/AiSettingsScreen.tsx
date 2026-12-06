@@ -6,6 +6,7 @@ import { Alert, AppState, Image, Linking, Platform, Pressable, ScrollView, Style
 import { loadChatReplyNotificationPreview, saveChatReplyNotificationPreview, type ChatReplyNotificationPreview } from '../chat/chatReplyBackground';
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
+import { AppHeader } from '../components/AppHeader';
 import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import { ModelAccountBalanceCard } from './ModelAccountBalanceCard';
 import {
@@ -1222,12 +1223,12 @@ export function AiSettingsScreen({ navigate, section }: Props) {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回设置" onPress={() => navigate('settings')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <Text accessibilityRole="header" style={styles.title}>{sectionInfo.title}</Text>
-        <View style={styles.backButton} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title={sectionInfo.title}
+          variant="back"
+          onNavigateBack={() => navigate('settings')}
+        />
       </View>
 
       {notice ? (
