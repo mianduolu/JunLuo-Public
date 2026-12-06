@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import type { MessageMusicCard, MusicSong } from '../ai/subjectiveMessages';
 import { AppText as Text } from '../components/AppText';
 import type { MusicControlAction } from '../tools/musicPlaybackBridge';
+import { colors } from '../theme/colors';
 
 type Props = {
   card: MessageMusicCard;
@@ -185,7 +186,7 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F3D4CA',
+    backgroundColor: colors.actionDangerSoft,
   },
   playText: {
     color: '#C86655',
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 14,
-    backgroundColor: '#EEF4F7',
+    backgroundColor: colors.actionInfo,
   },
   retryText: {
     color: '#66859D',

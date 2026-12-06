@@ -370,7 +370,7 @@ export function BackupScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: '#FFF9F4' },
+  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: colors.pageWarm },
   header: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   content: { paddingBottom: 42 },
   backButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   snapshotValue: { flex: 1, color: colors.muted, fontSize: 12, textAlign: 'right' },
   primaryButton: { height: 47, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionPrimary },
   primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
-  secondaryButton: { height: 47, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EAF4FF' },
+  secondaryButton: { height: 47, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionInfo },
   secondaryButtonText: { color: '#557CA1', fontSize: 14, fontWeight: '700' },
   lightDangerButton: { height: 43, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft, borderWidth: 1, borderColor: '#FFD3C9', marginTop: 4 },
   lightDangerButtonText: { color: '#B76558', fontSize: 13, fontWeight: '700' },

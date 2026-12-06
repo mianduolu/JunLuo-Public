@@ -760,7 +760,7 @@ function FixedRow({ label, note, value }: { label: string; note: string; value: 
 
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: '#F7F5F1',
+    backgroundColor: colors.pageWarm,
     flex: 1,
     paddingHorizontal: 18,
     paddingTop: 24,
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#E4DDD3',
     borderRadius: 22,
     borderWidth: 1,
@@ -916,7 +916,7 @@ const styles = StyleSheet.create({
   revealButton: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#EDF2F5',
+    backgroundColor: colors.actionSurface,
     borderRadius: 12,
     minHeight: 38,
     justifyContent: 'center',
@@ -976,7 +976,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   providerChip: {
-    backgroundColor: '#F1F4F6',
+    backgroundColor: colors.actionSurface,
     borderColor: '#DCE5EA',
     borderRadius: 14,
     borderWidth: 1,
@@ -985,7 +985,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   providerChipSelected: {
-    backgroundColor: '#E1F2E8',
+    backgroundColor: colors.actionSurface,
     borderColor: '#94C6A8',
   },
   providerChipDisabled: {
@@ -1059,7 +1059,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#D7E0E6',
     borderRadius: 15,
     borderWidth: 1,

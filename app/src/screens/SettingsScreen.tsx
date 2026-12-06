@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderWidth: 1,
     borderColor: '#FFE2DA',
   },

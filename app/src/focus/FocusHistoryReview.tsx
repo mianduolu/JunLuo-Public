@@ -10,6 +10,7 @@ import { isFocusOrganizationLog } from './focusSummaryRecord';
 import { isFocusGenerationFailureResolved } from './focusChatDelivery';
 import { isFocusSleepReplyReceipt } from './focusSleepReplyPolicy';
 import { loadFocusHistoryYears, loadFocusLogs, loadFocusSessionById, loadFocusSessionsInRange, type FocusSession, type FocusLogEntry } from './focusStore';
+import { colors } from '../theme/colors';
 import { focusDayStart, focusRangeMilliseconds, focusSceneMilliseconds, focusShares,
   focusWeekStart, focusMonthStart, focusMonthDays, focusYearStart, formatFocusTime,
   shiftFocusDay, shiftFocusMonth, shiftFocusYear, type FocusShare } from './focusReviewData';
@@ -363,5 +364,5 @@ const styles = StyleSheet.create({
   periodColumns: { flexDirection: 'row', gap: 16, paddingHorizontal: 12 }, periodColumn: { flex: 1, minWidth: 0 },
   periodOptions: { maxHeight: 240, marginTop: 8 }, periodOption: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12 },
   periodActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, padding: 12, paddingBottom: 0 },
-  periodConfirm: { backgroundColor: '#B2D9FF', minHeight: 44, paddingHorizontal: 20, justifyContent: 'center', borderRadius: 12 }, disabled: { opacity: 0.5 },
+  periodConfirm: { backgroundColor: colors.actionInfo, minHeight: 44, paddingHorizontal: 20, justifyContent: 'center', borderRadius: 12 }, disabled: { opacity: 0.5 },
 });

@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 12, marginTop: 4 },
   button: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#FFF5E5' },
   buttonText: { color: '#9A6530', fontSize: 13, fontWeight: '700' },
-  deleteButton: { backgroundColor: '#FFF1ED' },
+  deleteButton: { backgroundColor: colors.actionDangerSoft },
   deleteText: { color: '#B46555', fontSize: 13, fontWeight: '700' },
   disabled: { opacity: 0.4 },
   pagination: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },

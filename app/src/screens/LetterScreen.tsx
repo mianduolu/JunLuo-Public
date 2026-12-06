@@ -1023,7 +1023,7 @@ const styles = StyleSheet.create({
   drawerPanel: { backgroundColor: '#F5F7FF', bottom: 0, elevation: 10, left: 0, maxWidth: 360, paddingHorizontal: 16, position: 'absolute', shadowColor: '#2F3852', shadowOpacity: 0.16, shadowRadius: 18, top: 0, width: '76%' },
   drawerTitle: { color: colors.ink, fontSize: 25, fontWeight: '600', marginBottom: 14 },
   drawerQuickNav: { flexDirection: 'row', gap: 8, marginBottom: 18 },
-  drawerQuickNavButton: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#DEE7F6', borderRadius: 15, borderWidth: 1, flex: 1, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 50, paddingHorizontal: 8 },
+  drawerQuickNavButton: { alignItems: 'center', backgroundColor: colors.actionSurface, borderColor: '#DEE7F6', borderRadius: 15, borderWidth: 1, flex: 1, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 50, paddingHorizontal: 8 },
   drawerQuickNavIcon: { color: '#6B8BAA', fontSize: 21, fontWeight: '500' },
   drawerQuickNavText: { color: colors.ink, fontSize: 15, fontWeight: '500' },
   drawerSection: { color: colors.ink, fontSize: 16, fontWeight: '600', marginBottom: 8, marginTop: 8 },
@@ -1040,7 +1040,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   page: {
-    backgroundColor: '#F5FAFF',
+    backgroundColor: colors.pageLight,
     flex: 1,
   },
   header: {
@@ -1116,7 +1116,7 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   filterChip: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#DDEAF7',
     borderRadius: 999,
     borderWidth: 1,
@@ -1124,7 +1124,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   filterChipActive: {
-    backgroundColor: '#384052',
+    backgroundColor: colors.actionPrimary,
     borderColor: '#384052',
   },
   filterText: {
@@ -1185,7 +1185,7 @@ const styles = StyleSheet.create({
   },
   notebookToggle: {
     alignItems: 'center',
-    backgroundColor: '#FFF5E5',
+    backgroundColor: colors.actionSurface,
     borderColor: '#F2D7AD',
     borderRadius: 12,
     borderWidth: 1,
@@ -1288,7 +1288,7 @@ const styles = StyleSheet.create({
   },
   notebookDeleteButton: {
     alignSelf: 'flex-end',
-    backgroundColor: '#F6EEE5',
+    backgroundColor: colors.actionDangerSoft,
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -1447,14 +1447,14 @@ const styles = StyleSheet.create({
   },
   delayChip: {
     alignItems: 'center',
-    backgroundColor: '#EEF6FF',
+    backgroundColor: colors.actionInfo,
     borderRadius: 11,
     flex: 1,
     height: 36,
     justifyContent: 'center',
   },
   delayChipActive: {
-    backgroundColor: '#9DCCF3',
+    backgroundColor: colors.actionInfo,
   },
   delayText: {
     color: '#67839E',
@@ -1550,7 +1550,7 @@ const styles = StyleSheet.create({
     maxWidth: 104,
   },
   letterDeleteButton: {
-    backgroundColor: '#FFF1ED',
+    backgroundColor: colors.actionDangerSoft,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -1571,7 +1571,7 @@ const styles = StyleSheet.create({
   },
   letterGhostButton: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F4FAFF',
+    backgroundColor: colors.actionSurface,
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -1594,7 +1594,7 @@ const styles = StyleSheet.create({
   },
   replyGhostButton: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -1629,7 +1629,7 @@ const styles = StyleSheet.create({
   smallButton: {
     alignItems: 'center',
     alignSelf: 'flex-end',
-    backgroundColor: '#9DCCF3',
+    backgroundColor: colors.actionInfo,
     borderRadius: 12,
     minWidth: 82,
     paddingHorizontal: 14,
@@ -1643,7 +1643,7 @@ const styles = StyleSheet.create({
   retryButton: {
     alignItems: 'center',
     alignSelf: 'flex-end',
-    backgroundColor: '#FFE4DC',
+    backgroundColor: colors.actionDangerSoft,
     borderRadius: 12,
     minWidth: 92,
     paddingHorizontal: 14,

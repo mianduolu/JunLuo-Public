@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   continuityCancelButtonPressed: {
-    backgroundColor: '#FFE8E0',
+    backgroundColor: colors.actionDangerSoft,
   },
   continuityCancelText: {
     color: '#98665B',
@@ -942,7 +942,7 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   continuityDevButton: {
-    backgroundColor: '#F8E8E1',
+    backgroundColor: colors.actionSurface,
     borderRadius: 12,
     paddingHorizontal: 9,
     paddingVertical: 7,
@@ -1000,7 +1000,7 @@ const styles = StyleSheet.create({
   },
   intimacySafetySaveButton: {
     alignItems: 'center',
-    backgroundColor: '#EBAEC4',
+    backgroundColor: colors.actionPrimary,
     borderRadius: 14,
     justifyContent: 'center',
     minHeight: 44,

@@ -71,11 +71,11 @@ const styles = StyleSheet.create({
   copy: { gap: 2 },
   title: { color: colors.ink, fontSize: 14, fontWeight: '500' },
   hint: { color: colors.muted, fontSize: 11, fontWeight: '400' },
-  ackButton: { alignSelf: 'flex-start', backgroundColor: '#E6F4EC', borderRadius: 12, paddingHorizontal: 11, paddingVertical: 6 },
+  ackButton: { alignSelf: 'flex-start', backgroundColor: colors.actionSurface, borderRadius: 12, paddingHorizontal: 11, paddingVertical: 6 },
   ackText: { color: '#4D7861', fontSize: 12, fontWeight: '500' },
   outcomes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   outcomeButton: { borderColor: '#D8E5DE', borderRadius: 12, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 5 },
-  outcomeButtonActive: { backgroundColor: '#6E9B7E', borderColor: '#6E9B7E' },
+  outcomeButtonActive: { backgroundColor: colors.actionSuccess, borderColor: '#6E9B7E' },
   outcomeText: { color: '#65736B', fontSize: 11, fontWeight: '400' },
   outcomeTextActive: { color: '#FFFFFF' },
 });

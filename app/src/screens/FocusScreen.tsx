@@ -2340,7 +2340,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   categoryChipActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
   },
   userCategoryChipActive: {
     backgroundColor: focusPalette.peach,

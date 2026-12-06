@@ -622,7 +622,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#DDEAF2',
     borderRadius: 22,
     borderWidth: 1,
@@ -746,7 +746,7 @@ const styles = StyleSheet.create({
     color: '#377B63',
   },
   page: {
-    backgroundColor: '#F3FAFD',
+    backgroundColor: colors.pageLight,
     flex: 1,
   },
   primaryButton: {
@@ -786,7 +786,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#CFE3EF',
     borderRadius: 14,
     borderWidth: 1,
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   smallButton: {
-    backgroundColor: '#EAF6F1',
+    backgroundColor: colors.actionSurface,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -847,7 +847,7 @@ const styles = StyleSheet.create({
   },
   stopButton: {
     alignItems: 'center',
-    backgroundColor: '#FFF0EB',
+    backgroundColor: colors.actionDangerSoft,
     borderColor: '#F2C6B7',
     borderRadius: 14,
     borderWidth: 1,

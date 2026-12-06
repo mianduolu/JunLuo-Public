@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#FFE2DA',
     borderRadius: 22,
     borderWidth: 1,
@@ -955,14 +955,14 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   page: {
-    backgroundColor: '#FFF9F4',
+    backgroundColor: colors.pageWarm,
     flex: 1,
     paddingHorizontal: 18,
     paddingTop: 24,
   },
   refreshButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#FFE2DA',
     borderRadius: 16,
     borderWidth: 1,
@@ -976,7 +976,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   quickGrantButton: {
-    backgroundColor: '#EAF6EF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#B9DDC7',
     borderRadius: 12,
     borderWidth: 1,
@@ -984,7 +984,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   quickGrantButtonMuted: {
-    backgroundColor: '#FFF9F5',
+    backgroundColor: colors.actionSurface,
     borderColor: '#F2DDD6',
     borderRadius: 12,
     borderWidth: 1,
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
   },
   searchButton: {
     alignItems: 'center',
-    backgroundColor: '#F2A393',
+    backgroundColor: colors.actionPrimary,
     borderRadius: 14,
     height: 46,
     justifyContent: 'center',
@@ -1053,7 +1053,7 @@ const styles = StyleSheet.create({
     opacity: 0.52,
   },
   searchButtonPressed: {
-    backgroundColor: '#E89180',
+    backgroundColor: colors.actionPrimary,
   },
   searchButtonText: {
     color: '#FFFFFF',
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
   },
   saveBackendButton: {
     alignItems: 'center',
-    backgroundColor: '#EAF6EF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#B9DDC7',
     borderRadius: 14,
     borderWidth: 1,
@@ -1072,7 +1072,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
   },
   saveBackendButtonPressed: {
-    backgroundColor: '#DDF0E5',
+    backgroundColor: colors.actionSurface,
   },
   saveBackendButtonText: {
     color: '#5D8A70',
@@ -1115,7 +1115,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   segmentButton: {
-    backgroundColor: '#FFF9F5',
+    backgroundColor: colors.actionSurface,
     borderColor: '#F2DDD6',
     borderRadius: 12,
     borderWidth: 1,
@@ -1124,10 +1124,10 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   segmentButtonPressed: {
-    backgroundColor: '#FFF0EA',
+    backgroundColor: colors.actionDangerSoft,
   },
   segmentButtonSelected: {
-    backgroundColor: '#F2A393',
+    backgroundColor: colors.actionPrimary,
     borderColor: '#F2A393',
   },
   segmentText: {

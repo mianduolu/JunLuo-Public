@@ -5,6 +5,7 @@ import { AppText as Text } from '../components/AppText';
 import { getVoiceCallDeliveryLabel, hasReliableVoiceCallText, type VoiceCallRecord } from './voiceCallRecord';
 import { getVoiceCallMemoryOrganizationStatus } from './voiceCallMemoryReviewStatus';
 import { subscribeMemoryProcessingUpdates } from '../memory/memoryProcessingSignals';
+import { colors } from '../theme/colors';
 
 const directionLabels = {
   incoming: '云云来电',
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   deleteButtonPressed: {
-    backgroundColor: '#f7e9e7',
+    backgroundColor: colors.actionSurface,
   },
   deleteText: {
     color: '#a4544c',
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
     opacity: 0.62,
   },
   memoryButtonPressed: {
-    backgroundColor: '#e3eee8',
+    backgroundColor: colors.actionSurface,
   },
   memoryButtonText: {
     color: '#456b59',

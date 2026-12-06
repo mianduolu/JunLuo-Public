@@ -397,7 +397,7 @@ function Progress({ progress, visible }: { progress: number; visible: boolean })
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F6FBFA' },
+  page: { flex: 1, backgroundColor: colors.pageLight },
   header: {
     minHeight: 78,
     flexDirection: 'row',
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: '#D5E6E2',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
   },
   backText: { fontSize: 36, lineHeight: 38, color: '#31464F' },
   headerCopy: { flex: 1, alignItems: 'center' },
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     borderWidth: 1,
     borderColor: '#BFD9D3',
-    backgroundColor: '#F4FBF9',
+    backgroundColor: colors.actionSurface,
   },
   secondaryButtonText: { fontSize: 16, fontWeight: '900', color: '#4E7D75' },
   buttonPressed: { opacity: 0.72, transform: [{ scale: 0.985 }] },
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     borderWidth: 1,
     borderColor: '#D6E4E1',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
   },
   smallButtonText: { fontSize: 15, fontWeight: '800', color: '#6B7C82' },
   flexButton: { flex: 1 },

@@ -71,6 +71,6 @@ const styles = StyleSheet.create({
   thoughtContent: { color: colors.ink, fontSize: 13, fontWeight: '400', lineHeight: 21 },
   thoughtMeta: { color: '#A58696', fontSize: 10, lineHeight: 15, marginTop: 5 },
   empty: { color: '#A39189', fontSize: 11, lineHeight: 17, marginTop: 7 },
-  expandButton: { backgroundColor: '#F0EAF7', borderRadius: 11, marginTop: 12, paddingHorizontal: 9, paddingVertical: 5 },
+  expandButton: { backgroundColor: colors.actionSurface, borderRadius: 11, marginTop: 12, paddingHorizontal: 9, paddingVertical: 5 },
   expandText: { color: '#79658F', fontSize: 10, fontWeight: '500' },
 });

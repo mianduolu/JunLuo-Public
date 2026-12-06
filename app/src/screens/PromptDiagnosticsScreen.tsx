@@ -453,9 +453,9 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { backgroundColor: '#FFF9F4', flex: 1, paddingHorizontal: 18, paddingTop: 10 },
+  page: { backgroundColor: colors.pageWarm, flex: 1, paddingHorizontal: 18, paddingTop: 10 },
   header: { alignItems: 'center', flexDirection: 'row', height: 52, justifyContent: 'space-between' },
-  iconButton: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E9E2DE', borderRadius: 6, borderWidth: 1, height: 38, justifyContent: 'center', width: 38 },
+  iconButton: { alignItems: 'center', backgroundColor: colors.actionSurface, borderColor: '#E9E2DE', borderRadius: 6, borderWidth: 1, height: 38, justifyContent: 'center', width: 38 },
   iconText: { color: colors.ink, fontSize: 30, lineHeight: 32 },
   refreshText: { color: colors.ink, fontSize: 22, lineHeight: 24 },
   title: { color: colors.ink, fontSize: 20, fontWeight: '800' },
@@ -490,8 +490,8 @@ const styles = StyleSheet.create({
   privacyText: { color: '#8B6E67', fontSize: 11, lineHeight: 17, marginBottom: 8, marginTop: 8 },
   emptyText: { color: colors.muted, fontSize: 12, lineHeight: 19, paddingVertical: 12 },
   profileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  profileButton: { backgroundColor: '#FFFFFF', borderColor: '#DED8E8', borderRadius: 6, borderWidth: 1, minHeight: 32, paddingHorizontal: 9, paddingVertical: 7 },
-  profileButtonSelected: { backgroundColor: '#756BAE', borderColor: '#756BAE' },
+  profileButton: { backgroundColor: colors.actionSurface, borderColor: '#DED8E8', borderRadius: 6, borderWidth: 1, minHeight: 32, paddingHorizontal: 9, paddingVertical: 7 },
+  profileButtonSelected: { backgroundColor: colors.actionPrimary, borderColor: '#756BAE' },
   profileText: { color: '#6D6780', fontSize: 10, fontWeight: '700' },
   profileTextSelected: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
   previewTotal: { color: '#6E5BA7', fontSize: 14, fontWeight: '800', marginTop: 12 },

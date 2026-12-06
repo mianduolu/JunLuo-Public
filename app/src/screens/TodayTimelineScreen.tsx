@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   refreshButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#FFE0CA',
     borderRadius: 16,
     borderWidth: 1,

@@ -16,6 +16,7 @@ import {
   type AutomaticDataSyncProgressV1,
 } from './automaticDataSyncProgressCore';
 import { refreshAndroidAutomaticDataSyncProgress } from './automaticDataSyncRuntime';
+import { colors } from '../theme/colors';
 
 const PASSIVE_VISIBILITY_MS = 6_000;
 
@@ -266,7 +267,7 @@ const styles = StyleSheet.create({
   detailButton: {
     alignItems: 'center',
     alignSelf: 'stretch',
-    backgroundColor: '#E8F7F4',
+    backgroundColor: colors.actionSurface,
     borderColor: '#BFE4DE',
     borderRadius: 14,
     borderWidth: 1,

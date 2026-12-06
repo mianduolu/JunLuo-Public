@@ -1884,7 +1884,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 24,
     paddingHorizontal: 18,
-    backgroundColor: '#F8FBF5',
+    backgroundColor: colors.pageLight,
   },
   header: {
     height: 58,
@@ -1899,7 +1899,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderWidth: 1,
     borderColor: '#DDEDD4',
   },
@@ -1976,7 +1976,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   stopButton: {
-    backgroundColor: '#B9786A',
+    backgroundColor: colors.actionPrimary,
   },
   buttonPressed: {
     opacity: 0.82,
@@ -1991,7 +1991,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#B9786A',
+    backgroundColor: colors.actionPrimary,
     marginTop: 14,
   },
   disconnectButtonText: {
@@ -2210,7 +2210,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#B9CDAF',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     paddingHorizontal: 14,
   },
   secondaryOutlineButtonText: {

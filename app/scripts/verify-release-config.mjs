@@ -253,6 +253,60 @@ check('full-screen-header-coverage', () => {
   return `${screenFiles.length - exceptions.length}/${screenFiles.length} screens covered; ${exceptions.length} documented exceptions`;
 });
 
+check('all-root-surfaces-tokenized', () => {
+  const rootExceptions = ['ChatScreen.tsx', 'HomeScreen.tsx', 'FocusScreen.tsx', 'CoReadingScreen.tsx'];
+  const walkDir = (dir) => {
+    const out = [];
+    for (const name of readdirSync(resolve(repoRoot, dir))) {
+      const p = join(dir, name);
+      if (statSync(resolve(repoRoot, p)).isDirectory()) out.push(...walkDir(p));
+      else if (p.endsWith('.tsx')) out.push(p);
+    }
+    return out;
+  };
+  const files = walkDir('app/src/screens').filter(p => {
+    const t = read(p);
+    return /export function \w+Screen|export const \w+Screen/.test(t);
+  });
+  const raw = [];
+  for (const path of files) {
+    if (rootExceptions.some(e => path.endsWith(e))) continue;
+    const text = read(path);
+    for (const m of text.matchAll(/\b(?:page|root|screen|pageRoot)\s*:\s*\{[^}]*?backgroundColor:\s*'#[0-9A-Fa-f]{6}'/gs)) {
+      raw.push(path.split('/').pop());
+      break;
+    }
+  }
+  if (raw.length) throw new Error(`screens with raw root background: ${raw.join(', ')}`);
+  return `${files.length - rootExceptions.length}/${files.length} root surfaces tokenized`;
+});
+
+check('action-buttons-tokenized', () => {
+  const walkDir = (dir) => {
+    const out = [];
+    for (const name of readdirSync(resolve(repoRoot, dir))) {
+      const p = join(dir, name);
+      if (statSync(resolve(repoRoot, p)).isDirectory()) out.push(...walkDir(p));
+      else if (p.endsWith('.tsx')) out.push(p);
+    }
+    return out;
+  };
+  const files = walkDir('app/src');
+  const offenders = [];
+  for (const path of files) {
+    const text = read(path);
+    const re = /\b\w*(?:Button|Action|Confirm|Save|Primary|Delete|Remove|Grant|Stop|Retry|Refresh|Toggle|Segment|Chip|Add)[A-Za-z]*\s*:\s*\{[^}]*?backgroundColor:\s*'(#[0-9A-Fa-f]{6})'/g;
+    for (const m of text.matchAll(re)) {
+      if (m[1].toUpperCase() !== '#FFFFFF') {
+        offenders.push(`${path.split('/').pop()}:${m[1]}`);
+        break;
+      }
+    }
+  }
+  if (offenders.length) throw new Error(`action buttons with raw colors: ${offenders.slice(0,10).join(', ')}${offenders.length>10?'…':''}`);
+  return `${files.length} source files scanned; action buttons use action* tokens`;
+});
+
 check('page-surface-tokens', () => {
   const colors = read('app/src/theme/colors.ts');
   for (const key of ['pageLight', 'pageWarm', 'pageNight']) {

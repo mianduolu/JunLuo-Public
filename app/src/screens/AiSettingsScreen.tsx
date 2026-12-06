@@ -2491,7 +2491,7 @@ function PermissionPill({ available = true, enabled, label }: { available?: bool
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingTop: 8, paddingHorizontal: 18, backgroundColor: '#FFF9F4' },
+  page: { flex: 1, paddingTop: 8, paddingHorizontal: 18, backgroundColor: colors.pageWarm },
   header: { minHeight: 52, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   backButton: { width: 44, height: 44, flexShrink: 0, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
   backText: { color: colors.ink, fontWeight: '700' },
@@ -2525,13 +2525,13 @@ const styles = StyleSheet.create({
   usageBadgePink: { color: '#B45C7A', backgroundColor: '#FFE4EE', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
   usageBadgeRed: { color: '#A84A42', backgroundColor: '#FFE7E1', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
   usageBadgeLavender: { color: '#67558F', backgroundColor: '#EEE9F8', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
-  usageBadgeAction: { color: '#486F78', backgroundColor: '#DFF4F2', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgeAction: { color: '#486F78', backgroundColor: colors.actionDangerSoft, paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
   promptDiagnosticsEntry: { alignItems: 'center', backgroundColor: '#F4F1FA', borderColor: '#DDD6EF', borderRadius: radius.sm, borderWidth: 1, flexDirection: 'row', gap: 12, marginBottom: 18, minHeight: 66, paddingHorizontal: 13, paddingVertical: 11 },
   promptDiagnosticsTitle: { color: '#665A92', fontSize: 15, fontWeight: '800', marginBottom: 4 },
   promptDiagnosticsText: { color: '#7D768B', fontSize: 11, lineHeight: 17 },
   promptDiagnosticsArrow: { color: '#756BAE', fontSize: 28, lineHeight: 30 },
   connectionActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  smallButton: { backgroundColor: '#FFF1ED', borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 7 },
+  smallButton: { backgroundColor: colors.actionDangerSoft, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 7 },
   smallButtonText: { color: colors.primary, fontSize: 11, fontWeight: '700' },
   behaviorRoutingCard: { borderRadius: radius.lg, backgroundColor: '#F2FBFA', borderWidth: 1, borderColor: '#CFE8E4', padding: 13, marginTop: 7, marginBottom: 16 },
   behaviorRoutingHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 13 },
@@ -2655,7 +2655,7 @@ const styles = StyleSheet.create({
   autonomyTestHint: { color: colors.textSecondary, fontSize: 11, lineHeight: 17, marginTop: 7 },
   innerStateMaintenanceCard: { borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoSoft, padding: 12, marginBottom: 17 },
   innerStateMaintenanceText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 10 },
-  innerStateMaintenanceButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md, backgroundColor: '#DCEEFF', paddingHorizontal: 12 },
+  innerStateMaintenanceButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md, backgroundColor: colors.actionInfo, paddingHorizontal: 12 },
   innerStateMaintenanceButtonText: { color: colors.text, fontSize: 12, fontWeight: '800' },
   innerStateResetButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md, backgroundColor: colors.primarySoft, marginTop: 9, paddingHorizontal: 12 },
   innerStateResetText: { color: '#C45F55', fontSize: 12, fontWeight: '800' },

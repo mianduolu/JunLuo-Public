@@ -1257,7 +1257,7 @@ const styles = StyleSheet.create({
   },
   featureDrawerQuickNavButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#DEE7F6',
     borderRadius: 15,
     borderWidth: 1,
@@ -1409,7 +1409,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   secondaryButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: colors.primary,
     borderWidth: 1,
   },
@@ -1872,7 +1872,7 @@ const styles = StyleSheet.create({
   },
   dayPeriodEditButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: calendarMarkerColors.period,
     borderRadius: 8,
     borderWidth: 1,

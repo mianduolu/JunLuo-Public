@@ -12,6 +12,7 @@ import type {
   AndroidObjectManagementSnapshot,
 } from '../sync/syncAndroidObjectManagementCore';
 import { AppText as Text } from './AppText';
+import { colors } from '../theme/colors';
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
@@ -379,10 +380,10 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#F0FAF7',
+    backgroundColor: colors.actionDangerSoft,
   },
   groupTogglePressed: {
-    backgroundColor: '#E3F5F0',
+    backgroundColor: colors.actionInfo,
   },
   groupCopy: {
     flex: 1,

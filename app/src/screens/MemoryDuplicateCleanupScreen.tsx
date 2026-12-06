@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 18,
     paddingHorizontal: 18,
-    backgroundColor: '#F7FBFA',
+    backgroundColor: colors.pageLight,
   },
   header: {
     height: 58,
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderWidth: 1,
     borderColor: '#FFE2DA',
   },
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#CFE3DF',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     marginRight: 12,
   },
   secondaryText: {
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF0ED',
+    backgroundColor: colors.actionDangerSoft,
   },
   pauseText: {
     color: '#A64848',

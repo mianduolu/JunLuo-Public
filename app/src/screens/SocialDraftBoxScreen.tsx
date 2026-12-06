@@ -153,7 +153,7 @@ export function SocialDraftBoxScreen({ navigate }: Props) {
 
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: '#F7FAF8',
+    backgroundColor: colors.pageLight,
     flex: 1,
     paddingHorizontal: 18,
   },
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionSurface,
     borderColor: '#DDEBE2',
     borderRadius: 18,
     borderWidth: 1,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   refreshButton: {
     alignItems: 'center',
-    backgroundColor: '#DCEFE2',
+    backgroundColor: colors.actionSurface,
     borderRadius: 14,
     minHeight: 38,
     justifyContent: 'center',
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   },
   primaryAction: {
     alignItems: 'center',
-    backgroundColor: '#B8DDBE',
+    backgroundColor: colors.actionSuccess,
     borderRadius: 8,
     minHeight: 36,
     justifyContent: 'center',

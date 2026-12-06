@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 15, fontWeight: '600', lineHeight: 20 },
   focus: { color: '#5E9164', fontSize: 12, fontWeight: '400', lineHeight: 17, marginTop: 2 },
   headerActions: { flexDirection: 'row', gap: 7 },
-  smallButton: { backgroundColor: '#FFFFFF', borderColor: '#CFE9D3', borderRadius: 14, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6 },
+  smallButton: { backgroundColor: colors.actionSurface, borderColor: '#CFE9D3', borderRadius: 14, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6 },
   smallButtonText: { color: '#5D9B65', fontSize: 12, fontWeight: '500' },
   list: { gap: 8 },
   row: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#DCEFE0', borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 10, minHeight: 52, paddingHorizontal: 10, paddingVertical: 8 },

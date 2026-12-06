@@ -11,6 +11,7 @@ import type { Navigate } from '../../types/navigation';
 import { ReadingShelfTabs } from './ReadingShelfTabs';
 import { readingStyles as shared } from './readingStyles';
 import { ReadingProgrammeCollectionImport } from './ReadingProgrammeCollectionImport';
+import { colors } from '../../theme/colors';
 
 type Props = {
   books: ReadingBook[]; busy: boolean; setBusy: (busy: boolean) => void; insets: EdgeInsets;
@@ -301,12 +302,12 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', marginTop: 6 },
   episodeButton: { flex: 1, minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: '#EDF2F4', paddingTop: 8 },
   selectionBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#DCE7ED', backgroundColor: '#F7FAF8' },
-  primaryButton: { alignSelf: 'flex-start', backgroundColor: '#6F98BB', borderRadius: 12, paddingHorizontal: 15, paddingVertical: 11, minHeight: 44, justifyContent: 'center' },
+  primaryButton: { alignSelf: 'flex-start', backgroundColor: colors.actionInfo, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 11, minHeight: 44, justifyContent: 'center' },
   primaryText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
-  secondaryButton: { alignSelf: 'flex-start', backgroundColor: '#EFF4F0', borderRadius: 12, paddingHorizontal: 15, paddingVertical: 11, minHeight: 44, justifyContent: 'center' },
+  secondaryButton: { alignSelf: 'flex-start', backgroundColor: colors.actionSurface, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 11, minHeight: 44, justifyContent: 'center' },
   secondaryText: { color: '#476B82', fontSize: 14, lineHeight: 21, fontWeight: '500' },
   pressed: { opacity: 0.65 },
-  nextButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderColor: '#DCE9E4', borderWidth: 1, backgroundColor: '#FFFFFF' },
+  nextButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderColor: '#DCE9E4', borderWidth: 1, backgroundColor: colors.actionSurface },
   fileButton: { alignSelf: 'stretch', marginVertical: 12 },
   inputLabel: { color: '#536975', fontSize: 13, lineHeight: 21, marginTop: 6 },
 });

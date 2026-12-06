@@ -37,6 +37,7 @@ import type {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import type { Navigate } from '../types/navigation';
+import { colors } from '../theme/colors';
 
 type Props = { navigate: Navigate };
 type Notice = { kind: 'ok' | 'warning'; text: string };
@@ -352,9 +353,9 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#FFF8FB' },
+  page: { flex: 1, backgroundColor: colors.pageLight },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12 },
-  backButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: '#F0CEDA', backgroundColor: '#FFFCFD', alignItems: 'center', justifyContent: 'center' },
+  backButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: '#F0CEDA', backgroundColor: colors.actionInfo, alignItems: 'center', justifyContent: 'center' },
   backText: { color: '#3D4657', fontSize: 38, lineHeight: 40 },
   headerSpacer: { width: 46 },
   eyebrow: { color: '#B35D7A', fontSize: 11, fontWeight: '800', letterSpacing: 2, textAlign: 'center' },
@@ -381,14 +382,14 @@ const styles = StyleSheet.create({
   chip: { color: '#6A526B', backgroundColor: '#F0E2F4', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, fontSize: 12, fontWeight: '700' },
   responseStatus: { color: '#A65B77', fontSize: 13, fontWeight: '700' },
   footer: { gap: 14, paddingTop: 4 },
-  moreButton: { minHeight: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFE5EE' },
+  moreButton: { minHeight: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft },
   moreButtonText: { color: '#A95070', fontSize: 14, fontWeight: '800' },
   deleteCard: { borderRadius: 24, borderWidth: 1, borderColor: '#F0CFDA', backgroundColor: '#FFFCFD', padding: 18, gap: 10 },
   dateRow: { gap: 9 },
   dateInput: { minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: '#EFC8D5', backgroundColor: '#FFF6F9', color: '#454A58', paddingHorizontal: 13, fontSize: 14 },
-  rangeButton: { minHeight: 46, borderRadius: 15, borderWidth: 1, borderColor: '#E8BFD0', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFE8F0' },
+  rangeButton: { minHeight: 46, borderRadius: 15, borderWidth: 1, borderColor: '#E8BFD0', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionSurface },
   rangeButtonText: { color: '#A34F70', fontSize: 14, fontWeight: '800' },
-  deleteButton: { minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: '#E4AFC0', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF4F6' },
+  deleteButton: { minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: '#E4AFC0', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft },
   deleteButtonText: { color: '#A33E60', fontSize: 14, fontWeight: '800' },
   disabled: { opacity: 0.45 },
   metaCard: { borderRadius: 22, borderWidth: 1, borderColor: '#F0CFDA', backgroundColor: '#FFFDFE', padding: 16, gap: 6 },

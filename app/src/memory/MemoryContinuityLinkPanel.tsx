@@ -10,6 +10,7 @@ import {
 import { presentBaiyunContinuityEvent } from '../ai/behavior/continuityLedgerPresentation';
 import { AppText as Text } from '../components/AppText';
 import type { MemoryContinuityContextLink } from './memoryDataBoundary';
+import { colors } from '../theme/colors';
 
 type Props = {
   target: MemoryContinuityContextLink;
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   eventMeta: { color: '#728B9B', fontSize: 10.5, lineHeight: 15 },
   empty: { color: '#91A7B3', fontSize: 11, lineHeight: 17 },
   historyToggle: { color: '#5683A9', fontSize: 11, fontWeight: '700' },
-  compactButton: { alignSelf: 'flex-start', borderRadius: 10, backgroundColor: '#EFF7FC', borderColor: '#D8EAF8', borderWidth: 1, paddingHorizontal: 9, paddingVertical: 6 },
+  compactButton: { alignSelf: 'flex-start', borderRadius: 10, backgroundColor: colors.actionDangerSoft, borderColor: '#D8EAF8', borderWidth: 1, paddingHorizontal: 9, paddingVertical: 6 },
   compactText: { color: '#5683A9', fontSize: 11, fontWeight: '700' },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 22, backgroundColor: 'rgba(28, 42, 54, 0.34)' },
   modalPanel: { width: '100%', maxWidth: 520, alignSelf: 'center', borderRadius: 22, backgroundColor: '#F7FBFF', borderColor: '#D8EAF8', borderWidth: 1, padding: 15, gap: 10 },
@@ -240,8 +241,8 @@ const styles = StyleSheet.create({
   check: { color: '#5F8BA2', fontSize: 18, lineHeight: 22, fontWeight: '700' },
   eventCopy: { flex: 1, gap: 3 },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
-  secondaryButton: { borderRadius: 12, borderColor: '#D8EAF8', borderWidth: 1, backgroundColor: '#FFFFFF', paddingHorizontal: 13, paddingVertical: 9 },
+  secondaryButton: { borderRadius: 12, borderColor: '#D8EAF8', borderWidth: 1, backgroundColor: colors.actionSurface, paddingHorizontal: 13, paddingVertical: 9 },
   secondaryText: { color: '#5683A9', fontSize: 12, fontWeight: '700' },
-  primaryButton: { borderRadius: 12, backgroundColor: '#5683A9', paddingHorizontal: 13, paddingVertical: 9 },
+  primaryButton: { borderRadius: 12, backgroundColor: colors.actionInfo, paddingHorizontal: 13, paddingVertical: 9 },
   primaryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
 });

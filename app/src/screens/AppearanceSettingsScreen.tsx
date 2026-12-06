@@ -740,7 +740,7 @@ export function AppearanceSettingsScreen({
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: '#FFF9F4' },
+  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: colors.pageWarm },
   header: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   scroll: { flex: 1 },
   content: { paddingBottom: 24 },
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
   cardText: { color: colors.muted, fontSize: 14, lineHeight: 21 },
   fontPreview: { color: colors.ink, fontSize: 19, lineHeight: 29, marginVertical: 14 },
   fontOptions: { gap: 8 },
-  fontButton: { minHeight: 58, borderRadius: 16, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: '#FFF8F4', borderWidth: 1, borderColor: '#FFE0D7' },
+  fontButton: { minHeight: 58, borderRadius: 16, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: colors.actionDangerSoft, borderWidth: 1, borderColor: '#FFE0D7' },
   fontButtonActive: { backgroundColor: colors.actionDangerSoft, borderColor: '#FF9A8B' },
   fontName: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   fontNameActive: { color: '#E96556' },
