@@ -319,7 +319,7 @@ export function ChatScreenView({
           {messages.presentationMounted ? (
           <>
           <View style={styles.header}>
-            <Pressable accessibilityLabel="打开功能栏" onPress={header.onOpenDrawer} style={styles.headerButton}>
+            <Pressable accessibilityLabel="打开功能栏" onPress={header.onOpenDrawer} style={[styles.headerButton, styles.menuButton]}>
               <Text style={[styles.menuIcon, header.titleTextStyle]}>☰</Text>
             </Pressable>
             <View style={styles.headerCenter}>

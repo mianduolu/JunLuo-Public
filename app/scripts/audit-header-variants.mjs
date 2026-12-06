@@ -22,7 +22,7 @@ const SCREEN_EXCEPTIONS = new Map([
 // Non-screen components that own a page-level header. They must either use
 // AppHeader or be listed here with a migration note.
 const COMPONENT_HEADERS = [
-  { path: 'app/src/bodySignal/BodyDataFeature.tsx', status: 'P1 migration pending', note: 'body-data night header' },
+  { path: 'app/src/bodySignal/BodyDataFeature.tsx', status: 'AppHeader', note: 'body-data night header' },
   { path: 'app/src/posts/BaiyunPostsPanel.tsx', status: 'AppHeader', note: 'correspondence feed' },
   { path: 'app/src/chat/ChatDrawer.tsx', status: 'drawer', note: 'drawer panel, not a page header' },
 ];

@@ -424,7 +424,7 @@ export function AssistantDiaryScreen({ navigate }: Props) {
   const visibleWebVoyageLog = webVoyageLog.filter(shouldShowWebVoyageLogEntry).slice(0, 3);
   return (
     <View style={styles.root}>
-      <View style={{ paddingHorizontal: 18 }}>
+      <View style={{ paddingHorizontal: 18, paddingTop: 12 }}>
         <AppHeader
           title="白云日记"
           variant="back"

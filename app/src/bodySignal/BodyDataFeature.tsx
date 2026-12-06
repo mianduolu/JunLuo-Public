@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 import { BodySignalSummaryCard } from './BodySignalSummaryCard';
@@ -118,14 +119,19 @@ export function BodyDataFeature({ navigate, onOpenFeatureDrawer, initialDestinat
   const connectionNote = (profile?: string) => profile && profile !== sync.target
     ? <Text style={styles.note}>{sync.target ? '正在查看历史设备记录；同步仅用于当前连接的手环。' : '手环未就绪，仍可查看已保存的历史。'}</Text> : null;
   return <ScrollView testID="body-data-scroll" style={styles.page} contentContainerStyle={[styles.content, {
-    paddingTop: Math.max(18, insets.top + 8), paddingBottom: Math.max(28, insets.bottom + 20),
+    paddingBottom: Math.max(28, insets.bottom + 20),
   }]} keyboardShouldPersistTaps="handled">
-    <View style={styles.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel="打开与你功能栏" onPress={onOpenFeatureDrawer} style={styles.menu}>
-        <Text style={styles.menuText}>☰</Text>
-      </Pressable>
-      <View style={styles.headerCopy}><Text style={styles.title}>身体数据</Text><Text style={styles.note}>心率 · 活动 · 睡眠</Text></View>
-      <Pressable accessibilityRole="button" onPress={() => navigate('body-signal')} style={styles.action}><Text style={styles.link}>设备设置 ›</Text></Pressable>
+    <View style={styles.headerBar}>
+      <AppHeader
+        title="身体数据"
+        subtitle="心率 · 活动 · 睡眠"
+        variant="menu"
+        tone="dark"
+        actionLabel="设备设置"
+        actionTone="quiet"
+        onAction={() => navigate('body-signal')}
+        onNavigateBack={onOpenFeatureDrawer}
+      />
     </View>
     <BodySignalSummaryCard navigate={navigate} />
     <View testID="body-data-activity" style={styles.region}>
@@ -167,11 +173,8 @@ export function BodyDataFeature({ navigate, onOpenFeatureDrawer, initialDestinat
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.pageNight },
   content: { paddingHorizontal: 20, gap: 18, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8, padding: 10, backgroundColor: 'transparent' },
+  headerBar: { paddingTop: 12 },
   headerCopy: { flex: 1, minWidth: 130, gap: 4 },
-  menu: { minWidth: 44, minHeight: 48, justifyContent: 'center', alignItems: 'center' },
-  menuText: { fontSize: 25, color: colors.surfaceStrong },
-  title: { fontSize: 27, lineHeight: 38, fontWeight: '700', color: colors.surfaceStrong },
   region: { backgroundColor: colors.nightCard, borderColor: colors.nightBorder, borderWidth: 1, borderRadius: 18, padding: 18, gap: 12 },
   eyebrow: { fontSize: 12, lineHeight: 20, color: colors.nightTextMuted, letterSpacing: 2 },
   headingRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' },

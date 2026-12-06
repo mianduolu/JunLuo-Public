@@ -1818,7 +1818,7 @@ export function FocusScreen({
         <Pressable onPress={() => historyOpen ? setHistoryOpen(false) : void exitToHome()} style={styles.closeButton}>
           <Text style={styles.closeText}>×</Text>
         </Pressable>
-        {historyOpen ? <Text style={styles.headerTitle}>专注回顾</Text> : <Text style={styles.headerTitle}>一起专注</Text>}
+        {historyOpen ? <View style={styles.headerTitleWrap}><Text style={styles.headerTitle}>专注回顾</Text></View> : <View style={styles.headerTitleWrap}><Text style={styles.headerTitle}>一起专注</Text></View>}
         {phase === 'running' ? (
           <Pressable onPress={() => Alert.alert('结束这次专注吗？', '结束后会生成这次总结。', [
             { text: '继续专注', style: 'cancel' },
@@ -2164,6 +2164,11 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '500',
+  },
+  headerTitleWrap: {
+    flex: 1,
+    minWidth: 0,
+    marginLeft: 12,
   },
   prepareContent: {
     padding: 20,

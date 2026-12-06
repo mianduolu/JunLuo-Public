@@ -1069,7 +1069,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
   return (
     <View style={styles.page}>
       <View style={{ paddingHorizontal: 18 }}>
-        <AppHeader title="身体感知" variant="back" onNavigateBack={() => navigate('settings')} />
+        <AppHeader title="身体感知" subtitle="连接、后台守候与心率采集" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

@@ -238,12 +238,10 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
         <AppHeader
           title="Prompt 与缓存"
           variant="back"
+          actionLabel="刷新"
+          actionTone="quiet"
+          onAction={handleRefresh}
           onNavigateBack={() => navigate('ai-diagnostics')}
-          actionSlot={
-            <Pressable accessibilityLabel="刷新诊断" onPress={handleRefresh} style={styles.iconButton}>
-              <Text style={styles.refreshText}>↻</Text>
-            </Pressable>
-          }
         />
       </View>
 

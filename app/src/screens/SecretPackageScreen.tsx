@@ -237,7 +237,7 @@ export function SecretPackageScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
-      <View style={{ paddingHorizontal: 18 }}>
+      <View style={{ paddingHorizontal: 18, paddingTop: 12 }}>
         <AppHeader
           title="君落秘密包"
           variant="back"

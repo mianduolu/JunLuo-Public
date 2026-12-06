@@ -18,6 +18,11 @@ import type { Navigate } from '../types/navigation';
 
 const PAGE_SIZE = 12;
 const titles = { current_states: '近况', understandings: '认识', pending: '待确认' };
+const subtitles = {
+  current_states: '已保存的近况与待确认稿',
+  understandings: '白云对你的认识与归档',
+  pending: '还没有确认的近况草稿',
+};
 const time = (value?: number) => value === undefined ? '未记录' : new Date(value).toLocaleString('zh-CN');
 const statusLabel = (status: string, waiting?: boolean) => waiting ? '等待同目标处理'
   : ({ current: '已核对', active: '当前', resolved: '已收起', expired: '旧规则下已过期', archived: '已归档',
@@ -257,6 +262,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
     <View>
       <AppHeader
         title={titles[section]}
+        subtitle={subtitles[section]}
         variant="back"
         actionLabel="刷新"
         actionTone="quiet"
