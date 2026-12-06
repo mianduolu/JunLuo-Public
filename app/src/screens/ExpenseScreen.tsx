@@ -3199,7 +3199,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#FFF8F2' },
+  root: { flex: 1, backgroundColor: colors.pageWarm },
   header: { alignItems: 'center', flexDirection: 'row', paddingHorizontal: 18, paddingBottom: 12 },
   backButton: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
   backText: { color: colors.ink, fontSize: 38, lineHeight: 40 },

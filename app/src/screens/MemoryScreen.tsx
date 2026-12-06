@@ -3068,7 +3068,7 @@ function MemoryEditor({
 
 const styles = StyleSheet.create({
   operationNotice: { color: '#B65F58', fontSize: 13, lineHeight: 19, paddingVertical: 6 },
-  page: { flex: 1, backgroundColor: '#FFF9F4', paddingTop: 42, paddingHorizontal: 18 },
+  page: { flex: 1, backgroundColor: colors.pageWarm, paddingTop: 42, paddingHorizontal: 18 },
   starMapPage: { flex: 1, backgroundColor: '#F5FAFF' },
   header: { height: 57, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
   starMapHeader: { height: 57, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },

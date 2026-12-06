@@ -205,6 +205,24 @@ check('bundled-font-is-subset', () => {
   return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
 });
 
+check('page-surface-tokens', () => {
+  const colors = read('app/src/theme/colors.ts');
+  for (const key of ['pageLight', 'pageWarm', 'pageNight']) {
+    if (!colors.includes(`${key}:`)) throw new Error(`page surface token ${key} missing`);
+  }
+  const pages = {
+    'app/src/screens/SettingsScreen.tsx': 'colors.pageLight',
+    'app/src/screens/AssistantDiaryScreen.tsx': 'colors.pageLight',
+    'app/src/screens/MemoryScreen.tsx': 'colors.pageWarm',
+    'app/src/screens/ExpenseScreen.tsx': 'colors.pageWarm',
+    'app/src/screens/FavoritesScreen.tsx': 'colors.pageLight',
+  };
+  for (const [path, token] of Object.entries(pages)) {
+    if (!read(path).includes(token)) throw new Error(`${path} is not on an allowed page surface`);
+  }
+  return '3 allowed page surfaces; 5 sampled screens migrated';
+});
+
 check('perceptible-motion-durations', () => {
   const motion = read('app/src/theme/motion.ts');
   const forward = Number(motion.match(/forward:\s*(\d+)/)?.[1] ?? 0);

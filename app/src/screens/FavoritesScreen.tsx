@@ -140,7 +140,7 @@ export function FavoritesScreen({ navigate }: { navigate: Navigate }) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F7FBFF' },
+  page: { flex: 1, backgroundColor: colors.pageLight },
   header: {
     paddingHorizontal: 20,
     alignItems: 'center',

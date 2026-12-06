@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 18,
     paddingHorizontal: 18,
-    backgroundColor: '#F7FBFA',
+    backgroundColor: colors.pageLight,
   },
   header: {
     height: 58,

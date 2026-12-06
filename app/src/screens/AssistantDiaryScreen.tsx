@@ -734,7 +734,7 @@ export function AssistantDiaryScreen({ navigate }: Props) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#F6F0FF',
+    backgroundColor: colors.pageLight,
   },
   header: {
     alignItems: 'center',

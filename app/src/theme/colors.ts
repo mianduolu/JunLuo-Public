@@ -32,4 +32,10 @@ export const colors = {
   warningSoft: '#FFF3D8',
   nightDeep: '#1A2038',
   night: '#242B4A',
+
+  // Page surfaces: exactly three calms backgrounds are allowed across sub screens.
+  // light = cool mint-white, warm = cream, night = immersive dark.
+  pageLight: '#F7FBFA',
+  pageWarm: '#FFF9F4',
+  pageNight: '#1A2038',
 } as const;
