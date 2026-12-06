@@ -6,6 +6,7 @@ import { useBackgroundPreferences } from '../backgrounds/BackgroundPreferences';
 import { checkCameraPermission } from '../camera/cameraPermission';
 import { useCameraPerceptionRuntime } from '../camera/cameraPerceptionRuntime';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { fontOptions } from '../fonts/fontCatalog';
 import { useFontPreferences } from '../fonts/FontPreferences';
 import { loadNearbyWorldSnapshot } from '../nearby/nearbyWorldStore';
@@ -133,13 +134,7 @@ export function SettingsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回首页" onPress={() => navigate('home')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <Text style={styles.title}>设置</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <AppHeader title="设置" variant="back" onNavigateBack={() => navigate('home')} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <SectionTitle>白云与连接</SectionTitle>
         <View style={styles.section}>

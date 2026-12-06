@@ -3,6 +3,7 @@ import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, St
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from '../../components/AppText';
+import { AppHeader } from '../../components/AppHeader';
 import type { Navigate } from '../../types/navigation';
 import { filterReadingBooks, truncate } from '../readingFormat';
 import type { ReadingBook } from '../readingTypes';
@@ -82,18 +83,17 @@ export function ReadingLibraryView({
   const continueMeta = continueBook ? getBookShelfMeta(continueBook) : null;
 
   return (
-    <View style={[styles.page, { paddingTop: Math.max(insets.top + 16, 40) }]}>
-      <View style={styles.header}>
-        <Pressable onPress={() => navigate('home')} style={styles.iconButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.title}>共读</Text>
-          <Text style={styles.subtitle}>和白云小姐一起慢慢读</Text>
-        </View>
-        <Pressable disabled={busy} onPress={onImportBook} style={styles.headerButton}>
-          <Text style={styles.headerButtonText}>{busy ? '导入中' : '导入'}</Text>
-        </Pressable>
+    <View style={styles.page}>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="共读"
+          subtitle="和白云小姐一起慢慢读"
+          variant="back"
+          actionLabel={busy ? '导入中' : '导入'}
+          actionTone="info"
+          onAction={onImportBook}
+          onNavigateBack={() => navigate('home')}
+        />
       </View>
 
       <ReadingShelfTabs active="books" onBooks={() => undefined} onProgrammes={onShowProgrammes} />

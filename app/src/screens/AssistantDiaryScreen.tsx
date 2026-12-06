@@ -48,6 +48,7 @@ import { JunluoInnerStateDiaryCard } from './JunluoInnerStateDiaryCard';
 import { TodaySleepScheduleCard } from './TodaySleepScheduleCard';
 import { JunluoThoughtDiaryCard } from './JunluoThoughtDiaryCard';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { BaiyunContinuityContextSummaryCard } from '../memory/BaiyunContinuityContextSummaryCard';
 import type { JunluoThoughtStateV2 } from '../life/junluoInnerState';
 import { loadJunluoThoughtState } from '../life/junluoInnerStateStore';
@@ -423,16 +424,15 @@ export function AssistantDiaryScreen({ navigate }: Props) {
   const visibleWebVoyageLog = webVoyageLog.filter(shouldShowWebVoyageLogEntry).slice(0, 3);
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <Pressable onPress={() => navigate('home')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.title}>白云日记</Text>
-        </View>
-        <Pressable disabled={isRefreshing} onPress={() => void reload()} style={styles.refreshButton}>
-          <Text style={styles.refreshText}>{isRefreshing ? '刷新中' : '刷新'}</Text>
-        </Pressable>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="白云日记"
+          variant="back"
+          actionLabel={isRefreshing ? '刷新中' : '刷新'}
+          actionTone="quiet"
+          onAction={() => void reload()}
+          onNavigateBack={() => navigate('home')}
+        />
       </View>
 
       <ScrollView

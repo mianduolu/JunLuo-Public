@@ -23,6 +23,7 @@ import {
 } from '../backup/backupRestoreCoordinator';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { expenseCategories, incomeCategories } from '../expense/expenseParser';
 import { buildWalletHealthReport, type WalletHealthStatus } from '../expense/walletHealthCheck';
 import { walletProductName, walletSafetyBoundaries, walletSafetySummary } from '../expense/walletSafety';
@@ -1934,14 +1935,13 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <Pressable onPress={() => navigate('home')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.title}>小账本</Text>
-          <Text style={styles.subtitle}>把日常花销轻轻记下来</Text>
-        </View>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="小账本"
+          subtitle="把日常花销轻轻记下来"
+          variant="back"
+          onNavigateBack={() => navigate('home')}
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

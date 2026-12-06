@@ -25,9 +25,9 @@ type EntranceProps = {
 export function ChatAvatarEntrance({ animate, waiting = false, children }: EntranceProps & { waiting?: boolean }) {
   const reduceMotion = useReducedMotion();
   const active = animate && !reduceMotion;
-  const squash = useSharedValue(active ? 0.84 : 1);
-  const lift = useSharedValue(active ? 10 : 0);
-  const tilt = useSharedValue(active ? -14 : 0);
+  const squash = useSharedValue(active ? 0.76 : 1);
+  const lift = useSharedValue(active ? entrance.avatarDrop : 0);
+  const tilt = useSharedValue(active ? -entrance.avatarTilt : 0);
   const float = useSharedValue(0);
 
   useEffect(() => {
@@ -38,9 +38,9 @@ export function ChatAvatarEntrance({ animate, waiting = false, children }: Entra
       return;
     }
     const anticipation = { duration: entrance.anticipation, easing: Easing.out(Easing.quad) };
-    squash.value = withSequence(withTiming(0.9, anticipation), withSpring(1, springSpec.avatar));
+    squash.value = withSequence(withTiming(0.8, anticipation), withSpring(1, springSpec.avatar));
     lift.value = withSpring(0, springSpec.avatar);
-    tilt.value = withSequence(withTiming(-14, anticipation), withSpring(0, springSpec.avatar));
+    tilt.value = withSequence(withTiming(-entrance.avatarTilt, anticipation), withSpring(0, springSpec.avatar));
   }, [active, squash, lift, tilt]);
 
   useEffect(() => {
@@ -62,6 +62,7 @@ export function ChatAvatarEntrance({ animate, waiting = false, children }: Entra
       transform: [
         { translateY: lift.value + float.value },
         { rotate: `${tilt.value}deg` },
+        // Complementary scale keeps volume while making squash/stretch visible.
         { scaleX: 2 - value },
         { scaleY: value },
       ],
@@ -100,9 +101,9 @@ export function ChatBubbleEntrance({ animate, role, children }: EntranceProps & 
     return {
       opacity: fade.value,
       transform: [
-        { translateX: (1 - value) * 12 * direction },
-        { translateY: (1 - value) * 10 },
-        { scale: 0.965 + 0.035 * value },
+        { translateX: (1 - value) * entrance.bubbleDistance * direction },
+        { translateY: (1 - value) * entrance.bubbleLift },
+        { scale: 0.9 + 0.1 * value },
       ],
     };
   });

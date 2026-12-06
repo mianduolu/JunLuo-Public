@@ -71,12 +71,21 @@ export function useScreenTransition(screen: ScreenName, direction: TransitionDir
   }, [screen, direction, progress]);
 
   const isBack = direction === 'back';
-  const slide = direction === 'root' ? 0 : isBack ? -22 : 28;
+  const slide = direction === 'root' ? 0 : isBack ? -transition.slideBack : transition.slideForward;
   return {
-    opacity: progress.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.35, 0.92, 1] }),
+    opacity: progress.interpolate({
+      inputRange: [0, 0.45, 1],
+      outputRange: [transition.opacityFrom, 0.75, 1],
+    }),
     transform: [
       { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [slide, 0] }) },
-      { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) },
+      { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [transition.lift, 0] }) },
+      {
+        scale: progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [direction === 'root' ? 0.98 : transition.scaleFrom, 1],
+        }),
+      },
     ],
   };
 }

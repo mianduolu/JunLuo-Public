@@ -10,6 +10,7 @@ import {
   removeHeartCorpusRound,
 } from '../chat/heartCorpusStore';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 
@@ -85,15 +86,13 @@ export function FavoritesScreen({ navigate }: { navigate: Navigate }) {
 
   return (
     <View style={styles.page}>
-      <View style={[styles.header, { height: 90 + insets.top, paddingTop: insets.top }]}>
-        <Pressable accessibilityLabel="返回聊天" onPress={() => navigate('chat')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <View style={styles.heading}>
-          <Text style={styles.title}>爱心语料</Text>
-          <Text style={styles.subtitle}>赋予未来的你</Text>
-        </View>
-        <View style={styles.headerSpacer} />
+      <View style={{ paddingHorizontal: 20 }}>
+        <AppHeader
+          title="爱心语料"
+          subtitle="赋予未来的你"
+          variant="back"
+          onNavigateBack={() => navigate('chat')}
+        />
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

@@ -16,6 +16,7 @@ import {
 } from '../ai/assistantLifeTimeline';
 import type { BackgroundSettings } from '../backgrounds/BackgroundPreferences';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { loadPhoneActivityLogsForDate, type PhoneActivityLog } from '../phoneActivity/phoneActivityStore';
 import { isVisiblePhoneActivityLog } from '../phoneActivity/phoneActivityVisibility';
@@ -247,19 +248,16 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
   return (
     <BackgroundSurface settings={backgroundSettings} skyTheme={skyTheme}>
       <View style={styles.root}>
-        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-          <Pressable onPress={() => navigate('home')} style={styles.backButton}>
-            <Text style={styles.backText}>‹</Text>
-          </Pressable>
-          <View style={styles.headerCopy}>
-            <Text style={styles.title}>今日时间轴</Text>
-            <Text style={styles.subtitle}>
-              {formatDateLabel(selectedDateKey)} · {selectedDateKey === getLocalDateKey() ? '从现在向下回看' : '从夜晚向下回看'}
-            </Text>
-          </View>
-          <Pressable disabled={isRefreshing} onPress={() => void reload()} style={styles.refreshButton}>
-            <Text style={styles.refreshText}>{isRefreshing ? '刷新中' : '刷新'}</Text>
-          </Pressable>
+        <View style={{ paddingHorizontal: 18 }}>
+          <AppHeader
+            title="今日时间轴"
+            subtitle={`${formatDateLabel(selectedDateKey)} · ${selectedDateKey === getLocalDateKey() ? '从现在向下回看' : '从夜晚向下回看'}`}
+            variant="back"
+            actionLabel={isRefreshing ? '刷新中' : '刷新'}
+            actionTone="quiet"
+            onAction={() => void reload()}
+            onNavigateBack={() => navigate('home')}
+          />
         </View>
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

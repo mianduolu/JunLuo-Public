@@ -3,48 +3,59 @@
 
 export const curve = {
   // Fast out, gentle settle: the default "arriving" curve.
-  enter: [0.22, 1, 0.36, 1] as const,
+  enter: [0.16, 1, 0.3, 1] as const,
   // Slow start, decisive finish: leaving / receding surfaces.
-  exit: [0.42, 0, 1, 1] as const,
+  exit: [0.55, 0, 1, 0.45] as const,
   // Even softer arrival for content that follows a leading element.
-  soft: [0.33, 1, 0.68, 1] as const,
+  soft: [0.22, 1, 0.36, 1] as const,
   // Deliberate overshoot for emphasis, kept subtle for a calm UI.
-  emphasize: [0.34, 1.2, 0.64, 1] as const,
+  emphasize: [0.34, 1.35, 0.64, 1] as const,
 } as const;
 
 // Duration-based springs (Reanimated 3: duration/dampingRatio and mass are exclusive).
+// Values are deliberately longer than a blink so the motion is actually readable.
 export const springSpec = {
-  bubble: { duration: 360, dampingRatio: 0.72 },
-  avatar: { duration: 420, dampingRatio: 0.6 },
-  panel: { duration: 320, dampingRatio: 0.92 },
-  snap: { duration: 220, dampingRatio: 1 },
+  bubble: { duration: 620, dampingRatio: 0.62 },
+  avatar: { duration: 720, dampingRatio: 0.52 },
+  panel: { duration: 560, dampingRatio: 0.8 },
+  snap: { duration: 320, dampingRatio: 0.9 },
 } as const;
 
+// Screen transitions: long enough to perceive direction and depth.
 export const transition = {
-  forward: 360,
-  back: 300,
-  root: 280,
+  forward: 620,
+  back: 520,
+  root: 480,
+  slideForward: 92,
+  slideBack: 74,
+  lift: 18,
+  scaleFrom: 0.94,
+  opacityFrom: 0.1,
 } as const;
 
 export const entrance = {
   // Anticipation before the main spring, then the follower trails the leader.
-  anticipation: 70,
-  followerDelay: 70,
-  fade: 180,
-  freshWindowMs: 2000,
+  anticipation: 130,
+  followerDelay: 140,
+  fade: 380,
+  freshWindowMs: 3500,
+  bubbleDistance: 28,
+  bubbleLift: 18,
+  avatarDrop: 22,
+  avatarTilt: 20,
 } as const;
 
 export const stagger = {
-  step: 45,
-  max: 180,
+  step: 70,
+  max: 280,
 } as const;
 
 export const splash = {
-  // Short enough to feel like a warm-up, long enough to read the scene.
-  holdMs: 1400,
-  fadeOutMs: 320,
-  fishPeriod: 2600,
-  fishSegments: 10,
-  waveFrequency: 1.5,
-  wavePhase: 0.55,
+  // Long enough to read the fish school as a scene, not a flash.
+  holdMs: 2400,
+  fadeOutMs: 520,
+  fishPeriod: 3600,
+  fishSegments: 12,
+  waveFrequency: 1.2,
+  wavePhase: 0.62,
 } as const;

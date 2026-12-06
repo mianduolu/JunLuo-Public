@@ -205,6 +205,33 @@ check('bundled-font-is-subset', () => {
   return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
 });
 
+check('perceptible-motion-durations', () => {
+  const motion = read('app/src/theme/motion.ts');
+  const forward = Number(motion.match(/forward:\s*(\d+)/)?.[1] ?? 0);
+  const back = Number(motion.match(/back:\s*(\d+)/)?.[1] ?? 0);
+  const slide = Number(motion.match(/slideForward:\s*(\d+)/)?.[1] ?? 0);
+  const bubble = Number(motion.match(/bubble:\s*\{\s*duration:\s*(\d+)/)?.[1] ?? 0);
+  if (forward < 500) throw new Error(`forward transition ${forward}ms is too short to perceive`);
+  if (back < 400) throw new Error(`back transition ${back}ms is too short to perceive`);
+  if (slide < 60) throw new Error(`forward slide ${slide}dp is too small to perceive`);
+  if (bubble < 500) throw new Error(`bubble spring ${bubble}ms is too short to perceive`);
+  return `forward=${forward}ms back=${back}ms slide=${slide}dp bubble=${bubble}ms`;
+});
+
+check('shared-app-header-adoption', () => {
+  if (!exists('app/src/components/AppHeader.tsx')) throw new Error('AppHeader missing');
+  const migrated = [
+    'app/src/screens/SettingsScreen.tsx',
+    'app/src/screens/AssistantDiaryScreen.tsx',
+    'app/src/screens/ExpenseScreen.tsx',
+    'app/src/screens/FavoritesScreen.tsx',
+    'app/src/screens/TodayTimelineScreen.tsx',
+    'app/src/reading/components/ReadingLibraryView.tsx',
+  ];
+  for (const path of migrated) if (!read(path).includes('<AppHeader')) throw new Error(`${path} not using shared AppHeader`);
+  return `${migrated.length} sub screens on the shared header`;
+});
+
 check('screen-transition-applied', () => {
   const app = read('app/App.tsx');
   if (!/style=\{\[styles\.transitionHost, transitionStyle\]\}/.test(app)) throw new Error('transitionStyle is computed but not applied to the transition host');
