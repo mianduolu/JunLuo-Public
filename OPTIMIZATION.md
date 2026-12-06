@@ -21,6 +21,7 @@
 | App 启动结构 | 6 个 body-signal/Mi Band 启动 effect 收敛到 `useCompanionBodyRuntimes`；App.tsx 2080→2057 行、93→88 个 import | `barrel-and-app-import-budget` |
 | 前台调度 | `useAppRuntimeScheduler` 的三条 interval 合并为一条 2s 前台时钟，60s/240s 到期由计数器派生 | `runtime-single-foreground-clock` |
 | 睡眠前台 tick | `runSleepPlanTickOwned` 在读取睡眠状态前检查 `activeNearStatus`，避免 near-status 网络 owner 持锁时前台 tick 死等；near-status 预检不拥有模型请求，测试在 owner 释放后重新触发前台 tick | `morning-fresh-handoff-eval` **33/33** |
+| 工具面 | `toolCandidateSelector` 默认 top-6 工具、8000 序列化字符，`maxTools` 可按场景覆盖；静态检查防止默认值被无意放宽 | `tool-candidate-top-n` |
 | 安全/隐私文档 | 新增 `SECURITY.md`、`PRIVACY.md` | 文件 |
 
 ## 验证命令
@@ -34,7 +35,7 @@ npm run test:public    # 29 个自足 eval
 
 本机执行结果：
 
-- `npm run check`：13/13 配置检查通过，TypeScript 无错误。
+- `npm run check`：14/14 配置检查通过，TypeScript 无错误。
 - `npm run test:public`：29/29 通过。
 - `npm run audit:memory`：4/4 热路径查询使用索引。
 - `npm run postinstall`：8/8 依赖契约通过，6 个补丁全部应用。
@@ -67,7 +68,7 @@ WSL（Ubuntu 24.04）验证：
 
 - WSL 内已有 Java 21，但没有 Node/Android SDK，`sudo` 需要密码，且外部 HTTPS 会被重置（HTTP/DNS 正常）；因此无法直接在 WSL 跑 npm/Gradle 下载。
 - 通过 Windows 侧下载 Node 22.14 Linux 版，在 WSL 内对 `/mnt/c` 源码执行：
-  - `verify-release-config.mjs`：**13/13 通过**
+  - `verify-release-config.mjs`：**14/14 通过**
   - `run-public-evals.mjs`：**29/29 通过**
 - Android 构建使用 Windows 便携工具链完成；WSL 用于 Linux 侧脚本/评测交叉验证。
 
@@ -80,5 +81,5 @@ WSL（Ubuntu 24.04）验证：
 ## 后续可继续
 
 - 继续把 `App.tsx` 的交互后运行时按需加载（Metro 当前不提供稳定异步 chunk，需先验证 Expo 导出行为）。
-- 给工具注册加场景化 top-N 白名单，并补一张高风险工具的确认/审计矩阵。
+- 评估是否按场景调整工具 top-N/序列化预算，并补一张高风险工具的确认/审计矩阵。
 - 统一 Expo SDK 54 的 Reanimated 4/新架构迁移，单独处理 6 个 postinstall 生命周期补丁。

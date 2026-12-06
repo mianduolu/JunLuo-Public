@@ -176,6 +176,14 @@ check('runtime-single-foreground-clock', () => {
   return 'one 2s clock; 60s/240s cadences derived from it';
 });
 
+check('tool-candidate-top-n', () => {
+  const text = read('app/src/tools/toolCandidateSelector.ts');
+  if (!/DEFAULT_MAX_TOOLS\s*=\s*6/.test(text)) throw new Error('tool candidate cap missing or changed');
+  if (!/DEFAULT_MAX_SERIALIZED_CHARACTERS\s*=\s*8000/.test(text)) throw new Error('serialized tool budget missing');
+  if (!/maxTools\s*=\s*Math\.max\(1, input\.maxTools \?\? DEFAULT_MAX_TOOLS\)/.test(text)) throw new Error('runtime maxTools override missing');
+  return 'top-6 tools and 8000 serialized characters by default';
+});
+
 check('model-endpoint-policy-present', () => {
   if (!exists('app/src/ai/networkEndpointPolicy.ts')) throw new Error('networkEndpointPolicy.ts missing');
   const provider = read('app/src/ai/openAiCompatibleProvider.ts');
