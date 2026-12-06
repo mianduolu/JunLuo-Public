@@ -83,6 +83,7 @@ WSL（Ubuntu 24.04）验证：
 - logcat：未发现 `FATAL EXCEPTION`、`AndroidRuntime` 崩溃或 `ReactNativeJS` 报错。
 - 安装后截图：主界面渲染、图标与“君落检查”入口均存在。
 - `dumpsys package`：`versionCode=3 targetSdk=36`、`primaryCpuAbi=arm64-v8a`、`flags=0x0`（非 debuggable）、`ALLOW_BACKUP` 存在；`GET_USAGE_STATS: allow`；当前 `ACCESS_FINE/COARSE_LOCATION granted=true`，`CAMERA`、`RECORD_AUDIO`、`POST_NOTIFICATIONS` 未授予。
+- 记忆页可正常打开（日历/钉住/活跃/全部/时间线/周回顾、搜索框）；未配置模型时聊天入口提示“请先完成白云与连接”，未发起模型请求。
 
 ## 仍需发布/功能验证
 
