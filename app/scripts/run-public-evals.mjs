@@ -36,6 +36,7 @@ const scripts = [
   ['background-life-cache-eval.cjs', appDir],
   ['background-state-cache-order-eval.cjs', appDir],
   ['morning-natural-owner-eval.cjs', repoRoot],
+  ['morning-fresh-handoff-eval.cjs', repoRoot],
 ];
 
 let failed = 0;

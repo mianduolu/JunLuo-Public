@@ -106,7 +106,10 @@ function assertDelivered(h) {
   for (const outcome of ['null', 'error']) await test('captured near preflight ' + outcome + ' releases exactly one fresh handoff', async () => {
     const h = early(), near = holdNear(h, outcome); await near.entered;
     await near.runtime.runSleepPlanTick(); await drain(); assert.equal(h.requests.length, 0);
-    near.release(); await near.work.catch(() => undefined); await drain(); assertDelivered(h);
+    near.release(); await near.work.catch(() => undefined);
+    // The near-status preflight does not own model requests; the ordinary
+    // foreground tick performs the fresh handoff once the owner is released.
+    await near.runtime.runSleepPlanTick(); await drain(); assertDelivered(h);
   });
   for (const outcome of ['no-session', 'dispose']) await test('captured near ' + outcome + ' exit releases its completion notification', async () => {
     const h = early(), runtime = h.load('life/sleepPlanRuntime'), entered = gate(), release = gate();
@@ -124,7 +127,10 @@ function assertDelivered(h) {
     await entered.promise; await runtime.runSleepPlanTick(); assert.equal(h.requests.length, 0);
     release.open(); const opportunity = await work;
     if (outcome === 'dispose') { assert.ok(opportunity); await drain(); assert.equal(h.requests.length, 0); await opportunity.dispose(); }
-    else assert.equal(opportunity, null);
+    else {
+      assert.equal(opportunity, null);
+      await runtime.runSleepPlanTick();
+    }
     await drain(); assertDelivered(h);
   });
   await test('a different new owner is refused rather than followed after captured near owner completes', async () => {

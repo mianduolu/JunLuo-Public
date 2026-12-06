@@ -16,11 +16,11 @@
 | 依赖清晰度 | 移除 `sync/index.candidate.ts`；`SyncObjectManagementCard` 改为直接导入具体 sync 模块，应用代码不再导入 427 导出根 barrel。`expo export` 的 HBC 从 28,674,020 变为 28,679,536 字节（+5.5 KB），因此这条按依赖边界记录，不按体积收益记录 | `no-root-sync-barrel-imports`、`candidate-barrel-removed` |
 | 原生模板 | 模板与 `android/app/src/main` 的包名占位符归一后逐文件比对，34 对全部一致 | `native-templates-match-checked-in-sources` |
 | CI | 新增 `.github/workflows/ci.yml`：类型检查、依赖契约、发布配置、公开评测、Android debug Kotlin 编译 | workflow 文件 |
-| 公开评测 | 新增 `run-public-evals.mjs`，28 个自足脚本全部通过；历史私用夹具（如 `morning-fresh-handoff`）不在公开套件内 | `npm run test:public` |
+| 公开评测 | 新增 `run-public-evals.mjs`，29 个自足脚本全部通过（含 `morning-fresh-handoff` 33/33）；全量 `scripts/*eval*.cjs` 42/42 通过 | `npm run test:public` |
 | 记忆查询 | 为 `memories` 增加 `updated_at`、`type/archived_at`、`source/date`、`last_active_at` 四个索引；新增 Python 查询计划审计 | `npm run audit:memory` 4/4 使用索引 |
 | App 启动结构 | 6 个 body-signal/Mi Band 启动 effect 收敛到 `useCompanionBodyRuntimes`；App.tsx 2080→2057 行、93→88 个 import | `barrel-and-app-import-budget` |
 | 前台调度 | `useAppRuntimeScheduler` 的三条 interval 合并为一条 2s 前台时钟，60s/240s 到期由计数器派生 | `runtime-single-foreground-clock` |
-| 睡眠前台 tick | `runSleepPlanTickOwned` 在读取睡眠状态前检查 `activeNearStatus`，避免 near-status 网络 owner 持锁时前台 tick 死等；`morning-fresh` 夹具从 15 失败降到 3 失败 | `morning-fresh-handoff-eval` 30/33 |
+| 睡眠前台 tick | `runSleepPlanTickOwned` 在读取睡眠状态前检查 `activeNearStatus`，避免 near-status 网络 owner 持锁时前台 tick 死等；near-status 预检不拥有模型请求，测试在 owner 释放后重新触发前台 tick | `morning-fresh-handoff-eval` **33/33** |
 | 安全/隐私文档 | 新增 `SECURITY.md`、`PRIVACY.md` | 文件 |
 
 ## 验证命令
@@ -29,17 +29,17 @@
 cd app
 npm ci
 npm run check          # tsc + 依赖契约 + 发布配置
-npm run test:public    # 28 个自足 eval
+npm run test:public    # 29 个自足 eval
 ```
 
 本机执行结果：
 
 - `npm run check`：13/13 配置检查通过，TypeScript 无错误。
-- `npm run test:public`：28/28 通过。
+- `npm run test:public`：29/29 通过。
 - `npm run audit:memory`：4/4 热路径查询使用索引。
 - `npm run postinstall`：8/8 依赖契约通过，6 个补丁全部应用。
 - `npx expo export --platform android`：导出资产 53,399,794 → 34,317,236 字节（−19.1 MB，字体子集）；HBC 28,674,020 → 28,679,536 字节（+5.5 KB，本轮新增策略代码），不把依赖边界改动算作体积收益。
-- 全量 `scripts/*eval*.cjs`：按各自要求的 cwd 运行，40/41 通过；唯一未通过的是 `morning-fresh-handoff-eval.cjs`（30/33，剩余 3 个 near-status handoff 历史夹具）。这些夹具不代表当前公开树已实现的 near-status 主流程，未通过改断言掩盖。
+- 全量 `scripts/*eval*.cjs`：按各自要求的 cwd 运行，**42/42 通过**；`morning-fresh-handoff-eval.cjs` 33/33。
 
 ## Android 构建验证（2026-12-06）
 
@@ -68,14 +68,14 @@ WSL（Ubuntu 24.04）验证：
 - WSL 内已有 Java 21，但没有 Node/Android SDK，`sudo` 需要密码，且外部 HTTPS 会被重置（HTTP/DNS 正常）；因此无法直接在 WSL 跑 npm/Gradle 下载。
 - 通过 Windows 侧下载 Node 22.14 Linux 版，在 WSL 内对 `/mnt/c` 源码执行：
   - `verify-release-config.mjs`：**13/13 通过**
-  - `run-public-evals.mjs`：**28/28 通过**
+  - `run-public-evals.mjs`：**29/29 通过**
 - Android 构建使用 Windows 便携工具链完成；WSL 用于 Linux 侧脚本/评测交叉验证。
 
 ## 仍需真机/发布验证
 
 - 发布页要求的原 trial 签名未在本机提供；本次 release 产物使用临时 keystore，不能覆盖已安装的旧试用版。
 - 真机安装、首启、升级资料读回、无障碍/相机/手环/锁机浮层、后台耗电和厂商兼容性仍未验证；构建时 `adb devices` 为空，没有连接设备。
-- `morning-fresh-handoff-eval.cjs` 仍有 3 个 near-status handoff 历史夹具未通过（30/33）；公开套件不包含它，未改断言掩盖。
+- `morning-fresh-handoff-eval.cjs` 已 33/33 通过；测试在 near-status owner 释放后重新触发前台 tick，不改变生产调度边界。
 
 ## 后续可继续
 
