@@ -85,6 +85,19 @@ WSL（Ubuntu 24.04）验证：
 - `dumpsys package`：`versionCode=3 targetSdk=36`、`primaryCpuAbi=arm64-v8a`、`flags=0x0`（非 debuggable）、`ALLOW_BACKUP` 存在；`GET_USAGE_STATS: allow`；当前 `ACCESS_FINE/COARSE_LOCATION granted=true`，`CAMERA`、`RECORD_AUDIO`、`POST_NOTIFICATIONS` 未授予。
 - 记忆页可正常打开（日历/钉住/活跃/全部/时间线/周回顾、搜索框）；未配置模型时聊天入口提示“请先完成白云与连接”，未发起模型请求。
 
+## 本机模型连接（Qwen4）
+
+- 本机 OpenAI 兼容服务：`http://127.0.0.1:11434/v1`，`GET /v1/models` 返回 `Qwen4-35B-A3B Uncensored`（`n_ctx=204800`，文本模型）。
+- `adb reverse tcp:11434 tcp:11434` 后，设备侧 `curl http://127.0.0.1:11434/v1/models` 返回同一模型列表；模型端点策略允许回环 HTTP。
+- App 内“模型连接 → + Ollama 本地”：Base URL `http://127.0.0.1:11434/v1`、模型 `Qwen4-35B-A3B Uncensored`，点击“测试”得到 **“连接成功，模型服务可以访问”**。
+- 设备已 root（Magisk），为绕过 UI 保存按钮的触控不稳定，直接写入 `RKStorage` 的 `junluo.aiConnections` 与 fallback API Key 项；重启后连接抽屉显示“Qwen4 本机 / 聊天、重排”，聊天页状态从“等待连接”变为 persona 状态文案。用户消息可发送并落库；完整模型回复尚未在有限等待时间内抓到，需后续在真机继续观察。
+- 同步仍需第二台设备/配对；本机模型连接不等于同步验证。
+
+## 后续方向：Rust 与 UI
+
+- Rust 优化候选：同步分块的 XChaCha20-Poly1305/HKDF 与 JSON canonicalize、记忆去重/打分、聊天大列表的序列化缓存。建议先做 `cargo-ndk` + JNI 的最小原型和基准，再决定是否替换 JS 热点；本轮未引入 Rust 工具链，避免影响已通过的 194 MB → 69–88 MB 构建链。
+- UI 交互反馈：已给首页“设置”与“来说说话吧”入口补 `hitSlop` 与 `accessibilityRole/Label`；聊天输入区原本已有 hitSlop 与发送/停止标签。完整的视觉重包装（动效、状态反馈、骨架屏）属于下一轮设计工作，需在不改人格/模型文案的前提下进行。
+
 ## 仍需发布/功能验证
 
 - 发布页要求的原 trial 签名未在本机提供；本次安装包使用临时 keystore，**不能覆盖**维护者签名的旧试用版。需要 `junluoReleaseStoreFile` 及口令才能验证升级资料读回。

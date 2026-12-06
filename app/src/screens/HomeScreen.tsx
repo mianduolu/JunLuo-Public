@@ -467,7 +467,13 @@ export function HomeScreen({
         <HomeClock active={active} headerTextStyle={headerTextStyle} weatherText={weatherText} />
 
         <View style={styles.settingsSlot}>
-          <ScalePressable onPress={() => navigate('settings')} style={styles.settingsButton}>
+          <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="设置"
+            hitSlop={12}
+            onPress={() => navigate('settings')}
+            style={styles.settingsButton}
+          >
             <Image source={homeImages.settings} resizeMode="contain" style={styles.settingsIcon} />
           </ScalePressable>
         </View>
@@ -511,7 +517,13 @@ export function HomeScreen({
           <HomeNowScheduleCard active={active} size={toolSize} onPress={() => navigate('today-timeline')} />
         </View>
 
-        <ScalePressable onPress={() => navigate('chat')} style={styles.chatEntry}>
+        <ScalePressable
+          accessibilityRole="button"
+          accessibilityLabel="来说说话吧"
+          hitSlop={12}
+          onPress={() => navigate('chat')}
+          style={styles.chatEntry}
+        >
           <Image source={homeImages.chatBubble} resizeMode="contain" style={styles.chatBubble} />
           <Text style={styles.chatText}>来说说话吧</Text>
           <Image source={homeImages.mePortraitDefault} resizeMode="contain" style={styles.mePortrait} />
