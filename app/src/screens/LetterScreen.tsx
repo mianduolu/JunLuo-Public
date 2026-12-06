@@ -1466,7 +1466,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: '#FF9478',
+    backgroundColor: colors.actionPrimary,
     borderRadius: 13,
     height: 46,
     justifyContent: 'center',

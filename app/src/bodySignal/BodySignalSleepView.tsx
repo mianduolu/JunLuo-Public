@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import type { BodySignalDeviceProfile } from './device/bodySignalDeviceTypes';
 import type { BodySignalSleepSummary, SleepTrendDay } from './bodySignalSleepSummary';
 import { miBand6SleepPercentages } from './miBand6SleepStages';
@@ -37,11 +38,8 @@ export function BodySignalSleepView({ data, devices, loading, error, retry, sele
   const percentages = day && hasStages(day) ? miBand6SleepPercentages(day.deepMinutes!, day.lightMinutes!) : undefined;
   const Container = embedded ? View : ScrollView;
   return <View style={embedded ? styles.embedded : styles.root}>
-    {!embedded ? <View style={styles.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel="返回身体数据" onPress={goBack} style={styles.back}>
-        <Text style={styles.backText}>‹</Text>
-      </Pressable>
-      <Text style={styles.title}>睡眠趋势</Text><View style={styles.back} />
+    {!embedded ? <View style={{ paddingHorizontal: 18 }}>
+      <AppHeader title="睡眠趋势" variant="back" onNavigateBack={goBack} />
     </View> : null}
     <Container {...(embedded ? { style: styles.embedded } : { contentContainerStyle: styles.content })}>
       <Text style={styles.heading}>近七天 · 主要睡眠</Text>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 import { activityCoverageLabel, type ActivityDayView } from './bodySignalActivitySummary';
@@ -65,12 +66,8 @@ export function BodySignalActivityView({ data, loading, error, navigate, selectD
   const hourMaximum = Math.max(1, ...(data?.hours.map(item => item.steps ?? 0) ?? []));
   const Container = embedded ? View : ScrollView;
   return <View style={embedded ? styles.embedded : styles.root}>
-    {!embedded ? <View style={styles.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel="返回身体数据" onPress={goBack ?? (() => navigate('period'))} style={styles.back}>
-        <Text style={styles.backText}>‹</Text>
-      </Pressable>
-      <Text style={styles.title}>活动记录</Text>
-      <View style={styles.back} />
+    {!embedded ? <View style={{ paddingHorizontal: 18 }}>
+      <AppHeader title="活动记录" variant="back" onNavigateBack={goBack ?? (() => navigate('period'))} />
     </View> : null}
     <Container {...(embedded ? {} : { contentContainerStyle: styles.content })}>
       {!embedded ? <Pressable accessibilityRole="button" accessibilityLabel="选择历史设备" disabled={!data?.devices.length}

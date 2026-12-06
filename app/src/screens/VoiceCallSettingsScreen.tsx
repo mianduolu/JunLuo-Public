@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E4F2E5',
   },
   noticeError: {
-    backgroundColor: '#FFE5E0',
+    backgroundColor: colors.actionDangerSoft,
   },
   noticeText: {
     color: colors.ink,
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   linePanelError: {
-    backgroundColor: '#FFE5E0',
+    backgroundColor: colors.actionDangerSoft,
     borderColor: '#F1C0B8',
     borderWidth: 1,
   },
@@ -1047,7 +1047,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: '#4B7E64',
+    backgroundColor: colors.actionSuccess,
     borderRadius: 15,
     justifyContent: 'center',
     minHeight: 48,
@@ -1073,7 +1073,7 @@ const styles = StyleSheet.create({
   },
   dangerButton: {
     alignItems: 'center',
-    backgroundColor: '#FFE5E0',
+    backgroundColor: colors.actionDangerSoft,
     borderRadius: 15,
     justifyContent: 'center',
     minHeight: 46,

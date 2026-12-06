@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from '../../components/AppText';
+import { AppHeader } from '../../components/AppHeader';
 import type { DailyChallengeForDate } from '../../schedule/dailyChallengeStore';
 import type { Goal } from '../../schedule/goalStore';
 import type { Habit, getOwnHabitPeriodProgress } from '../../schedule/habitStore';
@@ -43,14 +44,14 @@ export const HabitManagerScreen = memo(function HabitManagerScreen({
   const goalsById = new Map(goals.map((goal) => [goal.id, goal]));
   const count = tab === 'habit' ? activeHabits.length + ownHabits.length : challenges.length;
   return (
-    <View style={[s.page, { paddingBottom: Math.max(insets.bottom + 18, 34), paddingTop: Math.max(insets.top + 18, 34) }]}>
-      <View style={s.header}>
-        <Pressable onPress={onClose} style={s.backButton}><Text style={s.backText}>‹</Text></Pressable>
-        <View style={s.titleBlock}>
-          <Text style={s.title}>习惯与挑战</Text>
-          <Text style={s.subtitle}>{count ? `记下了 ${count} 个小方向` : '先从很小的一步开始'}</Text>
-        </View>
-        <View style={s.headerSpacer} />
+    <View style={[s.page, { paddingBottom: Math.max(insets.bottom + 18, 34) }]}>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="习惯与挑战"
+          subtitle={count ? `记下了 ${count} 个小方向` : '先从很小的一步开始'}
+          variant="back"
+          onNavigateBack={onClose}
+        />
       </View>
       <View style={styles.tabs}>
         <Pressable onPress={() => setTab('habit')} style={[styles.tab, tab === 'habit' && styles.tabSelected]}>

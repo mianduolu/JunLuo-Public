@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateTimePickerSheet } from '../../components/DateTimePickerSheet';
 import { AppText as Text } from '../../components/AppText';
+import { AppHeader } from '../../components/AppHeader';
 import { dateKey } from '../../schedule/scheduleStore';
 import { DEFAULT_DAY_TEMPLATE, loadDayTemplate, type DayTemplate, type MealTemplate } from '../../schedule/dayTemplate';
 import { saveUserRoutineTemplate } from '../../schedule/userRoutineStore';
@@ -126,12 +127,13 @@ export function DayTemplateScreen({ onClose }: { onClose: () => void }) {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top + 12, 28) }]}>
-        <Pressable accessibilityLabel="返回日程" onPress={onClose} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-        <View style={styles.headerText}>
-          <Text style={styles.title}>作息</Text>
-          <Text style={styles.subtitle}>给排程留一副熟悉的日常骨架</Text>
-        </View>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="作息"
+          subtitle="给排程留一副熟悉的日常骨架"
+          variant="back"
+          onNavigateBack={onClose}
+        />
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 40, 64) }]} showsVerticalScrollIndicator={false}>
         <View style={styles.tabs}>{(['usual', 'day'] as const).map(value => <Pressable key={value}

@@ -12,6 +12,7 @@ import {
 
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { colors } from '../theme/colors';
 import {
   commitAndroidSecretPackageImportV1,
   countExportableLocalSecretsV1,
@@ -461,7 +462,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 17,
-    backgroundColor: '#5C8E86',
+    backgroundColor: colors.actionSuccess,
   },
   primaryButtonText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
   secondaryButton: {

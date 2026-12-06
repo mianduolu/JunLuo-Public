@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: '#6BAFD6',
+    backgroundColor: colors.actionSuccess,
     borderRadius: 14,
     flex: 1,
     paddingVertical: 12,

@@ -205,6 +205,54 @@ check('bundled-font-is-subset', () => {
   return `${mb.toFixed(1)} MB bundled (source remains for regeneration)`;
 });
 
+check('action-color-tokens', () => {
+  const colors = read('app/src/theme/colors.ts');
+  for (const key of ['actionPrimary', 'actionInfo', 'actionSuccess', 'actionDangerSoft', 'actionSurface']) {
+    if (!colors.includes(`${key}:`)) throw new Error(`action color token ${key} missing`);
+  }
+  const required = [
+    'app/src/screens/AppearanceSettingsScreen.tsx',
+    'app/src/screens/BackupScreen.tsx',
+    'app/src/screens/LetterScreen.tsx',
+    'app/src/screens/NearbyWorldSettingsScreen.tsx',
+    'app/src/screens/SecretPackageScreen.tsx',
+    'app/src/screens/VoiceCallSettingsScreen.tsx',
+  ];
+  for (const path of required) {
+    if (!read(path).includes('colors.action')) throw new Error(`${path} primary actions not tokenized`);
+  }
+  return '5 action roles; 6 representative screens tokenized';
+});
+
+check('full-screen-header-coverage', () => {
+  const exceptions = ['ChatScreen.tsx', 'HomeScreen.tsx', 'FocusScreen.tsx'];
+  const walkDir = (dir) => {
+    const out = [];
+    for (const name of readdirSync(resolve(repoRoot, dir))) {
+      const p = join(dir, name);
+      if (statSync(resolve(repoRoot, p)).isDirectory()) out.push(...walkDir(p));
+      else if (p.endsWith('.tsx')) out.push(p);
+    }
+    return out;
+  };
+  const files = walkDir('app/src/screens');
+  const screenFiles = files.filter(p => {
+    const text = read(p);
+    return /export function \w+Screen|export const \w+Screen/.test(text);
+  });
+  const delegates = ['BodySignalActivityView', 'BodySignalSleepView', 'ReadingLibraryView'];
+  const uncovered = [];
+  for (const path of screenFiles) {
+    if (exceptions.some(e => path.endsWith(e))) continue;
+    const text = read(path);
+    if (!text.includes('<AppHeader') && !delegates.some(d => text.includes(d))) {
+      uncovered.push(path.split('/').pop());
+    }
+  }
+  if (uncovered.length) throw new Error(`screens without shared header: ${uncovered.join(', ')}`);
+  return `${screenFiles.length - exceptions.length}/${screenFiles.length} screens covered; ${exceptions.length} documented exceptions`;
+});
+
 check('page-surface-tokens', () => {
   const colors = read('app/src/theme/colors.ts');
   for (const key of ['pageLight', 'pageWarm', 'pageNight']) {

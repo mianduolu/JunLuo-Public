@@ -35,6 +35,7 @@ import type {
   CameraObservationTimelineItem,
 } from '../camera/cameraObservationTypes';
 import { AppText as Text } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import type { Navigate } from '../types/navigation';
 
 type Props = { navigate: Navigate };
@@ -266,10 +267,8 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
     } as const;
     return (
       <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
-        <View style={styles.header}>
-          <Pressable accessibilityLabel="返回观察历史" onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-          <View><Text style={styles.eyebrow}>OBSERVATION DETAIL</Text><Text style={styles.title}>观察详情</Text></View>
-          <View style={styles.headerSpacer} />
+        <View style={{ paddingHorizontal: 18 }}>
+          <AppHeader title="观察详情" variant="back" onNavigateBack={goBack} />
         </View>
         {notice ? <View style={[styles.notice, notice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{notice.text}</Text></View> : null}
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -298,10 +297,8 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回白云的视线" onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-        <View><Text style={styles.eyebrow}>CAMERA OBSERVATIONS</Text><Text style={styles.title}>观察历史</Text></View>
-        <View style={styles.headerSpacer} />
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader title="观察历史" variant="back" onNavigateBack={goBack} />
       </View>
       {notice ? <View style={[styles.notice, notice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{notice.text}</Text></View> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color="#C95F82" /><Text style={styles.emptyText}>正在读取观察历史…</Text></View> : (

@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import {
   approveSocialDraft,
   discardSocialDraft,
@@ -73,18 +74,17 @@ export function SocialDraftBoxScreen({ navigate }: Props) {
   };
 
   return (
-    <View style={[styles.page, { paddingTop: Math.max(insets.top + 18, 42) }]}>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回设置" onPress={() => navigate('settings')} style={styles.backButton}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.title}>君落草稿箱</Text>
-          <Text style={styles.subtitle}>白云小姐想写出去的话，会先落在这里。</Text>
-        </View>
-        <Pressable onPress={refresh} style={styles.refreshButton}>
-          <Text style={styles.refreshText}>刷新</Text>
-        </Pressable>
+    <View style={styles.page}>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="君落草稿箱"
+          subtitle="白云小姐想写出去的话，会先落在这里。"
+          variant="back"
+          actionLabel="刷新"
+          actionTone="quiet"
+          onAction={refresh}
+          onNavigateBack={() => navigate('settings')}
+        />
       </View>
 
       <View style={styles.tabs}>
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   },
   dangerAction: {
     alignItems: 'center',
-    backgroundColor: '#FFE3DF',
+    backgroundColor: colors.actionDangerSoft,
     borderRadius: 8,
     minHeight: 36,
     justifyContent: 'center',

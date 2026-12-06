@@ -529,7 +529,7 @@ export function HomeScreen({
           style={styles.chatEntry}
         >
           <Image source={homeImages.chatBubble} resizeMode="contain" style={styles.chatBubble} />
-          <Text style={styles.chatText}>来说说话吧</Text>
+          <Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={styles.chatText}>来说说话吧</Text>
           <Image source={homeImages.mePortraitDefault} resizeMode="contain" style={styles.mePortrait} />
         </ScalePressable>
         </View>

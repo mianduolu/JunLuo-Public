@@ -1972,7 +1972,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#7A9F79',
+    backgroundColor: colors.actionSuccess,
     marginTop: 16,
   },
   stopButton: {
@@ -2192,7 +2192,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#7A9F79',
+    backgroundColor: colors.actionSuccess,
     paddingHorizontal: 14,
   },
   primaryActionButtonText: {
@@ -2225,7 +2225,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#7A9F79',
+    backgroundColor: colors.actionSuccess,
     paddingHorizontal: 8,
   },
   secondaryButtonText: {
@@ -2237,7 +2237,7 @@ const styles = StyleSheet.create({
   probeButton: {
     minHeight: 42,
     borderRadius: 8,
-    backgroundColor: '#A7B889',
+    backgroundColor: colors.actionSuccess,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
@@ -2253,7 +2253,7 @@ const styles = StyleSheet.create({
   readButton: {
     minHeight: 42,
     borderRadius: 8,
-    backgroundColor: '#8EA779',
+    backgroundColor: colors.actionSuccess,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,

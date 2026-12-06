@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { actOnMemoryBrowserCandidate, readMemoryBrowserItem, readMemoryBrowserPage, subscribeMemoryBrowserChanges } from '../memory/memoryBrowser';
 import { useNavigationBack } from '../navigation/navigation';
@@ -253,10 +254,15 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       onChangeText={value => change({ [key]: value })} style={[styles.input, multiline && styles.multiline]} textAlignVertical="top" />
   </View>;
   return <View style={styles.page}>
-    <View style={styles.header}>
-      <Pressable disabled={busy} onPress={() => void run('leave', true)} style={styles.back}><Text style={styles.link}>‹ 返回</Text></Pressable>
-      <Text style={styles.title}>{titles[section]}</Text>
-      <Pressable disabled={loading} onPress={() => void readPage()} style={styles.back}><Text style={styles.link}>刷新</Text></Pressable>
+    <View style={{ paddingHorizontal: 18 }}>
+      <AppHeader
+        title={titles[section]}
+        variant="back"
+        actionLabel="刷新"
+        actionTone="quiet"
+        onAction={() => void readPage()}
+        onNavigateBack={() => void run('leave', true)}
+      />
     </View>
     {section !== 'pending' ? <View style={styles.row}>
       <Pressable onPress={() => setPending(false)} style={[styles.chip, !pending && styles.chipActive]}><Text style={styles.link}>{section === 'current_states' ? '已保存近况' : '已保存认识'}</Text></Pressable>

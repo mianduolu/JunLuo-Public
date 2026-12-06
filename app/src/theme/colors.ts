@@ -38,4 +38,12 @@ export const colors = {
   pageLight: '#F7FBFA',
   pageWarm: '#FFF9F4',
   pageNight: '#1A2038',
+
+  // Action surfaces: one shared primary plus calm secondary/danger roles.
+  actionPrimary: '#FF9A8B',
+  actionPrimaryPressed: '#EE8D7D',
+  actionInfo: '#B2D9FF',
+  actionSuccess: '#7FB89A',
+  actionDangerSoft: '#FFE5E0',
+  actionSurface: '#FFFFFF',
 } as const;
