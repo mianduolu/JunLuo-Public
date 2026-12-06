@@ -105,6 +105,7 @@ WSL（Ubuntu 24.04）验证：
 - 非线性动效：新增 `src/theme/motion.ts`（贝塞尔曲线、弹簧参数、转场时长、入场时序）。转场按方向区分：前进从右侧 28px 滑入（`curve.enter`, 360ms）、返回从左侧 22px 更快滑回（`curve.soft`, 300ms）、回首页仅原地呼吸；动画层嵌在静态根容器内，避免转场露底。抽屉由线性计时换成 `springSpec.panel` 弹簧并带轻微过冲。
 - 聊天入场：`ChatEntrance.tsx` 提供 `ChatBubbleEntrance`（70ms 预备回拉 → 过冲弹簧 → 淡入延后 70ms，按角色左右分向）与 `ChatAvatarEntrance`（互补 scaleX/scaleY 做体积守恒挤压拉伸、旋转跟随、等待回复时轻微浮动）。只有 `createdAt` 在 2 秒窗口内的最新消息会入场，历史消息不重播。全部尊重系统“减弱动效”。
 - 真机验证：Android 16 设备重装后首页与设置页视觉一致；设置页显示“模型连接 已连接”；`font_scale=1.3` 下首页文字放大后未裁切，恢复 `1.0`。截图见临时目录 `junluo-ui-home.png`、`junluo-ui-settings.png`、`junluo-ui-large.png`。
+- 动效真机复验（小米 14 / 23049RAD8C / Android 16 / 1080×2400，改用 `adb tcpip 5555` 无线连接避免 USB 掉线）：重新安装 release APK；设置页前进与系统返回、`设置 → 模型连接 → 返回` 回到上一级、`聊天 → 返回` 回首页均正确；抽屉弹簧终态正常；连续帧确认用户气泡先出元信息/头像、气泡延迟淡入，本地模型回复时白云头像与气泡经历缩放淡入后稳定；logcat 无 `FATAL EXCEPTION` / `E AndroidRuntime` / 未处理 Promise 异常。本地 Qwen4 连接及全部文本用途已在新机重新写入并验证，模型实际回复成功。截图见临时目录 `dr*.png`、`send*.png`、`rep*.png`。
 - 待迁移：`MemoryScreen`（280 处 hex）、`DeviceSyncSettingsScreen`（128）、`LetterScreen`（108）等长尾页面；完整骨架屏/空状态/错误反馈与深色主题属于下一轮设计工作，不改人格与模型文案。
 
 ## 仍需发布/功能验证
