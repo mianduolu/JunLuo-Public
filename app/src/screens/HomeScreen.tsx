@@ -57,6 +57,7 @@ import {
   loadAutomaticRemoteAiPolicy,
 } from '../runtime/automaticRemoteAiPolicy';
 import { colors } from '../theme/colors';
+import { radius, space, type as typeTokens } from '../theme/tokens';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
 import type { Navigate, ScreenName } from '../types/navigation';
@@ -551,16 +552,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   time: {
-    color: '#FFFFFF',
-    fontSize: 62,
-    lineHeight: 68,
-    fontWeight: '700',
+    ...typeTokens.display,
+    color: colors.onPrimary,
   },
   date: {
-    color: 'rgba(255,255,255,0.92)',
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '600',
+    ...typeTokens.subtitle,
+    color: colors.onPrimary,
   },
   settingsSlot: {
     position: 'absolute',
@@ -605,22 +602,18 @@ const styles = StyleSheet.create({
     minHeight: 68,
   },
   aiTitle: {
-    color: colors.ink,
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '700',
+    ...typeTokens.title,
+    color: colors.text,
   },
   aiStatus: {
-    color: colors.ink,
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '500',
-    marginTop: 2,
+    ...typeTokens.body,
+    color: colors.textSecondary,
+    marginTop: space.xs,
   },
   featureGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: space.md,
   },
   featureCard: {
     alignItems: 'center',
@@ -631,11 +624,9 @@ const styles = StyleSheet.create({
     height: 78,
   },
   featureLabel: {
-    marginTop: 4,
-    color: colors.ink,
-    fontSize: 14,
-    lineHeight: 18,
-    fontWeight: '600',
+    ...typeTokens.label,
+    marginTop: space.xs,
+    color: colors.text,
     textAlign: 'center',
   },
   toolsRow: {
@@ -662,31 +653,29 @@ const styles = StyleSheet.create({
     top: 0,
   },
   timerText: {
-    color: colors.ink,
-    fontSize: 34,
-    lineHeight: 40,
-    fontWeight: '700',
+    ...typeTokens.headline,
+    color: colors.text,
     textAlign: 'center',
   },
   chatEntry: {
     minHeight: 92,
-    borderRadius: 32,
-    backgroundColor: 'rgba(255,255,255,0.78)',
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.outline,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 20,
-    paddingRight: 8,
+    paddingLeft: space.xl,
+    paddingRight: space.sm,
   },
   mePortrait: {
     width: 88,
     height: 80,
   },
   chatText: {
+    ...typeTokens.headline,
     flex: 1,
-    color: colors.ink,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '700',
+    color: colors.text,
     textAlign: 'center',
   },
   chatBubble: {

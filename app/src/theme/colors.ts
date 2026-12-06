@@ -10,4 +10,17 @@ export const colors = {
   cardStrong: 'rgba(255,255,255,0.9)',
   border: 'rgba(255,255,255,0.6)',
   skyFallback: '#D6F7FF',
-};
+
+  // Semantic roles. Keep the legacy keys above unchanged for existing screens.
+  surface: 'rgba(255,255,255,0.72)',
+  surfaceStrong: 'rgba(255,255,255,0.9)',
+  surfaceMuted: 'rgba(255,255,255,0.55)',
+  outline: 'rgba(56,64,82,0.10)',
+  text: '#384052',
+  textSecondary: '#697184',
+  onPrimary: '#FFFFFF',
+  success: '#5DBFA2',
+  warning: '#E7A23A',
+  danger: '#E07A6B',
+  disabled: 'rgba(56,64,82,0.35)',
+} as const;
