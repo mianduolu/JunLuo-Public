@@ -23,4 +23,10 @@ export const colors = {
   warning: '#E7A23A',
   danger: '#E07A6B',
   disabled: 'rgba(56,64,82,0.35)',
+  primarySoft: '#FFE5DD',
+  info: '#BDE2FF',
+  infoSoft: '#E7F4FF',
+  infoBorder: '#D6EAFB',
+  successSoft: '#E8F6EB',
+  warningSoft: '#FFF3D8',
 } as const;

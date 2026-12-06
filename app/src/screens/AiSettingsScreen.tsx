@@ -142,6 +142,7 @@ import {
   requestNotificationPermission,
 } from '../schedule/scheduleNotifications';
 import { colors } from '../theme/colors';
+import { radius } from '../theme/tokens';
 import { ChatReplyDiagnosticCard } from '../chat/ChatReplyDiagnosticCard';
 import { AutomaticCostSavingSettingsCard } from '../components/AutomaticCostSavingSettingsCard';
 import type { Navigate } from '../types/navigation';
@@ -1413,7 +1414,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                   onValueChange={(value) => setDraft((current) => current
                     ? { ...current, chatJsonOutputEnabled: value }
                     : current)}
-                  thumbColor={draft.chatJsonOutputEnabled === true ? '#FFFFFF' : '#F8F5F2'}
+                  thumbColor={draft.chatJsonOutputEnabled === true ? colors.surfaceStrong : '#F8F5F2'}
                   trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
                   value={draft.chatJsonOutputEnabled === true}
                 />
@@ -1457,7 +1458,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                     />
                     <Switch
                       onValueChange={(enabled) => updateDraftModelParameter(parameter.id, { enabled })}
-                      thumbColor={currentParameter?.enabled ? '#FFFFFF' : '#F8F5F2'}
+                      thumbColor={currentParameter?.enabled ? colors.surfaceStrong : '#F8F5F2'}
                       trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
                       value={currentParameter?.enabled === true}
                     />
@@ -1493,7 +1494,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 </View>
                 <Switch
                   onValueChange={(value) => setDraft((current) => current ? { ...current, contextCompressionEnabled: value } : current)}
-                  thumbColor={draft.contextCompressionEnabled !== false ? '#FFFFFF' : '#F8F5F2'}
+                  thumbColor={draft.contextCompressionEnabled !== false ? colors.surfaceStrong : '#F8F5F2'}
                   trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
                   value={draft.contextCompressionEnabled !== false}
                 />
@@ -1521,7 +1522,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 </View>
                 <Switch
                   onValueChange={(value) => setDraft((current) => current ? { ...current, contextCompressionByMessageCount: value } : current)}
-                  thumbColor={draft.contextCompressionByMessageCount !== false ? '#FFFFFF' : '#F8F5F2'}
+                  thumbColor={draft.contextCompressionByMessageCount !== false ? colors.surfaceStrong : '#F8F5F2'}
                   trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
                   value={draft.contextCompressionByMessageCount !== false}
                 />
@@ -2101,7 +2102,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             </View>
             <Switch
               onValueChange={(enabled) => setEmbeddingSettings((current) => ({ ...current, enabled }))}
-              thumbColor={embeddingSettings.enabled ? '#FFFFFF' : '#F8F5F2'}
+              thumbColor={embeddingSettings.enabled ? colors.surfaceStrong : '#F8F5F2'}
               trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
               value={embeddingSettings.enabled}
             />
@@ -2175,7 +2176,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             </View>
             <Switch
               onValueChange={(enabled) => setRerankerSettings((current) => ({ ...current, enabled }))}
-              thumbColor={rerankerSettings.enabled ? '#FFFFFF' : '#F8F5F2'}
+              thumbColor={rerankerSettings.enabled ? colors.surfaceStrong : '#F8F5F2'}
               trackColor={{ false: '#D8E3EC', true: '#8FC8A8' }}
               value={rerankerSettings.enabled}
             />
@@ -2226,7 +2227,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               setPersona(next);
               void saveProfile(next);
             }}
-            thumbColor={persona.proactiveMemorySuggestions ? '#FFFFFF' : '#F8F5F2'}
+            thumbColor={persona.proactiveMemorySuggestions ? colors.surfaceStrong : '#F8F5F2'}
             trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
             value={persona.proactiveMemorySuggestions}
           />
@@ -2242,7 +2243,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               setPersona(next);
               void saveProfile(next);
             }}
-            thumbColor={persona.automaticExplicitFactMemories ? '#FFFFFF' : '#F8F5F2'}
+            thumbColor={persona.automaticExplicitFactMemories ? colors.surfaceStrong : '#F8F5F2'}
             trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
             value={persona.automaticExplicitFactMemories}
           />
@@ -2277,7 +2278,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
           <Switch
             disabled={automaticPolicySaving}
             onValueChange={updateAutomaticRemoteAiPolicy}
-            thumbColor={automaticRemoteAiPolicy.enabled ? '#FFFFFF' : '#F8F5F2'}
+            thumbColor={automaticRemoteAiPolicy.enabled ? colors.surfaceStrong : '#F8F5F2'}
             trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
             value={automaticRemoteAiPolicy.enabled}
           />
@@ -2301,7 +2302,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 firstPromptAnswered: true,
               });
             }}
-            thumbColor={proactiveSettings?.enabled ? '#FFFFFF' : '#F8F5F2'}
+            thumbColor={proactiveSettings?.enabled ? colors.surfaceStrong : '#F8F5F2'}
             trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
             value={proactiveSettings?.enabled === true}
           />
@@ -2350,8 +2351,8 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                     await (await import('../life/sleepPlanRuntime')).reconcileSleepPlanLocally().catch(() => undefined);
                   })
                   : updateAutonomySettings({ [key]: value } as Partial<AutonomySettings>)}
-                thumbColor={(key === 'webVoyageEnabled' ? autonomySettings.webVoyageEnabled && autonomySettings.githubVoyageEnabled : autonomySettings[key]) ? '#FFFFFF' : '#F8F5F2'}
-                trackColor={{ false: '#DFE5EA', true: '#B8DDBE' }}
+                thumbColor={(key === 'webVoyageEnabled' ? autonomySettings.webVoyageEnabled && autonomySettings.githubVoyageEnabled : autonomySettings[key]) ? colors.surfaceStrong : '#F8F5F2'}
+                trackColor={{ false: '#DFE5EA', true: colors.success }}
                 value={key === 'webVoyageEnabled' ? autonomySettings.webVoyageEnabled && autonomySettings.githubVoyageEnabled : autonomySettings[key] === true}
               />
             </View>
@@ -2495,13 +2496,13 @@ function PermissionPill({ available = true, enabled, label }: { available?: bool
 const styles = StyleSheet.create({
   page: { flex: 1, paddingTop: 8, paddingHorizontal: 18, backgroundColor: '#FFF9F4' },
   header: { minHeight: 52, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
-  backButton: { width: 44, height: 44, flexShrink: 0, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
+  backButton: { width: 44, height: 44, flexShrink: 0, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
   backText: { color: colors.ink, fontWeight: '700' },
   title: { flex: 1, textAlign: 'center', color: colors.ink, fontSize: 22, fontWeight: '700' },
   content: { paddingBottom: 40 },
   pageDescription: { color: '#88756D', fontSize: 14, lineHeight: 21, marginBottom: 20 },
-  loadingCard: { padding: 20, borderRadius: 18, backgroundColor: '#FFFFFF' },
-  disclosure: { borderWidth: 1, borderColor: '#E8DED5', borderRadius: 18, backgroundColor: '#FFFDFA', marginVertical: 10, overflow: 'hidden' },
+  loadingCard: { padding: 20, borderRadius: radius.lg, backgroundColor: colors.surfaceStrong },
+  disclosure: { borderWidth: 1, borderColor: '#E8DED5', borderRadius: radius.lg, backgroundColor: '#FFFDFA', marginVertical: 10, overflow: 'hidden' },
   disclosureHeading: { minHeight: 52, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
   disclosureTitle: { flex: 1, color: colors.ink, fontSize: 16, fontWeight: '700' },
   disclosureAction: { color: '#88756D', fontSize: 13 },
@@ -2509,186 +2510,186 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '700', marginBottom: 5 },
   sectionHint: { color: colors.muted, fontSize: 12, lineHeight: 18, marginBottom: 12 },
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 14 },
-  presetButton: { paddingHorizontal: 11, height: 34, borderRadius: 17, justifyContent: 'center', backgroundColor: '#FFE5DD' },
+  presetButton: { paddingHorizontal: 11, height: 34, borderRadius: radius.lg, justifyContent: 'center', backgroundColor: colors.primarySoft },
   presetText: { color: '#BE6B5E', fontSize: 12, fontWeight: '700' },
-  connectionCard: { borderRadius: 16, borderWidth: 1, borderColor: '#FFE2DA', backgroundColor: '#FFFFFF', padding: 12, marginBottom: 9 },
+  connectionCard: { borderRadius: radius.lg, borderWidth: 1, borderColor: '#FFE2DA', backgroundColor: colors.surfaceStrong, padding: 12, marginBottom: 9 },
   connectionCardSelected: { borderColor: '#F5A796', backgroundColor: '#FFF7F4' },
   connectionHeading: { minHeight: 40, paddingRight: 40, gap: 7, marginBottom: 9 },
-  connectionDeleteButton: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
+  connectionDeleteButton: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg },
   connectionDeleteText: { color: '#B77970', fontSize: 24, lineHeight: 28 },
   connectionName: { color: colors.ink, fontSize: 15, fontWeight: '700', marginBottom: 3 },
   connectionModel: { color: colors.muted, fontSize: 12 },
   usageBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  usageBadge: { color: '#C25F50', backgroundColor: '#FFE5DD', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgeBlue: { color: '#5486AF', backgroundColor: '#E7F2FF', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgeGreen: { color: '#4C8765', backgroundColor: '#E3F6EA', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgePurple: { color: '#7057A8', backgroundColor: '#EEE8FF', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgeTeal: { color: '#347A7A', backgroundColor: '#DFF7F4', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgePink: { color: '#B45C7A', backgroundColor: '#FFE4EE', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgeRed: { color: '#A84A42', backgroundColor: '#FFE7E1', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgeLavender: { color: '#67558F', backgroundColor: '#EEE9F8', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  usageBadgeAction: { color: '#486F78', backgroundColor: '#DFF4F2', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 10, fontSize: 11 },
-  promptDiagnosticsEntry: { alignItems: 'center', backgroundColor: '#F4F1FA', borderColor: '#DDD6EF', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 12, marginBottom: 18, minHeight: 66, paddingHorizontal: 13, paddingVertical: 11 },
+  usageBadge: { color: '#C25F50', backgroundColor: colors.primarySoft, paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgeBlue: { color: '#5486AF', backgroundColor: '#E7F2FF', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgeGreen: { color: '#4C8765', backgroundColor: '#E3F6EA', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgePurple: { color: '#7057A8', backgroundColor: '#EEE8FF', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgeTeal: { color: '#347A7A', backgroundColor: '#DFF7F4', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgePink: { color: '#B45C7A', backgroundColor: '#FFE4EE', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgeRed: { color: '#A84A42', backgroundColor: '#FFE7E1', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgeLavender: { color: '#67558F', backgroundColor: '#EEE9F8', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  usageBadgeAction: { color: '#486F78', backgroundColor: '#DFF4F2', paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.sm, fontSize: 11 },
+  promptDiagnosticsEntry: { alignItems: 'center', backgroundColor: '#F4F1FA', borderColor: '#DDD6EF', borderRadius: radius.sm, borderWidth: 1, flexDirection: 'row', gap: 12, marginBottom: 18, minHeight: 66, paddingHorizontal: 13, paddingVertical: 11 },
   promptDiagnosticsTitle: { color: '#665A92', fontSize: 15, fontWeight: '800', marginBottom: 4 },
   promptDiagnosticsText: { color: '#7D768B', fontSize: 11, lineHeight: 17 },
   promptDiagnosticsArrow: { color: '#756BAE', fontSize: 28, lineHeight: 30 },
   connectionActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  smallButton: { backgroundColor: '#FFF1ED', borderRadius: 11, paddingHorizontal: 10, paddingVertical: 7 },
-  smallButtonText: { color: '#B76558', fontSize: 11, fontWeight: '700' },
-  behaviorRoutingCard: { borderRadius: 18, backgroundColor: '#F2FBFA', borderWidth: 1, borderColor: '#CFE8E4', padding: 13, marginTop: 7, marginBottom: 16 },
+  smallButton: { backgroundColor: '#FFF1ED', borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 7 },
+  smallButtonText: { color: colors.primary, fontSize: 11, fontWeight: '700' },
+  behaviorRoutingCard: { borderRadius: radius.lg, backgroundColor: '#F2FBFA', borderWidth: 1, borderColor: '#CFE8E4', padding: 13, marginTop: 7, marginBottom: 16 },
   behaviorRoutingHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 13 },
   behaviorRoutingCopy: { flex: 1 },
   behaviorRoutingTitle: { color: '#3E6F73', fontSize: 16, fontWeight: '800', marginBottom: 4 },
-  behaviorRoutingBadge: { color: '#3E7477', backgroundColor: '#D7EFEC', borderRadius: 11, overflow: 'hidden', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 5 },
+  behaviorRoutingBadge: { color: '#3E7477', backgroundColor: '#D7EFEC', borderRadius: radius.md, overflow: 'hidden', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 5 },
   behaviorRoutingLabel: { color: '#49777A', fontSize: 12, fontWeight: '800', marginBottom: 5, marginTop: 7 },
   behaviorRoutingText: { color: '#668487', fontSize: 11, lineHeight: 17 },
   behaviorRoutingMeta: { color: colors.ink, fontSize: 12, fontWeight: '700', lineHeight: 18, marginBottom: 8 },
   behaviorOptionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 7 },
-  behaviorOption: { minHeight: 32, justifyContent: 'center', borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D6EAE7', paddingHorizontal: 10 },
+  behaviorOption: { minHeight: 32, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: '#D6EAE7', paddingHorizontal: 10 },
   behaviorOptionSelected: { backgroundColor: '#CBE9E5', borderColor: '#8CC6C0' },
   behaviorOptionText: { color: '#6B8587', fontSize: 11, fontWeight: '700' },
   behaviorOptionSelectedText: { color: '#356E71', fontSize: 11, fontWeight: '800' },
   behaviorSwitchRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#D6EAE7', marginTop: 7, paddingTop: 10 },
   behaviorBudgetRow: { flexDirection: 'row', gap: 9, marginTop: 12, marginBottom: 6 },
-  behaviorBudgetMetric: { flex: 1, alignItems: 'center', borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D6EAE7', paddingVertical: 10 },
+  behaviorBudgetMetric: { flex: 1, alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: '#D6EAE7', paddingVertical: 10 },
   behaviorBudgetNumber: { color: '#3E7477', fontSize: 20, fontWeight: '900' },
   behaviorBudgetLabel: { color: '#718B8D', fontSize: 10, fontWeight: '700', marginTop: 3 },
   behaviorReviewList: { gap: 8, marginTop: 3 },
-  behaviorReviewEntry: { borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D6EAE7', paddingHorizontal: 10, paddingVertical: 9 },
+  behaviorReviewEntry: { borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: '#D6EAE7', paddingHorizontal: 10, paddingVertical: 9 },
   behaviorReviewHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
   behaviorReviewTime: { color: '#6B8587', fontSize: 10, fontWeight: '700' },
-  behaviorReviewOutcome: { color: '#3E7477', backgroundColor: '#E2F4F1', borderRadius: 9, overflow: 'hidden', fontSize: 10, fontWeight: '800', paddingHorizontal: 7, paddingVertical: 3 },
+  behaviorReviewOutcome: { color: '#3E7477', backgroundColor: '#E2F4F1', borderRadius: radius.sm, overflow: 'hidden', fontSize: 10, fontWeight: '800', paddingHorizontal: 7, paddingVertical: 3 },
   behaviorReviewReason: { color: colors.ink, fontSize: 11, lineHeight: 17, fontWeight: '700' },
   behaviorReviewMeta: { color: '#7F9698', fontSize: 10, lineHeight: 15, marginTop: 3 },
   behaviorReviewSignals: { color: '#4F7C80', fontSize: 10, lineHeight: 15, marginTop: 3 },
   behaviorReviewSummary: { color: '#6B8587', fontSize: 11, lineHeight: 16, marginTop: 5 },
-  behaviorReviewEmpty: { color: '#728D8F', backgroundColor: '#FFFFFF', borderRadius: 12, fontSize: 11, lineHeight: 17, paddingHorizontal: 10, paddingVertical: 9 },
+  behaviorReviewEmpty: { color: '#728D8F', backgroundColor: colors.surfaceStrong, borderRadius: radius.md, fontSize: 11, lineHeight: 17, paddingHorizontal: 10, paddingVertical: 9 },
   behaviorBadEnvelopeDetails: { gap: 7, marginTop: 9 },
-  behaviorBadEnvelopeRaw: { color: '#344B50', backgroundColor: '#F3F8F7', borderRadius: 10, fontSize: 11, lineHeight: 17, paddingHorizontal: 9, paddingVertical: 8 },
-  editor: { backgroundColor: '#FFF2EE', borderRadius: 18, padding: 13, borderWidth: 1, borderColor: '#FFD6CC', marginBottom: 16 },
+  behaviorBadEnvelopeRaw: { color: '#344B50', backgroundColor: '#F3F8F7', borderRadius: radius.sm, fontSize: 11, lineHeight: 17, paddingHorizontal: 9, paddingVertical: 8 },
+  editor: { backgroundColor: '#FFF2EE', borderRadius: radius.lg, padding: 13, borderWidth: 1, borderColor: '#FFD6CC', marginBottom: 16 },
   editorTitle: { color: colors.ink, fontSize: 15, fontWeight: '700', marginBottom: 12 },
   field: { marginBottom: 12 },
   label: { color: colors.ink, fontSize: 13, fontWeight: '600', marginBottom: 6 },
-  input: { minHeight: 46, borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FFE0D7', color: colors.ink, fontSize: 14, paddingHorizontal: 12, paddingVertical: 11 },
+  input: { minHeight: 46, borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, color: colors.ink, fontSize: 14, paddingHorizontal: 12, paddingVertical: 11 },
   keyRow: { flexDirection: 'row', gap: 7 },
   keyInput: { flex: 1 },
-  revealButton: { height: 46, minWidth: 58, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  revealText: { color: '#B76558', fontSize: 12, fontWeight: '700' },
-  parameterPanel: { borderRadius: 15, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FFE0D7', padding: 11, marginBottom: 12 },
+  revealButton: { height: 46, minWidth: 58, borderRadius: radius.md, backgroundColor: colors.surfaceStrong, alignItems: 'center', justifyContent: 'center' },
+  revealText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  parameterPanel: { borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, padding: 11, marginBottom: 12 },
   parameterHeading: { gap: 8, marginBottom: 10 },
   parameterTitle: { color: colors.ink, fontSize: 13, fontWeight: '700', marginBottom: 3 },
   parameterHint: { color: colors.muted, fontSize: 10, lineHeight: 15 },
   parameterPresetRow: { alignSelf: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  parameterPresetButton: { height: 31, justifyContent: 'center', borderRadius: 11, backgroundColor: '#FFE5DD', paddingHorizontal: 9 },
-  parameterPresetText: { color: '#B76558', fontSize: 11, fontWeight: '700' },
-  parameterResetButton: { height: 31, justifyContent: 'center', borderRadius: 11, backgroundColor: '#F7F0EC', paddingHorizontal: 9 },
+  parameterPresetButton: { height: 31, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft, paddingHorizontal: 9 },
+  parameterPresetText: { color: colors.primary, fontSize: 11, fontWeight: '700' },
+  parameterResetButton: { height: 31, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft, paddingHorizontal: 9 },
   parameterResetText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
-  parameterRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#FFF0EB', paddingTop: 8, marginTop: 8 },
+  parameterRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: colors.primarySoft, paddingTop: 8, marginTop: 8 },
   parameterCopy: { flex: 1 },
   parameterName: { color: colors.ink, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   parameterApiName: { color: colors.muted, fontSize: 10 },
-  parameterInput: { width: 76, minHeight: 40, borderRadius: 11, paddingHorizontal: 8, paddingVertical: 8, textAlign: 'center' },
+  parameterInput: { width: 76, minHeight: 40, borderRadius: radius.md, paddingHorizontal: 8, paddingVertical: 8, textAlign: 'center' },
   editorActions: { flexDirection: 'row', gap: 8, justifyContent: 'flex-end' },
-  deleteButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: '#FFE3DF', paddingHorizontal: 12 },
-  deleteText: { color: '#CC665B', fontSize: 13, fontWeight: '700' },
-  secondaryButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: '#FFFFFF', paddingHorizontal: 12 },
-  secondaryButtonText: { color: '#B76558', fontSize: 13, fontWeight: '700' },
-  primaryButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: '#EE8D7D', paddingHorizontal: 12 },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  visionTestCard: { padding: 12, borderRadius: 18, backgroundColor: '#F5F1FF', borderWidth: 1, borderColor: '#E2D8FA', marginBottom: 17 },
-  visionResult: { color: '#51436F', backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: '#E2D8FA', fontSize: 13, lineHeight: 20, marginTop: 12, paddingHorizontal: 11, paddingVertical: 10 },
+  deleteButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft, paddingHorizontal: 12 },
+  deleteText: { color: colors.danger, fontSize: 13, fontWeight: '700' },
+  secondaryButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.surfaceStrong, paddingHorizontal: 12 },
+  secondaryButtonText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  primaryButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primary, paddingHorizontal: 12 },
+  primaryButtonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
+  visionTestCard: { padding: 12, borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder, marginBottom: 17 },
+  visionResult: { color: colors.text, backgroundColor: colors.surfaceStrong, borderRadius: radius.md, borderWidth: 1, borderColor: colors.infoBorder, fontSize: 13, lineHeight: 20, marginTop: 12, paddingHorizontal: 11, paddingVertical: 10 },
   memoryTitle: { marginTop: 6, marginBottom: 10 },
-  semanticCard: { padding: 12, borderRadius: 18, backgroundColor: '#EAF4FF', borderWidth: 1, borderColor: '#D6EAFB', marginBottom: 17 },
-  rerankerCard: { padding: 12, borderRadius: 18, backgroundColor: '#EFF8F2', borderWidth: 1, borderColor: '#D8ECDD', marginBottom: 17 },
+  semanticCard: { padding: 12, borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder, marginBottom: 17 },
+  rerankerCard: { padding: 12, borderRadius: radius.lg, backgroundColor: '#EFF8F2', borderWidth: 1, borderColor: '#D8ECDD', marginBottom: 17 },
   semanticSwitch: { marginBottom: 13, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  embeddingStatus: { color: '#67839D', fontSize: 12, lineHeight: 18, marginBottom: 10 },
-  memorySwitchCard: { padding: 13, borderRadius: 16, backgroundColor: '#EDF6FF', marginBottom: 17, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backendCard: { borderRadius: 18, backgroundColor: '#F4FAFF', borderWidth: 1, borderColor: '#DDEFFF', padding: 12, marginBottom: 17 },
-  backendStatusCard: { borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDEFFF', paddingHorizontal: 12, paddingVertical: 10, marginTop: 10, marginBottom: 10 },
-  backendStatusTitle: { color: '#557CA1', fontSize: 13, fontWeight: '700', marginBottom: 4 },
-  backendStatusText: { color: '#67839D', fontSize: 12, lineHeight: 18 },
-  lifeDebugCard: { borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDEFFF', paddingHorizontal: 12, paddingVertical: 10, marginBottom: 10 },
-  lifeDebugText: { color: '#657F96', fontSize: 11, lineHeight: 17, marginTop: 5 },
+  embeddingStatus: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 10 },
+  memorySwitchCard: { padding: 13, borderRadius: radius.lg, backgroundColor: colors.infoSoft, marginBottom: 17, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  backendCard: { borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoSoft, padding: 12, marginBottom: 17 },
+  backendStatusCard: { borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.infoSoft, paddingHorizontal: 12, paddingVertical: 10, marginTop: 10, marginBottom: 10 },
+  backendStatusTitle: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: 4 },
+  backendStatusText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
+  lifeDebugCard: { borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.infoSoft, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 10 },
+  lifeDebugText: { color: colors.textSecondary, fontSize: 11, lineHeight: 17, marginTop: 5 },
   lifeActionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 9 },
-  phoneActivityCard: { borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDEFFF', padding: 12, marginTop: 12 },
+  phoneActivityCard: { borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.infoSoft, padding: 12, marginTop: 12 },
   permissionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 9, marginBottom: 9 },
-  permissionPill: { borderRadius: 13, backgroundColor: '#F4F6F8', borderWidth: 1, borderColor: '#E5ECF2', paddingHorizontal: 9, paddingVertical: 6 },
-  permissionPillEnabled: { backgroundColor: '#E8F6EB', borderColor: '#D4EEDB' },
-  permissionPillText: { color: '#8090A0', fontSize: 11, fontWeight: '700' },
-  permissionPillEnabledText: { color: '#5F9A72', fontSize: 11, fontWeight: '700' },
+  permissionPill: { borderRadius: radius.md, backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.infoBorder, paddingHorizontal: 9, paddingVertical: 6 },
+  permissionPillEnabled: { backgroundColor: colors.successSoft, borderColor: colors.successSoft },
+  permissionPillText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
+  permissionPillEnabledText: { color: colors.success, fontSize: 11, fontWeight: '700' },
   phoneActionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  phoneActionButton: { minHeight: 36, justifyContent: 'center', borderRadius: 12, backgroundColor: '#F4FAFF', borderWidth: 1, borderColor: '#DDEFFF', paddingHorizontal: 11 },
-  phoneActionText: { color: '#5D86AA', fontSize: 12, fontWeight: '700' },
-  phoneStartButton: { minHeight: 36, justifyContent: 'center', borderRadius: 12, backgroundColor: '#BDE2FF', paddingHorizontal: 12 },
-  phoneStartText: { color: '#46779E', fontSize: 12, fontWeight: '800' },
-  privacyButton: { minHeight: 36, justifyContent: 'center', borderRadius: 12, backgroundColor: '#FFF3D8', paddingHorizontal: 11 },
-  privacyText: { color: '#B4873B', fontSize: 12, fontWeight: '700' },
-  phoneLogButton: { minHeight: 38, justifyContent: 'center', borderRadius: 13, backgroundColor: '#E7F4FF', borderWidth: 1, borderColor: '#CFE8FA', paddingHorizontal: 12 },
-  phoneLogButtonText: { color: '#4F83AA', fontSize: 12, fontWeight: '800' },
-  phoneFocusDebugText: { marginTop: 8, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDEFFF', color: '#67839D', fontSize: 11, lineHeight: 17, paddingHorizontal: 9, paddingVertical: 7 },
+  phoneActionButton: { minHeight: 36, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoSoft, paddingHorizontal: 11 },
+  phoneActionText: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  phoneStartButton: { minHeight: 36, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.info, paddingHorizontal: 12 },
+  phoneStartText: { color: colors.text, fontSize: 12, fontWeight: '800' },
+  privacyButton: { minHeight: 36, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.warningSoft, paddingHorizontal: 11 },
+  privacyText: { color: colors.warning, fontSize: 12, fontWeight: '700' },
+  phoneLogButton: { minHeight: 38, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder, paddingHorizontal: 12 },
+  phoneLogButtonText: { color: colors.text, fontSize: 12, fontWeight: '800' },
+  phoneFocusDebugText: { marginTop: 8, borderRadius: radius.sm, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.infoSoft, color: colors.textSecondary, fontSize: 11, lineHeight: 17, paddingHorizontal: 9, paddingVertical: 7 },
   phoneLogList: { gap: 8, marginTop: 10 },
-  phoneLogItem: { borderRadius: 13, backgroundColor: '#F8FCFF', borderWidth: 1, borderColor: '#E2F1FC', paddingHorizontal: 11, paddingVertical: 9 },
-  phoneLogMeta: { color: '#7E9AB2', fontSize: 10, fontWeight: '700', marginBottom: 4 },
+  phoneLogItem: { borderRadius: radius.md, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder, paddingHorizontal: 11, paddingVertical: 9 },
+  phoneLogMeta: { color: colors.textSecondary, fontSize: 10, fontWeight: '700', marginBottom: 4 },
   phoneLogTitle: { color: colors.ink, fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  phoneLogSource: { color: '#93A7B8', fontSize: 10, marginBottom: 4 },
-  phoneLogSummary: { color: '#657F96', fontSize: 11, lineHeight: 16 },
+  phoneLogSource: { color: colors.textSecondary, fontSize: 10, marginBottom: 4 },
+  phoneLogSummary: { color: colors.textSecondary, fontSize: 11, lineHeight: 16 },
   phoneLogRuleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 8 },
-  phoneBlacklistButton: { minHeight: 31, justifyContent: 'center', borderRadius: 10, backgroundColor: '#FFE3DF', paddingHorizontal: 10 },
-  phoneBlacklistText: { color: '#CC665B', fontSize: 11, fontWeight: '800' },
-  phoneWhitelistButton: { minHeight: 31, justifyContent: 'center', borderRadius: 10, backgroundColor: '#E8F6EB', paddingHorizontal: 10 },
-  phoneWhitelistText: { color: '#5F9A72', fontSize: 11, fontWeight: '800' },
-  phoneJealousyButton: { minHeight: 31, justifyContent: 'center', borderRadius: 10, backgroundColor: '#FFE8EF', paddingHorizontal: 10 },
-  phoneJealousyText: { color: '#B45D78', fontSize: 11, fontWeight: '800' },
+  phoneBlacklistButton: { minHeight: 31, justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.primarySoft, paddingHorizontal: 10 },
+  phoneBlacklistText: { color: colors.danger, fontSize: 11, fontWeight: '800' },
+  phoneWhitelistButton: { minHeight: 31, justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.successSoft, paddingHorizontal: 10 },
+  phoneWhitelistText: { color: colors.success, fontSize: 11, fontWeight: '800' },
+  phoneJealousyButton: { minHeight: 31, justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.primarySoft, paddingHorizontal: 10 },
+  phoneJealousyText: { color: colors.danger, fontSize: 11, fontWeight: '800' },
   phoneRuleButtonDisabled: { opacity: 0.52 },
-  phoneLogEmpty: { color: '#758CA3', fontSize: 12, lineHeight: 18, paddingVertical: 5 },
+  phoneLogEmpty: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, paddingVertical: 5 },
   memorySwitchCopy: { flex: 1 },
-  memorySwitchTitle: { color: '#557CA1', fontSize: 13, fontWeight: '700', marginBottom: 4 },
-  memorySwitchText: { color: '#67839D', fontSize: 12, lineHeight: 18 },
+  memorySwitchTitle: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: 4 },
+  memorySwitchText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
   previewRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 17 },
-  previewChip: { borderRadius: 15, backgroundColor: '#F9FCFF', borderWidth: 1, borderColor: '#DDEFFF', paddingHorizontal: 12, paddingVertical: 8 },
-  previewChipSelected: { backgroundColor: '#BDE2FF', borderColor: '#BDE2FF' },
-  previewChipText: { color: '#67839D', fontSize: 12, fontWeight: '700' },
-  previewChipSelectedText: { color: '#4B769C', fontSize: 12, fontWeight: '700' },
-  autonomyPanel: { borderRadius: 18, backgroundColor: '#F0FAF2', borderWidth: 1, borderColor: '#D8EDD9', padding: 12, marginBottom: 17 },
+  previewChip: { borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoSoft, paddingHorizontal: 12, paddingVertical: 8 },
+  previewChipSelected: { backgroundColor: colors.info, borderColor: colors.info },
+  previewChipText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
+  previewChipSelectedText: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  autonomyPanel: { borderRadius: radius.lg, backgroundColor: '#F0FAF2', borderWidth: 1, borderColor: '#D8EDD9', padding: 12, marginBottom: 17 },
   autonomySwitchRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#DCEEDF', paddingVertical: 9 },
-  autonomyTestButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: 13, backgroundColor: '#B8DDBE', marginTop: 12, paddingHorizontal: 12 },
+  autonomyTestButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md, backgroundColor: colors.success, marginTop: 12, paddingHorizontal: 12 },
   autonomyTestButtonDisabled: { opacity: 0.52 },
-  autonomyTestButtonText: { color: '#3F7650', fontSize: 13, fontWeight: '800' },
-  autonomyTestHint: { color: '#67839D', fontSize: 11, lineHeight: 17, marginTop: 7 },
-  innerStateMaintenanceCard: { borderRadius: 18, backgroundColor: '#F4FAFF', borderWidth: 1, borderColor: '#DDEFFF', padding: 12, marginBottom: 17 },
-  innerStateMaintenanceText: { color: '#657F96', fontSize: 12, lineHeight: 18, marginBottom: 10 },
-  innerStateMaintenanceButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: 13, backgroundColor: '#DCEEFF', paddingHorizontal: 12 },
-  innerStateMaintenanceButtonText: { color: '#4B769C', fontSize: 12, fontWeight: '800' },
-  innerStateResetButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: 13, backgroundColor: '#FFE3DF', marginTop: 9, paddingHorizontal: 12 },
+  autonomyTestButtonText: { color: colors.success, fontSize: 13, fontWeight: '800' },
+  autonomyTestHint: { color: colors.textSecondary, fontSize: 11, lineHeight: 17, marginTop: 7 },
+  innerStateMaintenanceCard: { borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoSoft, padding: 12, marginBottom: 17 },
+  innerStateMaintenanceText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 10 },
+  innerStateMaintenanceButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md, backgroundColor: '#DCEEFF', paddingHorizontal: 12 },
+  innerStateMaintenanceButtonText: { color: colors.text, fontSize: 12, fontWeight: '800' },
+  innerStateResetButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md, backgroundColor: colors.primarySoft, marginTop: 9, paddingHorizontal: 12 },
   innerStateResetText: { color: '#C45F55', fontSize: 12, fontWeight: '800' },
-  expressionCard: { borderRadius: 18, backgroundColor: '#FFF8F4', borderWidth: 1, borderColor: '#FFE0D7', padding: 12, marginBottom: 17 },
+  expressionCard: { borderRadius: radius.lg, backgroundColor: '#FFF8F4', borderWidth: 1, borderColor: colors.primarySoft, padding: 12, marginBottom: 17 },
   expressionHint: { color: colors.muted, fontSize: 12, lineHeight: 18, marginBottom: 12 },
   expressionMoodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 12 },
-  expressionMoodChip: { minHeight: 32, justifyContent: 'center', borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FFE0D7', paddingHorizontal: 10 },
-  expressionMoodChipSelected: { backgroundColor: '#FFE5DD', borderColor: '#F5A796' },
+  expressionMoodChip: { minHeight: 32, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, paddingHorizontal: 10 },
+  expressionMoodChipSelected: { backgroundColor: colors.primarySoft, borderColor: '#F5A796' },
   expressionMoodChipText: { color: '#9A7B72', fontSize: 11, fontWeight: '700' },
-  expressionMoodChipSelectedText: { color: '#B76558', fontSize: 11, fontWeight: '800' },
+  expressionMoodChipSelectedText: { color: colors.primary, fontSize: 11, fontWeight: '800' },
   expressionInput: { minHeight: 72 },
   expressionUpdated: { color: '#9A7B72', fontSize: 11, lineHeight: 16, marginBottom: 9 },
   stickerToolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 },
   stickerToolbarTitle: { color: colors.ink, fontSize: 14, fontWeight: '800', marginBottom: 3 },
   stickerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  stickerTile: { width: '31%', minWidth: 92, flexGrow: 1, borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FFE0D7', overflow: 'hidden' },
+  stickerTile: { width: '31%', minWidth: 92, flexGrow: 1, borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, overflow: 'hidden' },
   stickerThumb: { width: '100%', aspectRatio: 1 },
   stickerTileFooter: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingHorizontal: 7, paddingVertical: 6 },
   stickerName: { flex: 1, color: '#8B6D64', fontSize: 10.5, fontWeight: '700' },
-  stickerDeleteButton: { width: 26, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: '#FFE3DF' },
+  stickerDeleteButton: { width: 26, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.primarySoft },
   stickerDeleteText: { color: '#C45F55', fontSize: 11, fontWeight: '800' },
-  stickerEmpty: { borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FFE0D7', color: '#9A7B72', fontSize: 12, lineHeight: 18, paddingHorizontal: 11, paddingVertical: 12 },
-  expressionSaveButton: { alignSelf: 'flex-end', height: 38, justifyContent: 'center', borderRadius: 12, backgroundColor: '#EE8D7D', paddingHorizontal: 13 },
-  builtInNotice: { borderRadius: 14, backgroundColor: '#FFF2EE', borderWidth: 1, borderColor: '#FFD3C9', paddingHorizontal: 13, paddingVertical: 11, marginBottom: 13 },
-  builtInTitle: { color: '#B76558', fontSize: 13, fontWeight: '700', marginBottom: 4 },
+  stickerEmpty: { borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, color: '#9A7B72', fontSize: 12, lineHeight: 18, paddingHorizontal: 11, paddingVertical: 12 },
+  expressionSaveButton: { alignSelf: 'flex-end', height: 38, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primary, paddingHorizontal: 13 },
+  builtInNotice: { borderRadius: radius.lg, backgroundColor: '#FFF2EE', borderWidth: 1, borderColor: '#FFD3C9', paddingHorizontal: 13, paddingVertical: 11, marginBottom: 13 },
+  builtInTitle: { color: colors.primary, fontSize: 13, fontWeight: '700', marginBottom: 4 },
   builtInText: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   multilineInput: { minHeight: 82 },
-  personaSave: { alignSelf: 'flex-end', height: 44, paddingHorizontal: 17, justifyContent: 'center', borderRadius: 14, backgroundColor: '#EE8D7D', marginBottom: 13 },
-  notice: { borderRadius: 14, paddingHorizontal: 13, paddingVertical: 11 },
+  personaSave: { alignSelf: 'flex-end', height: 44, paddingHorizontal: 17, justifyContent: 'center', borderRadius: radius.lg, backgroundColor: colors.primary, marginBottom: 13 },
+  notice: { borderRadius: radius.lg, paddingHorizontal: 13, paddingVertical: 11 },
   topNotice: { marginBottom: 12 },
-  successNotice: { backgroundColor: '#E8F6EB' },
+  successNotice: { backgroundColor: colors.successSoft },
   errorNotice: { backgroundColor: '#FFEAE5' },
   noticeText: { color: colors.ink, fontSize: 13, lineHeight: 19 },
 });

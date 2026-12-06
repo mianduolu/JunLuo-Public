@@ -96,7 +96,11 @@ WSL（Ubuntu 24.04）验证：
 ## 后续方向：Rust 与 UI
 
 - Rust 优化候选：同步分块的 XChaCha20-Poly1305/HKDF 与 JSON canonicalize、记忆去重/打分、聊天大列表的序列化缓存。建议先做 `cargo-ndk` + JNI 的最小原型和基准，再决定是否替换 JS 热点；本轮未引入 Rust 工具链，避免影响已通过的 194 MB → 69–88 MB 构建链。
-- UI 交互反馈：已给首页“设置”与“来说说话吧”入口补 `hitSlop` 与 `accessibilityRole/Label`；聊天输入区原本已有 hitSlop 与发送/停止标签。完整的视觉重包装（动效、状态反馈、骨架屏）属于下一轮设计工作，需在不改人格/模型文案的前提下进行。
+- UI 交互反馈：已给首页“设置”与“来说说话吧”入口补 `hitSlop` 与 `accessibilityRole/Label`；聊天输入区原本已有 hitSlop 与发送/停止标签。
+- 设计系统统一（保留手绘治愈风）：新增 `src/theme/tokens.ts`（间距、圆角、字号层级、动效时长），扩展 `colors.ts` 语义角色（surface/text/outline/onPrimary/success/warning/danger/info 等）；`HomeScreen` 时间、日期、角色卡、功能标签、计时数字、聊天入口已迁移到 token；`AiSettingsScreen` 硬编码颜色 228→110，圆角统一到 token。
+- 删除从未被使用的 `components/BottomNav.tsx`：其悬浮底栏与实际导航模型（首页功能卡 + 设置抽屉）冲突，是风格漂移来源。
+- 真机验证：Android 16 设备重装后首页与设置页视觉一致；设置页显示“模型连接 已连接”；`font_scale=1.3` 下首页文字放大后未裁切，恢复 `1.0`。截图见临时目录 `junluo-ui-home.png`、`junluo-ui-settings.png`、`junluo-ui-large.png`。
+- 待迁移：`MemoryScreen`（280 处 hex）、`DeviceSyncSettingsScreen`（128）、`LetterScreen`（108）等长尾页面；完整骨架屏/空状态/错误反馈与深色主题属于下一轮设计工作，不改人格与模型文案。
 
 ## 仍需发布/功能验证
 
