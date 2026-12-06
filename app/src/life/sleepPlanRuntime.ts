@@ -812,8 +812,12 @@ export async function runSleepPlanTick(options: SleepTickOptions = {}): Promise<
 
 async function runSleepPlanTickOwned(options: SleepTickOptions): Promise<boolean> {
   if (Platform.OS !== 'android') return false;
-  if (options.freshEarlyWake && !await isFreshEarlyWakeCurrent(options.freshEarlyWake)) return false;
   // Local deadlines do not wait for a near-status or sleep-decision network owner.
+  // Check the owner before any state read: the near-status preparation holds its
+  // lease while awaiting the model, and a blocking read here would deadlock the
+  // foreground tick until that network owner finishes.
+  if (activeNearStatus) return false;
+  if (options.freshEarlyWake && !await isFreshEarlyWakeCurrent(options.freshEarlyWake)) return false;
   const now = options.now ?? Date.now();
   const before = await readRelevantSleepNight(now);
   const recoveryEpoch = captureBackupRestoreDataEpoch();
@@ -827,7 +831,6 @@ async function runSleepPlanTickOwned(options: SleepTickOptions): Promise<boolean
   if (!options.scheduledWakeNight && before?.dateKey === after?.dateKey
     && before?.nightSleepPlan?.morningAwakeAt === undefined && after?.nightSleepPlan?.morningAwakeAt === now
     && !after.nightSleepPlan.wake) options = { ...options, scheduledWakeNight: after.dateKey };
-  if (activeNearStatus) return false;
   if (activeTick) return activeTick;
   if (options.allowRequest !== false && !options.contactDispatchOwned && !options.ordinary) {
     const contact = (await readUnifiedContactState()).current;

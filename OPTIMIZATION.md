@@ -20,6 +20,7 @@
 | 记忆查询 | 为 `memories` 增加 `updated_at`、`type/archived_at`、`source/date`、`last_active_at` 四个索引；新增 Python 查询计划审计 | `npm run audit:memory` 4/4 使用索引 |
 | App 启动结构 | 6 个 body-signal/Mi Band 启动 effect 收敛到 `useCompanionBodyRuntimes`；App.tsx 2080→2057 行、93→88 个 import | `barrel-and-app-import-budget` |
 | 前台调度 | `useAppRuntimeScheduler` 的三条 interval 合并为一条 2s 前台时钟，60s/240s 到期由计数器派生 | `runtime-single-foreground-clock` |
+| 睡眠前台 tick | `runSleepPlanTickOwned` 在读取睡眠状态前检查 `activeNearStatus`，避免 near-status 网络 owner 持锁时前台 tick 死等；`morning-fresh` 夹具从 15 失败降到 3 失败 | `morning-fresh-handoff-eval` 30/33 |
 | 安全/隐私文档 | 新增 `SECURITY.md`、`PRIVACY.md` | 文件 |
 
 ## 验证命令
@@ -38,7 +39,7 @@ npm run test:public    # 28 个自足 eval
 - `npm run audit:memory`：4/4 热路径查询使用索引。
 - `npm run postinstall`：8/8 依赖契约通过，6 个补丁全部应用。
 - `npx expo export --platform android`：导出资产 53,399,794 → 34,317,236 字节（−19.1 MB，字体子集）；HBC 28,674,020 → 28,679,536 字节（+5.5 KB，本轮新增策略代码），不把依赖边界改动算作体积收益。
-- 全量 `scripts/*eval*.cjs`：按各自要求的 cwd 运行，40/41 通过；唯一未通过的是 `morning-fresh-handoff-eval.cjs` 的 8 个等待夹具，UPSTREAM.md 已记录该历史失败，未修改生产行为或断言去掩盖。
+- 全量 `scripts/*eval*.cjs`：按各自要求的 cwd 运行，40/41 通过；唯一未通过的是 `morning-fresh-handoff-eval.cjs`（30/33，剩余 3 个 near-status handoff 历史夹具）。这些夹具不代表当前公开树已实现的 near-status 主流程，未通过改断言掩盖。
 
 ## Android 构建验证（2026-12-06）
 
@@ -74,7 +75,7 @@ WSL（Ubuntu 24.04）验证：
 
 - 发布页要求的原 trial 签名未在本机提供；本次 release 产物使用临时 keystore，不能覆盖已安装的旧试用版。
 - 真机安装、首启、升级资料读回、无障碍/相机/手环/锁机浮层、后台耗电和厂商兼容性仍未验证；构建时 `adb devices` 为空，没有连接设备。
-- `morning-fresh-handoff-eval.cjs` 的等待夹具仍是已知历史问题，未在本轮修复；公开套件不包含它。
+- `morning-fresh-handoff-eval.cjs` 仍有 3 个 near-status handoff 历史夹具未通过（30/33）；公开套件不包含它，未改断言掩盖。
 
 ## 后续可继续
 
