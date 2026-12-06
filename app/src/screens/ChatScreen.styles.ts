@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
   },
   drawerIconButton: {
-    width: 50,
+    minWidth: 56,
     height: 50,
     alignItems: 'center',
     justifyContent: 'center',
@@ -58,10 +58,11 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D5E5F4',
     backgroundColor: '#FFFFFF',
+    paddingHorizontal: 10,
   },
   drawerIconText: {
     color: colors.ink,
-    fontSize: 19,
+    fontSize: 17,
     fontWeight: '700',
   },
   drawerHeading: {

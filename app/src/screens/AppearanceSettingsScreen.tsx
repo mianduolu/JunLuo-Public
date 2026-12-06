@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
   optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   optionButton: { minWidth: 64, minHeight: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft, borderWidth: 1, borderColor: '#FFE0D7', paddingHorizontal: 12 },
   optionButtonActive: { backgroundColor: colors.actionPrimary, borderColor: '#FF8A78' },
-  optionButtonDisabled: { opacity: 0.45 },
+  optionButtonDisabled: { backgroundColor: colors.disabledSurface, borderColor: colors.disabledBorder },
   optionText: { color: colors.ink, fontSize: 14, fontWeight: '700' },
   optionTextActive: { color: '#FFFFFF' },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },

@@ -483,6 +483,7 @@ function AppContent({
     setPendingReadingReference(current => current === sent ? null : current);
   }, []);
   const [bodyDataDestination, setBodyDataDestination] = useState<BodyDataDestination>();
+  const [periodBodyNight, setPeriodBodyNight] = useState(false);
   const [shiyingOpenRequest, setShiyingOpenRequest] = useState<ShiyingOpenRequest | null>(null);
   useEffect(() => subscribeBackupRestoreRuntimeState(state => {
     if (state.status !== 'ready') setShiyingOpenRequest(null);
@@ -1802,7 +1803,11 @@ function AppContent({
     <View style={[styles.root, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
     <Animated.View style={[styles.transitionHost, transitionStyle]}>
       <StatusBar
-        style={usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'}
+        style={
+          screen === 'today-timeline' || periodBodyNight
+            ? 'light'
+            : usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'
+        }
         translucent
       />
       {homeMounted ? (
@@ -1895,6 +1900,7 @@ function AppContent({
           backgroundSettings={backgroundSettings}
           navigate={navigate}
           skyTheme={sky}
+          onBodyNightChange={setPeriodBodyNight}
         />
       ) : null}
       {focusMounted ? (
@@ -2081,7 +2087,7 @@ const styles = StyleSheet.create({
   },
   root: {
     flex: 1,
-    backgroundColor: colors.skyFallback,
+    backgroundColor: colors.pageLight,
   },
   transitionHost: {
     flex: 1,

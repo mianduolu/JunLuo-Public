@@ -150,7 +150,7 @@ export function MemoryDuplicateCleanupScreen({ navigate }: { navigate: Navigate 
               onPress={() => void refresh()}
               style={[styles.secondaryButton, (loading || running) && styles.disabled]}
             >
-              <Text style={styles.secondaryText}>重新检查</Text>
+              <Text style={[styles.secondaryText, (loading || running) && styles.disabledText]}>重新检查</Text>
             </Pressable>
             {running ? (
               <Pressable
@@ -170,7 +170,7 @@ export function MemoryDuplicateCleanupScreen({ navigate }: { navigate: Navigate 
                   (loading || blocked || (!paused && count === 0)) && styles.disabled,
                 ]}
               >
-                <Text style={styles.primaryText}>{paused ? '继续清理' : '开始清理'}</Text>
+                <Text style={[styles.primaryText, (loading || blocked || (!paused && count === 0)) && styles.disabledText]}>{paused ? '继续清理' : '开始清理'}</Text>
               </Pressable>
             )}
           </View>
@@ -331,6 +331,11 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   disabled: {
-    opacity: 0.45,
+    backgroundColor: colors.disabledSurface,
+    borderColor: colors.disabledBorder,
+    borderWidth: 1,
+  },
+  disabledText: {
+    color: colors.disabledText,
   },
 });

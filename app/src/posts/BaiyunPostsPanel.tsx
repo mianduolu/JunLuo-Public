@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import type { PostCommentData, PostData } from './baiyunPostData';
 import { reconcilePostDraftImages } from './baiyunPostDraft';
 import { loadLocalBaiyunPostPage, setLocalBaiyunPostTags, subscribeBaiyunPosts } from './baiyunPostStore';
@@ -152,10 +153,18 @@ export function BaiyunPostsPanel({ onOpenDrawer, covered = false }: { onOpenDraw
   </>;
   return <PostNoticeViewportContext.Provider value={viewport.context}><KeyboardAvoidingView style={s.page} enabled={Platform.OS === 'ios' && !editor && !manager && !tagEdit && !detailId && !memoryReviewOpen}
     behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <View style={s.header}>
-      {onOpenDrawer ? <Pressable accessibilityLabel="打开往来侧边栏" style={s.button} onPress={onOpenDrawer}><Text style={[s.link, { fontSize: 23 }]}>☰</Text></Pressable> : null}
-      <View style={s.grow}><Text style={s.muted}>往来</Text><Text style={s.title}>白云苍狗</Text></View>
-      <Pressable accessibilityRole="button" disabled={!ready} style={[s.button, s.primary, !ready && s.disabled]} onPress={() => openEditor(null)}><Text style={s.primaryText}>发布</Text></Pressable>
+    <View style={{ paddingHorizontal: 18 }}>
+      <AppHeader
+        title="往来"
+        subtitle="白云苍狗 · 动态、评论和两小只的日常"
+        variant="menu"
+        onNavigateBack={onOpenDrawer}
+        actionSlot={(
+          <Pressable accessibilityRole="button" disabled={!ready} onPress={() => openEditor(null)} style={[s.publishAction, !ready && s.publishActionDisabled]}>
+            <Text style={s.publishActionText}>发布</Text>
+          </Pressable>
+        )}
+      />
     </View>
     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={event => { offset.current = event.nativeEvent.contentOffset.y; viewport.onScroll(event); }} scrollEventThrottle={16}
       onLayout={viewport.changed} onContentSizeChange={viewport.changed}

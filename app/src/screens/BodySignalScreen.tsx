@@ -1161,7 +1161,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                     editable={!huamiAuthBusy && !miBandAuthKeySaving}
                     onChangeText={setMiBandAuthKeyInput}
                     placeholder={connectionState.hasHuami2021AuthKey ? '留空即可使用已保存密钥' : '32 位认证密钥'}
-                    placeholderTextColor="#98A294"
+                    placeholderTextColor={colors.placeholder}
                     secureTextEntry
                     style={styles.authKeyInput}
                     value={miBandAuthKeyInput}
@@ -1176,7 +1176,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                       pressed && styles.buttonPressed,
                     ]}
                   >
-                    <Text style={styles.probeButtonText}>
+                    <Text style={[styles.probeButtonText, (huamiAuthBusy || miBandAuthKeySaving) && styles.disabledButtonText]}>
                       {connectionState.hasHuami2021AuthKey && !miBandAuthKeyInput.trim()
                         ? '使用已保存密钥认证'
                         : '安全保存并认证'}
@@ -1232,7 +1232,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
               onPress={handleSmartHealthR99BatteryPress}
               style={({ pressed }) => [styles.readButton, smartHealthR99BatteryButtonDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
             >
-              <Text style={styles.probeButtonText}>读取 R99 电量</Text>
+              <Text style={[styles.probeButtonText, smartHealthR99BatteryButtonDisabled && styles.disabledButtonText]}>读取 R99 电量</Text>
             </Pressable>
           ) : null}
 
@@ -1244,7 +1244,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 onPress={handleSmartHealthR99HeartRatePress}
                 style={({ pressed }) => [styles.primaryActionButton, smartHealthR99ButtonDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
               >
-                <Text style={styles.primaryActionButtonText}>测量 R99 心率</Text>
+                <Text style={[styles.primaryActionButtonText, smartHealthR99ButtonDisabled && styles.disabledButtonText]}>测量 R99 心率</Text>
               </Pressable>
             ) : null}
             {supportsStandardHeartRate ? (
@@ -1264,7 +1264,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   pressed && styles.buttonPressed,
                 ]}
               >
-                <Text style={styles.primaryActionButtonText}>
+                <Text style={[styles.primaryActionButtonText, (supportsMiBand6ContinuousHeartRate ? miBand6RealtimeButtonDisabled : standardGattButtonDisabled) && styles.disabledButtonText]}>
                   {supportsMiBand6ContinuousHeartRate
                     ? miBand6RealtimeButtonText
                     : connectionState.standardHeartRateInfo
@@ -1290,7 +1290,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 onPress={() => void handleBandTimePress()}
                 style={({ pressed }) => [styles.readButton, bandTimeDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
               >
-                <Text style={styles.probeButtonText}>{bandTimeSyncBusy ? '正在校时' : '校准手环时间'}</Text>
+                <Text style={[styles.probeButtonText, bandTimeDisabled && styles.disabledButtonText]}>{bandTimeSyncBusy ? '正在校时' : '校准手环时间'}</Text>
               </Pressable>
               <Text style={styles.metricHint}>
                 {bandTimeSyncMessage || (bandTimeMeasuring ? '请先停止心率测量，再校准时间。'
@@ -1344,7 +1344,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                     onPress={() => handleCompanionObservationPress(true)}
                     style={({ pressed }) => [styles.readButton, companionActionBusy && styles.disabledButton, pressed && styles.buttonPressed]}
                   >
-                    <Text style={styles.probeButtonText}>恢复感知</Text>
+                    <Text style={[styles.probeButtonText, companionActionBusy && styles.disabledButtonText]}>恢复感知</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -1362,7 +1362,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   onPress={handleCompanionAssociationPress}
                   style={({ pressed }) => [styles.readButton, (companionActionBusy || !connectionState.isConnected || !primaryDeviceProfile?.isPrimary) && styles.disabledButton, pressed && styles.buttonPressed]}
                 >
-                  <Text style={styles.probeButtonText}>允许 Android 在后台感知此设备</Text>
+                  <Text style={[styles.probeButtonText, (companionActionBusy || !connectionState.isConnected || !primaryDeviceProfile?.isPrimary) && styles.disabledButtonText]}>允许 Android 在后台感知此设备</Text>
                 </Pressable>
               )
             ) : null}
@@ -1650,7 +1650,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   onPress={handleBatteryPress}
                   style={({ pressed }) => [styles.secondaryButton, commandButtonsDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
                 >
-                  <Text style={styles.secondaryButtonText}>读取标准 COLMI 电量</Text>
+                  <Text style={[styles.secondaryButtonText, commandButtonsDisabled && styles.disabledButtonText]}>读取标准 COLMI 电量</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -1658,7 +1658,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   onPress={handleTimePress}
                   style={({ pressed }) => [styles.secondaryButton, commandButtonsDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
                 >
-                  <Text style={styles.secondaryButtonText}>重新校准时间</Text>
+                  <Text style={[styles.secondaryButtonText, commandButtonsDisabled && styles.disabledButtonText]}>重新校准时间</Text>
                 </Pressable>
               </View>
               <Text style={styles.connectionId}>
@@ -1672,7 +1672,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   onPress={handleProbePress}
                   style={({ pressed }) => [styles.probeButton, probeButtonDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
                 >
-                  <Text style={styles.probeButtonText}>测试通道</Text>
+                  <Text style={[styles.probeButtonText, probeButtonDisabled && styles.disabledButtonText]}>测试通道</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -1680,7 +1680,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   onPress={handleNextProbeChannelPress}
                   style={({ pressed }) => [styles.probeButton, nextProbeButtonDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
                 >
-                  <Text style={styles.probeButtonText}>换下个通道</Text>
+                  <Text style={[styles.probeButtonText, nextProbeButtonDisabled && styles.disabledButtonText]}>换下个通道</Text>
                 </Pressable>
               </View>
               <View style={styles.actionRow}>
@@ -1690,7 +1690,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   onPress={handleStandardInfoPress}
                   style={({ pressed }) => [styles.probeButton, standardGattButtonDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
                 >
-                  <Text style={styles.probeButtonText}>读取标准信息</Text>
+                  <Text style={[styles.probeButtonText, standardGattButtonDisabled && styles.disabledButtonText]}>读取标准信息</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -1698,7 +1698,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                   onPress={handleStandardHeartRatePress}
                   style={({ pressed }) => [styles.probeButton, standardGattButtonDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
                 >
-                  <Text style={styles.probeButtonText}>监听标准心率</Text>
+                  <Text style={[styles.probeButtonText, standardGattButtonDisabled && styles.disabledButtonText]}>监听标准心率</Text>
                 </Pressable>
               </View>
               <Text style={styles.connectionId}>标准心率使用 180d/2a37，只订阅通知，不写入命令。</Text>
@@ -1708,7 +1708,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 onPress={handleReadFee7Press}
                 style={({ pressed }) => [styles.readButton, readFee7ButtonDisabled && styles.disabledButton, pressed && styles.buttonPressed]}
               >
-                <Text style={styles.probeButtonText}>读取 FEE7</Text>
+                <Text style={[styles.probeButtonText, readFee7ButtonDisabled && styles.disabledButtonText]}>读取 FEE7</Text>
               </Pressable>
               <Text style={styles.connectionId}>测试通道只发送一包 0x03；读取 FEE7 只读 fec9，不写入命令。</Text>
             </View>
@@ -2027,7 +2027,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F7EC',
   },
   disabledRow: {
-    opacity: 0.58,
+    backgroundColor: colors.disabledSurface,
   },
   deviceMain: {
     flex: 1,
@@ -2260,7 +2260,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   disabledButton: {
-    opacity: 0.52,
+    backgroundColor: colors.disabledSurface,
+    borderColor: colors.disabledBorder,
+    borderWidth: 1,
+  },
+  disabledButtonText: {
+    color: colors.disabledText,
   },
   authPanel: {
     backgroundColor: '#F8FBF5',

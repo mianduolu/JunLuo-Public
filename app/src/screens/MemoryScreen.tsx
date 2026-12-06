@@ -1270,7 +1270,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                 <TextInput
                   onChangeText={setTopicRenameText}
                   placeholder="给这个主题换个好懂的名字"
-                  placeholderTextColor={colors.muted}
+                  placeholderTextColor={colors.placeholder}
                   style={styles.topicRenameInput}
                   value={topicRenameText}
                 />
@@ -1504,7 +1504,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                       (duplicateCleanupLoading || !duplicateCleanupPreview?.candidates) && styles.buttonDisabled,
                     ]}
                   >
-                    <Text style={styles.primaryButtonText}>开始清理</Text>
+                    <Text style={[styles.primaryButtonText, (duplicateCleanupLoading || !duplicateCleanupPreview?.candidates) && styles.disabledButtonText]}>开始清理</Text>
                   </Pressable>
                 )}
               </View>
@@ -1620,7 +1620,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
             multiline
             onChangeText={setSourceCorrectionText}
             placeholder={sourceCorrectionKind === 'correction' ? '写下正确理解...' : '写下过期原因，可以留空...'}
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.placeholder}
             style={[styles.input, styles.contentInput]}
             textAlignVertical="top"
             value={sourceCorrectionText}
@@ -1700,7 +1700,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
               onPress={() => void saveSourceSelection()}
               style={[styles.primaryButton, (!sourceSelectionKeys.length || sourceSelectionLoading) && styles.disabledButton]}
             >
-              <Text style={styles.primaryButtonText}>保存精确来源</Text>
+              <Text style={[styles.primaryButtonText, (!sourceSelectionKeys.length || sourceSelectionLoading) && styles.disabledButtonText]}>保存精确来源</Text>
             </Pressable>
             <Pressable onPress={closeSourceSelection} style={styles.deleteButton}>
               <Text style={styles.deleteText}>取消</Text>
@@ -1791,7 +1791,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                 <TextInput
                   onChangeText={setTimelineTitle}
                   placeholder="事件线标题"
-                  placeholderTextColor={colors.muted}
+                  placeholderTextColor={colors.placeholder}
                   style={styles.input}
                   value={timelineTitle}
                 />
@@ -1842,7 +1842,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
               <TextInput
                 onChangeText={setTimelineSearch}
                 placeholder="搜索要加入的记忆..."
-                placeholderTextColor={colors.muted}
+                placeholderTextColor={colors.placeholder}
                 style={styles.input}
                 value={timelineSearch}
               />
@@ -2101,7 +2101,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                         <TextInput
                           onChangeText={(value) => updateSourceCorrectionCandidate({ title: value })}
                           placeholder="候选标题"
-                          placeholderTextColor={colors.muted}
+                          placeholderTextColor={colors.placeholder}
                           style={styles.input}
                           value={sourceCorrectionCandidate.title}
                         />
@@ -2109,7 +2109,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                           multiline
                           onChangeText={(value) => updateSourceCorrectionCandidate({ content: value })}
                           placeholder="修正后的理解"
-                          placeholderTextColor={colors.muted}
+                          placeholderTextColor={colors.placeholder}
                           style={[styles.input, styles.reasonInput]}
                           value={sourceCorrectionCandidate.content}
                         />
@@ -2117,7 +2117,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                           multiline
                           onChangeText={(value) => updateSourceCorrectionCandidate({ rememberedReason: value })}
                           placeholder="为什么这样修正"
-                          placeholderTextColor={colors.muted}
+                          placeholderTextColor={colors.placeholder}
                           style={[styles.input, styles.reasonInput]}
                           value={sourceCorrectionCandidate.rememberedReason ?? ''}
                         />
@@ -2323,7 +2323,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
               <TextInput
                 onChangeText={setMergeQuery}
                 placeholder="搜索准备合并的记忆..."
-                placeholderTextColor={colors.muted}
+                placeholderTextColor={colors.placeholder}
                 style={[styles.input, styles.searchInput]}
                 value={mergeQuery}
               />
@@ -2350,13 +2350,13 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
               multiline
               onChangeText={setCommentText}
               placeholder="今天又想起这一页时，补上一点什么..."
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               style={[styles.input, styles.commentInput]}
               value={commentText}
             />
             {commentSaveError ? <Text accessibilityRole="alert" style={styles.operationNotice}>{commentSaveError}</Text> : null}
             <Pressable disabled={commentSaving || !commentText.trim()} onPress={() => void addComment()} style={[styles.saveButton, (commentSaving || !commentText.trim()) && styles.disabledButton]}>
-              <Text style={styles.saveText}>{commentSaving ? '正在保存…' : '添上一圈年轮'}</Text>
+              <Text style={[styles.saveText, (commentSaving || !commentText.trim()) && styles.disabledButtonText]}>{commentSaving ? '正在保存…' : '添上一圈年轮'}</Text>
             </Pressable>
           </View>
           {!comments.length ? <Text style={styles.empty}>这里还没有年轮，第一次回望会从这里开始。</Text> : null}
@@ -2508,7 +2508,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                 <TextInput
                   onChangeText={setTimelineTitle}
                   placeholder="例如：君落 App 的开发"
-                  placeholderTextColor={colors.muted}
+                  placeholderTextColor={colors.placeholder}
                   style={styles.input}
                   value={timelineTitle}
                 />
@@ -2532,7 +2532,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                 <TextInput
                   onChangeText={setTimelineSearch}
                   placeholder="搜索要拉入的记忆..."
-                  placeholderTextColor={colors.muted}
+                  placeholderTextColor={colors.placeholder}
                   style={styles.input}
                   value={timelineSearch}
                 />
@@ -2556,7 +2556,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                       (!timelineTitle.trim() || !timelineSelectedIds.length) && styles.disabledButton,
                     ]}
                   >
-                    <Text style={styles.primaryButtonText}>建立时间轴</Text>
+                    <Text style={[styles.primaryButtonText, (!timelineTitle.trim() || !timelineSelectedIds.length) && styles.disabledButtonText]}>建立时间轴</Text>
                   </Pressable>
                   <Pressable onPress={() => setTimelineCreating(false)} style={styles.secondaryButton}>
                     <Text style={styles.secondaryButtonText}>取消</Text>
@@ -2575,7 +2575,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
             <TextInput
               onChangeText={setQuery}
               placeholder={mode === 'all' ? '搜索后展开全部记忆...' : '搜索一段话、一个标签...'}
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               style={[styles.input, styles.searchInput]}
               value={query}
             />
@@ -2632,7 +2632,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                     <TextInput
                       onChangeText={(text) => memoryTools.historyImport.updateCandidate(candidate.reviewId, { title: text })}
                       placeholder="标题"
-                      placeholderTextColor={colors.muted}
+                      placeholderTextColor={colors.placeholder}
                       style={[styles.input, styles.historyCandidateInput]}
                       value={candidate.title}
                     />
@@ -2640,7 +2640,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                       multiline
                       onChangeText={(text) => memoryTools.historyImport.updateCandidate(candidate.reviewId, { content: text })}
                       placeholder="候选记忆正文"
-                      placeholderTextColor={colors.muted}
+                      placeholderTextColor={colors.placeholder}
                       style={[styles.input, styles.contentInput, styles.historyCandidateInput]}
                       value={candidate.content}
                     />
@@ -2648,7 +2648,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                       multiline
                       onChangeText={(text) => memoryTools.historyImport.updateCandidate(candidate.reviewId, { rememberedReason: text })}
                       placeholder="为什么留下"
-                      placeholderTextColor={colors.muted}
+                      placeholderTextColor={colors.placeholder}
                       style={[styles.input, styles.reasonInput, styles.historyCandidateInput]}
                       value={candidate.rememberedReason ?? ''}
                     />
@@ -2696,7 +2696,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                           onPress={() => void saveHistoryImportCandidate(candidate)}
                           style={[styles.primaryButton, !candidate.content.trim() && styles.disabledButton]}
                         >
-                          <Text style={styles.primaryButtonText}>保存</Text>
+                          <Text style={[styles.primaryButtonText, !candidate.content.trim() && styles.disabledButtonText]}>保存</Text>
                         </Pressable>
                       </View>
                     </View>
@@ -2985,13 +2985,13 @@ function MemoryEditor({
         <Pressable onPress={onCancel}><Text style={styles.editText}>收起</Text></Pressable>
       </View>
       {conflict ? <MemoryEditComparison memory={conflict} onReviewed={onReviewed} /> : null}
-      <TextInput editable={!saving} onChangeText={(value) => onChange({ ...draft, title: value })} placeholder="记忆标题" placeholderTextColor={colors.muted} style={styles.input} value={draft.title} />
+      <TextInput editable={!saving} onChangeText={(value) => onChange({ ...draft, title: value })} placeholder="记忆标题" placeholderTextColor={colors.placeholder} style={styles.input} value={draft.title} />
       <TextInput
         editable={!saving}
         multiline
         onChangeText={(value) => onChange({ ...draft, content: value })}
         placeholder="写下希望白云小姐记得的事..."
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={colors.placeholder}
         style={[styles.input, styles.contentInput]}
         textAlignVertical="top"
         value={draft.content}
@@ -3003,14 +3003,14 @@ function MemoryEditor({
           </Pressable>
         ))}
       </ScrollView>
-      <TextInput editable={!saving} onChangeText={onTagsChange} placeholder="标签，例如：称呼、睡眠、偏好" placeholderTextColor={colors.muted} style={styles.input} value={tagsText} />
-      <TextInput editable={!saving} onChangeText={onRecallCuesChange} placeholder="想起词，例如：鼻塞、打喷嚏、过敏" placeholderTextColor={colors.muted} style={styles.input} value={recallCuesText} />
+      <TextInput editable={!saving} onChangeText={onTagsChange} placeholder="标签，例如：称呼、睡眠、偏好" placeholderTextColor={colors.placeholder} style={styles.input} value={tagsText} />
+      <TextInput editable={!saving} onChangeText={onRecallCuesChange} placeholder="想起词，例如：鼻塞、打喷嚏、过敏" placeholderTextColor={colors.placeholder} style={styles.input} value={recallCuesText} />
       <TextInput
         editable={!saving}
         multiline
         onChangeText={(value) => onChange({ ...draft, rememberedReason: value })}
         placeholder="为什么留下这一页？可以留空"
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={colors.placeholder}
         style={[styles.input, styles.reasonInput]}
         textAlignVertical="top"
         value={draft.rememberedReason ?? ''}
@@ -3060,7 +3060,7 @@ function MemoryEditor({
       ) : null}
       {saveError ? <Text accessibilityRole="alert" style={styles.operationNotice}>{saveError}</Text> : null}
       <Pressable disabled={saving || !!conflict || !draft.content.trim()} onPress={onSave} style={[styles.saveButton, (saving || !!conflict || !draft.content.trim()) && styles.disabledButton]}>
-        <Text style={styles.saveText}>{saving ? '正在保存…' : editing ? '保存修改' : '保存记忆'}</Text>
+        <Text style={[styles.saveText, (saving || !!conflict || !draft.content.trim()) && styles.disabledButtonText]}>{saving ? '正在保存…' : editing ? '保存修改' : '保存记忆'}</Text>
       </Pressable>
     </View>
   );
@@ -3126,7 +3126,7 @@ const styles = StyleSheet.create({
   duplicateCleanupProgress: { color: '#3E7E70', fontSize: 12, lineHeight: 18, fontWeight: '700' },
   duplicateCleanupError: { color: '#B65F58', fontSize: 12, lineHeight: 18, fontWeight: '700' },
   duplicateCleanupActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  buttonDisabled: { opacity: 0.45 },
+  buttonDisabled: { backgroundColor: colors.disabledSurface, borderColor: colors.disabledBorder, borderWidth: 1 },
   catalogContent: { gap: 12, paddingBottom: 34 },
   catalogGroupCard: { borderRadius: 18, backgroundColor: '#FFFFFF', borderColor: '#DDECF8', borderWidth: 1, padding: 12, gap: 9 },
   catalogGroupHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
@@ -3236,7 +3236,8 @@ const styles = StyleSheet.create({
   deleteButton: { minHeight: 40, borderRadius: 13, backgroundColor: colors.actionDangerSoft, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   editorActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   maintenanceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 10 },
-  disabledButton: { opacity: 0.42 },
+  disabledButton: { backgroundColor: colors.disabledSurface, borderColor: colors.disabledBorder, borderWidth: 1, opacity: 1 },
+  disabledButtonText: { color: colors.disabledText },
   saveText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   listTitle: { color: colors.ink, fontSize: 18, fontWeight: '700', marginTop: 6, marginBottom: 10 },
   empty: { color: colors.muted, fontSize: 13, lineHeight: 20, paddingVertical: 16 },

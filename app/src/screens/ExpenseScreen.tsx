@@ -2084,20 +2084,20 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
               </Pressable>
             ))}
           </View>
-          <TextInput
+          <TextInput placeholderTextColor={colors.placeholder}
             keyboardType="decimal-pad"
             onChangeText={setAmount}
             placeholder="金额，例如 5"
             style={styles.input}
             value={amount}
           />
-          <TextInput
+          <TextInput placeholderTextColor={colors.placeholder}
             onChangeText={setNote}
             placeholder={type === 'income' ? '说明，例如 工资到账' : type === 'refund' ? '说明，例如 商品退款' : '说明，例如 冰淇淋'}
             style={styles.input}
             value={note}
           />
-          <TextInput
+          <TextInput placeholderTextColor={colors.placeholder}
             onChangeText={setOccurredAtText}
             placeholder="发生时间，例如 2026-06-04 21:30"
             style={styles.input}
@@ -2264,7 +2264,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                   <View style={styles.fundDetailGrid}>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>总预算</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateWalletPreferenceForm('budget', value)}
                         placeholder="例如 100"
@@ -2274,7 +2274,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                     </View>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>舒服单笔金额</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateWalletPreferenceForm('comfortSingleAmount', value)}
                         placeholder="默认 10"
@@ -2333,7 +2333,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                   </View>
                   <View style={styles.fundDetailSection}>
                     <Text style={styles.fundDetailTitle}>最近的小钱钱计划</Text>
-                    <TextInput
+                    <TextInput placeholderTextColor={colors.placeholder}
                       multiline
                       onChangeText={(value) => updateWalletPreferenceForm('tendency', value)}
                       placeholder="例如：最近先稳一点，少看主题基金"
@@ -2567,7 +2567,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                 </View>
                 <Text style={styles.walletHint}>先查真实资料，再交给白云小姐分析。</Text>
               </View>
-              <TextInput
+              <TextInput placeholderTextColor={colors.placeholder}
                 onChangeText={setFundSearchQuery}
                 placeholder="输入基金代码或名字，比如 000001"
                 style={styles.input}
@@ -2847,7 +2847,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                           </Text>
                         </Pressable>
                       </View>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateDecisionNavInput(decision.id, value)}
                         placeholder="例如 1.0000"
@@ -2972,21 +2972,21 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                     </View>
                   </View>
                   <Text style={styles.walletHint}>基金代码</Text>
-                  <TextInput
+                  <TextInput placeholderTextColor={colors.placeholder}
                     onChangeText={(value) => updateManualHoldingForm('fundCode', value)}
                     placeholder="例如 002234"
                     style={styles.input}
                     value={manualHoldingForm.fundCode}
                   />
                   <Text style={styles.walletHint}>基金名称</Text>
-                  <TextInput
+                  <TextInput placeholderTextColor={colors.placeholder}
                     onChangeText={(value) => updateManualHoldingForm('fundName', value)}
                     placeholder="例如 泰信天天收益货币B"
                     style={styles.input}
                     value={manualHoldingForm.fundName}
                   />
                   <Text style={styles.walletHint}>基金类型</Text>
-                  <TextInput
+                  <TextInput placeholderTextColor={colors.placeholder}
                     onChangeText={(value) => updateManualHoldingForm('fundType', value)}
                     placeholder="例如 money / bond / index"
                     style={styles.input}
@@ -2995,7 +2995,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                   <View style={styles.fundDetailGrid}>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>持有份额</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateManualHoldingForm('shares', value)}
                         placeholder="例如 10.0000"
@@ -3005,7 +3005,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                     </View>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>平均成本净值</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateManualHoldingForm('avgCostNav', value)}
                         placeholder="例如 1.0000"
@@ -3015,7 +3015,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                     </View>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>总成本</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateManualHoldingForm('totalCost', value)}
                         placeholder="例如 10.00"
@@ -3025,7 +3025,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                     </View>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>最新净值</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateManualHoldingForm('latestNav', value)}
                         placeholder="例如 1.0000"
@@ -3035,7 +3035,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                     </View>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>下跌提醒线</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         onChangeText={(value) => updateManualHoldingForm('warnDownPct', value)}
                         placeholder="例如 -3"
                         style={styles.input}
@@ -3044,7 +3044,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
                     </View>
                     <View style={styles.fundDetailItem}>
                       <Text style={styles.fundDetailLabel}>上涨复盘线</Text>
-                      <TextInput
+                      <TextInput placeholderTextColor={colors.placeholder}
                         keyboardType="decimal-pad"
                         onChangeText={(value) => updateManualHoldingForm('warnUpPct', value)}
                         placeholder="例如 15"
@@ -3343,9 +3343,9 @@ const styles = StyleSheet.create({
   walletRowStrong: { color: colors.ink, fontSize: 14, fontWeight: '700', lineHeight: 20, textAlign: 'right' },
   rangeRow: { backgroundColor: '#FFFFFF', borderRadius: 18, flexDirection: 'row', gap: 6, padding: 5 },
   rangeButton: { alignItems: 'center', borderRadius: 14, flex: 1, paddingVertical: 8 },
-  rangeButtonActive: { backgroundColor: colors.actionInfo },
+  rangeButtonActive: { backgroundColor: colors.actionPrimary },
   rangeText: { color: colors.muted, fontSize: 13, fontWeight: '800' },
-  rangeTextActive: { color: '#35678C' },
+  rangeTextActive: { color: '#FFFFFF' },
   summaryCard: { backgroundColor: '#FFFFFF', borderRadius: 26, padding: 20 },
   summaryLabel: { color: colors.muted, fontSize: 13, fontWeight: '700' },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },

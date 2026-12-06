@@ -152,7 +152,7 @@ export function BodySignalSummaryCard({ navigate }: Props) {
         onPress={handlePrimaryPress}
         style={({ pressed }) => [styles.primaryButton, busy && styles.disabledButton, pressed && styles.pressed]}
       >
-        <Text style={styles.primaryButtonText}>{primaryLabel}</Text>
+        <Text style={[styles.primaryButtonText, busy && styles.disabledButtonText]}>{primaryLabel}</Text>
       </Pressable>
       <Text style={styles.footerText}>心率只作为生活参考，不替代医学判断；连续测量每轮 5 分钟，也可以随时停止。</Text>
     </View>
@@ -161,29 +161,32 @@ export function BodySignalSummaryCard({ navigate }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderColor: 'rgba(178,217,255,0.62)',
+    backgroundColor: colors.nightCard,
+    borderColor: colors.nightBorder,
     borderRadius: 8,
     borderWidth: 1,
     padding: 16,
   },
   detailText: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 12,
     lineHeight: 18,
     marginTop: 4,
   },
   disabledButton: {
-    opacity: 0.58,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  disabledButtonText: {
+    color: colors.nightTextMuted,
   },
   errorText: {
-    color: '#A85A4C',
+    color: '#FFC7BD',
     fontSize: 12,
     lineHeight: 18,
     marginTop: 4,
   },
   footerText: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 12,
     lineHeight: 18,
     marginTop: 8,
@@ -198,18 +201,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   heartValue: {
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 34,
     fontWeight: '700',
     letterSpacing: 0,
   },
   kicker: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 13,
     fontWeight: '700',
   },
   metricLabel: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -223,7 +226,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.actionPrimary,
     borderRadius: 8,
     justifyContent: 'center',
     marginTop: 14,
@@ -236,51 +239,51 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   sideHint: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 11,
     marginTop: 3,
   },
   sideMetric: {
-    backgroundColor: 'rgba(203,244,236,0.38)',
-    borderColor: 'rgba(105,113,132,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderColor: colors.nightBorder,
     borderRadius: 8,
     borderWidth: 1,
     minWidth: 96,
     padding: 12,
   },
   sideValue: {
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 18,
     fontWeight: '700',
     marginTop: 8,
   },
   statusPill: {
-    backgroundColor: 'rgba(105,113,132,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.12)',
     borderRadius: 8,
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
   statusPillConnected: {
-    backgroundColor: 'rgba(203,244,236,0.74)',
+    backgroundColor: 'rgba(127,184,154,0.22)',
   },
   statusPillText: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 12,
     fontWeight: '600',
   },
   statusPillTextConnected: {
-    color: '#4E7A64',
+    color: '#B8E8C4',
   },
   title: {
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 17,
     fontWeight: '700',
     letterSpacing: 0,
     marginTop: 3,
   },
   trendBlock: {
-    backgroundColor: 'rgba(255,244,232,0.46)',
-    borderColor: 'rgba(105,113,132,0.10)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderColor: colors.nightBorder,
     borderRadius: 8,
     borderWidth: 1,
     marginTop: 14,
@@ -290,26 +293,26 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   trendLabel: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 12,
     fontWeight: '600',
   },
 
   trendSummary: {
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 20,
     marginTop: 3,
   },
   waveHint: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 11,
     lineHeight: 16,
     marginTop: 6,
   },
   unit: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 7,

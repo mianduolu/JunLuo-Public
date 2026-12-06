@@ -1,4 +1,5 @@
 export const colors = {
+  // @deprecated Legacy coral alias; use colors.actionPrimary (DESIGN_LANGUAGE.md D6).
   primary: '#FFA18A',
   secondary: '#B2D9FF',
   mint: '#CBF4EC',
@@ -32,6 +33,16 @@ export const colors = {
   warningSoft: '#FFF3D8',
   nightDeep: '#1A2038',
   night: '#242B4A',
+
+  // Text roles (DESIGN_LANGUAGE.md 2.4).
+  placeholder: '#6B7385',
+  disabledText: '#5B6478',
+  disabledSurface: '#E6E9EE',
+  disabledBorder: '#D8DEE5',
+  // Night surfaces for registered immersive pages (DESIGN_LANGUAGE.md 4.4).
+  nightCard: 'rgba(255,255,255,0.10)',
+  nightBorder: 'rgba(255,255,255,0.18)',
+  nightTextMuted: 'rgba(255,255,255,0.7)',
 
   // Page surfaces: exactly three calms backgrounds are allowed across sub screens.
   // light = cool mint-white, warm = cream, night = immersive dark.

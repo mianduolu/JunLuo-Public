@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-export const postColors = { paper: '#F2F6FA', surface: '#FFFEFD', ink: '#354352', muted: '#6F7D8A',
+import { colors } from '../theme/colors';
+
+export const postColors = { paper: colors.pageWarm, surface: '#FFFEFD', ink: '#354352', muted: '#6F7D8A',
   line: '#DFE7EF', blue: '#527FA5', blueSoft: '#E8F1F9', orange: '#B66B35', publish: '#FFC6A6',
   onPublish: '#63412E', youCard: '#FFF7F4', youBorder: '#F3E5DF', cloudCard: '#EAF4FE', cloudBorder: '#D2E4F5' };
 export const postStyles = StyleSheet.create({
@@ -20,6 +22,9 @@ export const postStyles = StyleSheet.create({
     borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   primary: { backgroundColor: postColors.publish, paddingHorizontal: 16 },
   primaryText: { color: postColors.onPublish, fontSize: 15, lineHeight: 22, fontWeight: '500' },
+  publishAction: { minWidth: 72, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingHorizontal: 16, backgroundColor: colors.actionPrimary },
+  publishActionText: { color: colors.onPrimary, fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  publishActionDisabled: { backgroundColor: colors.disabledSurface },
   disabled: { opacity: 0.45 }, selected: { backgroundColor: postColors.blueSoft },
   input: { color: postColors.ink, fontSize: 16, lineHeight: 26, minHeight: 80, padding: 12,
     backgroundColor: postColors.surface, borderWidth: 1, borderColor: postColors.line, borderRadius: 12 },

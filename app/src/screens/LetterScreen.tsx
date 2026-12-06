@@ -603,7 +603,7 @@ export function LetterScreen({ navigate }: Props) {
   };
 
   return (
-    <View style={[styles.page, { paddingTop: Math.max(insets.top + 18, 42) }]}>
+    <View style={[styles.page, activeTab === 'gifts' ? { paddingTop: Math.max(insets.top + 18, 42) } : null]}>
       {activeTab !== 'posts' && activeTab !== 'gifts' ? <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="往来"
@@ -819,7 +819,7 @@ export function LetterScreen({ navigate }: Props) {
             <TextInput
               onChangeText={setTitle}
               placeholder="标题，可以不写"
-              placeholderTextColor="#8AA0B4"
+              placeholderTextColor={colors.placeholder}
               style={styles.titleInput}
               value={title}
             />
@@ -827,7 +827,7 @@ export function LetterScreen({ navigate }: Props) {
               multiline
               onChangeText={setContent}
               placeholder="写给白云小姐..."
-              placeholderTextColor="#8AA0B4"
+              placeholderTextColor={colors.placeholder}
               style={styles.bodyInput}
               textAlignVertical="top"
               value={content}
@@ -849,7 +849,7 @@ export function LetterScreen({ navigate }: Props) {
               onPress={sendLetter}
               style={[styles.primaryButton, (!content.trim() || busy) && styles.disabled]}
             >
-              <Text style={styles.primaryButtonText}>{busy ? '寄送中' : '寄出'}</Text>
+              <Text style={[styles.primaryButtonText, (!content.trim() || busy) && styles.disabledText]}>{busy ? '寄送中' : '寄出'}</Text>
             </Pressable>
           </View>
         ) : (
@@ -926,7 +926,7 @@ export function LetterScreen({ navigate }: Props) {
                 {letter.status === 'waiting_user' ? (
                   <Pressable accessibilityRole="button" disabled={busy} onPress={() => setReplyLetter(letter)}
                     style={[styles.smallButton, busy && styles.disabled]}>
-                    <Text style={styles.smallButtonText}>{replyDrafts[letter.id]?.trim() ? '继续写回信' : '写回信'}</Text>
+                    <Text style={[styles.smallButtonText, busy && styles.disabledText]}>{replyDrafts[letter.id]?.trim() ? '继续写回信' : '写回信'}</Text>
                   </Pressable>
                 ) : null}
 
@@ -973,12 +973,12 @@ export function LetterScreen({ navigate }: Props) {
                 </View>
                 <TextInput ref={replyInput} accessibilityLabel="回信正文" multiline editable={!busy}
                   onChangeText={text => setReplyDrafts(current => ({ ...current, [replyLetter.id]: text }))}
-                  placeholder="给白云小姐回信..." placeholderTextColor="#72869A"
+                  placeholder="给白云小姐回信..." placeholderTextColor={colors.placeholder}
                   style={styles.replyInput} textAlignVertical="top" value={replyDrafts[replyLetter.id] ?? ''} />
                 <Pressable accessibilityRole="button" disabled={!replyDrafts[replyLetter.id]?.trim() || busy}
                   onPress={() => void replyToLetter(replyLetter)}
                   style={[styles.smallButton, (!replyDrafts[replyLetter.id]?.trim() || busy) && styles.disabled]}>
-                  <Text style={styles.smallButtonText}>{busy ? '正在寄出…' : '寄出回信'}</Text>
+                  <Text style={[styles.smallButtonText, (!replyDrafts[replyLetter.id]?.trim() || busy) && styles.disabledText]}>{busy ? '正在寄出…' : '寄出回信'}</Text>
                 </Pressable>
               </KeyboardAvoidingView>
             </SafeAreaView>
@@ -1040,7 +1040,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   page: {
-    backgroundColor: colors.pageLight,
+    backgroundColor: colors.pageWarm,
     flex: 1,
   },
   header: {
@@ -1319,7 +1319,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     width: 64,
   },
-  notebookPageDisabled: { opacity: 0.4 },
+  notebookPageDisabled: { backgroundColor: colors.disabledSurface },
   notebookCounterList: {
     gap: 8,
   },
@@ -1477,7 +1477,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   disabled: {
-    opacity: 0.45,
+    backgroundColor: colors.disabledSurface,
+  },
+  disabledText: {
+    color: colors.disabledText,
   },
   lockPanel: {
     backgroundColor: '#FFF6EF',

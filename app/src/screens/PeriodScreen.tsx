@@ -58,6 +58,7 @@ type Props = {
   initialBodyData?: BodyDataDestination;
   shiyingOpenRequest?: ShiyingOpenRequest | null;
   onShiyingOpenRequestConsumed?: (requestId: string) => void;
+  onBodyNightChange?: (active: boolean) => void;
 };
 
 type PeriodTab = 'today' | 'calendar' | 'insights';
@@ -247,7 +248,7 @@ function buildPeriodInsights(periods: PeriodEntry[], logs: PeriodDailyLog[]) {
 }
 
 export function PeriodScreen({ backgroundReadability, backgroundSettings, navigate, skyTheme, initialBodyData, theater,
-  shiyingOpenRequest, onShiyingOpenRequestConsumed }: Props) {
+  shiyingOpenRequest, onShiyingOpenRequestConsumed, onBodyNightChange }: Props) {
   const insets = useSafeAreaInsets();
   const { chatConnection, chatKey, lifeCreativeConnection, lifeCreativeKey, profile } = useAiConfigPreferences();
   const lifeCreativeConnectionForUse = lifeCreativeConnection ?? chatConnection;
@@ -278,6 +279,12 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
   const [recordDateKey, setRecordDateKey] = useState(todayKey);
   const [activeTab, setActiveTab] = useState<PeriodTab>('today');
   const { activeFeature, setActiveFeature } = useWithYouFeaturePreference(initialBodyData ? 'body' : undefined);
+  // Body data is a registered night surface (DESIGN_LANGUAGE.md D8); the host
+  // uses this to switch the status bar to light icons.
+  useEffect(() => {
+    onBodyNightChange?.(activeFeature === 'body');
+    return () => onBodyNightChange?.(false);
+  }, [activeFeature, onBodyNightChange]);
   // Keep visited panels mounted for this With You session: drafts and native scroll offsets survive.
   const visitedFeatures = useRef(new Set<WithYouFeature>());
   visitedFeatures.current.add(activeFeature);
@@ -726,7 +733,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                   accessibilityLabel="记录时间，小时和分钟"
                   onChangeText={setRecordTime}
                   placeholder={editingObservation || !isTodayRecord ? '时间未标注（可填 14:30）' : '现在（可填 14:30）'}
-                  placeholderTextColor="rgba(56,64,82,0.42)"
+                  placeholderTextColor={colors.placeholder}
                   maxLength={5}
                   autoCorrect={false}
                   style={styles.observationTimeInput}
@@ -794,7 +801,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                     onChangeText={setCustomSymptom}
                     onSubmitEditing={addCustomSymptom}
                     placeholder="补一个自己的症状"
-                    placeholderTextColor="rgba(56,64,82,0.42)"
+                    placeholderTextColor={colors.placeholder}
                     returnKeyType="done"
                     style={styles.customSymptomInput}
                     value={customSymptom}
@@ -809,7 +816,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                   multiline
                   onChangeText={setNote}
                   placeholder="比如睡眠、情绪、有没有热敷、今天想怎么照顾自己..."
-                  placeholderTextColor="rgba(56,64,82,0.42)"
+                  placeholderTextColor={colors.placeholder}
                   style={styles.noteInput}
                   value={note}
                 />

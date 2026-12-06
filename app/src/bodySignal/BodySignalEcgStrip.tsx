@@ -313,7 +313,7 @@ export const BodySignalEcgStrip = memo(
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'rgba(255,255,255,0.62)',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: 8,
     height: 88,
     marginTop: 10,

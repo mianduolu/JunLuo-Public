@@ -253,6 +253,7 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
             title="今日时间轴"
             subtitle={`${formatDateLabel(selectedDateKey)} · ${selectedDateKey === getLocalDateKey() ? '从现在向下回看' : '从夜晚向下回看'}`}
             variant="back"
+            tone="dark"
             actionLabel={isRefreshing ? '刷新中' : '刷新'}
             actionTone="quiet"
             onAction={() => void reload()}
@@ -318,6 +319,7 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    backgroundColor: colors.pageNight,
   },
   header: {
     alignItems: 'center',
@@ -375,16 +377,19 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   dayTab: {
-    backgroundColor: 'rgba(255,255,255,0.58)',
+    backgroundColor: colors.nightCard,
+    borderWidth: 1,
+    borderColor: colors.nightBorder,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
   dayTabActive: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.actionPrimary,
+    borderColor: colors.actionPrimary,
   },
   dayTabText: {
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 13,
     fontWeight: '500',
   },
@@ -438,11 +443,11 @@ const styles = StyleSheet.create({
     borderColor: '#43A967',
   },
   hourLabel: {
-    backgroundColor: 'rgba(255,255,255,0.86)',
-    borderColor: '#D5EBCF',
+    backgroundColor: colors.nightCard,
+    borderColor: colors.nightBorder,
     borderRadius: 11,
     borderWidth: 1,
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 10,
     fontWeight: '700',
     lineHeight: 14,
@@ -453,8 +458,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   hourLabelCurrent: {
-    borderColor: '#65C77F',
-    color: '#2F8450',
+    borderColor: 'rgba(127,184,154,0.7)',
+    color: '#B8E8C4',
   },
   currentPill: {
     backgroundColor: '#DDF5E4',
@@ -478,11 +483,11 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   phoneCard: {
-    backgroundColor: 'rgba(246,251,255,0.88)',
-    borderColor: '#DCEFFF',
+    backgroundColor: colors.nightCard,
+    borderColor: colors.nightBorder,
   },
   columnTitle: {
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 18,
@@ -490,7 +495,9 @@ const styles = StyleSheet.create({
   },
 
   noteItem: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.nightCard,
+    borderWidth: 1,
+    borderColor: colors.nightBorder,
     borderRadius: 13,
     padding: 8,
   },
@@ -527,9 +534,9 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   noteSource: {
-    backgroundColor: '#FFF2BC',
+    backgroundColor: 'rgba(255,242,188,0.16)',
     borderRadius: 8,
-    color: colors.ink,
+    color: '#F4E7B8',
     fontSize: 10,
     fontWeight: '600',
     lineHeight: 13,
@@ -538,26 +545,26 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   phoneItem: {
-    backgroundColor: '#F6FBFF',
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderRadius: 13,
     marginTop: 6,
     padding: 8,
   },
   noteTime: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 15,
   },
   noteTitle: {
-    color: colors.ink,
+    color: colors.surfaceStrong,
     fontSize: 12,
     fontWeight: '700',
     lineHeight: 17,
     marginTop: 1,
   },
   noteBody: {
-    color: colors.muted,
+    color: colors.nightTextMuted,
     fontSize: 11,
     fontWeight: '500',
     lineHeight: 16,
@@ -568,7 +575,7 @@ const styles = StyleSheet.create({
   },
 
   moreText: {
-    color: '#48779A',
+    color: colors.nightTextMuted,
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 16,

@@ -251,10 +251,10 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
   const field = (label: string, key: 'title' | 'content' | 'rememberedReason' | 'episodeSummary' | 'manualEventTimeText', multiline = false) => <View style={styles.field}>
     <Text style={styles.label}>{label}</Text>
     <TextInput accessibilityLabel={label} value={draft[key] ?? (key === 'manualEventTimeText' ? formatMemoryEventTimeInput(draft.eventTime) : '')} editable={!busy} multiline={multiline} scrollEnabled={!multiline}
-      onChangeText={value => change({ [key]: value })} style={[styles.input, multiline && styles.multiline]} textAlignVertical="top" />
+      onChangeText={value => change({ [key]: value })} placeholderTextColor={colors.placeholder} style={[styles.input, multiline && styles.multiline]} textAlignVertical="top" />
   </View>;
   return <View style={styles.page}>
-    <View style={{ paddingHorizontal: 18 }}>
+    <View>
       <AppHeader
         title={titles[section]}
         variant="back"
@@ -277,7 +277,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       <Pressable onPress={() => setHistory(false)} style={[styles.chip, !history && styles.chipActive]}><Text style={styles.link}>已保存</Text></Pressable>
       <Pressable onPress={() => setHistory(true)} style={[styles.chip, history && styles.chipActive]}><Text style={styles.link}>已归档</Text></Pressable>
     </View> : null}
-    <TextInput accessibilityLabel="搜索当前列表" placeholder="搜索标题或正文" value={search} onChangeText={setSearch} style={styles.input} />
+    <TextInput accessibilityLabel="搜索当前列表" placeholder="搜索标题或正文" placeholderTextColor={colors.placeholder} value={search} onChangeText={setSearch} style={styles.input} />
     <Text style={styles.meta}>{pending ? '已持久化的待确认稿' : titles[section]} · {page.total} 条</Text>
     {listError ? <Pressable onPress={() => void readPage()}><Text accessibilityRole="alert" style={styles.warning}>{listError} 点击重试。</Text></Pressable> : null}
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list}>
@@ -319,8 +319,8 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
               {editable ? <>
                 {field('标题', 'title')}{field('完整正文', 'content', true)}
                 {candidate && !candidate.currentStateReview ? <>
-                  <Text style={styles.label}>标签</Text><TextInput accessibilityLabel="标签" value={tagsText} editable={!busy} onChangeText={value => changeTags('tags', value)} style={styles.input} />
-                  <Text style={styles.label}>回想线索</Text><TextInput accessibilityLabel="回想线索" value={cuesText} editable={!busy} onChangeText={value => changeTags('recallCues', value)} style={styles.input} />
+                  <Text style={styles.label}>标签</Text><TextInput accessibilityLabel="标签" value={tagsText} editable={!busy} onChangeText={value => changeTags('tags', value)} placeholderTextColor={colors.placeholder} style={styles.input} />
+                  <Text style={styles.label}>回想线索</Text><TextInput accessibilityLabel="回想线索" value={cuesText} editable={!busy} onChangeText={value => changeTags('recallCues', value)} placeholderTextColor={colors.placeholder} style={styles.input} />
                   {field('记住的理由', 'rememberedReason', true)}
                 </> : null}
                 {generalFields ? <>
@@ -348,7 +348,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
               <Pressable disabled={busy || epochInvalid || candidateHandled} onPress={() => void run('discard')} style={styles.chip}><Text style={styles.link}>舍弃稿</Text></Pressable>
               {editable ? <>
               <Pressable disabled={busy || epochInvalid || candidateHandled || !!conflict} onPress={() => void run('edit')} style={styles.chip}><Text style={styles.link}>暂存</Text></Pressable>
-              <Pressable disabled={saveDisabled} onPress={() => void run('save')} style={[styles.button, saveDisabled && styles.disabled]}><Text style={styles.buttonText}>{busy ? '处理中…' : '确认保存'}</Text></Pressable>
+              <Pressable disabled={saveDisabled} onPress={() => void run('save')} style={[styles.button, saveDisabled && styles.disabled]}><Text style={[styles.buttonText, saveDisabled && styles.buttonTextDisabled]}>{busy ? '处理中…' : '确认保存'}</Text></Pressable>
               </> : null}
             </> : detail?.currentState?.status === 'active' ? <Pressable disabled={busy} onPress={() => void run('close')} style={styles.button}><Text style={styles.buttonText}>收起这条近况</Text></Pressable> : null}
             {epochInvalid || recoveryUsed.current || candidateHandled ? <Pressable disabled={busy} onPress={abandonLocalInput} style={styles.chip}><Text style={styles.link}>舍弃本地未存输入并关闭</Text></Pressable> : null}
@@ -360,13 +360,13 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingHorizontal: 18, paddingTop: 12, gap: 10 },
+  page: { flex: 1, backgroundColor: colors.pageWarm, paddingHorizontal: 18, paddingTop: 12, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   back: { minHeight: 44, justifyContent: 'center' }, title: { color: colors.ink, fontSize: 20, fontWeight: '700' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDECF8', paddingHorizontal: 12, paddingVertical: 10, minHeight: 40, justifyContent: 'center' },
   chipActive: { backgroundColor: '#E8F4FF', borderColor: '#B2D9FF' },
-  link: { color: '#547FA0', fontSize: 13, fontWeight: '600' }, label: { color: colors.ink, fontSize: 14, fontWeight: '600' },
-  body: { color: colors.ink, fontSize: 14, lineHeight: 22 }, meta: { color: '#6B8BAA', fontSize: 11, lineHeight: 18 },
+  link: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' }, label: { color: colors.ink, fontSize: 14, fontWeight: '600' },
+  body: { color: colors.ink, fontSize: 14, lineHeight: 22 }, meta: { color: colors.textSecondary, fontSize: 11, lineHeight: 18 },
   warning: { color: '#B16458', backgroundColor: '#FFF1EA', borderRadius: 10, padding: 10, fontSize: 12, lineHeight: 19 },
   input: { borderWidth: 1, borderColor: '#DDECF8', borderRadius: 12, backgroundColor: '#FFFFFF', color: colors.ink, padding: 12, fontSize: 14, minHeight: 44 },
   multiline: { minHeight: 90 }, field: { gap: 8 }, list: { gap: 12, paddingBottom: 28 },
@@ -376,5 +376,5 @@ const styles = StyleSheet.create({
   details: { gap: 12, paddingBottom: 20 }, source: { gap: 8, padding: 12, borderRadius: 12, backgroundColor: '#EAF5FC' },
   footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
   button: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 44, justifyContent: 'center', backgroundColor: '#FFA18A' },
-  buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' }, disabled: { opacity: 0.45 },
+  buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' }, buttonTextDisabled: { color: colors.disabledText }, disabled: { backgroundColor: colors.disabledSurface },
 });

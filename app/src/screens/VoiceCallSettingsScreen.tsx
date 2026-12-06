@@ -456,7 +456,7 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
                   maxLength={10}
                   onChangeText={(value) => setScheduledDate(formatVoiceCallScheduledDateInput(value))}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#9EA7B3"
+                  placeholderTextColor={colors.placeholder}
                   selectTextOnFocus
                   style={styles.input}
                   value={scheduledDate}
@@ -468,14 +468,14 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
                   maxLength={5}
                   onChangeText={(value) => setScheduledTime(formatVoiceCallScheduledTimeInput(value))}
                   placeholder="HH:mm"
-                  placeholderTextColor="#9EA7B3"
+                  placeholderTextColor={colors.placeholder}
                   selectTextOnFocus
                   style={styles.input}
                   value={scheduledTime}
                 />
               </Field>
               <Field label="约定内容">
-                <TextInput multiline onChangeText={setScheduledNote} placeholder="这通电话约好了什么" placeholderTextColor="#9EA7B3" style={[styles.input, styles.noteInput]} value={scheduledNote} />
+                <TextInput multiline onChangeText={setScheduledNote} placeholder="这通电话约好了什么" placeholderTextColor={colors.placeholder} style={[styles.input, styles.noteInput]} value={scheduledNote} />
               </Field>
               <Pressable disabled={incomingBusy} onPress={saveScheduledIncomingCall} style={[styles.secondaryButton, incomingBusy && styles.disabledButton]}>
                 <Text style={styles.secondaryButtonText}>{editingInvitationId ? '保存这次约定' : '新增一次约定来电'}</Text>
@@ -537,7 +537,7 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
                   keyboardType="number-pad"
                   onChangeText={setDailyCharacterLimitText}
                   placeholder="3000"
-                  placeholderTextColor="#9EA7B3"
+                  placeholderTextColor={colors.placeholder}
                   style={styles.input}
                   value={dailyCharacterLimitText}
                 />
@@ -547,7 +547,7 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
                   keyboardType="number-pad"
                   onChangeText={setMaxNewSynthesesText}
                   placeholder="4"
-                  placeholderTextColor="#9EA7B3"
+                  placeholderTextColor={colors.placeholder}
                   style={styles.input}
                   value={maxNewSynthesesText}
                 />
@@ -557,7 +557,7 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
                   keyboardType="number-pad"
                   onChangeText={setMaxCallMinutesText}
                   placeholder="10"
-                  placeholderTextColor="#9EA7B3"
+                  placeholderTextColor={colors.placeholder}
                   style={styles.input}
                   value={maxCallMinutesText}
                 />
@@ -624,7 +624,7 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
 
             <View style={styles.actions}>
               <Pressable disabled={saving} onPress={persistSettings} style={[styles.primaryButton, saving && styles.disabledButton]}>
-                <Text style={styles.primaryButtonText}>{saving ? '保存中...' : '保存语音配置'}</Text>
+                <Text style={[styles.primaryButtonText, saving && styles.disabledButtonText]}>{saving ? '保存中...' : '保存语音配置'}</Text>
               </Pressable>
               <Pressable disabled={lineTesting} onPress={runLineTest} style={[styles.secondaryButton, lineTesting && styles.disabledButton]}>
                 <Text style={styles.secondaryButtonText}>{lineTesting ? '测试中...' : '测试电话线'}</Text>
@@ -710,7 +710,7 @@ function SecretField({
         autoCorrect={false}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#9EA7B3"
+        placeholderTextColor={colors.placeholder}
         secureTextEntry={secure}
         style={styles.input}
         value={value}
@@ -801,14 +801,17 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   statusCard: {
-    backgroundColor: '#243244',
+    backgroundColor: colors.pageNight,
+    borderColor: colors.nightBorder,
     borderRadius: 18,
+    borderWidth: 1,
     marginBottom: 14,
     paddingHorizontal: 16,
     paddingVertical: 15,
   },
   statusCardReady: {
-    backgroundColor: '#244033',
+    backgroundColor: colors.night,
+    borderColor: 'rgba(127,184,154,0.45)',
   },
   statusLabel: {
     color: '#FFFFFF',
@@ -989,7 +992,7 @@ const styles = StyleSheet.create({
     borderColor: '#94C6A8',
   },
   providerChipDisabled: {
-    opacity: 0.48,
+    backgroundColor: colors.disabledSurface,
   },
   providerChipText: {
     color: '#66727B',
@@ -1084,6 +1087,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   disabledButton: {
-    opacity: 0.58,
+    backgroundColor: colors.disabledSurface,
+  },
+  disabledButtonText: {
+    color: colors.disabledText,
   },
 });

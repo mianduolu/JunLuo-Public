@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: colors.actionInfo,
   },
-  exportButtonDisabled: { opacity: 0.45 },
+  exportButtonDisabled: { backgroundColor: colors.disabledSurface },
   exportText: { color: '#426C8A', fontSize: 15 },
   footerHint: { color: '#8397A7', fontSize: 12, lineHeight: 18, marginTop: 8 },
 });

@@ -13,14 +13,15 @@ const time = (value?: number) => value === undefined ? '暂无记录' : new Date
   month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
 });
 
-export function ActivityDayMetrics({ day }: { day: ActivityDayView }) {
-  return <View style={styles.metrics}>
-    <Text style={styles.label}>{day.dateKey} · 已记录步数</Text>
-    <Text style={styles.value}>{count(day.steps)}<Text style={styles.unit}> 步</Text></Text>
-    <Text style={styles.note}>{activityCoverageLabel[day.coverage]}</Text>
-    <Text style={styles.note}>有步数的分钟：{count(day.steppingMinutes)}</Text>
-    <Text style={styles.note}>记录覆盖：{count(day.coveredMinutes)} 分钟{day.expectedMinutes ? ` / 全天 ${count(day.expectedMinutes)} 分钟` : ''}</Text>
-    <Text style={styles.note}>记录至：{time(day.lastRecordedAt)}</Text>
+export function ActivityDayMetrics({ day, tone = 'light' }: { day: ActivityDayView; tone?: 'light' | 'dark' }) {
+  const s = tone === 'dark' ? darkStyles : styles;
+  return <View style={s.metrics}>
+    <Text style={s.label}>{day.dateKey} · 已记录步数</Text>
+    <Text style={s.value}>{count(day.steps)}<Text style={s.unit}> 步</Text></Text>
+    <Text style={s.note}>{activityCoverageLabel[day.coverage]}</Text>
+    <Text style={s.note}>有步数的分钟：{count(day.steppingMinutes)}</Text>
+    <Text style={s.note}>记录覆盖：{count(day.coveredMinutes)} 分钟{day.expectedMinutes ? ` / 全天 ${count(day.expectedMinutes)} 分钟` : ''}</Text>
+    <Text style={s.note}>记录至：{time(day.lastRecordedAt)}</Text>
   </View>;
 }
 
@@ -43,7 +44,7 @@ export function BodySignalActivitySummary({ navigate }: { navigate: Navigate }) 
   </View>;
 }
 
-export function BodySignalActivityView({ data, loading, error, navigate, selectDevice, embedded = false, selection, onSelection, retry, goBack }: {
+export function BodySignalActivityView({ data, loading, error, navigate, selectDevice, embedded = false, selection, onSelection, retry, goBack, tone = 'light' }: {
   data?: BodySignalActivityOverview; loading: boolean; error?: string; navigate: Navigate;
   selectDevice(id: string): void;
   embedded?: boolean;
@@ -51,7 +52,10 @@ export function BodySignalActivityView({ data, loading, error, navigate, selectD
   onSelection?(selection: { date?: string; hour?: number }): void;
   retry?(): void;
   goBack?(): void;
+  tone?: 'light' | 'dark';
 }) {
+  const dark = tone === 'dark';
+  const s = dark ? darkStyles : styles;
   const [localDate, setLocalDate] = useState<string>();
   const [localHour, setLocalHour] = useState<number>();
   const selectedDate = selection ? selection.date : localDate;
@@ -65,74 +69,74 @@ export function BodySignalActivityView({ data, loading, error, navigate, selectD
   const maximum = Math.max(1, ...(data?.days.map(item => item.steps ?? 0) ?? []));
   const hourMaximum = Math.max(1, ...(data?.hours.map(item => item.steps ?? 0) ?? []));
   const Container = embedded ? View : ScrollView;
-  return <View style={embedded ? styles.embedded : styles.root}>
+  return <View style={embedded ? s.embedded : s.root}>
     {!embedded ? <View style={{ paddingHorizontal: 18 }}>
       <AppHeader title="活动记录" variant="back" onNavigateBack={goBack ?? (() => navigate('period'))} />
     </View> : null}
-    <Container {...(embedded ? {} : { contentContainerStyle: styles.content })}>
+    <Container {...(embedded ? {} : { contentContainerStyle: s.content })}>
       {!embedded ? <Pressable accessibilityRole="button" accessibilityLabel="选择历史设备" disabled={!data?.devices.length}
-        onPress={() => setMenuOpen(true)} style={styles.device}>
-        <Text style={styles.deviceText}>{device?.displayName ?? '暂无穿戴活动记录'}{device?.isPrimary ? ' · 主设备' : ''}</Text>
-        <Text style={styles.note}>⌄</Text>
+        onPress={() => setMenuOpen(true)} style={s.device}>
+        <Text style={s.deviceText}>{device?.displayName ?? '暂无穿戴活动记录'}{device?.isPrimary ? ' · 主设备' : ''}</Text>
+        <Text style={s.note}>⌄</Text>
       </Pressable> : null}
-      {loading ? <ActivityIndicator color="#648B70" /> : null}
-      {error ? <Text style={styles.error}>{error}{data ? '，显示上次读取结果' : ''}</Text> : null}
-      {error && retry ? <Pressable accessibilityRole="button" onPress={retry} style={styles.link}><Text style={styles.linkText}>重试读取本地记录</Text></Pressable> : null}
+      {loading ? <ActivityIndicator color={dark ? colors.actionSuccess : '#648B70'} /> : null}
+      {error ? <Text style={s.error}>{error}{data ? '，显示上次读取结果' : ''}</Text> : null}
+      {error && retry ? <Pressable accessibilityRole="button" onPress={retry} style={s.link}><Text style={s.linkText}>重试读取本地记录</Text></Pressable> : null}
       {data ? <>
-        {!embedded ? <ActivityDayMetrics day={data.today} /> : null}
-        <View style={styles.section}>
-          <Text style={styles.heading}>最近七天</Text>
-          <ScrollView horizontal contentContainerStyle={styles.week}>
+        {!embedded ? <ActivityDayMetrics day={data.today} tone={tone} /> : null}
+        <View style={s.section}>
+          <Text style={s.heading}>最近七天</Text>
+          <ScrollView horizontal contentContainerStyle={s.week}>
             {data.days.map(item => <Pressable key={item.dateKey} accessibilityRole="button"
               accessibilityLabel={`${item.dateKey}，${item.steps === undefined ? '暂无记录' : `已记录 ${item.steps} 步`}，${activityCoverageLabel[item.coverage]}`}
               accessibilityState={{ selected: day?.dateKey === item.dateKey }} onPress={() => setSelectedDate(item.dateKey)}
-              style={[styles.dayColumn, day?.dateKey === item.dateKey && styles.selected]}>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={styles.barNumber}>{count(item.steps)}</Text>
-              <View style={styles.barTrack}>
-                {item.steps === undefined ? <Text style={styles.missing}>缺</Text> :
-                  <View style={[styles.dayBar, { height: Math.max(2, item.steps / maximum * 100) },
-                    item.coverage !== 'complete' && styles.partialBar]} />}
+              style={[s.dayColumn, day?.dateKey === item.dateKey && s.selected]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={s.barNumber}>{count(item.steps)}</Text>
+              <View style={s.barTrack}>
+                {item.steps === undefined ? <Text style={s.missing}>缺</Text> :
+                  <View style={[s.dayBar, { height: Math.max(2, item.steps / maximum * 100) },
+                    item.coverage !== 'complete' && s.partialBar]} />}
               </View>
-              <Text style={styles.barDate}>{item.dateKey.slice(5).replace('-', '/')}</Text>
+              <Text style={s.barDate}>{item.dateKey.slice(5).replace('-', '/')}</Text>
             </Pressable>)}
           </ScrollView>
-          {day ? <ActivityDayMetrics day={day} /> : null}
+          {day ? <ActivityDayMetrics day={day} tone={tone} /> : null}
         </View>
-        <View style={styles.section}>
-          <Text style={styles.heading}>最近24小时</Text>
-          <View style={styles.hours} accessibilityLabel="每小时已记录步数">
+        <View style={s.section}>
+          <Text style={s.heading}>最近24小时</Text>
+          <View style={s.hours} accessibilityLabel="每小时已记录步数">
             {data.hours.map(hour => <Pressable key={hour.startedAt} accessibilityRole="button"
               accessibilityState={{ selected: selectedHour === hour.startedAt }}
               onPress={() => setSelectedHour(hour.startedAt)}
               accessibilityLabel={`${time(hour.startedAt)} 至 ${time(hour.endedAt)}，${hour.steps === undefined ? '暂无记录' : `${hour.steps} 步，覆盖 ${hour.coveredMinutes} 分钟`}`}
-              style={[styles.hourTrack, selectedHour === hour.startedAt && styles.selected]}>
-              <View style={[styles.hourBar, { height: hour.steps === undefined ? 0 : Math.max(2, hour.steps / hourMaximum * 76) }]} />
-              {hour.steps === undefined ? <View style={styles.hourMissing} /> : null}
+              style={[s.hourTrack, selectedHour === hour.startedAt && s.selected]}>
+              <View style={[s.hourBar, { height: hour.steps === undefined ? 0 : Math.max(2, hour.steps / hourMaximum * 76) }]} />
+              {hour.steps === undefined ? <View style={s.hourMissing} /> : null}
             </Pressable>)}
           </View>
-          <View style={styles.axis}><Text style={styles.note}>{time(data.hours[0]?.startedAt)}</Text>
-            <Text style={styles.note}>{time(data.hours[23]?.endedAt)}</Text></View>
-          <Text style={styles.note}>已覆盖 {data.hours.reduce((sum, item) => sum + item.coveredMinutes, 0)} 分钟 · 灰点为缺记录</Text>
-          {hourDetail ? <Text style={styles.note}>{time(hourDetail.startedAt)} 至 {time(hourDetail.endedAt)}：
+          <View style={s.axis}><Text style={s.note}>{time(data.hours[0]?.startedAt)}</Text>
+            <Text style={s.note}>{time(data.hours[23]?.endedAt)}</Text></View>
+          <Text style={s.note}>已覆盖 {data.hours.reduce((sum, item) => sum + item.coveredMinutes, 0)} 分钟 · 灰点为缺记录</Text>
+          {hourDetail ? <Text style={s.note}>{time(hourDetail.startedAt)} 至 {time(hourDetail.endedAt)}：
             {hourDetail.steps === undefined ? '暂无记录' : `${count(hourDetail.steps)} 步 · 覆盖 ${hourDetail.coveredMinutes} 分钟`}</Text> : null}
         </View>
-      </> : !loading ? <Text style={styles.note}>暂无活动摘要</Text> : null}
-      {!embedded ? <Pressable accessibilityRole="button" onPress={() => navigate('body-signal')} style={styles.settings}>
-        <Text style={styles.linkText}>设备与同步 ›</Text>
+      </> : !loading ? <Text style={s.note}>暂无活动摘要</Text> : null}
+      {!embedded ? <Pressable accessibilityRole="button" onPress={() => navigate('body-signal')} style={s.settings}>
+        <Text style={s.linkText}>设备与同步 ›</Text>
       </Pressable> : null}
     </Container>
     <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-      <View style={styles.shade}><View style={styles.menu}>
-        <Text style={styles.heading}>历史设备</Text>
+      <View style={s.shade}><View style={s.menu}>
+        <Text style={s.heading}>历史设备</Text>
         <ScrollView>{data?.devices.map((option, index) => <Pressable key={option.id} accessibilityRole="radio"
-          accessibilityState={{ selected: option.id === data.deviceProfileId }} style={styles.option}
+          accessibilityState={{ selected: option.id === data.deviceProfileId }} style={s.option}
           onPress={() => { setMenuOpen(false); selectDevice(option.id); }}>
-          <Text style={styles.deviceText}>{option.id === data.deviceProfileId ? '● ' : '○ '}{option.displayName}
+          <Text style={s.deviceText}>{option.id === data.deviceProfileId ? '● ' : '○ '}{option.displayName}
             {data.devices.filter(other => other.displayName === option.displayName).length > 1 ? ` · 记录 ${index + 1}` : ''}
             {option.isPrimary ? ' · 主设备' : ''}</Text>
         </Pressable>)}</ScrollView>
-        <Pressable accessibilityRole="button" accessibilityLabel="关闭设备选择" onPress={() => setMenuOpen(false)} style={styles.link}>
-          <Text style={styles.linkText}>关闭</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="关闭设备选择" onPress={() => setMenuOpen(false)} style={s.link}>
+          <Text style={s.linkText}>关闭</Text>
         </Pressable>
       </View></View>
     </Modal>
@@ -179,4 +183,29 @@ const styles = StyleSheet.create({
   shade: { flex: 1, backgroundColor: 'rgba(30,40,35,0.35)', justifyContent: 'center', padding: 24 },
   menu: { padding: 20, backgroundColor: '#FFFFFF', borderRadius: 8, maxHeight: '75%' },
   option: { minHeight: 52, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#E3E9E5' },
+});
+
+// Dark variant for the registered night surfaces (DESIGN_LANGUAGE.md D8).
+const darkStyles = StyleSheet.create({
+  ...styles,
+  heading: { ...styles.heading, color: colors.surfaceStrong },
+  label: { ...styles.label, color: colors.nightTextMuted },
+  value: { ...styles.value, color: colors.surfaceStrong },
+  note: { ...styles.note, color: colors.nightTextMuted },
+  linkText: { ...styles.linkText, color: colors.actionPrimary },
+  error: { ...styles.error, color: '#FFC7BD' },
+  device: { ...styles.device, borderBottomColor: colors.nightBorder },
+  deviceText: { ...styles.deviceText, color: colors.surfaceStrong },
+  section: { ...styles.section, borderTopColor: colors.nightBorder },
+  selected: { ...styles.selected, backgroundColor: 'rgba(255,255,255,0.16)' },
+  barNumber: { ...styles.barNumber, color: colors.surfaceStrong },
+  barTrack: { ...styles.barTrack, borderBottomColor: 'rgba(255,255,255,0.24)' },
+  dayBar: { ...styles.dayBar, backgroundColor: '#8FD3AE' },
+  partialBar: { ...styles.partialBar, backgroundColor: '#6FA184' },
+  missing: { ...styles.missing, color: colors.nightTextMuted },
+  barDate: { ...styles.barDate, color: colors.surfaceStrong },
+  hourTrack: { ...styles.hourTrack, borderBottomColor: colors.nightBorder },
+  hourBar: { ...styles.hourBar, backgroundColor: '#8FB3D9' },
+  hourMissing: { ...styles.hourMissing, backgroundColor: '#7B8496' },
+  settings: { ...styles.settings, borderTopColor: colors.nightBorder },
 });

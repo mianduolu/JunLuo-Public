@@ -103,7 +103,7 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
             onPress={() => closeAndNavigate('ai-settings')}
             style={styles.drawerIconButton}
           >
-            <Text style={styles.drawerIconText}>设</Text>
+            <Text style={styles.drawerIconText}>设置</Text>
           </Pressable>
         </View>
         <Text style={styles.drawerHeading}>功能</Text>
