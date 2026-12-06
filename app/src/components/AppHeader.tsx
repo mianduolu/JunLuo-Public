@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +15,7 @@ type Props = {
   onNavigateBack?: () => void;
   actionTone?: 'primary' | 'info' | 'quiet';
   tone?: 'light' | 'dark';
+  actionSlot?: ReactNode;
 };
 
 /**
@@ -30,6 +32,7 @@ export function AppHeader({
   onNavigateBack,
   actionTone = 'primary',
   tone = 'light',
+  actionSlot,
 }: Props) {
   const insets = useSafeAreaInsets();
   const dark = tone === 'dark';
@@ -58,7 +61,7 @@ export function AppHeader({
           <Text style={[styles.subtitle, dark ? styles.subtitleDark : null]} numberOfLines={1}>{subtitle}</Text>
         ) : null}
       </View>
-      {actionLabel && onAction ? (
+      {actionSlot ? actionSlot : actionLabel && onAction ? (
         <Pressable
           accessibilityRole="button"
           onPress={onAction}

@@ -23,6 +23,7 @@ import { DateTimePickerSheet } from '../components/DateTimePickerSheet';
 import { DayTemplateScreen } from './schedule/DayTemplateScreen';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 import { buildRecurrenceRule, formatRecurrenceLabel } from '../schedule/calendarRules';
@@ -1819,19 +1820,22 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.boardHeader, { paddingTop: topPadding }]}>
-        <Pressable onPress={openDrawer} style={styles.boardIconButton}>
-          <Text style={styles.boardIconText}>▦</Text>
-        </Pressable>
-        <Text style={styles.boardTitle}>{boardTitle}</Text>
-        <View style={styles.boardHeaderActions}>
-          <Pressable onPress={chooseDisplayRange} style={styles.rangeButton}>
-            <Text style={styles.rangeButtonText}>{displayRangeLabels[displayRange]} {rangeDropdownVisible ? '⌃' : '⌄'}</Text>
-          </Pressable>
-          <Pressable onPress={openAddMenu} style={styles.addCircle}>
-            <Text style={styles.addCircleText}>＋</Text>
-          </Pressable>
-        </View>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title={boardTitle}
+          variant="menu"
+          onNavigateBack={openDrawer}
+          actionSlot={
+            <View style={styles.boardHeaderActions}>
+              <Pressable onPress={chooseDisplayRange} style={styles.rangeButton}>
+                <Text style={styles.rangeButtonText}>{displayRangeLabels[displayRange]} {rangeDropdownVisible ? '⌃' : '⌄'}</Text>
+              </Pressable>
+              <Pressable onPress={openAddMenu} style={styles.addCircle}>
+                <Text style={styles.addCircleText}>＋</Text>
+              </Pressable>
+            </View>
+          }
+        />
       </View>
       <View style={[styles.boardContent, { paddingBottom: Math.max(insets.bottom + 10, 18) }]}>
         {surfaceError ? <Text style={styles.permission}>{surfaceError}</Text> : null}

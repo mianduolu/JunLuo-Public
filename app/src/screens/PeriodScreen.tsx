@@ -9,6 +9,7 @@ import type { BackgroundSettings } from '../backgrounds/BackgroundPreferences';
 import { BodyDataFeature, type BodyDataDestination } from '../bodySignal/BodyDataFeature';
 import { useWithYouFeaturePreference, type WithYouFeature } from '../period/withYouFeaturePreference';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { ShiyingFeature } from '../shiying/ShiyingFeature';
 import type { ShiyingOpenRequest } from '../shiying/shiyingNotificationPolicy';
@@ -652,13 +653,12 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.header}>
-            <Pressable onPress={() => setFeatureDrawerVisible(true)} style={styles.backButton}>
-              <Text style={styles.menuText}>☰</Text>
-            </Pressable>
-            <View style={styles.headerCopy}>
-              <Text style={[styles.title, headerTextStyle]}>身体日记</Text>
-            </View>
+          <View style={{ paddingHorizontal: 18 }}>
+            <AppHeader
+              title="身体日记"
+              variant="menu"
+              onNavigateBack={() => setFeatureDrawerVisible(true)}
+            />
           </View>
 
           <View style={styles.statusPanel}>

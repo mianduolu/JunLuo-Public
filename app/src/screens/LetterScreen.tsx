@@ -42,6 +42,7 @@ import {
   type NotebookSnapshot,
 } from '../chat/notebookStore';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { persistDeliveredLetterContext, persistOpenedFutureLetterContext } from '../letters/letterContext';
 import { deliverDueLetters } from '../letters/letterDelivery';
 import { cancelLetterNotification, scheduleLetterDueNotification } from '../letters/letterNotifications';
@@ -603,20 +604,19 @@ export function LetterScreen({ navigate }: Props) {
 
   return (
     <View style={[styles.page, { paddingTop: Math.max(insets.top + 18, 42) }]}>
-      {activeTab !== 'posts' && activeTab !== 'gifts' ? <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="打开往来侧边栏" onPress={() => setDrawerVisible(true)} style={styles.backButton}>
-          <Text style={styles.menuText}>☰</Text>
-        </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.title}>往来</Text>
-          <Text style={styles.subtitle}>
-            {activeTab !== 'letters' ? CORRESPONDENCE_TABS.find(tab => tab.key === activeTab)?.title : lock
+      {activeTab !== 'posts' && activeTab !== 'gifts' ? <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="往来"
+          variant="menu"
+          onNavigateBack={() => setDrawerVisible(true)}
+          subtitle={
+            activeTab !== 'letters' ? CORRESPONDENCE_TABS.find(tab => tab.key === activeTab)?.title : lock
               ? lock.reason === 'waiting_ai'
                 ? '我正在慢慢回信'
                 : '我在等你回信'
-              : '信、纸条和以后收到的礼物'}
-          </Text>
-        </View>
+              : '信、纸条和以后收到的礼物'
+          }
+        />
       </View> : null}
       {activeTab === 'posts' ? <BaiyunPostsPanel covered={drawerVisible} onOpenDrawer={() => setDrawerVisible(true)} /> : activeTab === 'gifts' ? <GiftCabinetPanel covered={drawerVisible} onOpenDrawer={() => setDrawerVisible(true)} /> : activeTab === 'wish-pool' ? <WishPoolPanel covered={drawerVisible} onOpenChat={() => navigate('chat')} /> : loading ? (
         <View style={styles.loadingPage}><ActivityIndicator color="#6F98BB" /></View>

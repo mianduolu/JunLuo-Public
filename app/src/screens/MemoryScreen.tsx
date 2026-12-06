@@ -4,6 +4,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { AppHeader } from '../components/AppHeader';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
   MEMORY_ANCHOR_KINDS,
@@ -2423,27 +2424,32 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <Pressable onPress={() => setDrawerVisible(true)} style={styles.backButton}><Text style={styles.menuText}>☰</Text></Pressable>
-        <View>
-          <Text style={styles.title}>记忆</Text>
-          <Text style={styles.subtitle}>被认真保存下来的事</Text>
-        </View>
-        <Pressable
-          onPress={() => {
-            if (mode === 'timeline') {
-              setTimelineCreating((value) => !value);
-              setTimelineTitle('');
-              setTimelineSearch('');
-              setTimelineSelectedIds([]);
-            } else {
-              beginNew();
-            }
-          }}
-          style={styles.addButton}
-        >
-          <Text style={styles.addText}>+</Text>
-        </Pressable>
+      <View style={{ paddingHorizontal: 18 }}>
+        <AppHeader
+          title="记忆"
+          subtitle="被认真保存下来的事"
+          variant="menu"
+          onNavigateBack={() => setDrawerVisible(true)}
+          actionSlot={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="新建记忆"
+              onPress={() => {
+                if (mode === 'timeline') {
+                  setTimelineCreating((value) => !value);
+                  setTimelineTitle('');
+                  setTimelineSearch('');
+                  setTimelineSelectedIds([]);
+                } else {
+                  beginNew();
+                }
+              }}
+              style={styles.addButton}
+            >
+              <Text style={styles.addText}>+</Text>
+            </Pressable>
+          }
+        />
       </View>
 
       <ScrollView horizontal contentContainerStyle={styles.modeBarContent} showsHorizontalScrollIndicator={false} style={styles.modeBar}>
