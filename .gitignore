@@ -29,3 +29,6 @@ local.properties
 app/assets/sounds/voice1.wav
 app/assets/sounds/voice2.wav
 
+
+# Local UI review screenshots (not source)
+screenshots/
