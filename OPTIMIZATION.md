@@ -82,6 +82,7 @@ WSL（Ubuntu 24.04）验证：
 - 运行状态：主进程存在，`TOTAL PSS 347,493 KB`，`Native Heap 74,848 KB`，`Java Heap 13,912 KB`。
 - logcat：未发现 `FATAL EXCEPTION`、`AndroidRuntime` 崩溃或 `ReactNativeJS` 报错。
 - 安装后截图：主界面渲染、图标与“君落检查”入口均存在。
+- `dumpsys package`：`versionCode=3 targetSdk=36`、`primaryCpuAbi=arm64-v8a`、`flags=0x0`（非 debuggable）、`ALLOW_BACKUP` 存在；`GET_USAGE_STATS: allow`；当前 `ACCESS_FINE/COARSE_LOCATION granted=true`，`CAMERA`、`RECORD_AUDIO`、`POST_NOTIFICATIONS` 未授予。
 
 ## 仍需发布/功能验证
 
