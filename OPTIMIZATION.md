@@ -40,12 +40,40 @@ npm run test:public    # 28 个自足 eval
 - `npx expo export --platform android`：导出资产 53,399,794 → 34,317,236 字节（−19.1 MB，字体子集）；HBC 28,674,020 → 28,679,536 字节（+5.5 KB，本轮新增策略代码），不把依赖边界改动算作体积收益。
 - 全量 `scripts/*eval*.cjs`：按各自要求的 cwd 运行，40/41 通过；唯一未通过的是 `morning-fresh-handoff-eval.cjs` 的 8 个等待夹具，UPSTREAM.md 已记录该历史失败，未修改生产行为或断言去掩盖。
 
-## 仍需构建/真机验证
+## Android 构建验证（2026-12-06）
 
-- `assembleRelease` 需要本机 Android SDK、JDK 17 和 `junluoReleaseStoreFile`；当前环境没有 Java/Android SDK，无法在这里产出 APK。
-- ABI 拆分后的实际 APK 体积、签名、Zipalign 和安装升级需要构建环境确认；按 194 MB 通用包与字体/ABI 改动估算，单 ABI 包应显著下降，但未在本机实测。
-- 无障碍/相机/手环/锁机浮层的真机行为、后台耗电和厂商兼容性未在本轮验证。
-- `morning-fresh-handoff-eval.cjs` 的等待夹具仍是已知历史问题，未在本轮修复。
+使用便携 Temurin JDK 17、Android SDK（platform 36 / build-tools 36 / NDK 27.1.12297006 / CMake 3.22.1）在 Windows 上完成：
+
+- `:app:compileDebugKotlin`：**BUILD SUCCESSFUL**，250 tasks。
+- `:app:assembleDebug`：**BUILD SUCCESSFUL**，产出 4 个 ABI 包：
+  - arm64-v8a 89,859,820 B
+  - armeabi-v7a 66,633,616 B
+  - x86_64 95,826,480 B
+  - x86 91,787,328 B
+- `:app:assembleRelease`（临时 keystore）：**BUILD SUCCESSFUL**，产出 4 个 ABI 包：
+  - arm64-v8a 81,717,648 B
+  - armeabi-v7a 69,349,188 B
+  - x86_64 87,970,796 B
+  - x86 84,296,628 B
+- `apksigner verify --print-certs`：arm64 release 签名通过；证书 SHA-256 为临时测试证书 `e07e2bd6…`，**不是**发布页的 trial 证书 `f945a841…`，仅用于构建链验证。
+- Release arm64 包内检查：`lib/` 只有 `arm64-v8a`；字体为 `res/IS.ttf` 3,132,732 B（子集），无 22 MB 全量字体；JS bundle `assets/index.android.bundle` 18,215,004 B。
+- 编译后的 Manifest/备份规则：`fullBackupContent`、`dataExtractionRules` 均存在；`res/WK.xml`、`res/31.xml` 中可见 `junluo-memory.db`、`junluo-body-signal.db`、`RKStorage`、`voice-messages` 等排除项。
+- `:app:verifyReleaseSigning`：未传 `junluoReleaseStoreFile` 时 **FAILED** 并给出明确错误；传入临时 keystore 后 **SUCCESSFUL**。
+- 构建网络：`settings.gradle` 增加 Aliyun `gradle-plugin` 镜像，绕开当前网络对 `plugins.gradle.org` 的 TLS 重置；构建仍使用项目原有 Aliyun Google/Central 镜像。
+
+WSL（Ubuntu 24.04）验证：
+
+- WSL 内已有 Java 21，但没有 Node/Android SDK，`sudo` 需要密码，且外部 HTTPS 会被重置（HTTP/DNS 正常）；因此无法直接在 WSL 跑 npm/Gradle 下载。
+- 通过 Windows 侧下载 Node 22.14 Linux 版，在 WSL 内对 `/mnt/c` 源码执行：
+  - `verify-release-config.mjs`：**13/13 通过**
+  - `run-public-evals.mjs`：**28/28 通过**
+- Android 构建使用 Windows 便携工具链完成；WSL 用于 Linux 侧脚本/评测交叉验证。
+
+## 仍需真机/发布验证
+
+- 发布页要求的原 trial 签名未在本机提供；本次 release 产物使用临时 keystore，不能覆盖已安装的旧试用版。
+- 真机安装、首启、升级资料读回、无障碍/相机/手环/锁机浮层、后台耗电和厂商兼容性仍未验证。
+- `morning-fresh-handoff-eval.cjs` 的等待夹具仍是已知历史问题，未在本轮修复；公开套件不包含它。
 
 ## 后续可继续
 

@@ -2,6 +2,8 @@ pluginManagement {
   repositories {
     maven { url 'https://maven.aliyun.com/repository/google' }
     maven { url 'https://maven.aliyun.com/repository/central' }
+    // Mirror for plugins.gradle.org; the portal is unreachable on some networks.
+    maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
     google()
     mavenCentral()
     gradlePluginPortal()
