@@ -271,17 +271,17 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       />
     </View>
     {section !== 'pending' ? <View style={styles.row}>
-      <Pressable onPress={() => setPending(false)} style={[styles.chip, !pending && styles.chipActive]}><Text style={styles.link}>{section === 'current_states' ? '已保存近况' : '已保存认识'}</Text></Pressable>
-      <Pressable onPress={() => setPending(true)} style={[styles.chip, pending && styles.chipActive]}><Text style={styles.link}>待确认</Text></Pressable>
+      <Pressable onPress={() => setPending(false)} style={[styles.chip, !pending && styles.chipActive]}><Text style={[styles.link, !pending && styles.linkActive]}>{section === 'current_states' ? '已保存近况' : '已保存认识'}</Text></Pressable>
+      <Pressable onPress={() => setPending(true)} style={[styles.chip, pending && styles.chipActive]}><Text style={[styles.link, pending && styles.linkActive]}>待确认</Text></Pressable>
     </View> : null}
     {section === 'understandings' ? <View style={styles.row}>
       {(['you', 'I'] as const).map(value => <Pressable key={value} onPress={() => setSubject(value)} style={[styles.chip, subject === value && styles.chipActive]}>
-        <Text style={styles.link}>{value === 'you' ? '对小仓鼠的认识' : '对自己的认识'}</Text>
+        <Text style={[styles.link, subject === value && styles.linkActive]}>{value === 'you' ? '对小仓鼠的认识' : '对自己的认识'}</Text>
       </Pressable>)}
     </View> : null}
     {!pending && section === 'understandings' ? <View style={styles.row}>
-      <Pressable onPress={() => setHistory(false)} style={[styles.chip, !history && styles.chipActive]}><Text style={styles.link}>已保存</Text></Pressable>
-      <Pressable onPress={() => setHistory(true)} style={[styles.chip, history && styles.chipActive]}><Text style={styles.link}>已归档</Text></Pressable>
+      <Pressable onPress={() => setHistory(false)} style={[styles.chip, !history && styles.chipActive]}><Text style={[styles.link, !history && styles.linkActive]}>已保存</Text></Pressable>
+      <Pressable onPress={() => setHistory(true)} style={[styles.chip, history && styles.chipActive]}><Text style={[styles.link, history && styles.linkActive]}>已归档</Text></Pressable>
     </View> : null}
     <TextInput accessibilityLabel="搜索当前列表" placeholder="搜索标题或正文" placeholderTextColor={colors.placeholder} value={search} onChangeText={setSearch} style={styles.input} />
     <Text style={styles.meta}>{pending ? '已持久化的待确认稿' : titles[section]} · {page.total} 条</Text>
@@ -330,11 +330,11 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
                   {field('记住的理由', 'rememberedReason', true)}
                 </> : null}
                 {generalFields ? <>
-                  <Text style={styles.label}>领域</Text><View style={styles.row}>{MEMORY_DOMAINS.map(domain => <Pressable key={domain} disabled={busy} onPress={() => change({ domain })} style={[styles.chip, draft.domain === domain && styles.chipActive]}><Text style={styles.meta}>{domain}</Text></Pressable>)}</View>
-                  <Text style={styles.label}>重要度</Text><View style={styles.row}>{Array.from({ length: 10 }, (_, i) => i + 1).map(importance => <Pressable key={importance} disabled={busy} onPress={() => change({ importance })} style={[styles.chip, draft.importance === importance && styles.chipActive]}><Text style={styles.meta}>{importance}</Text></Pressable>)}</View>
+                  <Text style={styles.label}>领域</Text><View style={styles.row}>{MEMORY_DOMAINS.map(domain => <Pressable key={domain} disabled={busy} onPress={() => change({ domain })} style={[styles.chip, draft.domain === domain && styles.chipActive]}><Text style={[styles.meta, draft.domain === domain && styles.metaActive]}>{domain}</Text></Pressable>)}</View>
+                  <Text style={styles.label}>重要度</Text><View style={styles.row}>{Array.from({ length: 10 }, (_, i) => i + 1).map(importance => <Pressable key={importance} disabled={busy} onPress={() => change({ importance })} style={[styles.chip, draft.importance === importance && styles.chipActive]}><Text style={[styles.meta, draft.importance === importance && styles.metaActive]}>{importance}</Text></Pressable>)}</View>
                   <View style={styles.row}><Pressable disabled={busy} onPress={() => change({ pinned: !draft.pinned })} style={styles.chip}><Text style={styles.link}>{draft.pinned ? '✓ 钉住' : '钉住'}</Text></Pressable>
                     <Pressable disabled={busy} onPress={() => change({ anchor: !draft.anchor })} style={styles.chip}><Text style={styles.link}>{draft.anchor ? '✓ 长期锚点' : '长期锚点'}</Text></Pressable></View>
-                  {draft.anchor ? <View style={styles.row}>{MEMORY_ANCHOR_KINDS.map(anchorKind => <Pressable key={anchorKind} disabled={busy} onPress={() => change({ anchorKind })} style={[styles.chip, draft.anchorKind === anchorKind && styles.chipActive]}><Text style={styles.meta}>{getAnchorKindLabel(anchorKind)}</Text></Pressable>)}</View> : null}
+                  {draft.anchor ? <View style={styles.row}>{MEMORY_ANCHOR_KINDS.map(anchorKind => <Pressable key={anchorKind} disabled={busy} onPress={() => change({ anchorKind })} style={[styles.chip, draft.anchorKind === anchorKind && styles.chipActive]}><Text style={[styles.meta, draft.anchorKind === anchorKind && styles.metaActive]}>{getAnchorKindLabel(anchorKind)}</Text></Pressable>)}</View> : null}
                   {!candidate?.understandingSubject && candidate?.source !== 'weekly-context' && candidate?.origin !== 'weekly' ? field('事件时间（可留空）', 'manualEventTimeText') : null}
                 </> : detail.currentState ? <DraftText title={detail.currentState.title} draft={detail.currentState} /> : detail.memory ? <DraftText title="已保存卡" draft={detail.memory} /> : null}
                 {summaryEnabled ? <>{field('经过小记', 'episodeSummary', true)}<Text style={styles.meta}>{!dirty.current && candidate && isEpisodeSummaryReviewCurrent(candidate) ? '这版小记已核对' : '未核对小记；可以只保存正文'}</Text><Pressable disabled={busy || !!conflict} onPress={() => void run('summary_check')} style={styles.chip}><Text style={styles.link}>核对这版小记</Text></Pressable></> : null}
@@ -370,8 +370,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   back: { minHeight: 44, justifyContent: 'center' }, title: { color: colors.ink, fontSize: 20, fontWeight: '700' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDECF8', paddingHorizontal: 12, paddingVertical: 10, minHeight: 40, justifyContent: 'center' },
-  chipActive: { backgroundColor: '#E8F4FF', borderColor: '#B2D9FF' },
-  link: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' }, label: { color: colors.ink, fontSize: 14, fontWeight: '600' },
+  chipActive: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
+  link: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
+  linkActive: { color: colors.onPrimary },
+  metaActive: { color: colors.onPrimary }, label: { color: colors.ink, fontSize: 14, fontWeight: '600' },
   body: { color: colors.ink, fontSize: 14, lineHeight: 22 }, meta: { color: colors.textSecondary, fontSize: 11, lineHeight: 18 },
   warning: { color: '#B16458', backgroundColor: '#FFF1EA', borderRadius: 10, padding: 10, fontSize: 12, lineHeight: 19 },
   input: { borderWidth: 1, borderColor: '#DDECF8', borderRadius: 12, backgroundColor: '#FFFFFF', color: colors.ink, padding: 12, fontSize: 14, minHeight: 44 },
