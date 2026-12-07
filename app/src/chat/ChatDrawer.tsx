@@ -81,6 +81,8 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
     navigate(target);
   };
 
+  // N1-a：抽屉只保留聊天专属入口。往来 / 与你 / 日程 仍是首页网格入口，
+  // 模型连接（ai-settings）仍可经首页 → 设置 → “白云与连接”进入。
   return (
     <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[styles.drawerLayer, drawerLayerAnimatedStyle]}>
       <Pressable accessibilityLabel="关闭功能栏" onPress={closeDrawer} style={styles.drawerScrim} />
@@ -98,13 +100,6 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
           <Pressable onPress={() => { closeDrawer(); onSearchHistory(); }} style={styles.newChatButton}>
             <Text style={styles.newChatText}>搜索聊天记录</Text>
           </Pressable>
-          <Pressable
-            accessibilityLabel="白云与连接"
-            onPress={() => closeAndNavigate('ai-settings')}
-            style={styles.drawerIconButton}
-          >
-            <Text style={styles.drawerIconText}>设置</Text>
-          </Pressable>
         </View>
         <Text style={styles.drawerHeading}>功能</Text>
         <View style={styles.sessionScroll}>
@@ -116,24 +111,6 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
           </Pressable>
         </View>
         <View style={styles.drawerFooter}>
-          <Pressable
-            onPress={() => closeAndNavigate('letter')}
-            style={({ pressed }) => [styles.drawerFooterButton, pressed ? styles.drawerFooterButtonPressed : null]}
-          >
-            {({ pressed }) => <Text style={[styles.drawerFooterText, pressed ? styles.drawerFooterTextPressed : null]}>✉  往来</Text>}
-          </Pressable>
-          <Pressable
-            onPress={() => closeAndNavigate('period')}
-            style={({ pressed }) => [styles.drawerFooterButton, pressed ? styles.drawerFooterButtonPressed : null]}
-          >
-            {({ pressed }) => <Text style={[styles.drawerFooterText, pressed ? styles.drawerFooterTextPressed : null]}>☾  与你</Text>}
-          </Pressable>
-          <Pressable
-            onPress={() => closeAndNavigate('schedule')}
-            style={({ pressed }) => [styles.drawerFooterButton, pressed ? styles.drawerFooterButtonPressed : null]}
-          >
-            {({ pressed }) => <Text style={[styles.drawerFooterText, pressed ? styles.drawerFooterTextPressed : null]}>▦  日程</Text>}
-          </Pressable>
           <Pressable
             onPress={() => closeAndNavigate('favorites')}
             style={({ pressed }) => [styles.drawerFooterButton, pressed ? styles.drawerFooterButtonPressed : null]}
