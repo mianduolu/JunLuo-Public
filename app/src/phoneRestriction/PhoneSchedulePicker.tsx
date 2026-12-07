@@ -103,6 +103,6 @@ const styles = StyleSheet.create({
   wheels: { flexDirection: 'row', gap: 10, marginVertical: 18 }, column: { flex: 1 }, unit: { color: '#697184', fontSize: 14, textAlign: 'center', marginBottom: 8 },
   wheel: { height: ROW_HEIGHT * 5, overflow: 'hidden' }, wheelContent: { paddingVertical: ROW_HEIGHT * 2 },
   selection: { position: 'absolute', top: ROW_HEIGHT * 2, left: 0, right: 0, height: ROW_HEIGHT, backgroundColor: '#DCECFF', borderRadius: 12 },
-  item: { height: ROW_HEIGHT, justifyContent: 'center', alignItems: 'center' }, number: { fontSize: 24, lineHeight: 34, color: '#8B9AAA' }, selectedNumber: { color: colors.text, fontWeight: '600', textDecorationLine: 'underline', textDecorationColor: colors.actionPrimary },
+  item: { height: ROW_HEIGHT, justifyContent: 'center', alignItems: 'center' }, number: { fontSize: 24, lineHeight: 34, color: '#8B9AAA' }, selectedNumber: { color: colors.text, fontWeight: '600', textDecorationLine: 'underline', textDecorationColor: colors.actionPrimaryInk },
   confirm: { height: 49, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: '#D9EDFF', borderWidth: 1, borderColor: '#A5CCEF' }, confirmText: { fontSize: 20, color: '#384052' },
 });

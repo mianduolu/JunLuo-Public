@@ -1363,7 +1363,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   kicker: {
-    color: colors.actionPrimary,
+    color: colors.actionPrimaryInk,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -1420,11 +1420,11 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     backgroundColor: colors.actionSurface,
-    borderColor: colors.actionPrimary,
+    borderColor: colors.actionPrimaryInk,
     borderWidth: 1,
   },
   secondaryButtonText: {
-    color: colors.actionPrimary,
+    color: colors.actionPrimaryInk,
   },
   statusButtons: {
     alignItems: 'center',
@@ -1771,7 +1771,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   historyMoreText: {
-    color: colors.actionPrimary,
+    color: colors.actionPrimaryInk,
     fontSize: 13,
     fontWeight: '700',
   },

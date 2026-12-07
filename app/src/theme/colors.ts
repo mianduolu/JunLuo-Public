@@ -58,6 +58,9 @@ export const colors = {
 
   // Action surfaces: one shared primary plus calm secondary/danger roles.
   actionPrimary: '#FF9A8B',
+  // Coral ink for text / outline / underline on light surfaces (DESIGN_LANGUAGE.md 2.3).
+  // Same hue as actionPrimary, dark enough for 4.5:1 on #FFFFFF, pageLight, pageWarm and primarySoft.
+  actionPrimaryInk: '#AE4437',
   actionPrimaryPressed: '#EE8D7D',
   actionInfo: '#B2D9FF',
   actionSuccess: '#7FB89A',

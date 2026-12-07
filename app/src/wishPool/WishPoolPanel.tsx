@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   tab: { minHeight: 48, paddingHorizontal: 18, justifyContent: 'center', borderBottomWidth: 2, borderColor: 'transparent' },
   tabSelected: { borderColor: colors.actionPrimary, borderWidth: 2 },
   tabText: { color: colors.muted, fontSize: 16 },
-  tabTextSelected: { color: colors.text, fontWeight: '600', textDecorationLine: 'underline', textDecorationColor: colors.actionPrimary },
+  tabTextSelected: { color: colors.text, fontWeight: '600', textDecorationLine: 'underline', textDecorationColor: colors.actionPrimaryInk },
   pondCard: { backgroundColor: '#F9FCF7', borderRadius: 28, padding: 18, borderWidth: 1, borderColor: '#E1ECE7', gap: 12 },
   pondTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
   pondCaption: { color: '#526E70', fontSize: 15, textAlign: 'center', lineHeight: 23, marginBottom: 6 },

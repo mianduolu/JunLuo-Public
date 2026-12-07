@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   cardMeta: { color: colors.muted, fontSize: 13, marginTop: 5 },
   cardNext: { color: '#5E708D', fontSize: 13, marginTop: 8 },
   cardNote: { color: colors.ink, fontSize: 14, lineHeight: 21, marginTop: 9 },
-  letterWaiting: { color: colors.actionPrimary, fontSize: 13, fontWeight: '700', marginTop: 10 },
+  letterWaiting: { color: colors.actionPrimaryInk, fontSize: 13, fontWeight: '700', marginTop: 10 },
   emptyCard: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.76)', borderColor: colors.border, borderRadius: 20, borderWidth: 1, padding: 28 },
   emptyText: { color: colors.muted, fontSize: 15 },
   editor: { backgroundColor: 'rgba(255,255,255,0.94)', borderColor: colors.border, borderRadius: 20, borderWidth: 1, padding: 16 },

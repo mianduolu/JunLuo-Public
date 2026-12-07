@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   kind: {
-    color: colors.actionPrimary,
+    color: colors.actionPrimaryInk,
     fontSize: 12,
     fontWeight: '600',
   },
