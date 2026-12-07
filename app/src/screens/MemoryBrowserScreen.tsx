@@ -5,7 +5,7 @@ import { AppText as Text, AppTextInput as TextInput } from '../components/AppTex
 import { AppHeader } from '../components/AppHeader';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { actOnMemoryBrowserCandidate, readMemoryBrowserItem, readMemoryBrowserPage, subscribeMemoryBrowserChanges } from '../memory/memoryBrowser';
-import { useNavigationBack } from '../navigation/navigation';
+import { useNavigationBack, useGoBack } from '../navigation/navigation';
 import type { MemoryBrowserAction, MemoryBrowserDetail, MemoryBrowserPage, MemoryBrowserRequest, MemoryBrowserSection } from '../memory/memoryBrowserTypes';
 import { memoryCandidateEditableFields, type MemoryCandidateReview } from '../memory/memoryCandidateReview';
 import { getAnchorKindLabel } from '../memory/memoryAnchorContext';
@@ -47,6 +47,7 @@ function DraftText({ title, draft }: { title: string; draft: DisplayDraft }) {
 
 export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate; section: MemoryBrowserSection }) {
   const insets = useSafeAreaInsets();
+  const goBack = useGoBack();
   const [pending, setPending] = useState(section === 'pending');
   const [history, setHistory] = useState(false);
   const [subject, setSubject] = useState<'I' | 'you'>('you');
@@ -205,10 +206,14 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
     if (actionBusy.current) return;
     finish();
   };
+  // 记忆页的分区入口与聊天抽屉都能进到这里：先回真实上一页，没有历史时再回到老目标。
+  const leaveToParent = () => {
+    if (!goBack()) navigate(section === 'pending' ? 'memory' : 'chat');
+  };
   const run = async (action: MemoryBrowserAction['action'] | 'leave' | 'review_edit', leaveScreen = false) => {
     if (actionBusy.current) return;
     const id = selectedRef.current;
-    if (!id) { if (leaveScreen) navigate(section === 'pending' ? 'memory' : 'chat'); return; }
+    if (!id) { if (leaveScreen) leaveToParent(); return; }
     actionBusy.current = true; setBusy(true);
     try {
       if (candidateHandledRef.current) throw new Error('这份草稿已在别处处理，当前输入保留；可以舍弃本地未存输入并关闭。');
@@ -224,7 +229,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       }
       if (action !== 'discard') await flushDraft();
       if (!activeEditor(id)) throw new Error('数据已恢复，请重新读取；输入保留。');
-      if (action === 'leave') { finish(); if (leaveScreen) navigate(section === 'pending' ? 'memory' : 'chat'); return; }
+      if (action === 'leave') { finish(); if (leaveScreen) leaveToParent(); return; }
       if (action === 'edit' || action === 'review_edit') { setNotice('编辑稿已暂存。'); return; }
       const current = detailRef.current;
       if (action === 'save' && (!current?.candidate || current.waiting || current.status !== 'current' || conflictRef.current)) throw new Error('原卡或依据需要核对，草稿保留。');

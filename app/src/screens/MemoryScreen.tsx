@@ -98,6 +98,7 @@ import { TogetherWalkedScreen } from '../memory/TogetherWalkedScreen';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
+import { Chip } from '../ui';
 
 type ViewMode = MemoryScreenViewMode;
 
@@ -2469,6 +2470,13 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
         ))}
       </ScrollView>
 
+      <View style={styles.subEntryRow}>
+        <Chip label="近况" onPress={() => navigate('memory-current-states')} />
+        <Chip label="认识" onPress={() => navigate('memory-understandings')} />
+        <Chip label="待确认" onPress={() => navigate('memory-pending')} />
+        <Chip label="清理重复记忆" onPress={() => navigate('memory-maintenance')} />
+      </View>
+
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {mode === 'weekly' ? <MemoryWeeklyBrowser onSaved={refresh} /> : null}
         {refreshNotice ? <Pressable disabled={refreshing} onPress={() => void retryRefresh()}><Text accessibilityRole="alert" style={styles.operationNotice}>{refreshing ? '正在刷新…' : refreshNotice}</Text></Pressable> : null}
@@ -3195,6 +3203,7 @@ const styles = StyleSheet.create({
   currentStateEndText: { color: readableOn(colors.actionDangerSoft), fontSize: 11, fontWeight: '700' },
   modeBar: { backgroundColor: '#FFF0EA', borderRadius: 16, padding: 4, marginBottom: 13, maxHeight: 46 },
   modeBarContent: { gap: 4 },
+  subEntryRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, marginTop: -4 },
   modeButton: { minWidth: 64, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
   modeButtonActive: { backgroundColor: colors.actionSurface, borderWidth: 2, borderColor: colors.actionPrimary },
   modeText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
