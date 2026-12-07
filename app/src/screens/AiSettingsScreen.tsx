@@ -2597,7 +2597,7 @@ const styles = StyleSheet.create({
   visionResult: { color: colors.text, backgroundColor: colors.surfaceStrong, borderRadius: radius.md, borderWidth: 1, borderColor: colors.infoBorder, fontSize: 13, lineHeight: 20, marginTop: 12, paddingHorizontal: 11, paddingVertical: 10 },
   memoryTitle: { marginTop: 6, marginBottom: 10 },
   semanticCard: { padding: 12, borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder, marginBottom: 17 },
-  rerankerCard: { padding: 12, borderRadius: radius.lg, backgroundColor: '#EFF8F2', borderWidth: 1, borderColor: '#D8ECDD', marginBottom: 17 },
+  rerankerCard: { padding: 12, borderRadius: radius.lg, backgroundColor: colors.actionSurface, borderWidth: 1, borderColor: colors.outline, marginBottom: 17 },
   semanticSwitch: { marginBottom: 13, flexDirection: 'row', alignItems: 'center', gap: 12 },
   embeddingStatus: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 10 },
   memorySwitchCard: { padding: 13, borderRadius: radius.lg, backgroundColor: colors.actionSurface, borderWidth: 1, borderColor: colors.outline, marginBottom: 17, flexDirection: 'row', alignItems: 'center', gap: 12 },
