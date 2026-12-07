@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { homeImages } from '../assets/homeImages';
+import { getVectorAssistantPortrait, vectorHomeIcons, type VectorImage } from '../assets/vectorImages';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
   getAssistantPortrait,
@@ -40,6 +41,10 @@ import { BackgroundSurface } from '../components/BackgroundSurface';
 import { HomeNowScheduleCard } from '../components/HomeNowScheduleCard';
 import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
 import { JunLuoPortraitSurface } from '../components/JunLuoPortraitSurface';
+import { Breathing } from '../components/motion/Breathing';
+import { IdleMotif } from '../components/motion/IdleMotif';
+import { Squash } from '../components/motion/Squash';
+import { useIdleClock } from '../components/motion/useIdleClock';
 import { ScalePressable } from '../components/ScalePressable';
 import { generateFocusInvitation } from '../focus/focusCompanion';
 import {
@@ -57,6 +62,7 @@ import {
   loadAutomaticRemoteAiPolicy,
 } from '../runtime/automaticRemoteAiPolicy';
 import { colors } from '../theme/colors';
+import { idle } from '../theme/motion';
 import { radius, space, type as typeTokens } from '../theme/tokens';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
@@ -76,7 +82,7 @@ type Props = {
 
 type FeatureButton = {
   label: string;
-  image: number;
+  Icon: VectorImage;
   target: ScreenName;
 };
 
@@ -100,13 +106,16 @@ const devLogHomePerf = (label: string, fields: Record<string, unknown>) => {
 
 
 const featureButtons: FeatureButton[] = [
-  { label: '往来', image: homeImages.letter, target: 'letter' },
-  { label: '记忆', image: homeImages.memory, target: 'memory' },
-  { label: '与你', image: homeImages.withYou, target: 'period' },
-  { label: '记账', image: homeImages.wallet, target: 'expense' },
-  { label: '日程', image: homeImages.schedule, target: 'schedule' },
-  { label: '共读', image: homeImages.gift, target: 'co-reading' },
+  { label: '往来', Icon: vectorHomeIcons.letter, target: 'letter' },
+  { label: '记忆', Icon: vectorHomeIcons.memory, target: 'memory' },
+  { label: '与你', Icon: vectorHomeIcons.withYou, target: 'period' },
+  { label: '记账', Icon: vectorHomeIcons.wallet, target: 'expense' },
+  { label: '日程', Icon: vectorHomeIcons.schedule, target: 'schedule' },
+  { label: '共读', Icon: vectorHomeIcons.gift, target: 'co-reading' },
 ];
+
+const FocusIcon = vectorHomeIcons.focus;
+const ChatBubbleIcon = vectorHomeIcons.chatBubble;
 
 function formatFocusCardTimer(totalSeconds: number) {
   const safeSeconds = Math.max(0, totalSeconds);
@@ -175,6 +184,7 @@ function HomeClock({
 function BaiyunPortrait({ active, mood, cloudForm }: { active: boolean; mood: AssistantMoodId; cloudForm?: AssistantState['cloudForm'] }) {
   const moodBounce = useRef(new Animated.Value(1)).current;
   const previousMood = useRef(mood);
+  const StatusArt = getVectorAssistantPortrait(mood, cloudForm);
 
   useEffect(() => {
     if (previousMood.current === mood) {
@@ -200,11 +210,20 @@ function BaiyunPortrait({ active, mood, cloudForm }: { active: boolean; mood: As
         },
       ]}
     >
-      <JunLuoPortraitSurface
-        active={active}
-        source={getAssistantPortrait(mood, cloudForm)}
-        style={styles.aiPortraitSurface}
-      />
+      {StatusArt ? (
+        // The vector portrait keeps the same 70dp footprint as the native
+        // surface; only the cloud body breathes so the face stays readable.
+        <Breathing style={styles.aiPortraitSurface}>
+          <StatusArt height={70} width={70} />
+        </Breathing>
+      ) : (
+        // A mood without vector art still falls back to the original PNG.
+        <JunLuoPortraitSurface
+          active={active}
+          source={getAssistantPortrait(mood, cloudForm)}
+          style={styles.aiPortraitSurface}
+        />
+      )}
     </Animated.View>
   );
 }
@@ -231,6 +250,9 @@ export function HomeScreen({
   const readability = backgroundReadability;
   const weather = useWeather(active);
   const { width, fontScale } = useWindowDimensions();
+  // One ambient clock drives all nine home entries. Individual icons only add
+  // phase, so the whole page stays at two looping drivers (this + the cloud).
+  const idleClock = useIdleClock({ period: idle.floatPeriod });
   const contentWidth = width - 40;
   const featureSize = (contentWidth - 24) / 3;
   const toolSize = (contentWidth - 16) / 2;
@@ -497,41 +519,62 @@ export function HomeScreen({
           </View>
         </View>
 
-        <View style={styles.featureGrid}>
-          {featureButtons.map((item) => (
+        <IdleMotif
+          clock={idleClock}
+          index={0}
+          period={idle.floatPeriod}
+          style={styles.featureGrid}
+          translateY={idle.iconAreaLift}
+        >
+          {featureButtons.map(({ Icon, label, target }, index) => (
             <ScalePressable
-              key={item.label}
-              onPress={() => navigate(item.target)}
+              key={label}
+              onPress={() => navigate(target)}
               style={[styles.featureCard, { width: featureSize, height: featureSize }]}
             >
-              <Image source={item.image} resizeMode="contain" style={styles.featureIcon} />
-              <Text style={[styles.featureLabel, exposedLabelTextStyle]}>{item.label}</Text>
+              <IdleMotif
+                clock={idleClock}
+                index={index + 1}
+                period={idle.floatPeriod}
+                rotateDeg={idle.wobbleDegrees}
+              >
+                <Icon height={78} style={styles.featureIcon} width={78} />
+              </IdleMotif>
+              <Text style={[styles.featureLabel, exposedLabelTextStyle]}>{label}</Text>
             </ScalePressable>
           ))}
-        </View>
+        </IdleMotif>
 
-        <View style={styles.toolsRow}>
+        <IdleMotif
+          clock={idleClock}
+          index={7}
+          period={idle.floatPeriod}
+          style={styles.toolsRow}
+          translateY={idle.toolLift}
+        >
           <ScalePressable onPress={() => navigate('focus')} style={[styles.toolCard, { width: toolSize, height: toolSize }]}>
-            <Image source={homeImages.focus} resizeMode="contain" style={styles.toolImage} />
+            <FocusIcon height="100%" style={styles.toolImage} width="100%" />
             <View style={styles.timerPill}>
               <Text style={styles.timerText}>{formatFocusCardTimer(focusCardSeconds)}</Text>
             </View>
           </ScalePressable>
 
           <HomeNowScheduleCard active={active} size={toolSize} onPress={() => navigate('today-timeline')} />
-        </View>
+        </IdleMotif>
 
-        <ScalePressable
-          accessibilityRole="button"
-          accessibilityLabel="来说说话吧"
-          hitSlop={12}
-          onPress={() => navigate('chat')}
-          style={styles.chatEntry}
-        >
-          <Image source={homeImages.chatBubble} resizeMode="contain" style={styles.chatBubble} />
-          <Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={styles.chatText}>来说说话吧</Text>
-          <Image source={homeImages.mePortraitDefault} resizeMode="contain" style={styles.mePortrait} />
-        </ScalePressable>
+        <IdleMotif clock={idleClock} index={8} period={idle.floatPeriod} translateY={idle.chatLift}>
+          <Squash
+            accessibilityRole="button"
+            accessibilityLabel="来说说话吧"
+            hitSlop={12}
+            onPress={() => navigate('chat')}
+            style={styles.chatEntry}
+          >
+            <ChatBubbleIcon height={42} style={styles.chatBubble} width={42} />
+            <Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={styles.chatText}>来说说话吧</Text>
+            <Image source={homeImages.mePortraitDefault} resizeMode="contain" style={styles.mePortrait} />
+          </Squash>
+        </IdleMotif>
         </View>
       </SafeAreaView>
     </BackgroundSurface>

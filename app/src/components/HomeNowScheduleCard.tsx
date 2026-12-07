@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AppState, DeviceEventEmitter, Image, StyleSheet, View } from 'react-native';
+import { AppState, DeviceEventEmitter, StyleSheet, View } from 'react-native';
 
-import { homeImages } from '../assets/homeImages';
+import { vectorHomeIcons } from '../assets/vectorImages';
 import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { dateKeyFromTimestamp } from '../schedule/dateTimeSelection';
 import { selectHomeNowSchedule, type HomeNowSchedule } from '../schedule/homeNowSchedule';
@@ -12,6 +12,8 @@ import { AppText as Text } from './AppText';
 import { ScalePressable } from './ScalePressable';
 
 type Snapshot = { dateKey: string; items: ScheduleOccurrence[]; failed?: boolean };
+
+const TimelineIcon = vectorHomeIcons.timeline;
 
 export function HomeNowScheduleCard({ active, size, onPress }: { active: boolean; size: number; onPress: () => void }) {
   const [now, setNow] = useState(Date.now());
@@ -71,7 +73,7 @@ export function HomeNowScheduleCard({ active, size, onPress }: { active: boolean
     <ScalePressable onPress={onPress} accessibilityRole="button"
       accessibilityLabel={`现在该做。白云小姐：${cloud.caption ?? ''} ${cloud.title}。小仓鼠：${hamster.caption ?? ''} ${hamster.title}。打开今日时间轴`}
       style={[styles.card, { width: size, height: size }]}>
-      <Image source={homeImages.timeline} resizeMode="contain" style={styles.image} />
+      <TimelineIcon height="100%" style={styles.image} width="100%" />
       <Text maxFontSizeMultiplier={1.3} style={styles.heading}>现在该做</Text>
       {[cloud, hamster].map((item, index) => (
         <View key={index} style={[styles.entry, { top: index === 0 ? '34%' : '66%' }]}>
