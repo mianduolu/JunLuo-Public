@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   coverageCard: { borderRadius: 17, backgroundColor: '#F7FBFF', borderWidth: 1, borderColor: '#D8EAF8', padding: 14, marginBottom: 12 },
   coverageTitle: { color: '#557CA1', fontSize: 15, fontWeight: '700', marginBottom: 7 },
   coverageText: { color: colors.muted, fontSize: 12, lineHeight: 19, marginBottom: 5 },
-  cameraPrivacyCard: { borderRadius: 18, borderWidth: 1, borderColor: '#F0C7D5', backgroundColor: '#FFF7FA', padding: 15, marginBottom: 12 },
+  cameraPrivacyCard: { borderRadius: 18, borderWidth: 1, borderColor: '#F0C7D5', backgroundColor: colors.actionSurface, padding: 15, marginBottom: 12 },
   cameraPolicyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cameraPolicyCopy: { flex: 1 },
   cameraPolicyState: { color: '#A95070', fontSize: 12, fontWeight: '700', marginTop: 8 },
