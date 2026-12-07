@@ -120,6 +120,7 @@ import { openPhoneNotificationListenerSettings } from '../backend/phoneActivityN
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type Props = {
@@ -1982,7 +1983,7 @@ const styles = StyleSheet.create({
     opacity: 0.82,
   },
   scanButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 16,
     fontWeight: '600',
   },
@@ -1995,7 +1996,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   disconnectButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 15,
     fontWeight: '600',
   },
@@ -2196,7 +2197,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   primaryActionButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
@@ -2229,7 +2230,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   secondaryButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
@@ -2244,7 +2245,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   probeButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',

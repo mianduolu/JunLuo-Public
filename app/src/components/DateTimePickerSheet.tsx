@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from './AppText';
 import { homeImages } from '../assets/homeImages';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { dateKey, formatLunarDate, formatRecurrenceLabel, buildRecurrenceRule } from '../schedule/calendarRules';
 import {
   addMinutesToClock,
@@ -584,7 +585,7 @@ const styles = StyleSheet.create({
   optionGroupTitle: { color: '#8F8D98', fontSize: 13, fontWeight: '400', paddingHorizontal: 4, paddingTop: 8 },
   optionList: { gap: 0 },
   optionRow: { alignItems: 'center', borderBottomColor: '#EFEFF4', borderBottomWidth: 1, flexDirection: 'row', minHeight: 66 },
-  radio: { borderColor: '#B9B8BF', borderRadius: 13, borderWidth: 1.5, color: '#FFFFFF', height: 26, lineHeight: 23, marginRight: 14, textAlign: 'center', width: 26 },
+  radio: { borderColor: '#B9B8BF', borderRadius: 13, borderWidth: 1.5, color: readableOn(colors.actionPrimary), height: 26, lineHeight: 23, marginRight: 14, textAlign: 'center', width: 26 },
   radioSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary},
   optionLabel: { color: '#11131D', fontSize: 19, fontWeight: '500' },
   intensityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 14 },
@@ -597,5 +598,5 @@ const styles = StyleSheet.create({
   confirmButton: { alignItems: 'center', backgroundColor: colors.actionInfo, borderRadius: 24, flex: 1, paddingVertical: 15 },
   confirmDisabled: { backgroundColor: '#A8A8A8' },
   cancelText: { color: '#6D6A72', fontSize: 17, fontWeight: '500' },
-  confirmText: { color: '#FFFFFF', fontSize: 17, fontWeight: '500' },
+  confirmText: { color: readableOn(colors.actionInfo), fontSize: 17, fontWeight: '500' },
 });

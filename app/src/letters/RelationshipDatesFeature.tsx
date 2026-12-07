@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { loadLetters } from './letterStore';
 import {
   getLunarFieldsForDateKey,
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
   menuText: { color: colors.ink, fontSize: 26, fontWeight: '600', lineHeight: 28 },
   title: { color: colors.ink, fontSize: 24, fontWeight: '700' },
   addButton: { alignItems: 'center', backgroundColor: colors.actionDangerSoft, borderColor: 'rgba(244,139,132,0.42)', borderRadius: 18, borderWidth: 1, padding: 15 },
-  addText: { color: colors.actionPrimary, fontSize: 16, fontWeight: '700' },
+  addText: { color: readableOn(colors.actionDangerSoft), fontSize: 16, fontWeight: '700' },
   card: { backgroundColor: 'rgba(255,255,255,0.9)', borderColor: colors.border, borderRadius: 20, borderWidth: 1, padding: 16 },
   cardHeading: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
   cardCopy: { flex: 1 },
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
   switchLabel: { color: colors.ink, flex: 1, fontSize: 15, fontWeight: '600', paddingRight: 12 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 20 },
   saveButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 14, flex: 1, padding: 13 },
-  saveText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  saveText: { color: readableOn(colors.actionPrimary), fontSize: 15, fontWeight: '700' },
   cancelButton: { alignItems: 'center', backgroundColor: colors.actionSurface, borderRadius: 14, flex: 1, padding: 13 },
   cancelText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   deleteButton: { alignItems: 'center', marginTop: 12, padding: 10 },

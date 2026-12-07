@@ -21,6 +21,7 @@ import { BackgroundSurface } from '../components/BackgroundSurface';
 import { loadPhoneActivityLogsForDate, type PhoneActivityLog } from '../phoneActivity/phoneActivityStore';
 import { isVisiblePhoneActivityLog } from '../phoneActivity/phoneActivityVisibility';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 import type { SkyTheme } from '../utils/sky';
 
@@ -464,7 +465,7 @@ const styles = StyleSheet.create({
   currentPill: {
     backgroundColor: '#DDF5E4',
     borderRadius: 12,
-    color: '#2F8450',
+    color: readableOn('#DDF5E4'),
     fontSize: 9,
     fontWeight: '700',
     marginTop: 5,

@@ -12,6 +12,7 @@ import Animated from 'react-native-reanimated';
 import type { BaiyunContinuityCandidate } from '../ai/behavior/continuityLedger';
 import { AppText as Text } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { ChatContinuityReviewItem } from './useChatContinuityReviewController';
 
 export type ChatContinuityReviewTrayProps = {
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   primaryText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 12,
     fontWeight: '700',
   },

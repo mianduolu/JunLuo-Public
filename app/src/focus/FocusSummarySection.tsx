@@ -1,3 +1,4 @@
+import { readableOn } from '../theme/contrast';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { AiConnection } from '../ai/types';
@@ -199,6 +200,6 @@ const styles = StyleSheet.create({
   actionSpacer: { flex: 1 },
   muted: { color: '#8B969E', fontSize: 12 },
   save: { backgroundColor: '#C4DFF0', borderRadius: 12, paddingHorizontal: 19, paddingVertical: 9 },
-  saveText: { color: '#476C87', fontSize: 13, fontWeight: '500' },
+  saveText: { color: readableOn('#C4DFF0'), fontSize: 13, fontWeight: '500' },
   disabled: { opacity: 0.55 },
 });

@@ -13,6 +13,7 @@ import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '
 import { DayRoutineOverrides } from './DayRoutineOverrides';
 import type { DateTimeSelection } from '../../schedule/dateTimeSelection';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 type TimeTarget = 'wakeTime' | 'sleepTime' | 'breakfast' | 'lunch' | 'dinner' | 'napStart' | 'napEnd';
 
@@ -267,5 +268,5 @@ const styles = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 16 },
   saveButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 8, marginTop: 24, paddingVertical: 15 },
   saveDisabled: { opacity: 0.55 },
-  saveText: { color: '#3B5975', fontSize: 17, fontWeight: '500' },
+  saveText: { color: readableOn(colors.actionPrimary), fontSize: 17, fontWeight: '500' },
 });

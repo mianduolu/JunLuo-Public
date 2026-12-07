@@ -1837,7 +1837,7 @@ export function FocusScreen({
           <View style={styles.modeSwitch}>
             {(['cowork', 'support'] as FocusMode[]).map((item) => (
               <Pressable key={item} onPress={() => { preparationEditedRef.current = true; setMode(item); }} style={[styles.modeButton, mode === item ? styles.modeButtonActive : null]}>
-                <Text style={[styles.modeText, mode === item ? styles.modeTextActive : null, skyTextStyle]}>{modeLabel(item)}</Text>
+                <Text style={[styles.modeText, skyTextStyle, mode === item ? styles.modeTextActive : null]}>{modeLabel(item)}</Text>
               </Pressable>
             ))}
           </View>

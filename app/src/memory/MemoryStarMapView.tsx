@@ -10,6 +10,7 @@ import SvgText from 'react-native-svg/src/elements/Text';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type {
   MemoryStarGraph,
   MemoryStarGraphEdge,
@@ -812,7 +813,7 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   container: { backgroundColor: '#F5FAFF', flex: 1 },
   deleteButton: { alignItems: 'center', backgroundColor: colors.actionDangerSoft, borderColor: '#FFD8CD', borderRadius: 12, borderWidth: 1, justifyContent: 'center', minHeight: 38, paddingHorizontal: 12 },
-  deleteButtonText: { color: '#C8796D', fontSize: 12, fontWeight: '700' },
+  deleteButtonText: { color: readableOn(colors.actionDangerSoft), fontSize: 12, fontWeight: '700' },
   detailSheet: { backgroundColor: '#FFFFFF', borderBottomWidth: 0, borderColor: '#DDECF8', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, bottom: 0, left: 0, maxHeight: 124, minHeight: 82, paddingHorizontal: 16, paddingTop: 7, position: 'absolute', right: 0, shadowColor: '#2B3A4C', shadowOffset: { height: -5, width: 0 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 0 },
   detailSheetExpanded: { maxHeight: 320, minHeight: 236 },
   detailMeta: { color: '#5683A9', fontSize: 11, fontWeight: '700', lineHeight: 16 },
@@ -843,11 +844,11 @@ const styles = StyleSheet.create({
   legendWrap: { left: 14, position: 'absolute', right: 14 },
   mapFrame: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   modeButton: { alignItems: 'center', backgroundColor: colors.actionDangerSoft, borderRadius: 18, height: 42, justifyContent: 'center', minWidth: 54, paddingHorizontal: 12 },
-  modeButtonText: { color: '#D87767', fontSize: 13, fontWeight: '800' },
+  modeButtonText: { color: readableOn(colors.actionDangerSoft), fontSize: 13, fontWeight: '800' },
   displayModeButton: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.95)', borderColor: '#DDECF8', borderRadius: 18, borderWidth: 1, height: 42, justifyContent: 'center', minWidth: 54, paddingHorizontal: 12 },
   displayModeButtonText: { color: '#5683A9', fontSize: 13, fontWeight: '700' },
   primaryButton: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: colors.actionPrimary, borderRadius: 12, justifyContent: 'center', minHeight: 38, paddingHorizontal: 12 },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  primaryButtonText: { color: readableOn(colors.actionPrimary), fontSize: 12, fontWeight: '700' },
   resetButton: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.95)', borderColor: '#DDECF8', borderRadius: 13, borderWidth: 1, height: 42, justifyContent: 'center', paddingHorizontal: 13 },
   resetText: { color: '#5683A9', fontSize: 12, fontWeight: '700' },
   roundButton: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.95)', borderColor: '#DDECF8', borderRadius: 21, borderWidth: 1, height: 42, justifyContent: 'center', width: 42 },
@@ -855,14 +856,14 @@ const styles = StyleSheet.create({
   searchInput: { backgroundColor: 'rgba(255,255,255,0.96)', borderColor: '#FFE0D7', borderRadius: 15, borderWidth: 1, color: colors.ink, flex: 1, fontSize: 14, minHeight: 43, paddingHorizontal: 12, paddingVertical: 10 },
   searchRow: { flexDirection: 'row', gap: 8, marginTop: 9, paddingHorizontal: 14 },
   secondaryButton: { alignItems: 'center', backgroundColor: colors.actionInfo, borderColor: '#DDECF8', borderRadius: 12, borderWidth: 1, justifyContent: 'center', minHeight: 38, paddingHorizontal: 12 },
-  secondaryButtonText: { color: '#5683A9', fontSize: 12, fontWeight: '700' },
+  secondaryButtonText: { color: readableOn(colors.actionInfo), fontSize: 12, fontWeight: '700' },
   sheetContent: { gap: 7 },
   sheetHandle: { alignSelf: 'center', backgroundColor: '#C8D6E4', borderRadius: 2, height: 4, marginBottom: 4, width: 42 },
   sheetHandleArea: { alignItems: 'center', paddingBottom: 6 },
   sheetHint: { color: '#7891A8', fontSize: 11, fontWeight: '700' },
   statsPill: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.9)', borderColor: '#DDECF8', borderRadius: 14, borderWidth: 1, left: 14, paddingHorizontal: 10, paddingVertical: 7, position: 'absolute' },
   statsText: { color: '#5683A9', fontSize: 11, fontWeight: '600' },
-  tag: { backgroundColor: '#EAF4FF', borderRadius: 10, color: '#5783AA', fontSize: 11, paddingHorizontal: 8, paddingVertical: 4 },
+  tag: { backgroundColor: '#EAF4FF', borderRadius: 10, color: readableOn('#EAF4FF'), fontSize: 11, paddingHorizontal: 8, paddingVertical: 4 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   topLayer: { left: 0, position: 'absolute', right: 0, top: 0 },
 });

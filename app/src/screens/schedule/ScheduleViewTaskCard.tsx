@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../../components/AppText';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 import { getCategoryConfig, getQuadrantConfig, priorityLabels } from '../../schedule/taskMeta';
 import { taskTimeLabel, scheduleOwnerAppearance, scheduleExecutionLabel, scheduleTaskGesture, type ScheduleTaskGestureState } from '../../schedule/scheduleViewUtils';
 import type { ScheduleViewTask } from '../../schedule/scheduleViewTypes';
@@ -83,8 +84,8 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, flex: 1, fontSize: 15, fontWeight: '500', lineHeight: 21 },
   titleCompact: { fontSize: 13, lineHeight: 18 },
   titleDone: { color: '#9A96A5', textDecorationLine: 'line-through' },
-  kind: { backgroundColor: '#EEF7FF', borderRadius: 10, color: '#557CA1', fontSize: 10, fontWeight: '500', overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2 },
-  kindSchedule: { backgroundColor: '#F0EEFF', color: '#746BDD' },
+  kind: { backgroundColor: '#EEF7FF', borderRadius: 10, color: readableOn('#EEF7FF'), fontSize: 10, fontWeight: '500', overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2 },
+  kindSchedule: { backgroundColor: '#F0EEFF', color: readableOn('#F0EEFF')},
   meta: { color: colors.muted, fontSize: 11, fontWeight: '400' },
   execution: { color: '#7D788A', fontSize: 11, fontWeight: '400', lineHeight: 15 },
   executionActive: { color: colors.success, fontWeight: '500' },

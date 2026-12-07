@@ -13,6 +13,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { type as typeTokens } from '../theme/tokens';
 import {
   commitAndroidSecretPackageImportV1,
@@ -461,7 +462,7 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     backgroundColor: colors.actionPrimary,
   },
-  primaryButtonText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
+  primaryButtonText: { fontSize: 16, fontWeight: '900', color: readableOn(colors.actionPrimary) },
   secondaryButton: {
     minHeight: 50,
     marginTop: 18,
@@ -526,6 +527,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF2EF',
     fontSize: 15,
     lineHeight: 22,
-    color: '#A45F57',
+    color: readableOn('#FFF2EF'),
   },
 });

@@ -11,6 +11,7 @@ import { presentBaiyunContinuityEvent } from '../ai/behavior/continuityLedgerPre
 import { AppText as Text } from '../components/AppText';
 import type { MemoryContinuityContextLink } from './memoryDataBoundary';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 
 type Props = {
   target: MemoryContinuityContextLink;
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
   empty: { color: '#91A7B3', fontSize: 11, lineHeight: 17 },
   historyToggle: { color: '#5683A9', fontSize: 11, fontWeight: '700' },
   compactButton: { alignSelf: 'flex-start', borderRadius: 10, backgroundColor: colors.actionDangerSoft, borderColor: '#D8EAF8', borderWidth: 1, paddingHorizontal: 9, paddingVertical: 6 },
-  compactText: { color: '#5683A9', fontSize: 11, fontWeight: '700' },
+  compactText: { color: readableOn(colors.actionDangerSoft), fontSize: 11, fontWeight: '700' },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 22, backgroundColor: 'rgba(28, 42, 54, 0.34)' },
   modalPanel: { width: '100%', maxWidth: 520, alignSelf: 'center', borderRadius: 22, backgroundColor: '#F7FBFF', borderColor: '#D8EAF8', borderWidth: 1, padding: 15, gap: 10 },
   modalTitle: { color: '#385163', fontSize: 17, fontWeight: '800' },
@@ -244,5 +245,5 @@ const styles = StyleSheet.create({
   secondaryButton: { borderRadius: 12, borderColor: '#D8EAF8', borderWidth: 1, backgroundColor: colors.actionSurface, paddingHorizontal: 13, paddingVertical: 9 },
   secondaryText: { color: '#5683A9', fontSize: 12, fontWeight: '700' },
   primaryButton: { borderRadius: 12, backgroundColor: colors.actionInfo, paddingHorizontal: 13, paddingVertical: 9 },
-  primaryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  primaryText: { color: readableOn(colors.actionInfo), fontSize: 12, fontWeight: '700' },
 });

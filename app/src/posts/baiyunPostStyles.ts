@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 
 export const postColors = { paper: colors.pageWarm, surface: '#FFFEFD', ink: '#354352', muted: '#6F7D8A',
   line: '#DFE7EF', blue: '#527FA5', blueSoft: '#E8F1F9', orange: '#B66B35', publish: '#FFC6A6',
@@ -23,7 +24,7 @@ export const postStyles = StyleSheet.create({
   primary: { backgroundColor: postColors.publish, paddingHorizontal: 16 },
   primaryText: { color: postColors.onPublish, fontSize: 15, lineHeight: 22, fontWeight: '500' },
   publishAction: { minWidth: 72, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingHorizontal: 16, backgroundColor: colors.actionPrimary },
-  publishActionText: { color: colors.onPrimary, fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  publishActionText: { color: readableOn(colors.actionPrimary), fontSize: 15, lineHeight: 22, fontWeight: '700' },
   publishActionDisabled: { backgroundColor: colors.disabledSurface },
   disabled: { opacity: 0.45 }, selected: { backgroundColor: colors.actionPrimary},
   input: { color: postColors.ink, fontSize: 16, lineHeight: 26, minHeight: 80, padding: 12,

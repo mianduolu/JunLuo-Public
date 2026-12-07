@@ -6,6 +6,7 @@ import { AppText as Text, AppTextInput as TextInput } from '../../components/App
 import { LIFE_AREAS, type GoalPriority, type LifeAreaType } from '../../schedule/goalStore';
 import { priorityLabels } from '../../schedule/taskMeta';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 export type GoalEditDraft = {
   title: string;
@@ -137,5 +138,5 @@ const styles = StyleSheet.create({
   goalDateClear: { alignItems: 'center', backgroundColor: '#FFF0EC', borderRadius: 13, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
   goalDateClearText: { color: '#B96F64', fontSize: 13, fontWeight: '500' },
   primaryButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11 },
-  primaryText: { color: '#FFFFFF', fontWeight: '500' },
+  primaryText: { color: readableOn(colors.actionPrimary), fontWeight: '500' },
 });

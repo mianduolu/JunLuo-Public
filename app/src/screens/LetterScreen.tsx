@@ -59,6 +59,7 @@ import {
   type MailboxLock,
 } from '../letters/letterStore';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { BaiyunPostsPanel } from '../posts/BaiyunPostsPanel';
 import { usePostUnreadNotice } from '../posts/usePostUnreadNotice';
 import { consumeCorrespondenceTab, subscribeBaiyunPosts } from '../posts/baiyunPostStore';
@@ -1175,7 +1176,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   notebookBadgeText: {
-    color: '#9A6530',
+    color: readableOn('#FFE8C8'),
     fontSize: 14,
     fontWeight: '800',
   },
@@ -1245,7 +1246,7 @@ const styles = StyleSheet.create({
   notebookUnreadDot: {
     backgroundColor: '#FFE4D8',
     borderRadius: 9,
-    color: '#C56F5D',
+    color: readableOn('#FFE4D8'),
     fontSize: 10,
     fontWeight: '800',
     overflow: 'hidden',
@@ -1280,7 +1281,7 @@ const styles = StyleSheet.create({
     borderColor: '#F0DFC4',
     borderRadius: 11,
     borderWidth: 1,
-    color: '#8A755F',
+    color: readableOn('#FFF8EC'),
     fontSize: 12,
     lineHeight: 18,
     paddingHorizontal: 9,
@@ -1294,7 +1295,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   notebookDeleteText: {
-    color: '#9A6530',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1352,7 +1353,7 @@ const styles = StyleSheet.create({
   notebookCounterStatus: {
     backgroundColor: '#FFF2DC',
     borderRadius: 10,
-    color: '#A36A2D',
+    color: readableOn('#FFF2DC'),
     fontSize: 10,
     fontWeight: '800',
     overflow: 'hidden',
@@ -1361,18 +1362,18 @@ const styles = StyleSheet.create({
   },
   notebookCounterStatusDone: {
     backgroundColor: '#EEF6E5',
-    color: '#6E8A45',
+    color: readableOn('#EEF6E5'),
   },
   notebookCounterStatusMuted: {
     backgroundColor: '#F0F2F4',
-    color: '#8A949F',
+    color: readableOn('#F0F2F4'),
   },
   notebookEmpty: {
     backgroundColor: '#FFFFFF',
     borderColor: '#F2E4CF',
     borderRadius: 13,
     borderWidth: 1,
-    color: '#8A755F',
+    color: readableOn('#FFFFFF'),
     fontSize: 12,
     lineHeight: 18,
     paddingHorizontal: 10,
@@ -1407,7 +1408,7 @@ const styles = StyleSheet.create({
   composeHint: {
     backgroundColor: '#EEF6FF',
     borderRadius: 999,
-    color: '#5F86A8',
+    color: readableOn('#EEF6FF'),
     fontSize: 11,
     fontWeight: '800',
     overflow: 'hidden',
@@ -1437,7 +1438,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   delayLabel: {
-    color: '#6D8BA6',
+    color: readableOn(colors.actionInfo),
     fontSize: 12,
     fontWeight: '800',
   },
@@ -1472,7 +1473,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 15,
     fontWeight: '700',
   },
@@ -1559,7 +1560,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   letterDeleteText: {
-    color: '#C56F5D',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 11,
     fontWeight: '800',
   },
@@ -1639,7 +1640,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   smallButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionInfo),
     fontSize: 13,
     fontWeight: '700',
   },
@@ -1653,7 +1654,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   retryText: {
-    color: '#C56F5D',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 13,
     fontWeight: '700',
   },

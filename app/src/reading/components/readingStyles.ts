@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 export const readingStyles = StyleSheet.create({
   loadingPage: {
@@ -55,7 +56,7 @@ export const readingStyles = StyleSheet.create({
     paddingVertical: 9,
   },
   headerButtonText: {
-    color: '#FFFFFF',
+    color: readableOn('#6F98BB'),
     fontSize: 13,
     fontWeight: '800',
   },
@@ -88,7 +89,7 @@ export const readingStyles = StyleSheet.create({
     width: 86,
   },
   coverFallbackText: {
-    color: '#6D7E72',
+    color: readableOn('#E7EFE7'),
     fontSize: 28,
     fontWeight: '800',
   },
@@ -306,7 +307,7 @@ export const readingStyles = StyleSheet.create({
     width: '100%',
   },
   bookCoverFallbackText: {
-    color: '#6D7E72',
+    color: readableOn('#E7EFE7'),
     fontSize: 24,
     fontWeight: '900',
   },
@@ -434,7 +435,7 @@ export const readingStyles = StyleSheet.create({
     paddingVertical: 8,
   },
   smallGhostText: {
-    color: '#7A684F',
+    color: readableOn('#F0E8DA'),
     fontSize: 12,
     fontWeight: '800',
   },
@@ -531,7 +532,7 @@ export const readingStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   readTogetherText: {
-    color: '#FFFFFF',
+    color: readableOn('#7BA882'),
     fontSize: 13,
     fontWeight: '900',
   },
@@ -571,7 +572,7 @@ export const readingStyles = StyleSheet.create({
     paddingVertical: 5,
   },
   paragraphChipText: {
-    color: '#8A765F',
+    color: readableOn('#EEE6D8'),
     fontSize: 11,
     fontWeight: '800',
   },
@@ -737,7 +738,7 @@ export const readingStyles = StyleSheet.create({
     paddingVertical: 7,
   },
   deleteActionText: {
-    color: '#B66A55',
+    color: readableOn('#F8E8E2'),
     fontSize: 12,
     fontWeight: '900',
   },
@@ -862,7 +863,7 @@ export const readingStyles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   sheetButtonText: {
-    color: '#667678',
+    color: readableOn(colors.actionInfo),
     fontSize: 13,
     fontWeight: '900',
   },

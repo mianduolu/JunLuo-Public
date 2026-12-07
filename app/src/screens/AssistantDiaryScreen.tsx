@@ -54,6 +54,7 @@ import type { JunluoThoughtStateV2 } from '../life/junluoInnerState';
 import { loadJunluoThoughtState } from '../life/junluoInnerStateStore';
 import { loadWebVoyageLog, type WebVoyageLogEntry } from '../life/webVoyage';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type Props = {
@@ -863,7 +864,7 @@ const styles = StyleSheet.create({
   continuityEventStatus: {
     backgroundColor: '#FFE8DC',
     borderRadius: 11,
-    color: '#9A5E50',
+    color: readableOn('#FFE8DC'),
     fontSize: 10,
     fontWeight: '600',
     overflow: 'hidden',
@@ -914,7 +915,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionDangerSoft,
   },
   continuityCancelText: {
-    color: '#98665B',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 11,
     fontWeight: '700',
   },
@@ -964,7 +965,7 @@ const styles = StyleSheet.create({
   intimacySafetyBadge: {
     backgroundColor: '#F3E6EC',
     borderRadius: 12,
-    color: '#8A6E7B',
+    color: readableOn('#F3E6EC'),
     fontSize: 11,
     fontWeight: '700',
     overflow: 'hidden',
@@ -973,7 +974,7 @@ const styles = StyleSheet.create({
   },
   intimacySafetyBadgeConfigured: {
     backgroundColor: '#F7D9E5',
-    color: '#9A536E',
+    color: readableOn('#F7D9E5'),
   },
   intimacySafetyDescription: {
     color: '#765F6B',

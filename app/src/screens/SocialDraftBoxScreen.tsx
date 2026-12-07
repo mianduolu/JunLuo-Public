@@ -12,6 +12,7 @@ import {
   type SocialDraft,
 } from '../life/socialAgent';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type Props = { navigate: Navigate };
@@ -298,7 +299,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
   },
   primaryActionText: {
-    color: colors.onPrimary,
+    color: readableOn(colors.actionPrimary),
     fontSize: 12,
     fontWeight: '700',
   },
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
   },
   dangerActionText: {
-    color: '#B95048',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 12,
     fontWeight: '700',
   },

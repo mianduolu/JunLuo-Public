@@ -15,6 +15,7 @@ import {
   type MemoryDuplicateCleanupJournalV1,
 } from '../memory/memoryDuplicateCleanupState';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 function remainingCandidates(
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionPrimary,
   },
   primaryText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 16,
     fontWeight: '800',
   },

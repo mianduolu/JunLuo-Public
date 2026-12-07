@@ -10,6 +10,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import {
   describeManualSearchNotice,
   diagnosticFacts,
@@ -811,7 +812,7 @@ const styles = StyleSheet.create({
   badge: {
     backgroundColor: '#FFF1EC',
     borderRadius: 10,
-    color: '#9A6258',
+    color: readableOn('#FFF1EC'),
     fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 9,
@@ -1057,7 +1058,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionPrimary,
   },
   searchButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 14,
     fontWeight: '900',
   },

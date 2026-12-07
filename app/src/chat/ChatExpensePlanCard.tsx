@@ -1,4 +1,5 @@
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
@@ -133,6 +134,6 @@ const styles = StyleSheet.create({
   remove: { alignSelf: 'flex-start', paddingVertical: 6 }, removeText: { color: '#9B6475', fontSize: 12 },
   error: { color: '#AB4848', fontSize: 12 },
   save: { alignItems: 'center', borderRadius: 10, paddingVertical: 10, backgroundColor: '#B79CCB' },
-  saveText: { color: '#FFFFFF', fontSize: 14 }, disabled: { opacity: 0.5 },
+  saveText: { color: readableOn('#B79CCB'), fontSize: 14 }, disabled: { opacity: 0.5 },
 });
 

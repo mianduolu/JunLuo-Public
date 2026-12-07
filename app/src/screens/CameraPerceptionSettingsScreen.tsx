@@ -69,6 +69,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type Props = { navigate: Navigate };
@@ -1490,12 +1491,12 @@ const styles = StyleSheet.create({
   actionButton: { flex: 1, minHeight: 50, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   lookButton: { backgroundColor: colors.actionPrimary },
   saveButton: { backgroundColor: colors.actionPrimary },
-  actionButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800', textAlign: 'center' },
+  actionButtonText: { color: readableOn(colors.actionPrimary), fontSize: 13, fontWeight: '800', textAlign: 'center' },
   manualMetaBox: { padding: 12, borderRadius: 16, backgroundColor: '#FFF1F6', borderWidth: 1, borderColor: '#F3D5E0' },
   destinationButtons: { flexDirection: 'row', gap: 10 },
   compactButton: { flex: 1, minHeight: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft, borderWidth: 1, borderColor: '#F0C4D3' },
   clearButton: { backgroundColor: colors.actionSurface },
-  compactButtonText: { color: '#A95070', fontSize: 12, fontWeight: '800' },
+  compactButtonText: { color: readableOn(colors.actionDangerSoft), fontSize: 12, fontWeight: '800' },
   cancelActionButton: { minHeight: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionSurface, borderWidth: 1, borderColor: '#F1CEBE' },
   cancelActionText: { color: '#9A6654', fontSize: 12, fontWeight: '800' },
   receiptCard: { padding: 13, borderRadius: 16, backgroundColor: '#F3EAF8', borderWidth: 1, borderColor: '#E1CFEA', gap: 4 },
@@ -1507,11 +1508,11 @@ const styles = StyleSheet.create({
   cardTitle: { color: colors.ink, fontSize: 17, lineHeight: 23, fontWeight: '800' },
   cardDetail: { color: colors.muted, fontSize: 12, lineHeight: 19, marginTop: 4 },
   primaryButton: { minHeight: 50, borderRadius: 17, backgroundColor: colors.actionPrimary, alignItems: 'center', justifyContent: 'center' },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  primaryButtonText: { color: readableOn(colors.actionPrimary), fontSize: 14, fontWeight: '800' },
   secondaryButton: { minHeight: 46, borderRadius: 15, backgroundColor: colors.actionSurface, borderWidth: 1, borderColor: '#F2C7D5', alignItems: 'center', justifyContent: 'center', marginTop: 12 },
   secondaryButtonText: { color: '#A95070', fontSize: 13, fontWeight: '800' },
   stopButton: { minHeight: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionPrimary },
-  stopButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  stopButtonText: { color: readableOn(colors.actionPrimary), fontSize: 14, fontWeight: '800' },
   segmentedControl: { padding: 4, borderRadius: 17, backgroundColor: 'rgba(56,64,82,0.06)', flexDirection: 'row', gap: 4 },
   segment: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   segmentSelected: { backgroundColor: colors.actionPrimary },

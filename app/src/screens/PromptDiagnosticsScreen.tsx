@@ -40,6 +40,7 @@ import {
   type JunluoInnerStateTechnicalDiagnostic,
 } from '../life/junluoInnerStateMaintenance';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 import { readUnifiedContactState, type StoredUnifiedContactState } from '../proactive/unifiedContactStore';
 
@@ -480,9 +481,9 @@ const styles = StyleSheet.create({
   sectionSource: { color: colors.muted, fontSize: 10, marginTop: 4 },
   sectionMeta: { alignItems: 'center', flexDirection: 'row', gap: 7 },
   placementTag: { borderRadius: 4, fontSize: 10, fontWeight: '700', overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 3 },
-  stableTag: { backgroundColor: '#E5F3EA', color: '#4D795D' },
-  taskTag: { backgroundColor: '#FFF0D9', color: '#97652F' },
-  dynamicTag: { backgroundColor: '#E8EFFA', color: '#526F99' },
+  stableTag: { backgroundColor: '#E5F3EA', color: readableOn('#E5F3EA')},
+  taskTag: { backgroundColor: '#FFF0D9', color: readableOn('#FFF0D9')},
+  dynamicTag: { backgroundColor: '#E8EFFA', color: readableOn('#E8EFFA')},
   tokenValue: { color: colors.muted, fontSize: 11, minWidth: 32, textAlign: 'right' },
   expandMark: { color: '#8078A7', fontSize: 18, width: 14 },
   promptText: { backgroundColor: '#F7F5F3', color: '#4A4650', fontFamily: 'monospace', fontSize: 11, lineHeight: 17, padding: 11 },

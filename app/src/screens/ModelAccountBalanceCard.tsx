@@ -1,3 +1,5 @@
+import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText';
@@ -83,7 +85,7 @@ export function ModelAccountBalanceCard({ connections, getConnectionKey }: {
         <AppText style={styles.provider}>DeepSeek</AppText>
         <Pressable accessibilityRole="button" accessibilityLabel="刷新 DeepSeek 余额"
           disabled={!selected || busy} onPress={() => { void refresh(); }}
-          style={[styles.button, (!selected || busy) && styles.disabled]}>
+          style={[styles.button, (!selected || busy) && styles.buttonDisabled]}>
           <AppText style={styles.buttonText}>{busy ? '查询中…' : '刷新'}</AppText>
         </Pressable>
       </View>
@@ -113,8 +115,8 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, color: '#697184', lineHeight: 20 },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   button: { backgroundColor: '#FFF1ED', borderRadius: 11, paddingHorizontal: 14, paddingVertical: 10, alignSelf: 'flex-start' },
-  buttonText: { fontSize: 13, fontWeight: '600', color: '#B76558' },
-  disabled: { opacity: 0.5 },
+  buttonText: { fontSize: 13, fontWeight: '600', color: readableOn('#FFF1ED') },
+  buttonDisabled: { backgroundColor: colors.disabledSurface },
   balances: { gap: 8 },
   amount: { fontSize: 17, fontWeight: '600', color: '#384052' },
   error: { fontSize: 13, color: '#B34B4B', lineHeight: 20 },

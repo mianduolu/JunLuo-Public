@@ -1,3 +1,4 @@
+import { readableOn } from '../theme/contrast';
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getMiBand6ActivitySyncState, syncMiBand6ActivityHistory } from './miBand6Activity';
@@ -85,6 +86,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 14, fontWeight: '700', color: '#737b86' },
   text: { fontSize: 14, lineHeight: 21, color: '#788272', flexShrink: 1 },
   button: { backgroundColor: '#809f7b', borderRadius: 8, paddingVertical: 13, paddingHorizontal: 16, alignItems: 'center' },
-  buttonText: { color: '#fff', fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  buttonText: { color: readableOn('#809f7b'), fontSize: 15, fontWeight: '700', flexShrink: 1 },
   disabled: { opacity: 0.45 },
 });

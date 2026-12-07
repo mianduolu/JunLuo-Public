@@ -8,6 +8,7 @@ import { getLifeAreaConfig, type Goal } from '../../schedule/goalStore';
 import { priorityLabels } from '../../schedule/taskMeta';
 import type { TodoItem } from '../../schedule/todoStore';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 type Props = {
   goal: Goal | null;
@@ -143,6 +144,6 @@ const styles = StyleSheet.create({
   goalCompleteButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 18, minHeight: 52, justifyContent: 'center', paddingHorizontal: 18 },
   goalCompleteButtonDone: { backgroundColor: colors.actionSurface, borderColor: '#D9D4E7', borderWidth: 1 },
   goalCompleteButtonPressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
-  goalCompleteButtonText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
+  goalCompleteButtonText: { color: readableOn(colors.actionPrimary), fontSize: 17, fontWeight: '600' },
   goalCompleteButtonTextDone: { color: colors.muted },
 });

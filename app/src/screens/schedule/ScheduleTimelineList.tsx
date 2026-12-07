@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../../components/AppText';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 import { formatTime } from '../../schedule/scheduleViewUtils';
 import type { ScheduleViewTask } from '../../schedule/scheduleViewTypes';
 import type { DailyChallengeForDate } from '../../schedule/dailyChallengeStore';
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
   floatingDotStrong: { backgroundColor: '#F2A65A' },
   floatingCheck: { alignItems: 'center', borderColor: '#A8A3B4', borderRadius: 10, borderWidth: 1.5, height: 20, justifyContent: 'center', width: 20 },
   floatingCheckDone: { backgroundColor: '#817AE4', borderColor: '#817AE4' },
-  floatingCheckText: { color: '#FFFFFF', fontSize: 12, lineHeight: 15 },
+  floatingCheckText: { color: readableOn('#817AE4'), fontSize: 12, lineHeight: 15 },
   floatingCopy: { flex: 1, gap: 2 },
   floatingTitle: { color: colors.ink, fontSize: 14, fontWeight: '500' },
   floatingTitleDone: { textDecorationLine: 'line-through' },

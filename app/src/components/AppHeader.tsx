@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { radius, space, type as typeTokens } from '../theme/tokens';
 
 type Props = {
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
   actionQuiet: { backgroundColor: colors.surfaceMuted },
   actionText: {
     ...typeTokens.label,
-    color: colors.onPrimary,
+    color: readableOn(colors.actionPrimary),
   },
   actionTextInfo: {
     color: colors.text,

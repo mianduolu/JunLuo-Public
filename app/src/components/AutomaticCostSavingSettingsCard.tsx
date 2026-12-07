@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText as Text, AppTextInput as TextInput } from './AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { normalizeCostSavingSettings, type CostSavingSettings } from '../runtime/automaticRemoteAiPolicyCore';
 
 const clockText = (minute: number) => `${Math.floor(minute / 60).toString().padStart(2, '0')}:${(minute % 60).toString().padStart(2, '0')}`;
@@ -112,6 +113,6 @@ const styles = StyleSheet.create({
   smallText: { color: '#7890A5', fontSize: 11, lineHeight: 17, marginTop: 8 },
   notice: { color: '#557CA1', fontSize: 12, lineHeight: 18, marginTop: 10 },
   save: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 14, backgroundColor: colors.actionPrimary, marginTop: 12 },
-  saveText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
+  saveText: { color: readableOn(colors.actionPrimary), fontSize: 13, fontWeight: '700' },
   disabled: { opacity: 0.5 },
 });

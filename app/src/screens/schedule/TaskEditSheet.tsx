@@ -6,6 +6,7 @@ import { getLifeAreaConfig, type Goal } from '../../schedule/goalStore';
 import { categoryConfig, priorityLabels, quadrantConfig } from '../../schedule/taskMeta';
 import type { TodoCategory, TodoItem, TodoQuadrant } from '../../schedule/todoStore';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 export type TaskEditDraft = {
   title: string;
@@ -226,8 +227,8 @@ const styles = StyleSheet.create({
   taskActionButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 13, flexGrow: 1, paddingHorizontal: 14, paddingVertical: 11 },
   taskSecondaryButton: { alignItems: 'center', backgroundColor: colors.actionInfo, borderColor: '#CFE5F5', borderRadius: 13, borderWidth: 1, flexGrow: 1, paddingHorizontal: 14, paddingVertical: 11 },
   taskDangerButton: { alignItems: 'center', backgroundColor: colors.actionDangerSoft, borderColor: '#F4B4A5', borderRadius: 13, borderWidth: 1, flexGrow: 1, paddingHorizontal: 14, paddingVertical: 11 },
-  taskDangerText: { color: '#C8796E', fontWeight: '500' },
+  taskDangerText: { color: readableOn(colors.actionDangerSoft), fontWeight: '500' },
   primaryButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11 },
-  primaryText: { color: '#FFFFFF', fontWeight: '500' },
+  primaryText: { color: readableOn(colors.actionPrimary), fontWeight: '500' },
   secondaryButtonText: { color: '#557CA1', fontWeight: '500' },
 });

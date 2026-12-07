@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import appearance from '../../assets/appearance/home-and-chat.json';
 
 export const styles = StyleSheet.create({
@@ -121,7 +122,7 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: 11,
     backgroundColor: '#CDE4FA',
-    color: '#6683A1',
+    color: readableOn('#CDE4FA'),
     textAlign: 'center',
     fontSize: 11,
   },
@@ -254,7 +255,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#B2D9FF',
   },
   renameSaveText: {
-    color: '#35678C',
+    color: readableOn('#B2D9FF'),
     fontSize: 13,
     fontWeight: '700',
   },
@@ -454,7 +455,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#A9D4F8',
   },
   rangeConfirmText: {
-    color: '#35678C',
+    color: readableOn('#A9D4F8'),
     fontSize: 13,
     fontWeight: '700',
   },
@@ -513,7 +514,7 @@ export const styles = StyleSheet.create({
   memoryRecallReason: {
     borderRadius: 9,
     backgroundColor: '#E5F3FF',
-    color: '#5B84A8',
+    color: readableOn('#E5F3FF'),
     fontSize: 10,
     paddingHorizontal: 7,
     paddingVertical: 4,
@@ -531,7 +532,7 @@ export const styles = StyleSheet.create({
   memoryRecallReasonTag: {
     borderRadius: 9,
     backgroundColor: '#EEF7FF',
-    color: '#5683A9',
+    color: readableOn('#EEF7FF'),
     fontSize: 10,
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -539,7 +540,7 @@ export const styles = StyleSheet.create({
   memoryRecallDropTag: {
     borderRadius: 9,
     backgroundColor: '#FFF0EA',
-    color: '#C8796D',
+    color: readableOn('#FFF0EA'),
     fontSize: 10,
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -609,7 +610,7 @@ export const styles = StyleSheet.create({
   memoryRecallExplanation: {
     borderRadius: 10,
     backgroundColor: '#F7FBFE',
-    color: '#6687A3',
+    color: readableOn('#F7FBFE'),
     fontSize: 11,
     lineHeight: 17,
     paddingHorizontal: 9,
@@ -619,7 +620,7 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderRadius: 9,
     backgroundColor: '#FFF0EA',
-    color: '#C8796D',
+    color: readableOn('#FFF0EA'),
     fontSize: 10,
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -1095,7 +1096,7 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderRadius: 10,
     backgroundColor: '#FFF4ED',
-    color: '#9C7469',
+    color: readableOn('#FFF4ED'),
     fontSize: 11,
     fontWeight: '700',
     paddingHorizontal: 8,
@@ -1103,11 +1104,11 @@ export const styles = StyleSheet.create({
   },
   messageImageStatusReady: {
     backgroundColor: '#EAF7EF',
-    color: '#54866A',
+    color: readableOn('#EAF7EF'),
   },
   messageImageStatusError: {
     backgroundColor: '#FFE7E1',
-    color: '#B76558',
+    color: readableOn('#FFE7E1'),
   },
   imagePreviewBackdrop: {
     flex: 1,
@@ -1311,11 +1312,11 @@ export const styles = StyleSheet.create({
   },
   toolCallStatusRunning: {
     backgroundColor: '#E4F0FF',
-    color: '#4A73A0',
+    color: readableOn('#E4F0FF'),
   },
   toolCallStatusError: {
     backgroundColor: '#FBE4DF',
-    color: '#A55249',
+    color: readableOn('#FBE4DF'),
   },
   toolCallPreview: {
     backgroundColor: 'rgba(255, 255, 255, 0.7)',
@@ -1459,7 +1460,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#FFD8D1',
   },
   scheduleDangerText: {
-    color: '#B45F55',
+    color: readableOn('#FFD8D1'),
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1586,7 +1587,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#B2D9FF',
   },
   candidateSaveText: {
-    color: '#35678C',
+    color: readableOn('#B2D9FF'),
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1638,7 +1639,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   favoriteSelectionConfirmText: {
-    color: '#FFFFFF',
+    color: readableOn('#FF8BA7'),
     fontSize: 12,
     fontWeight: '700',
   },
@@ -2019,7 +2020,7 @@ export const styles = StyleSheet.create({
     marginTop: 10,
   },
   sendText: {
-    color: '#FFFFFF',
+    color: readableOn('#FF9074'),
     fontSize: 21,
     paddingLeft: 2,
   },

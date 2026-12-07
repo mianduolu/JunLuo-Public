@@ -28,6 +28,7 @@ import {
 import { loadChatSessionMessages } from '../chat/chatStorage';
 import { AppText as Text } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { AssistantDiaryContinuitySource } from './AssistantDiaryContinuitySource';
 import type { ContinuitySourceMessages } from '../ai/behavior/continuitySourceMessages';
 
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   primaryText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 12,
     fontWeight: '700',
   },

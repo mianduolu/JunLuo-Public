@@ -71,6 +71,7 @@ import type { CurrentStateRefreshStatusV1 } from '../sync/syncFiniteHistory';
 import { normalizeSyncRelayBaseUrl } from '../sync/syncRelayClient';
 import type { AndroidManualSyncResult } from '../sync/syncAndroidManualSync';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 import {
   loadAutomaticDataSyncSnapshot,
@@ -1786,7 +1787,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.985 }],
   },
   actionButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 15,
     fontWeight: '800',
   },
@@ -1969,7 +1970,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#D8EFE7',
   },
   currentTagText: {
-    color: '#4D776D',
+    color: readableOn('#D8EFE7'),
     fontSize: 15,
     fontWeight: '800',
   },
@@ -2005,7 +2006,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   renameLabel: {
-    color: '#637776',
+    color: readableOn(colors.actionSuccess),
     fontSize: 15,
     fontWeight: '700',
   },
@@ -2043,7 +2044,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.985 }],
   },
   renameButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionSuccess),
     fontSize: 15,
     fontWeight: '800',
   },
@@ -2081,7 +2082,7 @@ const styles = StyleSheet.create({
     borderColor: '#EECFC8',
   },
   revokeButtonText: {
-    color: '#A45F55',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 15,
     fontWeight: '800',
   },

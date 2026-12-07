@@ -60,7 +60,7 @@ export function FocusTagPicker({ categoryId, selected, onSelect }: {
         onSubmitEditing={() => { if (label.trim()) void change({ label }); }} style={styles.input}
         placeholderTextColor="#8A9BA7" underlineColorAndroid="transparent" />
       <Pressable accessibilityRole="button" disabled={busy || !label.trim()} onPress={() => void change({ label })}
-        style={[styles.save, !label.trim() && { opacity: 0.5 }]}><Text style={styles.text}>保存为标签</Text></Pressable>
+        style={[styles.save, !label.trim() && styles.saveDisabled]}><Text style={[styles.text, !label.trim() && styles.textDisabled]}>保存为标签</Text></Pressable>
     </View>
     {selected ? <Text style={styles.selection}>{selected.label} · 再点一次取消</Text> : null}
     {notice ? <Pressable accessibilityRole="button" onPress={() => void read()}><Text style={styles.notice}>{notice}</Text></Pressable> : null}
@@ -75,5 +75,7 @@ const styles = StyleSheet.create({
   removeText: { color: '#8A9BA7', fontSize: 18 }, add: { flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' },
   input: { flex: 1, minWidth: 0, backgroundColor: '#FDFDFC', borderWidth: StyleSheet.hairlineWidth, borderColor: '#D7E2E9', borderRadius: 12, padding: 12, color: '#475D70', fontSize: 14 },
   save: { backgroundColor: '#B2D9FF', borderRadius: 12, minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
+  saveDisabled: { backgroundColor: colors.disabledSurface },
+  textDisabled: { color: colors.disabledText },
   selection: { color: '#527C9D', fontSize: 12, lineHeight: 20, marginTop: 8 }, notice: { color: '#527C9D', fontSize: 12, lineHeight: 20, marginTop: 8 },
 });

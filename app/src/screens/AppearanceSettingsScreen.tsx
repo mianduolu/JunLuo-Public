@@ -24,6 +24,7 @@ import {
 import { fontOptions } from '../fonts/fontCatalog';
 import { useFontPreferences } from '../fonts/FontPreferences';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 import { skyThemes, type SkyPeriod } from '../utils/sky';
 
@@ -764,9 +765,9 @@ const styles = StyleSheet.create({
   backgroundPreview: { width: '100%', height: 120, borderRadius: 15, marginBottom: 10 },
   actionRow: { flexDirection: 'row', gap: 8 },
   actionButton: { minHeight: 40, borderRadius: 20, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: colors.actionPrimary },
-  actionText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  actionText: { color: readableOn(colors.actionPrimary), fontSize: 14, fontWeight: '700' },
   removeButton: { backgroundColor: colors.actionDangerSoft, borderWidth: 1, borderColor: '#FFE0D7' },
-  removeText: { color: '#D2685B', fontSize: 14, fontWeight: '700' },
+  removeText: { color: readableOn(colors.actionDangerSoft), fontSize: 14, fontWeight: '700' },
   helpText: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 10 },
   optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   optionButton: { minWidth: 64, minHeight: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft, borderWidth: 1, borderColor: '#FFE0D7', paddingHorizontal: 12 },
@@ -786,7 +787,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFB5A7',
   },
-  weatherPreviewButtonText: { color: '#D2685B', fontSize: 14, fontWeight: '700' },
+  weatherPreviewButtonText: { color: readableOn(colors.actionDangerSoft), fontSize: 14, fontWeight: '700' },
   weatherPreviewPage: { flex: 1, backgroundColor: '#A7C6E6' },
   weatherPreviewControls: {
     flex: 1,
@@ -802,8 +803,8 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   weatherPreviewHeading: { flex: 1 },
-  weatherPreviewTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: '800' },
-  weatherPreviewMeta: { color: 'rgba(255,255,255,0.86)', fontSize: 13, marginTop: 3 },
+  weatherPreviewTitle: { color: readableOn('#A7C6E6'), fontSize: 22, fontWeight: '800' },
+  weatherPreviewMeta: { color: readableOn('#A7C6E6'), fontSize: 13, marginTop: 3 },
   weatherPreviewClose: {
     minWidth: 64,
     minHeight: 40,

@@ -45,6 +45,7 @@ import {
   type PeriodSummary,
 } from '../period/periodStore';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
 import type { Navigate } from '../types/navigation';
 import type { SkyTheme } from '../utils/sky';
@@ -1413,7 +1414,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 14,
     fontWeight: '700',
   },

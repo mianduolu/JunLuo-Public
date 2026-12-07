@@ -1,3 +1,4 @@
+import { readableOn } from '../theme/contrast';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -154,6 +155,6 @@ const styles = StyleSheet.create({
   button: { padding: 12, minHeight: 44 },
   buttonText: { fontSize: 16, color: '#37564b' },
   save: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, backgroundColor: '#376b59', borderRadius: 8 },
-  saveText: { fontSize: 16, color: '#ffffff' },
+  saveText: { fontSize: 16, color: readableOn('#376b59') },
   disabled: { opacity: 0.5 },
 });

@@ -12,6 +12,7 @@ import { useBodySignalSnapshot } from './useBodySignalSnapshot';
 import { bodySignalBatteryHint } from './bodySignalBatteryPresentation';
 import { AppText as Text } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type Props = {
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 14,
     fontWeight: '700',
   },

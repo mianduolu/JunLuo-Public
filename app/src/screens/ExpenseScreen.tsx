@@ -86,6 +86,7 @@ import {
   type ExpenseEntryType,
 } from '../expense/expenseStore';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type ExpenseRange = 'month' | 'lastMonth' | 'last30';
@@ -3225,7 +3226,7 @@ const styles = StyleSheet.create({
   walletBoundaryBadge: {
     backgroundColor: '#EAF5FF',
     borderRadius: 999,
-    color: '#4B7898',
+    color: readableOn('#EAF5FF'),
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 16,
@@ -3259,7 +3260,7 @@ const styles = StyleSheet.create({
   walletInlineButton: { backgroundColor: colors.actionSurface, borderRadius: 999, maxWidth: 96, paddingHorizontal: 12, paddingVertical: 6 },
   walletInlineButtonText: { color: '#A97960', fontSize: 12, fontWeight: '700', lineHeight: 16 },
   walletPrimaryButton: { backgroundColor: colors.actionPrimary, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8 },
-  walletPrimaryButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  walletPrimaryButtonText: { color: readableOn(colors.actionPrimary), fontSize: 12, fontWeight: '700' },
   walletAutoPickPanel: { backgroundColor: '#FFF8F4', borderRadius: 18, gap: 9, padding: 12 },
   walletAutoPickRow: { alignItems: 'flex-start', borderTopColor: '#F0DDD5', borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 10, paddingTop: 9 },
   walletAutoPickReason: { color: colors.muted, fontSize: 12, fontWeight: '500', lineHeight: 18, marginTop: 4 },
@@ -3292,7 +3293,7 @@ const styles = StyleSheet.create({
   watchlistBadge: {
     backgroundColor: '#EAF5FF',
     borderRadius: 999,
-    color: '#4B7898',
+    color: readableOn('#EAF5FF'),
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 16,
@@ -3337,7 +3338,7 @@ const styles = StyleSheet.create({
   walletDismissButton: { backgroundColor: colors.actionSurface, borderRadius: 13, paddingHorizontal: 11, paddingVertical: 8 },
   walletDismissButtonText: { color: '#A97960', fontSize: 12, fontWeight: '700' },
   walletSaveButton: { backgroundColor: colors.actionPrimary, borderRadius: 13, paddingHorizontal: 11, paddingVertical: 8 },
-  walletSaveButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  walletSaveButtonText: { color: readableOn(colors.actionPrimary), fontSize: 12, fontWeight: '700' },
   walletListRow: { borderBottomColor: '#F0DDD5', borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 12, paddingVertical: 12 },
   walletRowNumbers: { alignItems: 'flex-end', justifyContent: 'center' },
   walletRowStrong: { color: colors.ink, fontSize: 14, fontWeight: '700', lineHeight: 20, textAlign: 'right' },
@@ -3401,7 +3402,7 @@ const styles = StyleSheet.create({
   categoryText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
   categoryTextActive: { color: colors.text },
   saveButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 15, minHeight: 45, justifyContent: 'center' },
-  saveText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  saveText: { color: readableOn(colors.actionPrimary), fontSize: 15, fontWeight: '800' },
   listCard: { backgroundColor: 'rgba(255,255,255,0.78)', borderRadius: 24, padding: 16 },
   entryRow: { borderBottomColor: '#F0DDD5', borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 10, paddingVertical: 12 },
   entryCopy: { flex: 1 },

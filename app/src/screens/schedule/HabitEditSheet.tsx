@@ -11,6 +11,7 @@ import { categoryConfig, habitFrequencyLabels } from '../../schedule/taskMeta';
 import type { DateTimeSelection } from '../../schedule/dateTimeSelection';
 import type { TodoCategory } from '../../schedule/todoStore';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 const weekDayLabels = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -296,9 +297,9 @@ const styles = StyleSheet.create({
   scheduleLinkTitle: { color: colors.ink, fontSize: 15, fontWeight: '500' },
   scheduleLinkHint: { color: colors.muted, fontSize: 12, fontWeight: '400' },
   taskDangerButton: { alignItems: 'center', backgroundColor: colors.actionDangerSoft, borderColor: '#F4B4A5', borderRadius: 13, borderWidth: 1, flexGrow: 1, paddingHorizontal: 14, paddingVertical: 11 },
-  taskDangerText: { color: '#C8796E', fontWeight: '500' },
+  taskDangerText: { color: readableOn(colors.actionDangerSoft), fontWeight: '500' },
   deleteButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 13, borderWidth: 1, borderColor: '#E5C0BD', backgroundColor: colors.actionDangerSoft },
   deleteText: { color: '#A24E49', fontWeight: '400' },
   primaryButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11 },
-  primaryText: { color: '#FFFFFF', fontWeight: '500' },
+  primaryText: { color: readableOn(colors.actionPrimary), fontWeight: '500' },
 });

@@ -1,3 +1,4 @@
+import { readableOn } from '../theme/contrast';
 import React, { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { activityWeek } from './bodySignalActivitySummary';
@@ -109,5 +110,5 @@ const styles = StyleSheet.create({
   devices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   device: { padding: 8, borderRadius: 8, backgroundColor: '#E8EEE3' },
   button: { backgroundColor: '#607D65', borderRadius: 8, padding: 13, alignItems: 'center' },
-  buttonText: { fontSize: 15, color: '#FFF', flexShrink: 1 }, disabled: { opacity: 0.45 },
+  buttonText: { fontSize: 15, color: readableOn('#607D65'), flexShrink: 1 }, disabled: { opacity: 0.45 },
 });

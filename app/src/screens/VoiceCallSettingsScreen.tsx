@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 import {
   clearVoiceCallSecrets,
@@ -965,7 +966,7 @@ const styles = StyleSheet.create({
   fixedValue: {
     backgroundColor: '#F2F4F5',
     borderRadius: 11,
-    color: '#77838D',
+    color: readableOn('#F2F4F5'),
     fontSize: 12,
     fontWeight: '700',
     overflow: 'hidden',
@@ -1057,7 +1058,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionSuccess),
     fontSize: 14,
     fontWeight: '700',
   },
@@ -1083,7 +1084,7 @@ const styles = StyleSheet.create({
     minHeight: 46,
   },
   dangerButtonText: {
-    color: '#BF5D52',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 14,
     fontWeight: '700',
   },

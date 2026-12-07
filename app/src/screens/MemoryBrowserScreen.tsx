@@ -14,6 +14,7 @@ import { formatMemoryEventTimeLabel } from '../memory/memoryAtomicity';
 import { formatMemoryEventTimeInput } from '../memory/memoryCalendarTime';
 import { MEMORY_ANCHOR_KINDS, MEMORY_DOMAINS, type MemoryDraft } from '../memory/memoryStore';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 const PAGE_SIZE = 12;
@@ -375,7 +376,7 @@ const styles = StyleSheet.create({
   linkActive: { color: colors.text, textDecorationLine: 'underline', textDecorationColor: colors.actionPrimary },
   metaActive: { color: colors.text, textDecorationLine: 'underline', textDecorationColor: colors.actionPrimary }, label: { color: colors.ink, fontSize: 14, fontWeight: '600' },
   body: { color: colors.ink, fontSize: 14, lineHeight: 22 }, meta: { color: colors.textSecondary, fontSize: 11, lineHeight: 18 },
-  warning: { color: '#B16458', backgroundColor: '#FFF1EA', borderRadius: 10, padding: 10, fontSize: 12, lineHeight: 19 },
+  warning: { color: readableOn('#FFF1EA'), backgroundColor: '#FFF1EA', borderRadius: 10, padding: 10, fontSize: 12, lineHeight: 19 },
   input: { borderWidth: 1, borderColor: '#DDECF8', borderRadius: 12, backgroundColor: '#FFFFFF', color: colors.ink, padding: 12, fontSize: 14, minHeight: 44 },
   multiline: { minHeight: 90 }, field: { gap: 8 }, list: { gap: 12, paddingBottom: 28 },
   card: { gap: 7, padding: 14, borderWidth: 1, borderColor: '#DDECF8', borderRadius: 16, backgroundColor: '#FFFFFF' },
@@ -384,5 +385,5 @@ const styles = StyleSheet.create({
   details: { gap: 12, paddingBottom: 20 }, source: { gap: 8, padding: 12, borderRadius: 12, backgroundColor: '#EAF5FC' },
   footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
   button: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 44, justifyContent: 'center', backgroundColor: '#FFA18A' },
-  buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' }, buttonTextDisabled: { color: colors.disabledText }, disabled: { backgroundColor: colors.disabledSurface },
+  buttonText: { color: readableOn('#FFA18A'), fontSize: 13, fontWeight: '700' }, buttonTextDisabled: { color: colors.disabledText }, disabled: { backgroundColor: colors.disabledSurface },
 });

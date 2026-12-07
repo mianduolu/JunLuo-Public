@@ -29,6 +29,7 @@ import {
   type NearbyWorldStatus,
 } from '../nearby/nearbyWorldStore';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type Props = {
@@ -765,7 +766,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: readableOn(colors.actionPrimary),
     fontSize: 15,
     fontWeight: '700',
   },
@@ -862,7 +863,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   stopButtonText: {
-    color: '#B8664E',
+    color: readableOn(colors.actionDangerSoft),
     fontSize: 15,
     fontWeight: '700',
   },

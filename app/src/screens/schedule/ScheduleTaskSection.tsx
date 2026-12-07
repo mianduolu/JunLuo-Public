@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import type { ScheduleViewTask } from '../../schedule/scheduleViewTypes';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 import { ScheduleViewTaskCard } from './ScheduleViewTaskCard';
 
 type Props = {
@@ -79,9 +80,9 @@ const styles = StyleSheet.create({
   displaySectionTitle: { color: colors.ink, flex: 1, fontSize: 16, fontWeight: '600' },
   displaySectionCount: { color: '#A4A0B2', fontSize: 12, fontWeight: '400' },
   displayEmpty: { color: colors.muted, fontSize: 13, fontWeight: '400', paddingHorizontal: 8, paddingVertical: 12 },
-  completedSummary: { backgroundColor: '#F7F5FF', borderColor: '#E6E1FF', borderRadius: 13, borderWidth: 1, color: '#746BDD', fontSize: 13, fontWeight: '400', lineHeight: 19, padding: 12 },
+  completedSummary: { backgroundColor: '#F7F5FF', borderColor: '#E6E1FF', borderRadius: 13, borderWidth: 1, color: readableOn('#F7F5FF'), fontSize: 13, fontWeight: '400', lineHeight: 19, padding: 12 },
   collapseButton: { alignItems: 'center', backgroundColor: colors.actionDangerSoft, borderRadius: 13, paddingVertical: 9 },
-  collapseButtonText: { color: '#746BDD', fontSize: 12, fontWeight: '500' },
+  collapseButtonText: { color: readableOn(colors.actionDangerSoft), fontSize: 12, fontWeight: '500' },
   groupLimitedScroll: { maxHeight: 224 },
   groupLimitedContent: { gap: 8, paddingBottom: 4 },
 });

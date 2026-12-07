@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.pageWarm },
@@ -9,7 +10,7 @@ export const styles = StyleSheet.create({
   boardTitle: { color: '#171923', flex: 1, fontSize: 24, fontWeight: '600', textAlign: 'center' },
   boardHeaderActions: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   rangeButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 22, justifyContent: 'center', minWidth: 78, paddingHorizontal: 14, paddingVertical: 11 },
-  rangeButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  rangeButtonText: { color: readableOn(colors.actionPrimary), fontSize: 16, fontWeight: '600' },
   rangeDropdownLayer: { alignItems: 'flex-end', flex: 1, paddingHorizontal: 24 },
   rangeDropdownScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0, 0, 0, 0.48)' },
   rangeDropdownMenu: {
@@ -40,10 +41,10 @@ export const styles = StyleSheet.create({
   rangeToggleRowActive: { borderWidth: 2, borderColor: colors.actionPrimary },
   rangeCheckbox: { alignItems: 'center', backgroundColor: colors.disabledSurface, borderRadius: 6, height: 26, justifyContent: 'center', width: 26 },
   rangeCheckboxActive: { backgroundColor: colors.actionPrimary },
-  rangeCheckboxText: { color: '#FFFFFF', fontSize: 18, fontWeight: '600', lineHeight: 22 },
+  rangeCheckboxText: { color: readableOn(colors.actionPrimary), fontSize: 18, fontWeight: '600', lineHeight: 22 },
   rangeToggleText: { color: '#3A3947', fontSize: 17, fontWeight: '500' },
   addCircle: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 26, height: 52, justifyContent: 'center', width: 52 },
-  addCircleText: { color: '#FFFFFF', fontSize: 30, fontWeight: '600', lineHeight: 34 },
+  addCircleText: { color: readableOn(colors.actionPrimary), fontSize: 30, fontWeight: '600', lineHeight: 34 },
   boardContent: { flex: 1, paddingHorizontal: 18 },
   morningCard: { backgroundColor: '#FFF7EC', borderColor: '#FFE4CB', borderRadius: 18, borderWidth: 1, gap: 10, marginBottom: 10, padding: 13 },
   morningHeader: { alignItems: 'flex-start', flexDirection: 'row', gap: 10, justifyContent: 'space-between' },
@@ -81,7 +82,7 @@ export const styles = StyleSheet.create({
   habitRowDone: { backgroundColor: '#F8FFF8' },
   habitCheck: { alignItems: 'center', borderColor: '#BFDCC4', borderRadius: 11, borderWidth: 1, height: 22, justifyContent: 'center', width: 22 },
   habitCheckDone: { backgroundColor: '#7BC67E', borderColor: '#7BC67E' },
-  habitCheckText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600', lineHeight: 18 },
+  habitCheckText: { color: readableOn('#7BC67E'), fontSize: 14, fontWeight: '600', lineHeight: 18 },
   habitRowCopy: { flex: 1 },
   habitRowTitle: { color: colors.ink, fontSize: 14, fontWeight: '500', lineHeight: 19 },
   habitRowTitleDone: { color: '#7D8189' },
@@ -300,7 +301,7 @@ export const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 22, fontWeight: '600' },
   add: { color: colors.actionPrimary, fontSize: 16, fontWeight: '500' },
   content: { padding: 16, paddingBottom: 40, gap: 14 },
-  permission: { color: '#936854', backgroundColor: '#FFF3E7', borderRadius: 12, padding: 12, lineHeight: 20 },
+  permission: { color: readableOn('#FFF3E7'), backgroundColor: '#FFF3E7', borderRadius: 12, padding: 12, lineHeight: 20 },
   calendar: { borderRadius: 18, overflow: 'hidden', paddingBottom: 6 },
   planner: { backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 10 },
   taskWorkbench: { backgroundColor: colors.cardStrong, borderRadius: 18, padding: 14, gap: 12 },
@@ -311,7 +312,7 @@ export const styles = StyleSheet.create({
   taskCount: { color: colors.actionPrimary, fontSize: 13, fontWeight: '500', paddingTop: 3 },
   planInput: { minHeight: 58, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10, color: colors.ink, textAlignVertical: 'top' },
   primaryButton: { backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11, alignItems: 'center' },
-  primaryText: { color: '#FFFFFF', fontWeight: '500' },
+  primaryText: { color: readableOn(colors.actionPrimary), fontWeight: '500' },
   empty: { color: colors.muted, paddingVertical: 14 },
   occurrence: { backgroundColor: colors.card, padding: 13, borderRadius: 16, gap: 5 },
   occurrenceTime: { color: colors.actionPrimary, fontWeight: '500' },
@@ -397,7 +398,7 @@ export const styles = StyleSheet.create({
   modalHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
   modalTitle: { color: colors.ink, fontSize: 20, fontWeight: '600' },
   modalClose: { alignItems: 'center', backgroundColor: '#F7E8E3', borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
-  modalCloseText: { color: '#B96F64', fontSize: 25, lineHeight: 28 },
+  modalCloseText: { color: readableOn('#F7E8E3'), fontSize: 25, lineHeight: 28 },
   modalContent: { gap: 12, paddingBottom: 8 },
   taskSheet: {
     backgroundColor: colors.pageWarm,
@@ -434,13 +435,13 @@ export const styles = StyleSheet.create({
   controlBlock: { gap: 8 },
   stepperRow: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   stepButton: { alignItems: 'center', backgroundColor: '#F8E9E4', borderRadius: 12, minWidth: 48, paddingHorizontal: 8, paddingVertical: 10 },
-  stepText: { color: '#A86D67', fontWeight: '500' },
+  stepText: { color: readableOn('#F8E9E4'), fontWeight: '500' },
   timeInput: { flex: 1, minWidth: 82, textAlign: 'center' },
   presetRow: { flexDirection: 'row', gap: 8, paddingVertical: 2 },
   preset: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8 },
   presetSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary},
-  presetText: { color: colors.muted, fontWeight: '600' },
+  presetText: { color: readableOn(colors.actionPrimary), fontWeight: '600' },
   presetSelectedText: { color: colors.text, fontWeight: '500' },
   roundStep: { alignItems: 'center', backgroundColor: '#F8E9E4', borderRadius: 16, height: 32, justifyContent: 'center', width: 32 },
-  roundStepText: { color: '#A86D67', fontSize: 20, fontWeight: '500', lineHeight: 22 },
+  roundStepText: { color: readableOn('#F8E9E4'), fontSize: 20, fontWeight: '500', lineHeight: 22 },
 });

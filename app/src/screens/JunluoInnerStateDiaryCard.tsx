@@ -24,6 +24,7 @@ import {
   loadJunluoDesireState,
 } from '../life/junluoInnerStateStore';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 
 type Snapshot = {
   affect: JunluoAffectStateV1;
@@ -206,6 +207,6 @@ const styles = StyleSheet.create({
   axisLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 3 },
   axisLabel: { color: '#927C73', fontSize: 9, fontWeight: '400' },
   restSources: { color: '#927C73', fontSize: 10, lineHeight: 15, marginTop: 6 },
-  changeReason: { backgroundColor: '#FFF4EE', borderRadius: 12, color: '#876C62', fontSize: 11, lineHeight: 17, marginTop: 10, paddingHorizontal: 10, paddingVertical: 8 },
+  changeReason: { backgroundColor: '#FFF4EE', borderRadius: 12, color: readableOn('#FFF4EE'), fontSize: 11, lineHeight: 17, marginTop: 10, paddingHorizontal: 10, paddingVertical: 8 },
   empty: { color: '#A39189', fontSize: 11, lineHeight: 17, marginTop: 7 },
 });

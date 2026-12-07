@@ -6,6 +6,7 @@ import { AppText as Text, AppTextInput as TextInput } from '../../components/App
 import type { DailyChallengeDraft } from '../../schedule/dailyChallengeStore';
 import { categoryConfig, quadrantConfig } from '../../schedule/taskMeta';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 export type DailyChallengeEditDraft = DailyChallengeDraft & { id?: string; estimatedMinutesText: string };
 
@@ -118,7 +119,7 @@ const styles = StyleSheet.create({
   input: { backgroundColor: '#FFFFFF', borderColor: colors.border, borderRadius: 14, borderWidth: 1, color: colors.ink, minHeight: 44, paddingHorizontal: 12 },
   hint: { color: colors.muted, fontSize: 12, fontWeight: '400' },
   archive: { alignItems: 'center', backgroundColor: '#FFF0EC', borderColor: '#F4B4A5', borderRadius: 13, borderWidth: 1, paddingVertical: 11 },
-  archiveText: { color: '#C8796E', fontWeight: '500' },
+  archiveText: { color: readableOn('#FFF0EC'), fontWeight: '500' },
   save: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11 },
-  saveText: { color: '#FFFFFF', fontWeight: '500' },
+  saveText: { color: readableOn(colors.actionPrimary), fontWeight: '500' },
 });

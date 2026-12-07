@@ -5,6 +5,7 @@ import { AppText as Text, AppTextInput as TextInput } from '../components/AppTex
 import { DateTimePickerSheet } from '../components/DateTimePickerSheet';
 import { dateKeyFromTimestamp, type DateTimeSelection } from '../schedule/dateTimeSelection';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { ChatSearchHit } from './chatHistorySearch';
 import type { useChatHistorySearchController } from './useChatHistorySearchController';
 
@@ -67,7 +68,7 @@ const s = StyleSheet.create({
   title: { color: '#385D7E', fontSize: 18, fontWeight: '700' }, button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   link: { color: '#557C9F', fontSize: 14 }, form: { paddingHorizontal: 20, paddingBottom: 14 }, inputRow: { flexDirection: 'row', gap: 8 },
   input: { flex: 1, minHeight: 46, backgroundColor: '#FFF', borderRadius: 14, paddingHorizontal: 14, color: '#365775', borderWidth: 1, borderColor: '#DEEBF5' },
-  search: { paddingHorizontal: 20, justifyContent: 'center', borderRadius: 14, backgroundColor: '#D8EBFA' }, searchText: { color: '#416E94', fontWeight: '700' },
+  search: { paddingHorizontal: 20, justifyContent: 'center', borderRadius: 14, backgroundColor: '#D8EBFA' }, searchText: { color: readableOn('#D8EBFA'), fontWeight: '700' },
   disabled: { opacity: 0.5 }, dateRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 9 }, date: { minHeight: 40, justifyContent: 'center', flexShrink: 1 },
   hint: { color: '#8B9BAB', fontSize: 11, marginTop: 3 }, muted: { color: '#8B9BAB', fontSize: 12 }, results: { paddingHorizontal: 20, paddingBottom: 24 },
   result: { padding: 15, marginBottom: 10, borderRadius: 16, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E3EDF5' },

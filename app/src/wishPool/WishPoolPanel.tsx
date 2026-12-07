@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, subscribeBackupRestoreRuntimeState } from '../backup/backupRestoreCoordinator';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import { loadWishPoolSnapshot, type WishItem, type WishPoolSnapshot } from './wishPoolStore';
 import { beginWishFromPool, drawWishFromPool, isWishChatBusy, subscribeWishChatChanges } from './wishPoolChatRuntime';
 import type { WishDiscussionPurpose } from './wishPoolDiscussionState';
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '600', lineHeight: 27 },
   input: { color: colors.ink, minHeight: 110, backgroundColor: '#F5F4EF', borderRadius: 14, padding: 14, fontSize: 16, lineHeight: 26 },
   coinRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderColor: '#EEECE4', paddingVertical: 10 },
-  smallCoin: { color: '#997432', fontSize: 20, backgroundColor: '#F9E7AF', borderRadius: 20, width: 36, height: 36, textAlign: 'center', textAlignVertical: 'center' },
+  smallCoin: { color: readableOn('#F9E7AF'), fontSize: 20, backgroundColor: '#F9E7AF', borderRadius: 20, width: 36, height: 36, textAlign: 'center', textAlignVertical: 'center' },
   coinText: { flex: 1, fontSize: 14, lineHeight: 23, color: colors.ink },
   previewRow: { gap: 4, alignItems: 'center', marginVertical: 4 },
   previewButton: { minHeight: 48, paddingHorizontal: 16, justifyContent: 'center' },
@@ -248,10 +249,10 @@ const styles = StyleSheet.create({
   filters: { gap: 8 },
   filter: { minHeight: 48, paddingHorizontal: 16, borderRadius: 16, justifyContent: 'center', backgroundColor: '#EAF0F3' },
   filterSelected: { backgroundColor: colors.actionPrimary},
-  filterText: { color: '#52666C', fontSize: 13 },
+  filterText: { color: readableOn(colors.actionPrimary), fontSize: 13 },
   empty: { minHeight: 180, justifyContent: 'center', alignItems: 'center', gap: 12 },
   entryMeta: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
-  status: { fontSize: 12, color: '#836C53', backgroundColor: '#F5ECDD', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  status: { fontSize: 12, color: readableOn('#F5ECDD'), backgroundColor: '#F5ECDD', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   wishBody: { color: colors.ink, fontSize: 18, lineHeight: 29 },
   recordButton: { minHeight: 48, justifyContent: 'center' },
   history: { borderTopWidth: 1, borderColor: '#EAE4D9', paddingTop: 14, gap: 14 },

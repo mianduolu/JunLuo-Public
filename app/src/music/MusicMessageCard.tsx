@@ -4,6 +4,7 @@ import type { MessageMusicCard, MusicSong } from '../ai/subjectiveMessages';
 import { AppText as Text } from '../components/AppText';
 import type { MusicControlAction } from '../tools/musicPlaybackBridge';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 
 type Props = {
   card: MessageMusicCard;
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionDangerSoft,
   },
   playText: {
-    color: '#C86655',
+    color: readableOn(colors.actionDangerSoft),
     fontWeight: '800',
   },
   candidateList: {
@@ -243,7 +244,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionInfo,
   },
   retryText: {
-    color: '#66859D',
+    color: readableOn(colors.actionInfo),
     fontSize: 12,
     fontWeight: '700',
   },

@@ -12,6 +12,7 @@ import { ReadingShelfTabs } from './ReadingShelfTabs';
 import { readingStyles as shared } from './readingStyles';
 import { ReadingProgrammeCollectionImport } from './ReadingProgrammeCollectionImport';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 type Props = {
   books: ReadingBook[]; busy: boolean; setBusy: (busy: boolean) => void; insets: EdgeInsets;
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
   episodeButton: { flex: 1, minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: '#EDF2F4', paddingTop: 8 },
   selectionBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#DCE7ED', backgroundColor: '#F7FAF8' },
   primaryButton: { alignSelf: 'flex-start', backgroundColor: colors.actionInfo, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 11, minHeight: 44, justifyContent: 'center' },
-  primaryText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
+  primaryText: { color: readableOn(colors.actionInfo), fontSize: 14, fontWeight: '500' },
   secondaryButton: { alignSelf: 'flex-start', backgroundColor: colors.actionSurface, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 11, minHeight: 44, justifyContent: 'center' },
   secondaryText: { color: '#476B82', fontSize: 14, lineHeight: 21, fontWeight: '500' },
   pressed: { opacity: 0.65 },

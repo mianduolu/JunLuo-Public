@@ -6,6 +6,7 @@ import type { Goal } from '../../schedule/goalStore';
 import type { HabitForDate, HabitSummaryForDate } from '../../schedule/habitStore';
 import { getCategoryConfig } from '../../schedule/taskMeta';
 import { colors } from '../../theme/colors';
+import { readableOn } from '../../theme/contrast';
 
 type Props = {
   goals: Goal[];
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
   rowDone: { backgroundColor: '#F8FFF8' },
   check: { alignItems: 'center', borderColor: '#BFDCC4', borderRadius: 11, borderWidth: 1, height: 22, justifyContent: 'center', width: 22 },
   checkDone: { backgroundColor: '#7BC67E', borderColor: '#7BC67E' },
-  checkText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600', lineHeight: 18 },
+  checkText: { color: readableOn('#7BC67E'), fontSize: 14, fontWeight: '600', lineHeight: 18 },
   rowCopy: { flex: 1 },
   rowTitle: { color: colors.ink, fontSize: 14, fontWeight: '500', lineHeight: 19 },
   rowTitleDone: { color: '#7D8189' },

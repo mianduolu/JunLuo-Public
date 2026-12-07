@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { WishDiscussion } from './wishPoolDiscussionState';
 import { wishConfirmationLabel, WISH_PURPOSE_LABELS } from './wishPoolPresentation';
 
@@ -43,5 +44,5 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   button: { minHeight: 48, borderRadius: 16, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: '#EAE7E3' },
   confirm: { backgroundColor: '#F1DDD2' },
-  buttonText: { color: '#766C68', fontSize: 14 },
+  buttonText: { color: readableOn('#EAE7E3'), fontSize: 14 },
 });

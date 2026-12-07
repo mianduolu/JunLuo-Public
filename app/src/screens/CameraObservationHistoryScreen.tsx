@@ -38,6 +38,7 @@ import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import type { Navigate } from '../types/navigation';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 
 type Props = { navigate: Navigate };
 type Notice = { kind: 'ok' | 'warning'; text: string };
@@ -375,7 +376,7 @@ const styles = StyleSheet.create({
   timelineCard: { borderRadius: 22, borderWidth: 1, borderColor: '#E5D8F4', backgroundColor: '#F9F4FF', padding: 16, gap: 8 },
   timelineHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   timelineTime: { color: '#51435D', fontSize: 15, fontWeight: '700' },
-  timelineFacing: { color: '#A34F70', backgroundColor: '#FFE4ED', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: '800' },
+  timelineFacing: { color: readableOn('#FFE4ED'), backgroundColor: '#FFE4ED', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: '800' },
   timelineTrigger: { color: '#8C7180', fontSize: 12 },
   timelineSummary: { color: '#3E4351', fontSize: 15, lineHeight: 22 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
@@ -383,7 +384,7 @@ const styles = StyleSheet.create({
   responseStatus: { color: '#A65B77', fontSize: 13, fontWeight: '700' },
   footer: { gap: 14, paddingTop: 4 },
   moreButton: { minHeight: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft },
-  moreButtonText: { color: '#A95070', fontSize: 14, fontWeight: '800' },
+  moreButtonText: { color: readableOn(colors.actionDangerSoft), fontSize: 14, fontWeight: '800' },
   deleteCard: { borderRadius: 24, borderWidth: 1, borderColor: '#F0CFDA', backgroundColor: '#FFFCFD', padding: 18, gap: 10 },
   dateRow: { gap: 9 },
   dateInput: { minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: '#EFC8D5', backgroundColor: '#FFF6F9', color: '#454A58', paddingHorizontal: 13, fontSize: 14 },

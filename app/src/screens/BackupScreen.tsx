@@ -29,6 +29,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 type Props = { navigate: Navigate };
@@ -395,11 +396,11 @@ const styles = StyleSheet.create({
   snapshotLabel: { color: '#557CA1', fontSize: 13, fontWeight: '700' },
   snapshotValue: { flex: 1, color: colors.muted, fontSize: 12, textAlign: 'right' },
   primaryButton: { height: 47, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionPrimary },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  primaryButtonText: { color: readableOn(colors.actionPrimary), fontSize: 14, fontWeight: '700' },
   secondaryButton: { height: 47, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionInfo },
-  secondaryButtonText: { color: '#557CA1', fontSize: 14, fontWeight: '700' },
+  secondaryButtonText: { color: readableOn(colors.actionInfo), fontSize: 14, fontWeight: '700' },
   lightDangerButton: { height: 43, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionDangerSoft, borderWidth: 1, borderColor: '#FFD3C9', marginTop: 4 },
-  lightDangerButtonText: { color: '#B76558', fontSize: 13, fontWeight: '700' },
+  lightDangerButtonText: { color: readableOn(colors.actionDangerSoft), fontSize: 13, fontWeight: '700' },
   disabledButton: { opacity: 0.45 },
   progressNotice: { borderRadius: 14, paddingHorizontal: 13, paddingVertical: 11, marginBottom: 12, backgroundColor: '#EAF4FF' },
   notice: { borderRadius: 14, paddingHorizontal: 13, paddingVertical: 11, marginBottom: 12 },

@@ -12,6 +12,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
 
 function formatSavedAt(timestamp: number) {
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF1F0',
     paddingVertical: 9,
     paddingHorizontal: 14,
-    color: '#A55E5C',
+    color: readableOn('#FFF1F0'),
     fontSize: 13,
   },
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 16 },
@@ -221,6 +222,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionInfo,
   },
   exportButtonDisabled: { backgroundColor: colors.disabledSurface },
-  exportText: { color: '#426C8A', fontSize: 15 },
+  exportText: { color: readableOn(colors.actionInfo), fontSize: 15 },
   footerHint: { color: '#8397A7', fontSize: 12, lineHeight: 18, marginTop: 8 },
 });
