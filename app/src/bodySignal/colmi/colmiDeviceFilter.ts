@@ -1,3 +1,5 @@
+import { matchBandDeviceByName, type BandDeviceModelId } from '../deviceProfiles';
+
 export const COLMI_RING_NAME_PATTERN = /^R0\d_[0-9A-Z]{4}$/;
 
 export const COLMI_TARGET_MODEL_NAMES = ['R02', 'R06', 'R10', 'R12'] as const;
@@ -19,6 +21,8 @@ export type ColmiScanCandidateRank = {
   displayName: string;
   isMatch: boolean;
   matchedKeyword?: string;
+  modelId?: BandDeviceModelId;
+  modelName?: string;
   score: number;
 };
 
@@ -46,8 +50,29 @@ export function rankColmiScanCandidate(candidate: ColmiScanCandidateInput | stri
 
   for (const supportedName of SUPPORTED_MI_BAND_6_NAMES) {
     if (names.some((name) => name.toLowerCase() === supportedName.toLowerCase())) {
-      return { confidence: 'strong', displayName, isMatch: true, matchedKeyword: supportedName, score: 100 };
+      return {
+        confidence: 'strong',
+        displayName,
+        isMatch: true,
+        matchedKeyword: supportedName,
+        modelId: 'mi_band_6',
+        modelName: '小米手环 6',
+        score: 100,
+      };
     }
+  }
+
+  const band = matchBandDeviceByName(input.name, input.localName);
+  if (band) {
+    return {
+      confidence: 'strong',
+      displayName,
+      isMatch: true,
+      matchedKeyword: band.modelName,
+      modelId: band.id,
+      modelName: band.modelName,
+      score: 100,
+    };
   }
 
   for (const keyword of COLMI_TARGET_MODEL_NAMES) {

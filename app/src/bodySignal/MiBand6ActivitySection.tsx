@@ -4,6 +4,7 @@ import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getMiBand6ActivitySyncState, syncMiBand6ActivityHistory } from './miBand6Activity';
 import { miBand6ActivityError } from './colmi/miBand6ActivityProtocol';
 import type { MiBand6ActivitySyncState } from './miBand6ActivityNative';
+import { getColmiConnectionSnapshot, subscribeColmiConnection } from './colmi/colmiConnection';
 import { subscribeGuardianActivitySaved } from './bodySignalGuardianRuntime';
 import { readMiBand6Battery } from './miBand6Battery';
 
@@ -19,6 +20,12 @@ export function MiBand6ActivitySection({ ready, identity, showManualAction = tru
   const [error, setError] = useState<string>();
   const generation = useRef(0);
   const inFlight = useRef(false);
+  const [supportedModel, setSupportedModel] = useState(
+    () => getColmiConnectionSnapshot().bandModel?.family !== 'xiaomi_fei95',
+  );
+  useEffect(() => subscribeColmiConnection((state) => {
+    setSupportedModel(state.bandModel?.family !== 'xiaomi_fei95');
+  }), []);
   useEffect(() => {
     generation.current += 1;
     let active = true;
@@ -48,6 +55,7 @@ export function MiBand6ActivitySection({ ready, identity, showManualAction = tru
     const subscription = AppState.addEventListener('change', value => { if (value === 'active') void refresh(); });
     return () => { active = false; generation.current += 1; saved(); subscription.remove(); };
   }, [identity, ready]);
+  if (!supportedModel) return null;
   const sync = async () => {
     if (inFlight.current) return;
     inFlight.current = true;

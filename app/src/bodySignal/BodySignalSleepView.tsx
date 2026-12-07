@@ -60,7 +60,7 @@ export function BodySignalSleepView({ data, devices, loading, error, retry, sele
         <Text style={s.error}>{error}</Text>
         <Pressable accessibilityRole="button" onPress={retry} style={s.device}><Text style={s.link}>重试读取本地记录</Text></Pressable>
       </View> : null}
-      {!loading && !error && !data ? <Text style={s.note}>暂无 Mi Band 6 设备档案</Text> : null}
+      {!loading && !error && !data ? <Text style={s.note}>暂无可用的穿戴设备档案</Text> : null}
       {data ? <>
         {!embedded ? <View style={s.section}>
           <Text style={s.note}>已有记录的平均主要睡眠时长</Text>

@@ -2,6 +2,7 @@ import type { BodySignalLiveSnapshot } from '../bodySignalTypes';
 
 export type BodySignalDeviceFamily =
   | 'mi_band_6'
+  | 'xiaomi_fei95'
   | 'smarthealth_r99'
   | 'standard_gatt'
   | 'unknown';

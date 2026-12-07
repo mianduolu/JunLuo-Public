@@ -21,7 +21,7 @@
 2. 连接后 `discoverAllServicesAndCharacteristics`，由 `detectBodySignalBleCapabilities` 判断 `smarthealth_r99 / standard_gatt / Huami 2021`（`colmi/bodySignalBleCapabilities.ts:69-120`）。
 3. `probeBodySignalCapabilities` 把传输能力映射为设备族与可写 purpose（`device/bodySignalCapabilityProbe.ts:64-130`）。
 4. `registerPersistedBodySignalDevice` 把设备档案写入 `body_signal_devices`（`device/bodySignalDeviceRepository.ts:33-52`）。
-5. 标准 GATT + Huami 2021 时走 `authenticateMiBand6AndSubscribeHeartRate`（`colmi/colmiConnection.ts:1516-1614`）；其余走 COLMI 安全初始化。
+5. 标准 GATT + Huami 2021 时走 `authenticateMiBand6AndSubscribeHeartRate`（`colmi/colmiConnection.ts:1517-1615`）；其余走 COLMI 安全初始化。
 
 关键常量：`0000180D/2A37` 心率、`00002A39` 控制点、`00002A2B` 校时、`00000016/17` Huami 2021 通道（`colmi/colmiBleConstants.ts:26-32`）。
 
@@ -64,10 +64,10 @@
 | `colmi/colmiBleConstants.ts:31-32` | 只定义 Huami 2021 `00000016/17` | 没有 FE95 常量 |
 | `colmi/bodySignalBleCapabilities.ts:88-101` | “标准心率 + Huami 2021” 才认作小米手环 | 8 Pro（FE95）会落到 `standard_gatt` 或 unknown |
 | `device/bodySignalCapabilityProbe.ts:69-101`（改前） | 设备族只有 `mi_band_6 / smarthealth_r99 / standard_gatt / unknown`；电量/活动只在 `mi_band_6` 下开放 | 无法表达 FE95 型号 |
-| `colmi/colmiConnection.ts:1516-1614` | `authenticateMiBand6AndSubscribeHeartRate` 是唯一“小米手环”认证入口 | 8 Pro 会被引导到 Huami 认证或失败 |
-| `colmi/colmiConnection.ts:886-897` | 电量读取要求 `profile.family === 'mi_band_6'` + Huami auth | 8 Pro 电量不可读 |
-| `colmi/colmiConnection.ts:959-974` | 活动读取要求 `profile.family === 'mi_band_6'` + Huami auth | 8 Pro 活动不可读 |
-| `colmi/colmiConnection.ts:2068-2092` | 默认初始化发送 COLMI 手机名/校时/电量包 | 对 8 Pro 属错误协议，必须分支跳过 |
+| `colmi/colmiConnection.ts:1517-1615` | `authenticateMiBand6AndSubscribeHeartRate` 是唯一“小米手环”认证入口 | 8 Pro 会被引导到 Huami 认证或失败 |
+| `colmi/colmiConnection.ts:887-898` | 电量读取要求 `profile.family === 'mi_band_6'` + Huami auth | 8 Pro 电量不可读 |
+| `colmi/colmiConnection.ts:960-975` | 活动读取要求 `profile.family === 'mi_band_6'` + Huami auth | 8 Pro 活动不可读 |
+| `colmi/colmiConnection.ts:2069-2093` | 默认初始化发送 COLMI 手机名/校时/电量包 | 对 8 Pro 属错误协议，必须分支跳过 |
 | `colmi/miBand6AuthSession.ts:334-391`、`miBand6AuthProtocol.ts:223-337` | 认证会话/密钥长度/endpoint 全部 Mi Band 6 | 不能复用于 FE95 |
 | `colmi/miBand6BatteryProtocol.ts:1-2,18-24` | `FEE0/0006` 电量解析 | 8 Pro 无对应证据 |
 | `colmi/miBand6ActivityProtocol.ts:3-7` | `FEE0/0004/0005` 活动流 | 8 Pro 数据在 FE95 protobuf |

@@ -4,6 +4,7 @@ import { ScanCallbackType, type Device } from 'react-native-ble-plx';
 import { destroyColmiBleManagerForTests, getColmiBleManager } from './colmiBleManager';
 import { rankColmiScanCandidate, shouldShowNearbyBleDebugCandidate, type ColmiScanConfidence } from './colmiDeviceFilter';
 import { checkColmiScannerPermissions, requestColmiScannerPermissions } from './colmiScannerPermissions';
+import type { BandDeviceModelId } from '../deviceProfiles';
 
 export type ColmiScanStatus = 'idle' | 'requesting_permission' | 'scanning' | 'error';
 
@@ -18,6 +19,8 @@ export type ColmiScanDevice = {
   localName?: string | null;
   manufacturerDataHex?: string;
   matchedKeyword?: string;
+  modelId?: BandDeviceModelId;
+  modelName?: string;
   name?: string | null;
   protocolIdentity?: string;
   rssi?: number | null;
@@ -129,6 +132,8 @@ function updateDevice(device: Device) {
     localName: device.localName,
     manufacturerDataHex: base64ToHex(advertisement.manufacturerData),
     matchedKeyword: rank.isMatch ? rank.matchedKeyword : 'nearby-rssi',
+    modelId: rank.isMatch ? rank.modelId : undefined,
+    modelName: rank.isMatch ? rank.modelName : undefined,
     name: device.name,
     rssi: device.rssi,
     score: rank.isMatch ? rank.score : nearbyScore,

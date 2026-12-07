@@ -24,9 +24,10 @@
     "audit:motion": "node scripts/audit-motion.mjs",
     "audit:ui-primitives": "node scripts/audit-ui-primitives.mjs",
     "audit:storage-access": "node scripts/audit-storage-access.mjs",
+    "audit:band-profiles": "node scripts/audit-band-profiles.mjs",
     "audit:memory": "python scripts/audit-memory-schema.py",
     "test:public": "node scripts/run-public-evals.mjs",
-    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast-unit && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers && npm run audit:subtitles && npm run audit:selection && npm run audit:day-night && npm run audit:raw-colors && npm run audit:motion && npm run audit:ui-primitives && npm run audit:storage-access",
+    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast-unit && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers && npm run audit:subtitles && npm run audit:selection && npm run audit:day-night && npm run audit:raw-colors && npm run audit:motion && npm run audit:ui-primitives && npm run audit:band-profiles && npm run audit:storage-access",
     "generate:you-portraits": "node scripts/generate-you-portraits.js",
     "postinstall": "node scripts/assert-patched-dependencies.mjs --if-installed && node scripts/patch-reanimated-keyboard-teardown.js && node scripts/patch-skia-view-teardown.js && node scripts/patch-expo-runtime-lifecycle.js && node scripts/patch-webrtc-audio-lifecycle.cjs && node scripts/patch-expo-jni-deallocator.cjs && node scripts/patch-expo-sqlite-lifecycle.cjs",
     "audit:contrast-unit": "node scripts/contrast-unit.mjs"

@@ -7,6 +7,11 @@ import { colors } from '../theme/colors';
 import { type as typeTokens } from '../theme/tokens';
 import type { Navigate } from '../types/navigation';
 import { BodySignalSummaryCard } from './BodySignalSummaryCard';
+import { BandDeviceSummary } from './BandDeviceSummary';
+import { subscribeColmiConnection } from './colmi/colmiConnection';
+import { loadPersistedPrimaryBodySignalDeviceProfile } from './device/bodySignalDeviceRepository';
+import type { BodySignalDeviceProfile } from './device/bodySignalDeviceTypes';
+import { getBandDeviceDescriptor, resolveBandDeviceDescriptorForProfile, type BandDeviceModelInfo } from './deviceProfiles';
 import { BodySignalActivityView } from './BodySignalActivityView';
 import { activityCoverageLabel } from './bodySignalActivitySummary';
 import { BodySignalSleepView } from './BodySignalSleepView';
@@ -103,6 +108,41 @@ export function BodyDataFeature({ navigate, onOpenFeatureDrawer, initialDestinat
   const activity = useBodySignalActivitySnapshot(activityDevice, { readOnly: true, clock });
   const sleep = useBodySignalSleepSnapshot(sleepDevice, clock);
   const sync = useBodyDataSync();
+  const [bandProfile, setBandProfile] = useState<BodySignalDeviceProfile>();
+  const [bandConnection, setBandConnection] = useState<{
+    connected: boolean;
+    model?: BandDeviceModelInfo;
+    name?: string;
+  }>({ connected: false });
+  useEffect(() => {
+    let alive = true;
+    const loadProfile = () => {
+      void loadPersistedPrimaryBodySignalDeviceProfile()
+        .then((profile) => { if (alive) setBandProfile(profile); })
+        .catch(() => undefined);
+    };
+    loadProfile();
+    const unsubscribe = subscribeColmiConnection((state) => {
+      if (!alive) return;
+      setBandConnection({
+        connected: state.isConnected,
+        model: state.bandModel,
+        name: state.connectedDevice?.displayName,
+      });
+      if (state.isConnected) loadProfile();
+    });
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, []);
+  const bandDescriptor = bandConnection.model
+    ? getBandDeviceDescriptor(bandConnection.model.id)
+    : bandProfile
+      ? resolveBandDeviceDescriptorForProfile(bandProfile)
+      : undefined;
+  const showActivity = bandDescriptor?.ui.showActivity !== false;
+  const showSleep = bandDescriptor?.ui.showSleep !== false;
   const latest = sleep.data?.days.filter(day => day.totalMinutes !== undefined).at(-1);
   const changeActivity = (id: string) => { setActivitySelection({}); setActivityDevice(id); };
   const changeSleep = (id: string) => { setSleepDate(undefined); setSleepDevice(id); };
@@ -135,7 +175,13 @@ export function BodyDataFeature({ navigate, onOpenFeatureDrawer, initialDestinat
       />
     </View>
     <BodySignalSummaryCard navigate={navigate} />
-    <View testID="body-data-activity" style={styles.region}>
+    <BandDeviceSummary
+      connected={bandConnection.connected}
+      connectedModel={bandConnection.model}
+      connectedName={bandConnection.name}
+      profile={bandProfile}
+    />
+    {showActivity ? <View testID="body-data-activity" style={styles.region}>
       <View style={styles.headingRow}><View style={styles.headerCopy}><Text style={styles.eyebrow}>活动</Text><Text style={styles.heading}>今天的走动记录</Text></View>
         {button('activity', activity.data?.deviceProfileId)}</View>
       <Devices devices={activity.data?.devices ?? []} selected={activity.data?.deviceProfileId} onSelect={changeActivity} />
@@ -151,8 +197,8 @@ export function BodyDataFeature({ navigate, onOpenFeatureDrawer, initialDestinat
         onPress={() => setActivityExpanded(value => !value)} style={styles.expand}><Text style={styles.link}>{activityExpanded ? '收起活动详情 −' : '展开七天趋势与24小时记录 ＋'}</Text></Pressable>
       {activityExpanded ? <BodySignalActivityView {...activity} embedded tone="dark" selection={activitySelection} onSelection={setActivitySelection}
         navigate={navigate} selectDevice={changeActivity} /> : null}
-    </View>
-    <View testID="body-data-sleep" style={styles.region}>
+    </View> : null}
+    {showSleep ? <View testID="body-data-sleep" style={styles.region}>
       <View style={styles.headingRow}><View style={styles.headerCopy}><Text style={styles.eyebrow}>睡眠</Text><Text style={styles.heading}>最近的主要睡眠</Text></View>
         {button('sleep', sleep.data?.deviceProfileId)}</View>
       <Devices devices={sleep.devices} selected={sleep.data?.deviceProfileId} onSelect={changeSleep} />
@@ -167,7 +213,7 @@ export function BodyDataFeature({ navigate, onOpenFeatureDrawer, initialDestinat
       <Pressable testID="body-data-toggle-sleep" accessibilityRole="button" accessibilityState={{ expanded: sleepExpanded }}
         onPress={() => setSleepExpanded(value => !value)} style={styles.expand}><Text style={styles.link}>{sleepExpanded ? '收起睡眠详情 −' : '展开七天记录、趋势与心率参考 ＋'}</Text></Pressable>
       {sleepExpanded ? <SleepDetails snapshot={sleep} date={sleepDate} setDate={setSleepDate} selectDevice={changeSleep} navigate={navigate} /> : null}
-    </View>
+    </View> : null}
   </ScrollView>;
 }
 

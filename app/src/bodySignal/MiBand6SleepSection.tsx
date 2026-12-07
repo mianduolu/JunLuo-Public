@@ -51,7 +51,7 @@ export function MiBand6SleepSection({ onOpenTrend }: { onOpenTrend?: (deviceProf
   const selectedProfile = profiles.find(profile => profile.id === view.profileId);
   return <View style={styles.section}>
     <Text style={styles.title}>近七天 · 主要睡眠</Text>
-    <Text style={styles.note}>{selectedProfile?.displayName ?? 'Mi Band 6'} · 按醒来日期记录时长</Text>
+    <Text style={styles.note}>{selectedProfile?.displayName ?? '穿戴设备'} · 按醒来日期记录时长</Text>
     {view.profileId && onOpenTrend ? <Pressable accessibilityRole="button" style={styles.device}
       onPress={() => onOpenTrend(view.profileId!)}><Text style={styles.note}>查看七天趋势 ›</Text></Pressable> : null}
     {profiles.length > 1 ? <View style={styles.devices}>{profiles.map(profile => <Pressable key={profile.id}

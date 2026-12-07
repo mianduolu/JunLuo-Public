@@ -16,6 +16,12 @@ import type {
   BodySignalProviderContext,
 } from '../device/bodySignalDeviceTypes';
 import {
+  getBandDeviceDescriptor,
+  resolveBandDeviceDescriptor,
+  toBandDeviceModelInfo,
+  type BandDeviceModelInfo,
+} from '../deviceProfiles';
+import {
   detectBodySignalBleCapabilities,
   EMPTY_BODY_SIGNAL_BLE_CAPABILITIES,
   type BodySignalBleCapabilities,
@@ -190,6 +196,7 @@ export type ColmiStandardGattInfo = {
 };
 
 export type ColmiConnectionState = {
+  bandModel?: BandDeviceModelInfo;
   batteryInfo?: ColmiBatteryInfo;
   capabilities: BodySignalBleCapabilities;
   candidateChannels: ColmiCharacteristicChannel[];
@@ -303,6 +310,12 @@ let connectionState: ColmiConnectionState = {
 function cloneState(): ColmiConnectionState {
   return {
     ...connectionState,
+    bandModel: connectionState.bandModel
+      ? {
+          ...connectionState.bandModel,
+          capabilities: { ...connectionState.bandModel.capabilities },
+        }
+      : undefined,
     batteryInfo: connectionState.batteryInfo ? { ...connectionState.batteryInfo } : undefined,
     candidateChannels: connectionState.candidateChannels.map((item) => ({ ...item })),
     capabilities: { ...connectionState.capabilities },
@@ -749,6 +762,9 @@ async function writeColmiPacket(
   channelOverride?: ColmiCharacteristicChannel,
 ): Promise<void> {
   assertColmiSafeWrite(purpose, packet);
+  if (connectionState.bandModel?.transport === 'xiaomi_fei95_protobuf') {
+    throw new Error('当前设备使用小米 FE95 加密协议，君落还没有实现这类写入指令。');
+  }
   if (miBand6ActivityTransfer) throw new Error('activity_busy');
   const channel = channelOverride ?? connectionState.primaryChannel;
   if (!connectedDevice || !channel || !connectionState.isConnected) {
@@ -2103,6 +2119,7 @@ async function connectColmiDeviceOnce(
   }
 
   emitState({
+    bandModel: undefined,
     batteryInfo: undefined,
     candidateChannels: [],
     capabilities: { ...EMPTY_BODY_SIGNAL_BLE_CAPABILITIES },
@@ -2183,12 +2200,29 @@ async function connectColmiDeviceOnce(
     const resolution = resolveColmiCharacteristics(services);
     const primaryChannel = resolution.ok ? resolution.primary : undefined;
     const capabilities = detectBodySignalBleCapabilities(services, primaryChannel);
-    const providerProbe = probeBodySignalCapabilities({ primaryChannel, services });
+    const bandResolution = scanDevice.modelId
+      ? { descriptor: getBandDeviceDescriptor(scanDevice.modelId), matchedBy: 'name' as const }
+      : resolveBandDeviceDescriptor({
+          localName: scanDevice.localName,
+          name: scanDevice.name ?? scanDevice.localName ?? selectedDevice.displayName,
+          serviceUUIDs: services.map((service) => service.uuid),
+        });
+    const bandModel = bandResolution?.descriptor
+      ? toBandDeviceModelInfo(bandResolution.descriptor)
+      : undefined;
+    const providerProbe = probeBodySignalCapabilities({
+      deviceLocalName: scanDevice.localName,
+      deviceModel: bandResolution?.descriptor?.id,
+      deviceName: scanDevice.name ?? selectedDevice.displayName,
+      primaryChannel,
+      services,
+    });
     if (!resolution.ok && !capabilities.supportsStandardHeartRate) {
       throw new Error(`没有找到可用通信通道：${(resolution as { reason: string }).reason}`);
     }
 
     emitState({
+      bandModel,
       candidateChannels: resolution.ok ? resolution.candidates : [],
       capabilities,
       primaryChannel,
@@ -2196,15 +2230,17 @@ async function connectColmiDeviceOnce(
       characteristicSummaries: summarizeCharacteristics(services),
       serviceUUIDs: resolution.serviceUUIDs,
       status: 'subscribing',
-      statusMessage: capabilities.heartRateTransport === 'standard_gatt'
-        ? capabilities.supportsHuami2021Auth
-          ? '等待小米手环认证'
-          : '正在订阅标准心率'
-        : '正在订阅通知',
+      statusMessage: bandModel?.family === 'xiaomi_fei95'
+        ? '已识别小米穿戴设备，正在检查标准心率通道'
+        : capabilities.heartRateTransport === 'standard_gatt'
+          ? capabilities.supportsHuami2021Auth
+            ? '等待小米手环认证'
+            : '正在订阅标准心率'
+          : '正在订阅通知',
       v2Channel: resolution.ok ? resolution.v2 : undefined,
     });
 
-    if (resolution.ok && !capabilities.supportsHuami2021Auth) {
+    if (resolution.ok && !capabilities.supportsHuami2021Auth && bandModel?.family !== 'xiaomi_fei95') {
       primaryNotifySubscription = subscribeNotify(connectedDevice, resolution.primary, 'primary');
       if (resolution.v2) {
         v2NotifySubscription = subscribeNotify(connectedDevice, resolution.v2, 'v2');
@@ -2229,8 +2265,26 @@ async function connectColmiDeviceOnce(
       errorMessage: undefined,
       isConnected: true,
       status: 'connected',
-      statusMessage: `已连接 ${scanDevice.displayName}`,
+      statusMessage: bandModel?.family === 'xiaomi_fei95'
+        ? `已连接 ${selectedDevice.displayName} · 已识别${bandModel.modelName}`
+        : `已连接 ${scanDevice.displayName}`,
     });
+    if (bandModel?.family === 'xiaomi_fei95') {
+      // Xiaomi FE95 devices require an encrypted protobuf session that this
+      // build does not implement. Only the standard, unauthenticated 180D
+      // heart-rate notification channel is read when the firmware exposes it.
+      if (capabilities.supportsStandardHeartRate) {
+        await subscribeColmiStandardHeartRate().catch(() => undefined);
+      }
+      emitState({
+        initializationErrorMessage: undefined,
+        initializationMessage: capabilities.supportsStandardHeartRate
+          ? '已识别设备：只读标准心率通道；活动、睡眠与电量暂未支持'
+          : '已识别设备；当前版本尚未实现该型号的加密数据通道',
+        initializationStatus: 'idle',
+      });
+      return;
+    }
     if (capabilities.heartRateTransport === 'standard_gatt') {
       await authenticateMiBand6AndSubscribeHeartRate();
       return;
