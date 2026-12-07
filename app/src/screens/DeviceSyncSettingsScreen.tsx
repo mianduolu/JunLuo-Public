@@ -23,6 +23,7 @@ import type {
 } from '../backup/backupRestoreSyncGateCore';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { DrawOn } from '../components/motion/DrawOn';
 import { SyncObjectManagementCard } from '../components/SyncObjectManagementCard';
 import {
   createAndroidDeviceManagementController,
@@ -1144,7 +1145,7 @@ export function DeviceSyncSettingsScreen({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <View style={styles.heroOrbit} />
+          <DrawOn style={styles.heroOrbit} />
           <Text style={styles.heroTitle}>让手机和电脑保持一致</Text>
           <Text style={styles.heroText}>
             把聊天、记忆、日程等资料在两台设备间保持一致。

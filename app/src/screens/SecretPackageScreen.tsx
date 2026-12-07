@@ -12,6 +12,7 @@ import {
 
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import { type as typeTokens } from '../theme/tokens';
@@ -250,7 +251,7 @@ export function SecretPackageScreen({ navigate }: Props) {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <View style={styles.lockBadge}><Text style={styles.lockGlyph}>◇</Text></View>
+          <DrawOn style={styles.lockBadge}><Text style={styles.lockGlyph}>◇</Text></DrawOn>
           <Text style={styles.intro}>
             把君落使用的 API Key、服务 token 和已登记的网易云登录态装进一个加密文件。它不包含聊天、记忆、同步钥匙或设备身份。
           </Text>

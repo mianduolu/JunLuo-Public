@@ -68,6 +68,7 @@ import {
 } from '../camera/cameraPerceptionSettings';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -1175,7 +1176,7 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
 
       <ScrollView contentContainerStyle={styles.content} removeClippedSubviews={false} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <View style={styles.heroLens}><View style={styles.heroLensInner} /></View>
+          <DrawOn style={styles.heroLens}><View style={styles.heroLensInner} /></DrawOn>
           <View style={styles.heroCopy}>
             <Text style={styles.heroKicker}>第十三章 · 模型选择观察</Text>
             <Text style={styles.heroTitle}>在明确待命里，按稀疏节奏偶尔看一眼</Text>
