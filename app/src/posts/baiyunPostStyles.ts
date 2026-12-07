@@ -16,7 +16,7 @@ export const postStyles = StyleSheet.create({
   heading: { color: postColors.ink, fontSize: 18, lineHeight: 26, fontWeight: '500' },
   text: { color: postColors.ink, fontSize: 16, lineHeight: 26 },
   muted: { color: postColors.muted, fontSize: 13, lineHeight: 20 },
-  link: { color: postColors.blue, fontSize: 15, lineHeight: 22 },
+  link: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, textDecorationLine: 'underline' },
   error: { color: '#A6504A', fontSize: 14, lineHeight: 22 },
   button: { minHeight: 44, minWidth: 44, paddingHorizontal: 10, paddingVertical: 8,
     borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
