@@ -20,7 +20,7 @@ const ROUTES = [
   ['memory-maintenance', 'app/src/screens/MemoryDuplicateCleanupScreen.tsx', '白云小姐在找出重复的记忆中'],
   ['period', 'app/src/screens/PeriodScreen.tsx', '白云小姐在记下你的作息中'],
   ['prompt-diagnostics', 'app/src/screens/PromptDiagnosticsScreen.tsx', '白云小姐在检查这次的请求中'],
-  ['schedule', 'app/src/screens/ScheduleScreen.tsx', '白云小姐在排这一天的事情中'],
+  ['schedule', 'app/src/screens/ScheduleScreen.tsx', '白云小姐在排这一天的事中'],
   ['secret-package', 'app/src/screens/SecretPackageScreen.tsx', '白云小姐在把凭据装进加密包中'],
   ['tool-settings', 'app/src/screens/ToolSettingsScreen.tsx', '白云小姐在给工具们排好权限中'],
   ['body-signal-activity', 'app/src/bodySignal/BodySignalActivityView.tsx', '白云小姐在看你今天走了多少中'],
