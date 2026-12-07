@@ -5,6 +5,7 @@ import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from '../../components/AppText';
+import { colors } from '../../theme/colors';
 import type { ParagraphActionState, ReaderThemeName, ScreenMode } from '../readingUiTypes';
 import type {
   ReadingAnnotation,
@@ -46,8 +47,8 @@ const readerThemes: Record<ReaderThemeName, ReaderTheme> = {
     label: '纸页',
     meta: '#8A765F',
     page: '#FBF8F1',
-    primary: '#7BA882',
-    primaryText: '#FFFFFF',
+    primary: '#93B998',
+    primaryText: colors.text,
     quote: '#FFF0D7',
     surface: '#FBF8F1',
     text: '#2C2A25',
@@ -63,8 +64,8 @@ const readerThemes: Record<ReaderThemeName, ReaderTheme> = {
     label: '护眼',
     meta: '#70816C',
     page: '#F1F7EF',
-    primary: '#6F9D78',
-    primaryText: '#FFFFFF',
+    primary: '#8FB795',
+    primaryText: colors.text,
     quote: '#F3E9C9',
     surface: '#F7FBF5',
     text: '#273426',
@@ -80,7 +81,7 @@ const readerThemes: Record<ReaderThemeName, ReaderTheme> = {
     label: '夜间',
     meta: '#AFA496',
     page: '#161D24',
-    primary: '#5D8768',
+    primary: '#4C7A5A',
     primaryText: '#F7FAF8',
     quote: '#3A3127',
     surface: '#1E2730',

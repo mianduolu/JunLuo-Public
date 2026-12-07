@@ -63,6 +63,9 @@ const pairs = [
   ['disabledText', 'disabledSurface', 3],
   ['surfaceStrong', 'pageNight', 4.5], ['nightTextMuted', 'pageNight', 4.5],
   ['actionPrimary', 'pageNight', 4.5],
+  // Coral ink for text / outline / underline on light surfaces (DESIGN_LANGUAGE.md 2.3).
+  ['actionPrimaryInk', '#FFFFFF', 4.5], ['actionPrimaryInk', 'pageLight', 4.5],
+  ['actionPrimaryInk', 'pageWarm', 4.5], ['actionPrimaryInk', 'primarySoft', 4.5],
 ];
 
 const failures = [];
@@ -298,6 +301,55 @@ for (const file of sourceFiles) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Coral text on light surfaces (DESIGN_LANGUAGE.md 2.3 / 2.4).
+//
+// `colors.actionPrimary` is a fill colour. As text / icon / underline it is
+// only ~2:1 on light pages, so light surfaces must use `actionPrimaryInk`.
+// Known night surfaces keep the lighter coral, because it is legible on dark.
+// ---------------------------------------------------------------------------
+const CORAL_LITERALS = new Set(['#FF9A8B', '#FFA18A', '#EE8D7D', '#C96E63', '#FF8A78']);
+const KNOWN_EXCEPTIONS = new Map([
+  ['app/src/bodySignal/BodyDataFeature.tsx#link', 'night surface: coral link on pageNight'],
+  ['app/src/bodySignal/BodySignalActivityView.tsx#linkText', 'night surface: coral link on pageNight'],
+  ['app/src/bodySignal/BodySignalSleepView.tsx#link', 'night surface: coral link on pageNight'],
+  ['app/src/bodySignal/BodySignalSummaryCard.tsx#kicker', 'night surface: coral kicker on pageNight'],
+  ['app/src/bodySignal/SleepHeartRateSection.tsx#link', 'night surface: coral link on pageNight'],
+  ['app/src/screens/TodayTimelineScreen.tsx#notePlace', 'night surface: coral note label on pageNight'],
+  ['app/src/screens/TodayTimelineScreen.tsx#noteTime', 'night surface: coral note time on pageNight'],
+]);
+
+function coralTextValue(value) {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (trimmed === 'colors.actionPrimary') return 'colors.actionPrimary';
+  const literal = /^'#([0-9a-f]{6})'$/i.exec(trimmed);
+  if (literal && CORAL_LITERALS.has(`#${literal[1].toUpperCase()}`)) return `#${literal[1].toUpperCase()}`;
+  return null;
+}
+
+let lightCoralChecks = 0;
+const usedExceptions = new Set();
+for (const file of sourceFiles) {
+  const relativePath = relative(repoRoot, file).split('\\').join('/');
+  for (const block of styleBlocks(readFileSync(file, 'utf8'))) {
+    const color = coralTextValue(styleProperty(block.body, 'color'));
+    const underline = coralTextValue(styleProperty(block.body, 'textDecorationColor'));
+    if (!color && !underline) continue;
+    lightCoralChecks += 1;
+    const key = `${relativePath}#${block.name}`;
+    if (KNOWN_EXCEPTIONS.has(key)) {
+      usedExceptions.add(key);
+      continue;
+    }
+    const value = color ?? underline;
+    failures.push(`${relativePath}:${block.line} ${block.name}: coral text ${value} on a light surface (use colors.actionPrimaryInk)`);
+  }
+}
+for (const key of KNOWN_EXCEPTIONS.keys()) {
+  if (!usedExceptions.has(key)) failures.push(`stale KNOWN_EXCEPTIONS entry: ${key}`);
+}
+
 if (failures.length) {
   console.error(`contrast audit failed:\n- ${failures.join('\n- ')}`);
   process.exitCode = 1;
@@ -308,7 +360,7 @@ if (failures.length) {
       return { label: `${fgName}/${bgName}`, ratio: contrast(token(fgName), bg) };
     })
     .sort((left, right) => left.ratio - right.ratio)[0];
-  console.log(`contrast audit: ${pairs.length} token pairs pass; ${fillTokens.size} fill tokens readable; ${filledTextChecks} filled-text styles checked; lowest ${worst.label} ${worst.ratio.toFixed(2)}:1; ${audited.length} migrated files clean`);
+  console.log(`contrast audit: ${pairs.length} token pairs pass; ${fillTokens.size} fill tokens readable; ${filledTextChecks} filled-text styles checked; ${lightCoralChecks} coral text styles checked (${usedExceptions.size} documented night exceptions); lowest ${worst.label} ${worst.ratio.toFixed(2)}:1; ${audited.length} migrated files clean`);
   if (lowLiteralFills.length) {
     console.log(`  note: ${lowLiteralFills.length} literal fill(s) have no 4.5:1 candidate; readableOn still picks the higher one:`);
     for (const row of [...new Set(lowLiteralFills)]) console.log(`    ${row}`);

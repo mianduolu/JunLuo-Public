@@ -49,6 +49,7 @@
 |---|---|---|---|
 | 主动作（唯一） | `colors.actionPrimary` | `#FF9A8B` | 每页一个主按钮；所有选中态 |
 | 主动作按下 | `colors.actionPrimaryPressed` | `#EE8D7D` | 按下反馈 |
+| 珊瑚文字（浅底） | `colors.actionPrimaryInk` | `#AE4437` | 浅底上的文字、描边、下划线；不用于大面积填充 |
 | 次动作（导入、外部来源） | `colors.actionInfo` | `#B2D9FF` | "导入""添加外部内容"等 |
 | 成功 / 已开启 | `colors.actionSuccess` | `#7FB89A` | 状态正向、开关开启 |
 | 危险（软） | `colors.actionDangerSoft` | `#FFE5E0` | 危险操作的底 |
@@ -71,6 +72,8 @@
 禁用规则：禁用态保持填充颜色轻淡，但**文字不能淡到看不见**。当前 13、20、21、28、33、35、36 的禁用按钮需要按此修复。
 
 **文字随底色（修订，待所有者确认）**：凡文字位于实色填充上，文字色由 `readableOn(填充色)` 决定——在 `colors.text (#384052)` 与 `colors.onPrimary (#FFFFFF)` 中取对比度更高且 ≥ 4.5:1 的一个；半透明底先用 `compositeOver(fg, bg)` 与白/天空色合成。禁用态仍按 `colors.disabledText`（≥ 3:1），不被 `readableOn` 覆盖。
+
+**浅底上的珊瑚强调文字（修订，待所有者确认）**：`colors.actionPrimary (#FF9A8B)` 只作填充，不在浅色底上作文字。需要珊瑚强调的文字、文字按钮、链接、幽灵/描边按钮的边框与下划线，一律用 `colors.actionPrimaryInk (#AE4437)`——与 `actionPrimary` 同色系、更深；在 `#FFFFFF`、`pageLight #F7FBFA`、`pageWarm #FFF9F4`、`primarySoft #FFE5DD` 上分别实测 **5.70 / 5.47 / 5.46 / 4.75:1**，均 ≥ 4.5:1。珊瑚填充上的文字仍由 `readableOn(填充色)` 处理。
 
 ### 2.5 家族色（装饰与分组）
 
@@ -159,6 +162,8 @@
 | 导入按钮 | `actionInfo` 填充，文字 `readableOn(actionInfo)` | 导入、添加外部内容 | 已有 |
 | 成功按钮 | `actionSuccess` 填充，文字 `readableOn(actionSuccess)` | **仅用于确认类弹层**，不用于页面主动作 | 决定 |
 | 文字按钮 | 无底，文字 `textSecondary` | 链接式操作（如"展开"） | 已有 |
+| 珊瑚文字按钮 | 无底，文字/下划线 `actionPrimaryInk` | 显示/隐藏、链接式珊瑚操作 | **待所有者确认的修订** |
+| 幽灵/描边按钮 | 白底，1px `actionPrimaryInk` 描边，文字 `actionPrimaryInk` | 次动作、返回类操作 | **待所有者确认的修订** |
 | 禁用按钮 | 底保持轻淡，文字 `disabledText` | 所有禁用 | 决定（见 2.4） |
 
 圆角：全宽主按钮与 chip 用 `pill`；行内按钮用 `md(12)`。高度：主按钮 48，行内 40。
@@ -348,7 +353,8 @@
   2. 描边：白底/中性底 + 2px `actionPrimary` 描边 + `text` 加粗；
   3. 下划线：仅文字 + `text` + 珊瑚下划线。
 - 其它实色填充（主按钮、导入/成功按钮、徽标）同样用 `readableOn(填充色)` 取文字色；夜空/深色底白字保留。
-- 禁止蓝色、绿色、紫色、玫红、琥珀作为选中色；字面珊瑚必须改为 `actionPrimary`。
+- **珊瑚的两用拆分（待所有者确认的修订）**：`actionPrimary` 作填充；浅底上的珊瑚文字、文字按钮、幽灵/描边按钮边框与下划线用 `actionPrimaryInk (#AE4437)`。禁止把 `actionPrimary` 直接当浅底文字色。
+- 禁止蓝色、绿色、紫色、玫红、琥珀作为选中色；字面珊瑚必须改为 `actionPrimary`（填充）或 `actionPrimaryInk`（浅底文字/描边/下划线）。
 - 每页最多一个珊瑚主按钮。次按钮为白底描边。警示按钮为 `warningSoft`。
 - 确认类系统弹层不在页面内绘制，沿用系统样式。
 
@@ -383,6 +389,7 @@
 - [ ] 头部使用 AppHeader，标题左对齐
 - [ ] 主动作唯一，为珊瑚；次动作为描边
 - [ ] 选中态为珊瑚（填充 / 2px 描边 / 下划线），文字对比 ≥ 4.5:1
+- [ ] 浅底上的珊瑚文字 / 下划线 / 幽灵按钮边框使用 `actionPrimaryInk`；珊瑚填充仍用 `actionPrimary`
 - [ ] 所有实色填充上的文字使用 `readableOn(填充色)`，或保留夜空/深色底白字
 - [ ] 禁用态与占位字可读（§2.4）
 - [ ] 副标题格式正确，1.0 与 1.3 截图已拍

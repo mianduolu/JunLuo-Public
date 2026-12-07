@@ -50,13 +50,13 @@ export const readingStyles = StyleSheet.create({
     marginTop: 2,
   },
   headerButton: {
-    backgroundColor: '#6F98BB',
+    backgroundColor: '#93B3CE',
     borderRadius: 13,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
   headerButtonText: {
-    color: readableOn('#6F98BB'),
+    color: readableOn('#93B3CE'),
     fontSize: 13,
     fontWeight: '800',
   },
@@ -516,7 +516,7 @@ export const readingStyles = StyleSheet.create({
   },
   readTogetherButton: {
     alignItems: 'center',
-    backgroundColor: '#7BA882',
+    backgroundColor: '#93B998',
     borderRadius: 13,
     flex: 1,
     height: 38,
@@ -525,14 +525,14 @@ export const readingStyles = StyleSheet.create({
   readTogetherFullButton: {
     alignItems: 'center',
     alignSelf: 'stretch',
-    backgroundColor: '#7BA882',
+    backgroundColor: '#93B998',
     borderRadius: 14,
     flex: 1,
     height: 44,
     justifyContent: 'center',
   },
   readTogetherText: {
-    color: readableOn('#7BA882'),
+    color: readableOn('#93B998'),
     fontSize: 13,
     fontWeight: '900',
   },

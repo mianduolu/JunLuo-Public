@@ -1008,7 +1008,7 @@ export const styles = StyleSheet.create({
     width: 15,
     height: 15,
     borderRadius: 7.5,
-    backgroundColor: '#D95F55',
+    backgroundColor: '#C63F35',
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '800',

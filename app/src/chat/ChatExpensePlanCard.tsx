@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: colors.actionPrimary},
   remove: { alignSelf: 'flex-start', paddingVertical: 6 }, removeText: { color: '#9B6475', fontSize: 12 },
   error: { color: '#AB4848', fontSize: 12 },
-  save: { alignItems: 'center', borderRadius: 10, paddingVertical: 10, backgroundColor: '#B79CCB' },
-  saveText: { color: readableOn('#B79CCB'), fontSize: 14 }, disabled: { opacity: 0.5 },
+  save: { alignItems: 'center', borderRadius: 10, paddingVertical: 10, backgroundColor: '#BFA7D1' },
+  saveText: { color: readableOn('#BFA7D1'), fontSize: 14 }, disabled: { opacity: 0.5 },
 });
 

@@ -53,10 +53,14 @@ equal('readableOn(actionDangerSoft)', contrast.readableOn(colors.actionDangerSof
 equal('readableOn(pageNight)', contrast.readableOn(colors.pageNight), colors.onPrimary);
 equal('readableOn(ink)', contrast.readableOn(colors.ink), colors.onPrimary);
 equal('compositeOver(white 50%, black)', contrast.compositeOver('rgba(255,255,255,0.5)', '#000000'), '#808080');
+for (const background of [colors.onPrimary, colors.pageLight, colors.pageWarm, colors.primarySoft]) {
+  const ratio = contrast.contrastRatio(colors.actionPrimaryInk, background);
+  if (ratio < 4.5) failures.push(`actionPrimaryInk on ${background}: ${ratio.toFixed(2)}:1 < 4.5:1`);
+}
 
 if (failures.length) {
   console.error(`contrast unit checks failed:\n- ${failures.join('\n- ')}`);
   process.exitCode = 1;
 } else {
-  console.log('contrast unit: relativeLuminance / contrastRatio / compositeOver / readableOn pass (11 assertions)');
+  console.log('contrast unit: relativeLuminance / contrastRatio / compositeOver / readableOn / actionPrimaryInk pass (15 assertions)');
 }
