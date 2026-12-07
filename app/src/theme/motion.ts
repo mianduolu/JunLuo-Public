@@ -50,6 +50,29 @@ export const stagger = {
   max: 280,
 } as const;
 
+// Ambient illustration motion (MOTION_DESIGN.md §3). Periods are full cycles,
+// never per-direction halves, so every repeat stays >= 2500ms and reads as
+// breathing rather than a flutter. Loops are driven by one clock per scene.
+export const idle = {
+  floatPeriod: 4200,
+  floatAmplitude: 4,
+  breathPeriod: 3600,
+  breathScale: 1.025,
+  wobblePeriod: 3000,
+  wobbleDegrees: 1.6,
+  iconAreaLift: 3,
+  toolLift: 2,
+  chatLift: 2,
+  squashScale: 0.93,
+  sparkleCountMin: 6,
+  sparkleCountMax: 12,
+  sparklePeriod: 2600,
+  sparkleDelayMin: 300,
+  sparkleDelayMax: 900,
+  drawDuration: 1100,
+  drawRise: 6,
+} as const;
+
 export const splash = {
   // Long enough to read the fish school as a scene, not a flash.
   holdMs: 2400,

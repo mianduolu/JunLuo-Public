@@ -160,13 +160,14 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 - 动画只用 Reanimated 工作值，不在 JS 线程逐帧 `setState`。
 
 ### 3. 使用位置
-- 首页：六个入口图标 `Wobble` + 错相位悬浮；问候卡云团 `Breathing`；主按钮 `Squash` 按压。
+- 首页：九个入口（六个网格 + 两个工具卡 + 聊天按钮）共用一个 4200ms 时钟；六个网格图标按索引错相摆动，工具卡与聊天按钮幅度略小。问候卡云团 `Breathing`；聊天按钮按压 `Squash`。
 - 聊天：头像 `Breathing`，等待回复时 `SoftFloat`；新气泡入场沿用 §2.6。
 - 空态：空态云团 `Breathing` + `SparkleField`。
 - 子页图标：进入时 `DrawOn` 一次，之后静止。
 
 ### 4. 性能红线
-- 同屏循环动画 ≤ 3 个；每个动画只驱动 `transform` 与 `opacity`，不动布局属性。
+- 同屏循环动画**驱动** ≤ 3 个：`withRepeat` 或 `useIdleClock` 的一次调用计为一个驱动，由同一驱动派生的多个 `useAnimatedStyle` 不重复计数。允许单一共享时钟驱动多个元素（如首页九个入口）。
+- 每个动画只驱动 `transform` 与 `opacity`，不动布局属性。
 - 列表滚动时不叠加循环动画（滚动结束再恢复）。
 - 真机核对：页面静止 10 秒，`dumpsys gfxinfo` 掉帧 < 5%。
 
