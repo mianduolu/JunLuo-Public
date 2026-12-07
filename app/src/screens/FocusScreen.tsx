@@ -87,6 +87,7 @@ import { finishFocusTiming, focusElapsedAt, pauseFocusTiming, resumeFocusTiming,
 import { isFocusOrganizationLog } from '../focus/focusSummaryRecord';
 import { loadCurrentReadingActivity } from '../reading/readingDailyRuntime';
 import { colors } from '../theme/colors';
+import { getOverlayTextStyle, getSkyBackgroundReadability } from '../theme/homeReadability';
 import type { WeatherKind } from '../types/weather';
 import type { SkyTheme } from '../utils/sky';
 
@@ -318,6 +319,7 @@ export function FocusScreen({
   weatherKind,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const skyTextStyle = getOverlayTextStyle(getSkyBackgroundReadability(skyTheme).headerText);
   const {
     chatConnection,
     chatKey,
@@ -1816,15 +1818,15 @@ export function FocusScreen({
       >
       <View style={styles.header}>
         <Pressable onPress={() => historyOpen ? setHistoryOpen(false) : void exitToHome()} style={styles.closeButton}>
-          <Text style={styles.closeText}>×</Text>
+          <Text style={[styles.closeText, skyTextStyle]}>×</Text>
         </Pressable>
-        {historyOpen ? <View style={styles.headerTitleWrap}><Text style={styles.headerTitle}>专注回顾</Text></View> : <View style={styles.headerTitleWrap}><Text style={styles.headerTitle}>一起专注</Text></View>}
+        {historyOpen ? <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyTextStyle]}>专注回顾</Text></View> : <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyTextStyle]}>一起专注</Text></View>}
         {phase === 'running' ? (
           <Pressable onPress={() => Alert.alert('结束这次专注吗？', '结束后会生成这次总结。', [
             { text: '继续专注', style: 'cancel' },
             { text: '结束', style: 'destructive', onPress: () => void finishFocus() },
           ])} style={styles.endButton}>
-            <Text style={styles.endButtonText}>结束</Text>
+            <Text style={[styles.endButtonText, skyTextStyle]}>结束</Text>
           </Pressable>
         ) : <View style={styles.headerPlaceholder} />}
       </View>
@@ -1835,13 +1837,13 @@ export function FocusScreen({
           <View style={styles.modeSwitch}>
             {(['cowork', 'support'] as FocusMode[]).map((item) => (
               <Pressable key={item} onPress={() => { preparationEditedRef.current = true; setMode(item); }} style={[styles.modeButton, mode === item ? styles.modeButtonActive : null]}>
-                <Text style={[styles.modeText, mode === item ? styles.modeTextActive : null]}>{modeLabel(item)}</Text>
+                <Text style={[styles.modeText, mode === item ? styles.modeTextActive : null, skyTextStyle]}>{modeLabel(item)}</Text>
               </Pressable>
             ))}
           </View>
 
           {userCategory !== 'rest' ? <View style={styles.timerModeBlock}>
-            <Text style={styles.prepareLabel}>计时方式</Text>
+            <Text style={[styles.prepareLabel, skyTextStyle]}>计时方式</Text>
             <View style={styles.timerModeRow}>
               {([
                 ['pomodoro', '番茄钟'],
@@ -2022,8 +2024,8 @@ export function FocusScreen({
           onContentSizeChange={keepComposerVisible}
         >
           <View style={styles.timerBlock}>
-            <Text style={styles.timer}>{formatDuration(displayedSeconds)}</Text>
-            <Text style={styles.modeLine}>
+            <Text style={[styles.timer, skyTextStyle]}>{formatDuration(displayedSeconds)}</Text>
+            <Text style={[styles.modeLine, skyTextStyle]}>
               {modeLabel(mode)} · {timerModeLabel(timerMode, pomodoroState?.label)} · {paused ? '暂停中' : '进行中'}
             </Text>
             <Pressable onPress={togglePaused} style={styles.pauseButton}>
@@ -2032,8 +2034,8 @@ export function FocusScreen({
           </View>
 
           <View style={styles.activityStrip}>
-            <Text numberOfLines={2} style={styles.activityText}>小仓鼠：{userActivity}</Text>
-            <Text numberOfLines={2} style={styles.activityText}>白云小姐：{effectiveBaiyunActivity || '当前活动待更新'}</Text>
+            <Text numberOfLines={2} style={[styles.activityText, skyTextStyle]}>小仓鼠：{userActivity}</Text>
+            <Text numberOfLines={2} style={[styles.activityText, skyTextStyle]}>白云小姐：{effectiveBaiyunActivity || '当前活动待更新'}</Text>
           </View>
 
           <View style={styles.logPanel}>
@@ -2069,8 +2071,8 @@ export function FocusScreen({
 
       {phase === 'summary' && savedSession ? (
         <ScrollView contentContainerStyle={[styles.summaryContent, { paddingBottom: 42 + insets.bottom }]} keyboardShouldPersistTaps="handled">
-          <Text style={styles.summaryDate}>{formatDate(savedSession.startedAt)}</Text>
-          <Text style={styles.summaryTitle}>白云小姐和你一起{mode === 'cowork' ? '各忙各的' : '专注了一会儿'}</Text>
+          <Text style={[styles.summaryDate, skyTextStyle]}>{formatDate(savedSession.startedAt)}</Text>
+          <Text style={[styles.summaryTitle, skyTextStyle]}>白云小姐和你一起{mode === 'cowork' ? '各忙各的' : '专注了一会儿'}</Text>
           <View style={styles.summaryGrid}>
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>开始时间</Text>
@@ -2106,7 +2108,7 @@ export function FocusScreen({
 
           <View style={styles.summaryButtons}>
             <Pressable onPress={() => void resetFocus()} style={styles.secondaryButton}>
-              <Text style={styles.secondaryButtonText}>再来一次</Text>
+              <Text style={[styles.secondaryButtonText, skyTextStyle]}>再来一次</Text>
             </Pressable>
             <Pressable onPress={() => navigate('home')} style={styles.primaryButtonInline}>
               <Text style={styles.primaryButtonText}>回首页</Text>

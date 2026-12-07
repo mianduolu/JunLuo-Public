@@ -664,6 +664,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
             <AppHeader
               title="身体日记"
               subtitle="白云小姐在记下你的作息中"
+              tone={backgroundReadability.headerText === 'light' ? 'dark' : 'light'}
               variant="menu"
               onNavigateBack={() => setFeatureDrawerVisible(true)}
             />
