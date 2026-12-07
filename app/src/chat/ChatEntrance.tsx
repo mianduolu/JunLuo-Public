@@ -5,7 +5,6 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withDelay,
-  withRepeat,
   withSequence,
   withSpring,
   withTiming,
@@ -21,14 +20,16 @@ type EntranceProps = {
 /**
  * A new assistant avatar arrives first: anticipation squash, spring stretch,
  * then a trailing rotation. Scale X/Y are complementary so volume is kept.
+ *
+ * Ambient breathing and the waiting float live in ChatAvatarMotion so the chat
+ * screen can share one breath clock instead of starting a timer per avatar.
  */
-export function ChatAvatarEntrance({ animate, waiting = false, children }: EntranceProps & { waiting?: boolean }) {
+export function ChatAvatarEntrance({ animate, children }: EntranceProps) {
   const reduceMotion = useReducedMotion();
   const active = animate && !reduceMotion;
   const squash = useSharedValue(active ? 0.76 : 1);
   const lift = useSharedValue(active ? entrance.avatarDrop : 0);
   const tilt = useSharedValue(active ? -entrance.avatarTilt : 0);
-  const float = useSharedValue(0);
 
   useEffect(() => {
     if (!active) {
@@ -43,24 +44,11 @@ export function ChatAvatarEntrance({ animate, waiting = false, children }: Entra
     tilt.value = withSequence(withTiming(-entrance.avatarTilt, anticipation), withSpring(0, springSpec.avatar));
   }, [active, squash, lift, tilt]);
 
-  useEffect(() => {
-    if (!waiting || reduceMotion) {
-      float.value = withSpring(0, springSpec.snap);
-      return;
-    }
-    float.value = withRepeat(
-      withTiming(-2.5, { duration: 900, easing: Easing.bezier(...curve.soft) }),
-      -1,
-      true,
-    );
-    return () => { float.value = withSpring(0, springSpec.snap); };
-  }, [waiting, reduceMotion, float]);
-
   const style = useAnimatedStyle(() => {
     const value = squash.value;
     return {
       transform: [
-        { translateY: lift.value + float.value },
+        { translateY: lift.value },
         { rotate: `${tilt.value}deg` },
         // Complementary scale keeps volume while making squash/stretch visible.
         { scaleX: 2 - value },

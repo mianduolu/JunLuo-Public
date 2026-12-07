@@ -58,6 +58,10 @@ export const idle = {
   floatAmplitude: 4,
   breathPeriod: 3600,
   breathScale: 1.025,
+  /** Assistant avatars breathe a touch less than illustration clouds. */
+  avatarBreathScale: 1.02,
+  /** Waiting avatar drifts +-2.5dp; slow enough to read as breathing, not shaking. */
+  avatarWaitFloat: 2.5,
   wobblePeriod: 3000,
   wobbleDegrees: 1.6,
   iconAreaLift: 3,

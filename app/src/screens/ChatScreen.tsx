@@ -2189,6 +2189,7 @@ export function ChatScreen({
     // Only freshly arrived messages animate; history and reopened chats stay still.
     const animateEntrance = isLatestMessage && Date.now() - message.createdAt < entrance.freshWindowMs;
     const avatarWaiting = isLatestMessage && message.role === 'I' && visibleReplyBusy;
+    const avatarIdle = isLatestMessage && message.role === 'I';
     const assistantRound = message.role === 'I' ? getAssistantReplyRound(message) : null;
     const isAssistantRoundStart = assistantRound?.firstId === message.id;
     const assistantRoundLiked = assistantRound ? likedStyleReferenceIds.includes(assistantRound.firstId) : false;
@@ -2281,6 +2282,8 @@ export function ChatScreen({
     return (
       <ChatMessageBubble
         animateEntrance={animateEntrance}
+        avatarIdle={avatarIdle}
+        avatarMotionIndex={messageIndex}
         avatarWaiting={avatarWaiting}
         modalActionsDisabled={phoneLockChatVisible}
         portraitSource={phoneLockChatVisible && assistantStatus.lifeMode === 'sleeping' ? baiyunStatusPortraits.asleep : undefined}

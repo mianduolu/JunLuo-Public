@@ -14,9 +14,12 @@ import type {
 } from '../ai/subjectiveMessages';
 import { homeImages } from '../assets/homeImages';
 import { AppText as Text } from '../components/AppText';
+import { SoftFloat } from '../components/motion/SoftFloat';
 import { MusicMessageCard } from '../music/MusicMessageCard';
 import { scheduleReminderPersonaLabel } from '../schedule/scheduleReminderPersona';
 import { styles } from '../screens/ChatScreen.styles';
+import { idle } from '../theme/motion';
+import { ChatAvatarBreath } from './ChatAvatarMotion';
 import { PokeAvatar } from './ChatPokeAvatar';
 import { ChatAvatarEntrance, ChatBubbleEntrance } from './ChatEntrance';
 import { formatChatBubbleDateTime, getReplyAuthorLabel } from './chatMessageDisplay';
@@ -29,6 +32,10 @@ const REPLY_SWIPE_TRIGGER_DX = 54;
 
 type ChatMessageBubbleProps = {
   animateEntrance?: boolean;
+  /** Latest assistant avatar only: breathe while the chat sits idle. */
+  avatarIdle?: boolean;
+  /** Phase offset for the shared chat breath clock. */
+  avatarMotionIndex?: number;
   avatarWaiting?: boolean;
   modalActionsDisabled?: boolean;
   portraitSource?: number;
@@ -73,6 +80,8 @@ function imageStatusLabel(image: NonNullable<SubjectiveMessage['images']>[number
 
 export function ChatMessageBubble({
   animateEntrance = false,
+  avatarIdle = false,
+  avatarMotionIndex = 0,
   avatarWaiting = false,
   modalActionsDisabled = false,
   portraitSource = homeImages.youPortraitNeutral,
@@ -152,18 +161,31 @@ export function ChatMessageBubble({
     </View>
   ) : null;
 
+  const assistantPortrait = (
+    <PokeAvatar
+      bubble={pokeBubble}
+      doubleTapDisabled={messageSelectionMode}
+      imageStyle={styles.messageAvatar}
+      onDoubleTap={onPoke}
+      source={portraitSource}
+    />
+  );
+  // Only the newest assistant portrait breathes, so a long thread stays calm.
+  const breathingPortrait = avatarIdle
+    ? <ChatAvatarBreath index={avatarMotionIndex}>{assistantPortrait}</ChatAvatarBreath>
+    : assistantPortrait;
+  // The waiting drift is mounted only while her reply is pending; once the
+  // reply lands `avatarWaiting` flips and SoftFloat unmounts, so motion stops.
+  const assistantAvatar = avatarWaiting
+    ? <SoftFloat amplitude={idle.avatarWaitFloat} period={idle.floatPeriod}>{breathingPortrait}</SoftFloat>
+    : breathingPortrait;
+
   const bubble = (
     <View style={[styles.messageRow, hasWideCard && styles.wideCardMessageRow, message.role === 'you' ? styles.youMessageRow : null]}>
       {message.role === 'I' && !assistantTechnicalFailure ? (
-        <ChatAvatarEntrance animate={animateEntrance} waiting={avatarWaiting}>
+        <ChatAvatarEntrance animate={animateEntrance}>
           <View style={styles.avatarActionColumn}>
-            <PokeAvatar
-              bubble={pokeBubble}
-              doubleTapDisabled={messageSelectionMode}
-              imageStyle={styles.messageAvatar}
-              onDoubleTap={onPoke}
-              source={portraitSource}
-            />
+            {assistantAvatar}
             {!messageSelectionMode ? (
               <Pressable
                 accessibilityLabel="回复这条消息"

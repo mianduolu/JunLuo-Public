@@ -15,6 +15,11 @@ type Props = {
   translateY?: number;
   /** Rotation in degrees. Keep at 0 for container-level drift. */
   rotateDeg?: number;
+  /**
+   * Peak scale, e.g. 1.02 for a slow breath. Kept separate from `translateY`
+   * so one shared clock can drive drift and breathing without a second timer.
+   */
+  scaleTo?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -29,16 +34,22 @@ export function IdleMotif({
   period = idle.floatPeriod,
   translateY = 0,
   rotateDeg = 0,
+  scaleTo,
   style,
 }: Props) {
   const phase = idlePhase(index, period);
   const reduceMotion = useReducedMotion();
   const animatedStyle = useAnimatedStyle(() => {
     const wave = reduceMotion ? 0 : Math.sin((clock.value + phase) * Math.PI * 2);
+    // A breath reads as 1 -> scaleTo -> 1, so it uses the raised cosine instead
+    // of the sine used by drift and tilt.
+    const breath = reduceMotion ? 0 : 0.5 - 0.5 * Math.cos((clock.value + phase) * Math.PI * 2);
+    const scale = scaleTo === undefined ? undefined : 1 + (scaleTo - 1) * breath;
     return {
       transform: [
         { translateY: wave * translateY },
         { rotate: `${wave * rotateDeg}deg` },
+        ...(scale === undefined ? [] : [{ scale }]),
       ],
     };
   });

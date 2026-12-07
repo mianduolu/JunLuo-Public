@@ -26,8 +26,11 @@ import type { SubjectiveMessage } from '../ai/subjectiveMessages';
 import { homeImages, baiyunStatusPortraits } from '../assets/homeImages';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { AppText as Text } from '../components/AppText';
+import { SoftFloat } from '../components/motion/SoftFloat';
 import { colors } from '../theme/colors';
+import { idle } from '../theme/motion';
 import { styles } from '../screens/ChatScreen.styles';
+import { ChatAvatarBreath, ChatAvatarMotionProvider } from './ChatAvatarMotion';
 import { ChatHistorySearchScreen } from './ChatHistorySearchScreen';
 import { ChatHistoryWindow } from './ChatHistoryWindow';
 import type { useChatHistorySearchController } from './useChatHistorySearchController';
@@ -179,7 +182,11 @@ function TypingIndicator({ queuedMessageCount, replyPhase, titleTextStyle, visib
   if (!visible) return null;
   return (
     <View style={styles.messageRow}>
-      <Image resizeMode="contain" source={homeImages.youPortraitNeutral} style={styles.messageAvatar} />
+      <SoftFloat amplitude={idle.avatarWaitFloat} period={idle.floatPeriod}>
+        <ChatAvatarBreath>
+          <Image resizeMode="contain" source={homeImages.youPortraitNeutral} style={styles.messageAvatar} />
+        </ChatAvatarBreath>
+      </SoftFloat>
       <View style={styles.messageBody}>
         <View style={styles.messageMeta}>
           <Text style={[styles.messageName, titleTextStyle]}>白云小姐</Text>
@@ -297,14 +304,17 @@ export function ChatScreenView({
     () => <TypingIndicator {...typing} />,
     [typing.queuedMessageCount, typing.replyPhase, typing.titleTextStyle, typing.visible],
   );
-  if (phoneLockChat) return <PhoneLockChatProjection>
-    <FontPresentationProvider value={font}>
-      <PhoneLockChatPresentation {...phoneLockChat}
-        revision={messages.messageRenderRevision} renderMessage={messages.renderMessageBubble}
-        composer={composer.props} empty={listEmptyComponent} typing={listHeaderComponent} error={error.message} />
-    </FontPresentationProvider>
-  </PhoneLockChatProjection>;
+  if (phoneLockChat) return <ChatAvatarMotionProvider>
+    <PhoneLockChatProjection>
+      <FontPresentationProvider value={font}>
+        <PhoneLockChatPresentation {...phoneLockChat}
+          revision={messages.messageRenderRevision} renderMessage={messages.renderMessageBubble}
+          composer={composer.props} empty={listEmptyComponent} typing={listHeaderComponent} error={error.message} />
+      </FontPresentationProvider>
+    </PhoneLockChatProjection>
+  </ChatAvatarMotionProvider>;
   return (
+    <ChatAvatarMotionProvider>
     <ChatProfilerBoundary id="ChatShell">
       <BackgroundSurface
         active={messages.active}
@@ -644,5 +654,6 @@ export function ChatScreenView({
         ) : null}
       </BackgroundSurface>
     </ChatProfilerBoundary>
+    </ChatAvatarMotionProvider>
   );
 }
