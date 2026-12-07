@@ -1771,7 +1771,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     marginTop: 9,
   },
   actionButtonSecondary: {
