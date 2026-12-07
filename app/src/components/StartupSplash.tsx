@@ -176,7 +176,7 @@ export function StartupSplash({ visible, onFinished }: StartupSplashProps) {
       pointerEvents={visible ? 'auto' : 'none'}
       style={[styles.root, rootStyle, { backgroundColor: colors.nightDeep }]}
     >
-      <Fish color={colors.primary} delay={0} direction={1} lane={height * 0.3} phase={0} size={38} />
+      <Fish color={colors.actionPrimary} delay={0} direction={1} lane={height * 0.3} phase={0} size={38} />
       <Fish color={colors.secondary} delay={380} direction={-1} lane={height * 0.46} phase={1.4} size={30} />
       <Fish color={colors.primarySoft} delay={760} direction={1} lane={height * 0.62} phase={2.8} size={44} />
       <Fish color={colors.mint} delay={1140} direction={-1} lane={height * 0.74} phase={4.1} size={24} />

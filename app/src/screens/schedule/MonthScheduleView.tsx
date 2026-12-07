@@ -55,9 +55,9 @@ function MonthScheduleViewComponent({
         }}
         theme={{
           calendarBackground: '#FFFFFF',
-          selectedDayBackgroundColor: colors.primary,
-          todayTextColor: colors.primary,
-          arrowColor: colors.primary,
+          selectedDayBackgroundColor: colors.actionPrimary,
+          todayTextColor: colors.actionPrimary,
+          arrowColor: colors.actionPrimary,
           monthTextColor: colors.ink,
           textDayFontWeight: '400',
           textMonthFontWeight: '600',

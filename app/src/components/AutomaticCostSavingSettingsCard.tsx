@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText as Text, AppTextInput as TextInput } from './AppText';
+import { colors } from '../theme/colors';
 import { normalizeCostSavingSettings, type CostSavingSettings } from '../runtime/automaticRemoteAiPolicyCore';
 
 const clockText = (minute: number) => `${Math.floor(minute / 60).toString().padStart(2, '0')}:${(minute % 60).toString().padStart(2, '0')}`;
@@ -46,7 +47,7 @@ export function AutomaticCostSavingSettingsCard({ value, saving, onSave }: {
       </View>
       <Switch accessibilityLabel="启用省钱时段" disabled={saving} value={draft.enabled}
         onValueChange={enabled => { setDraft({ ...draft, enabled }); setNotice(''); }}
-        thumbColor={draft.enabled ? '#FFFFFF' : '#F8F5F2'} trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }} />
+        thumbColor={draft.enabled ? '#FFFFFF' : '#F8F5F2'} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} />
     </View>
     <Text style={styles.label}>适用星期</Text>
     <View style={styles.days}>
@@ -65,7 +66,7 @@ export function AutomaticCostSavingSettingsCard({ value, saving, onSave }: {
         <Text style={styles.windowTitle}>时段 {index + 1}</Text>
         <Switch accessibilityLabel={`启用时段 ${index + 1}`} disabled={saving} value={window.enabled}
           onValueChange={enabled => { setDraft({ ...draft, windows: draft.windows.map((item, i) => i === index ? { ...item, enabled } : item) }); setNotice(''); }}
-          thumbColor={window.enabled ? '#FFFFFF' : '#F8F5F2'} trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }} />
+          thumbColor={window.enabled ? '#FFFFFF' : '#F8F5F2'} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} />
       </View>
       <View style={styles.clockRow}>
         {(['start', 'end'] as const).map((key, position) => <View key={key} style={styles.clockGroup}>
@@ -91,7 +92,7 @@ export function AutomaticCostSavingSettingsCard({ value, saving, onSave }: {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 13, borderRadius: 16, backgroundColor: '#EDF6FF', marginBottom: 17 },
+  card: { padding: 13, borderRadius: 16, backgroundColor: colors.infoSoft, marginBottom: 17 },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   copy: { flex: 1 },
   title: { color: '#557CA1', fontSize: 13, fontWeight: '700', marginBottom: 4 },
@@ -99,9 +100,9 @@ const styles = StyleSheet.create({
   label: { color: '#557CA1', fontSize: 12, marginTop: 16, marginBottom: 8 },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
   day: { width: 34, minHeight: 40, borderRadius: 13, borderWidth: 1, borderColor: '#DDEFFF', backgroundColor: '#F9FCFF', alignItems: 'center', justifyContent: 'center' },
-  daySelected: { backgroundColor: '#BDE2FF', borderColor: '#BDE2FF' },
+  daySelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   dayText: { color: '#67839D', fontSize: 13 },
-  dayTextSelected: { color: '#426A90', fontWeight: '700' },
+  dayTextSelected: { color: colors.onPrimary, fontWeight: '700' },
   window: { padding: 10, borderRadius: 13, backgroundColor: '#F9FCFF', marginBottom: 10 },
   windowTitle: { color: '#557CA1', fontSize: 12, fontWeight: '700' },
   clockRow: { flexDirection: 'row', marginTop: 5 },
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   separator: { color: '#91A4B6', marginHorizontal: 10 },
   smallText: { color: '#7890A5', fontSize: 11, lineHeight: 17, marginTop: 8 },
   notice: { color: '#557CA1', fontSize: 12, lineHeight: 18, marginTop: 10 },
-  save: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 14, backgroundColor: '#BDE2FF', marginTop: 12 },
-  saveText: { color: '#426A90', fontSize: 13, fontWeight: '700' },
+  save: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 14, backgroundColor: colors.actionPrimary, marginTop: 12 },
+  saveText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
   disabled: { opacity: 0.5 },
 });

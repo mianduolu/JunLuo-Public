@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
   meta: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   body: { color: colors.ink, fontSize: 14, lineHeight: 21 },
   toggle: { alignSelf: 'flex-start', paddingVertical: 6 },
-  toggleText: { color: colors.primary, fontSize: 12, fontWeight: '600' },
+  toggleText: { color: colors.actionPrimary, fontSize: 12, fontWeight: '600' },
 });

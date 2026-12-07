@@ -53,7 +53,7 @@ export function ChatHistorySearchScreen({ controller: c }: Props) {
             {item.excerpt.slice(item.matchStart + item.matchLength)}</>}</Text>
         </Pressable>}
         ListEmptyComponent={!c.busy ? <Text style={s.empty}>{c.searched && canSearch ? '没有找到符合条件的聊天记录' : '输入关键词或选择日期，找找聊过的话。'}</Text> : null}
-        ListFooterComponent={<View style={s.footer}>{c.busy ? <ActivityIndicator color={colors.primary} /> : c.next ?
+        ListFooterComponent={<View style={s.footer}>{c.busy ? <ActivityIndicator color={colors.actionPrimary} /> : c.next ?
           <Pressable onPress={() => void c.search(true)} style={s.button}><Text style={s.link}>查看更多</Text></Pressable> : null}</View>} />
       <DateTimePickerSheet dateOnly title="查找日期" value={value} visible={dateOpen} onClose={() => setDateOpen(false)}
         onConfirm={selection => { setDateOpen(false); c.changeQuery({ text: c.query.text,

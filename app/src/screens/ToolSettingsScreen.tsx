@@ -977,7 +977,7 @@ const styles = StyleSheet.create({
   },
   quickGrantButton: {
     backgroundColor: colors.actionSurface,
-    borderColor: '#B9DDC7',
+    borderColor: colors.outline,
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 10,
@@ -998,7 +998,7 @@ const styles = StyleSheet.create({
     marginTop: 9,
   },
   quickGrantText: {
-    color: '#5D8A70',
+    color: colors.textSecondary,
     fontSize: 12,
     fontWeight: '900',
   },
@@ -1063,7 +1063,7 @@ const styles = StyleSheet.create({
   saveBackendButton: {
     alignItems: 'center',
     backgroundColor: colors.actionSurface,
-    borderColor: '#B9DDC7',
+    borderColor: colors.outline,
     borderRadius: 14,
     borderWidth: 1,
     height: 46,
@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionSurface,
   },
   saveBackendButtonText: {
-    color: '#5D8A70',
+    color: colors.text,
     fontSize: 14,
     fontWeight: '900',
   },

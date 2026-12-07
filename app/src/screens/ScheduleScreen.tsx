@@ -755,7 +755,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
   const calendarMarks = useMemo(
     () => ({
       ...marked,
-      [selectedDate]: { ...(marked[selectedDate] ?? {}), selected: true, selectedColor: colors.primary },
+      [selectedDate]: { ...(marked[selectedDate] ?? {}), selected: true, selectedColor: colors.actionPrimary },
     }),
     [marked, selectedDate],
   );

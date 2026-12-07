@@ -54,7 +54,7 @@ export const ChoiceSheet = memo(function ChoiceSheet({ onClose, sheet }: Props) 
                   option.selected && { backgroundColor: '#F7F4FF' },
                 ]}
               >
-                <View style={[styles.dot, { backgroundColor: option.color ?? colors.primary }]}>
+                <View style={[styles.dot, { backgroundColor: option.color ?? colors.actionPrimary }]}>
                   <Text style={styles.icon}>{option.icon ?? ' '}</Text>
                 </View>
                 <View style={styles.copy}>

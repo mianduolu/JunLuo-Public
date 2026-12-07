@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   editChipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
   row: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   chipText: { color: colors.muted },
   chipSelectedText: { color: '#FFFFFF' },
   goalDateRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
@@ -136,6 +136,6 @@ const styles = StyleSheet.create({
   goalDatePlaceholder: { color: colors.muted, fontWeight: '400' },
   goalDateClear: { alignItems: 'center', backgroundColor: '#FFF0EC', borderRadius: 13, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
   goalDateClearText: { color: '#B96F64', fontSize: 13, fontWeight: '500' },
-  primaryButton: { alignItems: 'center', backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 11 },
+  primaryButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11 },
   primaryText: { color: '#FFFFFF', fontWeight: '500' },
 });

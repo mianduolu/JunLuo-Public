@@ -1412,7 +1412,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                     ? { ...current, chatJsonOutputEnabled: value }
                     : current)}
                   thumbColor={draft.chatJsonOutputEnabled === true ? colors.surfaceStrong : '#F8F5F2'}
-                  trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
+                  trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
                   value={draft.chatJsonOutputEnabled === true}
                 />
               </View>
@@ -1456,7 +1456,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                     <Switch
                       onValueChange={(enabled) => updateDraftModelParameter(parameter.id, { enabled })}
                       thumbColor={currentParameter?.enabled ? colors.surfaceStrong : '#F8F5F2'}
-                      trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
+                      trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
                       value={currentParameter?.enabled === true}
                     />
                   </View>
@@ -1492,7 +1492,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 <Switch
                   onValueChange={(value) => setDraft((current) => current ? { ...current, contextCompressionEnabled: value } : current)}
                   thumbColor={draft.contextCompressionEnabled !== false ? colors.surfaceStrong : '#F8F5F2'}
-                  trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
+                  trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
                   value={draft.contextCompressionEnabled !== false}
                 />
               </View>
@@ -1520,7 +1520,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 <Switch
                   onValueChange={(value) => setDraft((current) => current ? { ...current, contextCompressionByMessageCount: value } : current)}
                   thumbColor={draft.contextCompressionByMessageCount !== false ? colors.surfaceStrong : '#F8F5F2'}
-                  trackColor={{ false: '#DFE5EA', true: '#F0B7AA' }}
+                  trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
                   value={draft.contextCompressionByMessageCount !== false}
                 />
               </View>
@@ -2100,7 +2100,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             <Switch
               onValueChange={(enabled) => setEmbeddingSettings((current) => ({ ...current, enabled }))}
               thumbColor={embeddingSettings.enabled ? colors.surfaceStrong : '#F8F5F2'}
-              trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
+              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
               value={embeddingSettings.enabled}
             />
           </View>
@@ -2174,7 +2174,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             <Switch
               onValueChange={(enabled) => setRerankerSettings((current) => ({ ...current, enabled }))}
               thumbColor={rerankerSettings.enabled ? colors.surfaceStrong : '#F8F5F2'}
-              trackColor={{ false: '#D8E3EC', true: '#8FC8A8' }}
+              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
               value={rerankerSettings.enabled}
             />
           </View>
@@ -2225,7 +2225,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               void saveProfile(next);
             }}
             thumbColor={persona.proactiveMemorySuggestions ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
+            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
             value={persona.proactiveMemorySuggestions}
           />
         </View>
@@ -2241,7 +2241,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               void saveProfile(next);
             }}
             thumbColor={persona.automaticExplicitFactMemories ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
+            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
             value={persona.automaticExplicitFactMemories}
           />
         </View>
@@ -2276,7 +2276,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             disabled={automaticPolicySaving}
             onValueChange={updateAutomaticRemoteAiPolicy}
             thumbColor={automaticRemoteAiPolicy.enabled ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
+            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
             value={automaticRemoteAiPolicy.enabled}
           />
         </View>
@@ -2300,7 +2300,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               });
             }}
             thumbColor={proactiveSettings?.enabled ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }}
+            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
             value={proactiveSettings?.enabled === true}
           />
         </View>
@@ -2349,7 +2349,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                   })
                   : updateAutonomySettings({ [key]: value } as Partial<AutonomySettings>)}
                 thumbColor={(key === 'webVoyageEnabled' ? autonomySettings.webVoyageEnabled && autonomySettings.githubVoyageEnabled : autonomySettings[key]) ? colors.surfaceStrong : '#F8F5F2'}
-                trackColor={{ false: '#DFE5EA', true: colors.success }}
+                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
                 value={key === 'webVoyageEnabled' ? autonomySettings.webVoyageEnabled && autonomySettings.githubVoyageEnabled : autonomySettings[key] === true}
               />
             </View>
@@ -2532,7 +2532,7 @@ const styles = StyleSheet.create({
   promptDiagnosticsArrow: { color: '#756BAE', fontSize: 28, lineHeight: 30 },
   connectionActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   smallButton: { backgroundColor: colors.actionDangerSoft, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 7 },
-  smallButtonText: { color: colors.primary, fontSize: 11, fontWeight: '700' },
+  smallButtonText: { color: colors.actionPrimary, fontSize: 11, fontWeight: '700' },
   behaviorRoutingCard: { borderRadius: radius.lg, backgroundColor: '#F2FBFA', borderWidth: 1, borderColor: '#CFE8E4', padding: 13, marginTop: 7, marginBottom: 16 },
   behaviorRoutingHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 13 },
   behaviorRoutingCopy: { flex: 1 },
@@ -2543,9 +2543,9 @@ const styles = StyleSheet.create({
   behaviorRoutingMeta: { color: colors.ink, fontSize: 12, fontWeight: '700', lineHeight: 18, marginBottom: 8 },
   behaviorOptionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 7 },
   behaviorOption: { minHeight: 32, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: '#D6EAE7', paddingHorizontal: 10 },
-  behaviorOptionSelected: { backgroundColor: '#CBE9E5', borderColor: '#8CC6C0' },
+  behaviorOptionSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   behaviorOptionText: { color: '#6B8587', fontSize: 11, fontWeight: '700' },
-  behaviorOptionSelectedText: { color: '#356E71', fontSize: 11, fontWeight: '800' },
+  behaviorOptionSelectedText: { color: colors.onPrimary, fontSize: 11, fontWeight: '800' },
   behaviorSwitchRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#D6EAE7', marginTop: 7, paddingTop: 10 },
   behaviorBudgetRow: { flexDirection: 'row', gap: 9, marginTop: 12, marginBottom: 6 },
   behaviorBudgetMetric: { flex: 1, alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: '#D6EAE7', paddingVertical: 10 },
@@ -2571,14 +2571,14 @@ const styles = StyleSheet.create({
   keyRow: { flexDirection: 'row', gap: 7 },
   keyInput: { flex: 1 },
   revealButton: { height: 46, minWidth: 58, borderRadius: radius.md, backgroundColor: colors.surfaceStrong, alignItems: 'center', justifyContent: 'center' },
-  revealText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  revealText: { color: colors.actionPrimary, fontSize: 12, fontWeight: '700' },
   parameterPanel: { borderRadius: radius.lg, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, padding: 11, marginBottom: 12 },
   parameterHeading: { gap: 8, marginBottom: 10 },
   parameterTitle: { color: colors.ink, fontSize: 13, fontWeight: '700', marginBottom: 3 },
   parameterHint: { color: colors.muted, fontSize: 10, lineHeight: 15 },
   parameterPresetRow: { alignSelf: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   parameterPresetButton: { height: 31, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft, paddingHorizontal: 9 },
-  parameterPresetText: { color: colors.primary, fontSize: 11, fontWeight: '700' },
+  parameterPresetText: { color: colors.actionPrimary, fontSize: 11, fontWeight: '700' },
   parameterResetButton: { height: 31, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft, paddingHorizontal: 9 },
   parameterResetText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
   parameterRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: colors.primarySoft, paddingTop: 8, marginTop: 8 },
@@ -2590,8 +2590,8 @@ const styles = StyleSheet.create({
   deleteButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft, paddingHorizontal: 12 },
   deleteText: { color: colors.danger, fontSize: 13, fontWeight: '700' },
   secondaryButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.surfaceStrong, paddingHorizontal: 12 },
-  secondaryButtonText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
-  primaryButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primary, paddingHorizontal: 12 },
+  secondaryButtonText: { color: colors.actionPrimary, fontSize: 13, fontWeight: '700' },
+  primaryButton: { minWidth: 76, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.actionPrimary, paddingHorizontal: 12 },
   primaryButtonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
   visionTestCard: { padding: 12, borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder, marginBottom: 17 },
   visionResult: { color: colors.text, backgroundColor: colors.surfaceStrong, borderRadius: radius.md, borderWidth: 1, borderColor: colors.infoBorder, fontSize: 13, lineHeight: 20, marginTop: 12, paddingHorizontal: 11, paddingVertical: 10 },
@@ -2643,10 +2643,10 @@ const styles = StyleSheet.create({
   memorySwitchTitle: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: 4 },
   memorySwitchText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
   previewRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 17 },
-  previewChip: { borderRadius: radius.lg, backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoSoft, paddingHorizontal: 12, paddingVertical: 8 },
-  previewChipSelected: { backgroundColor: colors.info, borderColor: colors.info },
+  previewChip: { borderRadius: radius.lg, backgroundColor: colors.actionSurface, borderWidth: 1, borderColor: colors.outline, paddingHorizontal: 12, paddingVertical: 8 },
+  previewChipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   previewChipText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  previewChipSelectedText: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  previewChipSelectedText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   autonomyPanel: { borderRadius: radius.lg, backgroundColor: '#F0FAF2', borderWidth: 1, borderColor: '#D8EDD9', padding: 12, marginBottom: 17 },
   autonomySwitchRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#DCEEDF', paddingVertical: 9 },
   autonomyTestButton: { alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md, backgroundColor: colors.success, marginTop: 12, paddingHorizontal: 12 },
@@ -2663,9 +2663,9 @@ const styles = StyleSheet.create({
   expressionHint: { color: colors.muted, fontSize: 12, lineHeight: 18, marginBottom: 12 },
   expressionMoodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 12 },
   expressionMoodChip: { minHeight: 32, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, paddingHorizontal: 10 },
-  expressionMoodChipSelected: { backgroundColor: colors.primarySoft, borderColor: '#F5A796' },
+  expressionMoodChipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   expressionMoodChipText: { color: '#9A7B72', fontSize: 11, fontWeight: '700' },
-  expressionMoodChipSelectedText: { color: colors.primary, fontSize: 11, fontWeight: '800' },
+  expressionMoodChipSelectedText: { color: colors.onPrimary, fontSize: 11, fontWeight: '800' },
   expressionInput: { minHeight: 72 },
   expressionUpdated: { color: '#9A7B72', fontSize: 11, lineHeight: 16, marginBottom: 9 },
   stickerToolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 },
@@ -2678,12 +2678,12 @@ const styles = StyleSheet.create({
   stickerDeleteButton: { width: 26, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.primarySoft },
   stickerDeleteText: { color: '#C45F55', fontSize: 11, fontWeight: '800' },
   stickerEmpty: { borderRadius: radius.md, backgroundColor: colors.surfaceStrong, borderWidth: 1, borderColor: colors.primarySoft, color: '#9A7B72', fontSize: 12, lineHeight: 18, paddingHorizontal: 11, paddingVertical: 12 },
-  expressionSaveButton: { alignSelf: 'flex-end', height: 38, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primary, paddingHorizontal: 13 },
+  expressionSaveButton: { alignSelf: 'flex-end', height: 38, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.actionPrimary, paddingHorizontal: 13 },
   builtInNotice: { borderRadius: radius.lg, backgroundColor: '#FFF2EE', borderWidth: 1, borderColor: '#FFD3C9', paddingHorizontal: 13, paddingVertical: 11, marginBottom: 13 },
-  builtInTitle: { color: colors.primary, fontSize: 13, fontWeight: '700', marginBottom: 4 },
+  builtInTitle: { color: colors.actionPrimary, fontSize: 13, fontWeight: '700', marginBottom: 4 },
   builtInText: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   multilineInput: { minHeight: 82 },
-  personaSave: { alignSelf: 'flex-end', height: 44, paddingHorizontal: 17, justifyContent: 'center', borderRadius: radius.lg, backgroundColor: colors.primary, marginBottom: 13 },
+  personaSave: { alignSelf: 'flex-end', height: 44, paddingHorizontal: 17, justifyContent: 'center', borderRadius: radius.lg, backgroundColor: colors.actionPrimary, marginBottom: 13 },
   notice: { borderRadius: radius.lg, paddingHorizontal: 13, paddingVertical: 11 },
   topNotice: { marginBottom: 12 },
   successNotice: { backgroundColor: colors.successSoft },

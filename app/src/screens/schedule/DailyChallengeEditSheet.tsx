@@ -119,6 +119,6 @@ const styles = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 12, fontWeight: '400' },
   archive: { alignItems: 'center', backgroundColor: '#FFF0EC', borderColor: '#F4B4A5', borderRadius: 13, borderWidth: 1, paddingVertical: 11 },
   archiveText: { color: '#C8796E', fontWeight: '500' },
-  save: { alignItems: 'center', backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 11 },
+  save: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11 },
   saveText: { color: '#FFFFFF', fontWeight: '500' },
 });

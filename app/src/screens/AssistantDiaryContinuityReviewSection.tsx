@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   count: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   notice: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 12,
     lineHeight: 18,
   },
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   meta: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 12,
   },
   excerpt: {
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     borderRadius: 999,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.actionPrimary,
     paddingHorizontal: 13,
     paddingVertical: 8,
   },

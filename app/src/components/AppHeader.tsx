@@ -71,7 +71,7 @@ export function AppHeader({
             actionTone === 'info' ? styles.actionInfo : actionTone === 'quiet' ? styles.actionQuiet : styles.actionPrimary,
           ]}
         >
-          <Text style={[styles.actionText, actionTone === 'quiet' ? styles.actionTextQuiet : null]}>{actionLabel}</Text>
+          <Text style={[styles.actionText, actionTone === 'quiet' ? styles.actionTextQuiet : actionTone === 'info' ? styles.actionTextInfo : null]}>{actionLabel}</Text>
         </Pressable>
       ) : <View style={styles.actionSpacer} />}
     </View>
@@ -144,12 +144,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     flexShrink: 0,
   },
-  actionPrimary: { backgroundColor: colors.primary },
-  actionInfo: { backgroundColor: colors.info },
+  actionPrimary: { backgroundColor: colors.actionPrimary },
+  actionInfo: { backgroundColor: colors.actionInfo },
   actionQuiet: { backgroundColor: colors.surfaceMuted },
   actionText: {
     ...typeTokens.label,
     color: colors.onPrimary,
+  },
+  actionTextInfo: {
+    color: colors.text,
   },
   actionTextQuiet: {
     color: colors.text,

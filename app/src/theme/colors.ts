@@ -44,6 +44,12 @@ export const colors = {
   nightBorder: 'rgba(255,255,255,0.18)',
   nightTextMuted: 'rgba(255,255,255,0.7)',
 
+  // Family accents (DESIGN_LANGUAGE.md 2.5): companion / connection / life / system.
+  familyCompanion: '#FF9A8B',
+  familyConnection: '#8FB3D9',
+  familyLife: '#7FB89A',
+  familySystem: '#8C94A6',
+
   // Page surfaces: exactly three calms backgrounds are allowed across sub screens.
   // light = cool mint-white, warm = cream, night = immersive dark.
   pageLight: '#F7FBFA',

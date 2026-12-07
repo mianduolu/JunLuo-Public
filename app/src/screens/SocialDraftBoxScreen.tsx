@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   tabs: {
-    backgroundColor: '#EAF4EF',
+    backgroundColor: 'rgba(56,64,82,0.06)',
     borderRadius: 14,
     flexDirection: 'row',
     gap: 6,
@@ -224,15 +224,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.actionPrimary,
   },
   tabText: {
-    color: '#6D8290',
+    color: colors.textSecondary,
     fontSize: 13,
     fontWeight: '500',
   },
   tabTextActive: {
-    color: '#3F7259',
+    color: colors.onPrimary,
     fontWeight: '700',
   },
   content: {
@@ -291,14 +291,14 @@ const styles = StyleSheet.create({
   },
   primaryAction: {
     alignItems: 'center',
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     borderRadius: 8,
     minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: 13,
   },
   primaryActionText: {
-    color: '#356B46',
+    color: colors.onPrimary,
     fontSize: 12,
     fontWeight: '700',
   },

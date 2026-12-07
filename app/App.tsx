@@ -403,10 +403,10 @@ export default function App(props: AppLaunchProps) {
       <SafeAreaProvider>
         <SafeAreaView style={styles.backupRecoveryRoot}>
           {backupRecoveryStatus === 'checking' ? (
-            <ActivityIndicator color={colors.primary} size="large" />
+            <ActivityIndicator color={colors.actionPrimary} size="large" />
           ) : backupRecoveryStatus === 'restoring' ? (
             <>
-              <ActivityIndicator color={colors.primary} size="large" />
+              <ActivityIndicator color={colors.actionPrimary} size="large" />
               <Text style={styles.backupRecoveryTitle}>正在安全切换数据</Text>
               <Text style={styles.backupRecoveryText}>{backupRecoveryError}</Text>
             </>
@@ -1829,7 +1829,7 @@ function AppContent({
       ) : null}
       {screen === 'chat' && !chatMounted ? (
         <SafeAreaView style={[styles.chatLoadingShell, { backgroundColor: skyBottomColor }]}>
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.actionPrimary} />
         </SafeAreaView>
       ) : null}
       {chatMounted ? (

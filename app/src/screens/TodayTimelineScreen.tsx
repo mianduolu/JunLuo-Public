@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   notePlace: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     flexShrink: 1,
     fontSize: 10,
     fontWeight: '600',

@@ -251,7 +251,7 @@ export function ChatScreenView({
     || !messages.messages.length;
   const listEmptyComponent = useMemo(
     () => !messages.historyLoaded || !messages.configLoaded || messages.sessionMessagesLoading ? (
-      <ActivityIndicator color={colors.primary} />
+      <ActivityIndicator color={colors.actionPrimary} />
     ) : !messages.messages.length ? (
       <View style={styles.emptyState}>
         <PokeAvatar

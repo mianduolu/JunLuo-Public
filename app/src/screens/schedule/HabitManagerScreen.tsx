@@ -182,5 +182,5 @@ const styles = StyleSheet.create({
   tab: { alignItems: 'center', borderRadius: 12, flex: 1, paddingVertical: 9 },
   tabSelected: { backgroundColor: '#FFFFFF' },
   tabText: { color: colors.muted, fontSize: 14, fontWeight: '400' },
-  tabTextSelected: { color: colors.primary, fontWeight: '500' },
+  tabTextSelected: { color: colors.actionPrimary, fontWeight: '500' },
 });

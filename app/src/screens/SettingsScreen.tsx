@@ -150,14 +150,14 @@ export function SettingsScreen({ navigate }: Props) {
             />
           ))}
           <SettingsEntry
-            accent="#A5C8FF"
+            accent={colors.familyCompanion}
             description="音色、密钥、预算和测试来电"
             label="白云小姐语音通话"
             meta="配置"
             onPress={open('voice-call-settings')}
           />
           <SettingsEntry
-            accent="#A8D9B4"
+            accent={colors.familyCompanion}
             description="白云小姐自己写下、还没发布的公开草稿"
             label="君落草稿箱"
             meta="待看看"
@@ -168,21 +168,21 @@ export function SettingsScreen({ navigate }: Props) {
         <SectionTitle>感知与生活</SectionTitle>
         <View style={styles.section}>
           <SettingsEntry
-            accent="#88CBE0"
+            accent={colors.familyLife}
             description="位置、天气和附近地点的小小现实感"
             label="附近世界"
             meta={nearbyMeta}
             onPress={open('nearby-world')}
           />
           <SettingsEntry
-            accent="#F2A6BC"
+            accent={colors.familyCompanion}
             description="摄像头授权、稀疏观察节奏和镜头偏好"
             label="白云的视线"
             meta={cameraSessionMeta}
             onPress={open('camera-perception')}
           />
           <SettingsEntry
-            accent="#7A9F79"
+            accent={colors.familyLife}
             description="扫描戒指，把身体信号接进君落"
             label="身体感知"
             meta="R02"
@@ -193,14 +193,14 @@ export function SettingsScreen({ navigate }: Props) {
         <SectionTitle>外观与工具</SectionTitle>
         <View style={styles.section}>
           <SettingsEntry
-            accent="#9FCDF5"
+            accent={colors.familySystem}
             description="背景、字体与天气动画开关"
             label="外观衣柜"
             meta={`${currentBackground} · ${currentFont}`}
             onPress={open('appearance')}
           />
           <SettingsEntry
-            accent="#BBA8F2"
+            accent={colors.familySystem}
             description="查看白云能调用的工具、权限和最近回执"
             label="工具包与权限"
             meta={toolMeta}
@@ -211,28 +211,28 @@ export function SettingsScreen({ navigate }: Props) {
         <SectionTitle>资料与设备</SectionTitle>
         <View style={styles.section}>
           <SettingsEntry
-            accent="#F4B59E"
+            accent={colors.familySystem}
             description="单独检查和分批整理重复记忆，不加载整本记忆列表"
             label="清理重复记忆"
             meta="分批清理"
             onPress={open('memory-maintenance')}
           />
           <SettingsEntry
-            accent="#72B8AE"
+            accent={colors.familyConnection}
             description="添加电脑、同步数据和处理设备问题"
             label="设备与同步"
             meta={deviceSyncMeta}
             onPress={open('device-sync')}
           />
           <SettingsEntry
-            accent="#AEE1D6"
+            accent={colors.familyConnection}
             description="保存和恢复手机里的生活资料"
             label="手机备份"
             meta="本机"
             onPress={open('backup')}
           />
           <SettingsEntry
-            accent="#6FB7A7"
+            accent={colors.familyConnection}
             description="手动导出或导入加密的服务凭据"
             label="君落秘密包"
             meta="本机"

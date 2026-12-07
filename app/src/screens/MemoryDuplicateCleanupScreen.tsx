@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.actionPrimary,
   },
   primaryText: {
     color: '#FFFFFF',

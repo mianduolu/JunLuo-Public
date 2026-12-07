@@ -1093,7 +1093,7 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
   };
 
   if (!settings) {
-    return <SafeAreaView edges={['top', 'bottom']} style={styles.page}><View style={styles.loading}><ActivityIndicator color="#C95F82" /><Text style={styles.loadingText}>正在读取摄像头偏好…</Text></View></SafeAreaView>;
+    return <SafeAreaView edges={['top', 'bottom']} style={styles.page}><View style={styles.loading}><ActivityIndicator color={colors.actionPrimary} /><Text style={styles.loadingText}>正在读取摄像头偏好…</Text></View></SafeAreaView>;
   }
 
   const session = cameraRuntime.session;
@@ -1248,8 +1248,8 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
               accessibilityLabel="看完让云云回应"
               disabled={manualReplyPreference === null || manualReplyPreferencePending || cameraInteractionBusy}
               onValueChange={(enabled) => void persistManualReplyPreference(enabled)}
-              trackColor={{ false: '#F0DDE4', true: '#F2A8BE' }}
-              thumbColor={manualReplyPreference ? '#C95F82' : '#FFFFFF'}
+              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+              thumbColor="#FFFFFF"
               value={manualReplyPreference === true}
             />
           </View>
@@ -1385,12 +1385,12 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
           </View>
           <View style={styles.switchRow}>
             <View style={styles.foldCopy}><Text style={styles.sectionLabel}>聊天遵守最短观察间隔</Text><Text style={styles.cardDetail}>默认开启以限制看图频率；关闭后只放开聊天中的间隔限制。主动消息仍遵守最短间隔。</Text></View>
-            <Switch disabled={settingsPending} onValueChange={(chatMinimumIntervalEnabled) => void persistSettings({ ...settings, chatMinimumIntervalEnabled })} trackColor={{ false: '#F0DDE4', true: '#F2A8BE' }} thumbColor={settings.chatMinimumIntervalEnabled ? '#C95F82' : '#FFFFFF'} value={settings.chatMinimumIntervalEnabled} />
+            <Switch disabled={settingsPending} onValueChange={(chatMinimumIntervalEnabled) => void persistSettings({ ...settings, chatMinimumIntervalEnabled })} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} thumbColor="#FFFFFF" value={settings.chatMinimumIntervalEnabled} />
           </View>
           <View style={styles.sectionDivider} />
           <View style={styles.switchRow}>
             <View style={styles.foldCopy}><Text style={styles.sectionLabel}>静默时段</Text><Text style={styles.cardDetail}>静默期间不抓帧、不打开 CameraX，也不调用模型。</Text></View>
-            <Switch disabled={settingsPending} onValueChange={(enabled) => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, enabled } })} trackColor={{ false: '#F0DDE4', true: '#F2A8BE' }} thumbColor={settings.quietHours.enabled ? '#C95F82' : '#FFFFFF'} value={settings.quietHours.enabled} />
+            <Switch disabled={settingsPending} onValueChange={(enabled) => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, enabled } })} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} thumbColor="#FFFFFF" value={settings.quietHours.enabled} />
           </View>
           {settings.quietHours.enabled ? <View style={styles.stepperGroup}>
             <Stepper decreaseDisabled={settingsPending || quietStartDown === settings.quietHours.endMinuteOfDay} increaseDisabled={settingsPending || quietStartUp === settings.quietHours.endMinuteOfDay} label="开始" onDecrease={() => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, startMinuteOfDay: quietStartDown } })} onIncrease={() => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, startMinuteOfDay: quietStartUp } })} value={formatMinuteOfDay(settings.quietHours.startMinuteOfDay)} />
@@ -1453,35 +1453,35 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.pageLight },
+  page: { flex: 1, backgroundColor: colors.pageWarm },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   loadingText: { color: colors.muted, fontSize: 14 },
   header: { minHeight: 76, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center' },
-  backButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionSurface, borderWidth: 1, borderColor: '#F7CFDA' },
+  backButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionSurface, borderWidth: 1, borderColor: colors.primarySoft },
   backText: { color: colors.ink, fontSize: 32, lineHeight: 34 },
   headerCopy: { flex: 1, alignItems: 'center' },
   eyebrow: { color: '#B66D84', fontSize: 9, fontWeight: '800', letterSpacing: 1.8, marginBottom: 2 },
   title: { color: colors.ink, fontSize: 25, fontWeight: '800' },
   headerSpacer: { width: 44, height: 44 },
   content: { paddingHorizontal: 18, paddingBottom: 38, gap: 14 },
-  hero: { minHeight: 136, borderRadius: 28, padding: 20, backgroundColor: '#FFE4EC', borderWidth: 1, borderColor: '#F7C8D6', overflow: 'hidden', flexDirection: 'row', alignItems: 'center' },
+  hero: { minHeight: 136, borderRadius: 28, padding: 20, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: '#F6C9C0', overflow: 'hidden', flexDirection: 'row', alignItems: 'center' },
   heroLens: { width: 74, height: 74, borderRadius: 37, backgroundColor: '#FFF7FA', alignItems: 'center', justifyContent: 'center', marginRight: 16, borderWidth: 7, borderColor: '#F6B6CA' },
   heroLensInner: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#73485A', borderWidth: 8, borderColor: '#D97598' },
   heroCopy: { flex: 1 },
   heroKicker: { color: '#A85E77', fontSize: 11, fontWeight: '800', marginBottom: 5 },
   heroTitle: { color: '#4B3440', fontSize: 19, lineHeight: 25, fontWeight: '800', marginBottom: 6 },
   heroDetail: { color: '#765A68', fontSize: 11, lineHeight: 18 },
-  previewCard: { aspectRatio: 4 / 3, borderRadius: 28, overflow: 'hidden', backgroundColor: '#4E4248', borderWidth: 2, borderColor: '#F2B9CB' },
-  previewPlaceholder: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#6D5A63' },
-  placeholderLens: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F2A8BE', borderWidth: 8, borderColor: '#F9D4E0' },
-  placeholderLensDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#4E3942' },
+  previewCard: { aspectRatio: 4 / 3, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.night, borderWidth: 2, borderColor: colors.nightBorder },
+  previewPlaceholder: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.nightDeep },
+  placeholderLens: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionPrimary, borderWidth: 8, borderColor: colors.primarySoft },
+  placeholderLensDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.pageNight },
   placeholderTitle: { color: '#FFF9FB', fontSize: 16, fontWeight: '800', marginTop: 14 },
   placeholderDetail: { color: '#EEDDE4', fontSize: 10, marginTop: 5 },
   loadingOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(73,48,59,0.86)' },
   recoveryOverlay: { backgroundColor: 'rgba(73,48,59,0.54)' },
   loadingOverlayText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', marginTop: 10 },
   previewBadges: { position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  previewBadge: { color: '#FFF8FB', fontSize: 9, fontWeight: '800', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(77,51,62,0.76)', overflow: 'hidden' },
+  previewBadge: { color: colors.surfaceStrong, fontSize: 9, fontWeight: '800', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
   card: { borderRadius: 24, padding: 18, backgroundColor: '#FFFCFD', borderWidth: 1, borderColor: '#F3D7E0' },
   controlsCard: { gap: 12 },
   manualActionsCard: { gap: 14, backgroundColor: colors.actionSurface, borderColor: '#F1C8D7' },
@@ -1511,10 +1511,10 @@ const styles = StyleSheet.create({
   secondaryButtonText: { color: '#A95070', fontSize: 13, fontWeight: '800' },
   stopButton: { minHeight: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionPrimary },
   stopButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
-  segmentedControl: { padding: 4, borderRadius: 17, backgroundColor: '#FFEAF0', flexDirection: 'row', gap: 4 },
+  segmentedControl: { padding: 4, borderRadius: 17, backgroundColor: 'rgba(56,64,82,0.06)', flexDirection: 'row', gap: 4 },
   segment: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  segmentSelected: { backgroundColor: '#D97898' },
-  segmentText: { color: '#876B77', fontSize: 13, fontWeight: '700' },
+  segmentSelected: { backgroundColor: colors.actionPrimary },
+  segmentText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
   segmentTextSelected: { color: '#FFFFFF' },
   statusBlock: { marginTop: 12, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#F2E2E8' },
   statusLine: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },

@@ -1030,7 +1030,7 @@ const styles = StyleSheet.create({
   drawerItem: { backgroundColor: '#FFFFFF', borderColor: '#DEE7F6', borderRadius: 16, borderWidth: 1, marginBottom: 10, minHeight: 68, padding: 12, paddingRight: 30 },
   drawerItemActive: { backgroundColor: '#FFF4F1', borderColor: 'rgba(244,139,132,0.45)' },
   drawerItemText: { color: colors.ink, fontSize: 15, fontWeight: '600', marginBottom: 4 },
-  drawerItemTextActive: { color: colors.primary },
+  drawerItemTextActive: { color: colors.actionPrimary },
   drawerItemMeta: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   drawerArrow: { color: colors.muted, fontSize: 20, position: 'absolute', right: 12, top: 25 },
   loadingPage: {

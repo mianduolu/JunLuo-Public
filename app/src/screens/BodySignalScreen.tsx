@@ -1220,7 +1220,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
             {supportsBandTimeSync ? <Pressable accessibilityRole="button" accessibilityLabel="刷新手环电量"
               disabled={batteryBusy || bandTimeDisabled} onPress={() => { void refreshBattery(); }}
               style={[{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, (batteryBusy || bandTimeDisabled) && styles.disabledButton]}>
-              {batteryBusy ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.metricValue}>↻</Text>}
+              {batteryBusy ? <ActivityIndicator color={colors.actionPrimary} /> : <Text style={styles.metricValue}>↻</Text>}
             </Pressable> : null}
           </View>
           {batteryError ? <Text style={styles.statusText}>{batteryError}</Text> : null}
@@ -1385,8 +1385,8 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 disabled={activityContextBusy || !careRuntimeState.activitySupport.supported}
                 onValueChange={handleActivityContextToggle}
                 value={careRuntimeState.activitySupport.enabled}
-                trackColor={{ false: '#D8DED3', true: '#B9D2B4' }}
-                thumbColor={careRuntimeState.activitySupport.enabled ? '#6F946C' : '#F7F7F7'}
+                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>
@@ -1437,8 +1437,8 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 disabled={scheduledSamplingBusy || !guardianState.enabled}
                 onValueChange={handleScheduledSamplingToggle}
                 value={scheduledSamplingSettings.enabled}
-                trackColor={{ false: '#D8DED3', true: '#B9D2B4' }}
-                thumbColor={scheduledSamplingSettings.enabled ? '#6F946C' : '#F7F7F7'}
+                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>
@@ -1492,8 +1492,8 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 disabled={guardianActionBusy}
                 onValueChange={handleGuardianEnablePress}
                 value={guardianState.enabled}
-                trackColor={{ false: '#D8DED3', true: '#B9D2B4' }}
-                thumbColor={guardianState.enabled ? '#6F946C' : '#F7F7F7'}
+                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>
@@ -1544,8 +1544,8 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
               <Switch
                 onValueChange={handleToggleAutoReconnect}
                 value={runtimeState.isAutoReconnectEnabled}
-                trackColor={{ false: '#D8DED3', true: '#B9D2B4' }}
-                thumbColor={runtimeState.isAutoReconnectEnabled ? '#6F946C' : '#F7F7F7'}
+                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.autoSettingRow}>
@@ -1556,8 +1556,8 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
               <Switch
                 onValueChange={handleToggleAutoMeasure}
                 value={runtimeState.isAutoMeasureAfterReconnectEnabled}
-                trackColor={{ false: '#D8DED3', true: '#B9D2B4' }}
-                thumbColor={runtimeState.isAutoMeasureAfterReconnectEnabled ? '#6F946C' : '#F7F7F7'}
+                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>
@@ -1972,7 +1972,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     marginTop: 16,
   },
   stopButton: {
@@ -2192,7 +2192,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     paddingHorizontal: 14,
   },
   primaryActionButtonText: {
@@ -2209,12 +2209,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#B9CDAF',
+    borderColor: colors.outline,
     backgroundColor: colors.actionSurface,
     paddingHorizontal: 14,
   },
   secondaryOutlineButtonText: {
-    color: '#5E865B',
+    color: colors.text,
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
@@ -2225,7 +2225,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     paddingHorizontal: 8,
   },
   secondaryButtonText: {
@@ -2237,7 +2237,7 @@ const styles = StyleSheet.create({
   probeButton: {
     minHeight: 42,
     borderRadius: 8,
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
@@ -2253,7 +2253,7 @@ const styles = StyleSheet.create({
   readButton: {
     minHeight: 42,
     borderRadius: 8,
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,

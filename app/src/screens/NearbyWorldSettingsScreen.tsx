@@ -278,6 +278,8 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
               <Text style={styles.cardDetail}>默认关闭。开启后，白云才会读取附近状态。</Text>
             </View>
             <Switch
+              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+              thumbColor="#FFFFFF"
               value={settings.enabled}
               onValueChange={(enabled) => void updateSettings({ enabled }, enabled ? '附近世界已开启。' : '附近世界已关闭。')}
             />
@@ -288,6 +290,8 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
               <Text style={styles.cardDetail}>需要后台定位权限；不允许时会降级为前台刷新。</Text>
             </View>
             <Switch
+              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+              thumbColor="#FFFFFF"
               disabled={!settings.enabled}
               value={settings.backgroundEnabled}
               onValueChange={(backgroundEnabled) => void updateSettings({ backgroundEnabled })}
@@ -335,6 +339,8 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
               <Text style={styles.cardDetail}>开启后，白云发现鼠在走或在交通工具上，会自动进入对应状态。</Text>
             </View>
             <Switch
+              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+              thumbColor="#FFFFFF"
               disabled={saving || !settings.enabled}
               value={settings.autoTogetherEnabled}
               onValueChange={(autoTogetherEnabled) => void updateSettings({ autoTogetherEnabled })}
@@ -751,7 +757,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: colors.actionSuccess,
+    backgroundColor: colors.actionPrimary,
     borderRadius: 14,
     flex: 1,
     paddingVertical: 12,
@@ -787,14 +793,14 @@ const styles = StyleSheet.create({
   secondaryButton: {
     alignItems: 'center',
     backgroundColor: colors.actionSurface,
-    borderColor: '#CFE3EF',
+    borderColor: colors.outline,
     borderRadius: 14,
     borderWidth: 1,
     flex: 1,
     paddingVertical: 12,
   },
   secondaryButtonText: {
-    color: '#477A98',
+    color: colors.text,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -805,7 +811,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   smallButtonText: {
-    color: '#377B63',
+    color: colors.textSecondary,
     fontSize: 14,
     fontWeight: '700',
   },

@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   kind: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     borderRadius: 999,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.actionPrimary,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },

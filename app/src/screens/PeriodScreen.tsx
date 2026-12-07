@@ -959,13 +959,13 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 onDayPress={(day: DateData) => void selectCalendarDate(day.dateString)}
                 theme={{
                   calendarBackground: 'transparent',
-                  arrowColor: colors.primary,
+                  arrowColor: colors.actionPrimary,
                   monthTextColor: colors.ink,
                   selectedDayBackgroundColor: colors.secondary,
                   textDayFontWeight: '400',
                   textMonthFontWeight: '600',
                   textSectionTitleColor: colors.muted,
-                  todayTextColor: colors.primary,
+                  todayTextColor: colors.actionPrimary,
                 }}
                 style={styles.periodCalendar}
               />
@@ -1313,7 +1313,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   featureDrawerItemTextActive: {
-    color: colors.primary,
+    color: colors.actionPrimary,
   },
   featureDrawerItemMeta: {
     color: colors.muted,
@@ -1360,7 +1360,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   kicker: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -1404,7 +1404,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.actionPrimary,
     borderRadius: 8,
     justifyContent: 'center',
     minHeight: 44,
@@ -1417,11 +1417,11 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     backgroundColor: colors.actionSurface,
-    borderColor: colors.primary,
+    borderColor: colors.actionPrimary,
     borderWidth: 1,
   },
   secondaryButtonText: {
-    color: colors.primary,
+    color: colors.actionPrimary,
   },
   statusButtons: {
     alignItems: 'center',
@@ -1531,7 +1531,7 @@ const styles = StyleSheet.create({
   },
   segmentSelected: {
     backgroundColor: 'rgba(255,161,138,0.22)',
-    borderColor: colors.primary,
+    borderColor: colors.actionPrimary,
   },
   segmentText: {
     color: colors.muted,
@@ -1563,7 +1563,7 @@ const styles = StyleSheet.create({
   },
   painChipSelected: {
     backgroundColor: 'rgba(255,161,138,0.2)',
-    borderColor: colors.primary,
+    borderColor: colors.actionPrimary,
   },
   painEmoji: {
     fontSize: 21,
@@ -1673,7 +1673,7 @@ const styles = StyleSheet.create({
   },
   statusActionButtonSelected: {
     backgroundColor: 'rgba(255,161,138,0.2)',
-    borderColor: colors.primary,
+    borderColor: colors.actionPrimary,
   },
   statusActionText: {
     color: colors.muted,
@@ -1751,7 +1751,7 @@ const styles = StyleSheet.create({
   activeBadge: {
     backgroundColor: 'rgba(255,161,138,0.18)',
     borderRadius: 8,
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 12,
     fontWeight: '600',
     overflow: 'hidden',
@@ -1766,7 +1766,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   historyMoreText: {
-    color: colors.primary,
+    color: colors.actionPrimary,
     fontSize: 13,
     fontWeight: '700',
   },

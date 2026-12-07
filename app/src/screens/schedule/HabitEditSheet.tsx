@@ -207,7 +207,7 @@ export const HabitEditSheet = memo(function HabitEditSheet({
                   scheduleInstances: { ...draft.scheduleInstances, enabled },
                 })}
                 trackColor={{ false: '#DDDDE7', true: '#C9C4FA' }}
-                thumbColor={draft.scheduleInstances.enabled ? colors.primary : '#FFFFFF'}
+                thumbColor={draft.scheduleInstances.enabled ? colors.actionPrimary : '#FFFFFF'}
                 value={draft.scheduleInstances.enabled}
               />
             </View>
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   editChipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
   row: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   chipText: { color: colors.muted },
   chipSelectedText: { color: '#FFFFFF' },
   habitCountRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   habitCountValue: { color: colors.ink, fontSize: 16, fontWeight: '500', minWidth: 54, textAlign: 'center' },
   weekDayGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   weekDayChip: { alignItems: 'center', borderColor: colors.border, borderRadius: 14, borderWidth: 1, justifyContent: 'center', minHeight: 38, minWidth: 42, paddingHorizontal: 10 },
-  weekDayChipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  weekDayChipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   habitTimeRow: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 10, minHeight: 46, paddingHorizontal: 12 },
   habitTimeIndex: { color: colors.ink, fontSize: 14, fontWeight: '500', minWidth: 62 },
   habitTimeValue: { color: colors.ink, flex: 1, fontSize: 15, fontWeight: '400', textAlign: 'right' },
@@ -299,6 +299,6 @@ const styles = StyleSheet.create({
   taskDangerText: { color: '#C8796E', fontWeight: '500' },
   deleteButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 13, borderWidth: 1, borderColor: '#E5C0BD', backgroundColor: colors.actionDangerSoft },
   deleteText: { color: '#A24E49', fontWeight: '400' },
-  primaryButton: { alignItems: 'center', backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 11 },
+  primaryButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 12, paddingVertical: 11 },
   primaryText: { color: '#FFFFFF', fontWeight: '500' },
 });
