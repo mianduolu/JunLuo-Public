@@ -149,7 +149,8 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 | `Breathing` | 缩放缓呼吸 | 1 → 1.025，3600ms | 云团主体、头像 |
 | `Wobble` | 轻微旋转摆动 | ±1.6°，3000ms，错相位 | 耳朵、翅膀、图标 |
 | `Squash` | 体积守恒挤压 | scaleX/scaleY 互补，`springSpec.snap` | 点击反馈、跳一下 |
-| `SparkleField` | SVG 星点/心形随机闪烁 | 6–12 个，错开 300–900ms | 卡面装饰、空态 |
+| `SparkleField` | SVG 星点/心形随机闪烁 | 4–12 个，错开 300–900ms；`peakOpacity` 可压到 0.5 | 卡面装饰、空态 |
+| `IdleEmptyScene` | 云团呼吸 + 低透明度星点，共用一个时钟 | 1 → 1.02，3600ms，4–6 星 | 有吉祥物插画的空态 |
 | `DrawOn` | 路径逐笔描出 | `strokeDashoffset`，900–1400ms | 首屏图标入场 |
 
 规则：
@@ -162,7 +163,7 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 ### 3. 使用位置
 - 首页：九个入口（六个网格 + 两个工具卡 + 聊天按钮）共用一个 4200ms 时钟；六个网格图标按索引错相摆动，工具卡与聊天按钮幅度略小。问候卡云团 `Breathing`；聊天按钮按压 `Squash`。
 - 聊天：头像 `Breathing`，等待回复时 `SoftFloat`；新气泡入场沿用 §2.6。
-- 空态：空态云团 `Breathing` + `SparkleField`。
+- 空态：空态云团 `IdleEmptyScene`（内部一个时钟同时驱动呼吸与 4–6 个低透明度星点）。纯文字空态保持静止。
 - 子页图标：进入时 `DrawOn` 一次，之后静止。
 
 ### 4. 性能红线

@@ -26,16 +26,18 @@ type Spark = {
 type SparkleProps = {
   clock: SharedValue<number>;
   period: number;
+  peakOpacity: number;
   spark: Spark;
 };
 
-function Sparkle({ clock, period, spark }: SparkleProps) {
+function Sparkle({ clock, period, peakOpacity, spark }: SparkleProps) {
   const reduceMotion = useReducedMotion();
   const animatedProps = useAnimatedProps(() => {
-    if (reduceMotion) return { opacity: 1 };
+    // Reduced motion still shows the marks, just at a quiet fixed level.
+    if (reduceMotion) return { opacity: peakOpacity * 0.6 };
     const phase = spark.delay / period;
     const wave = 0.5 + 0.5 * Math.sin((clock.value + phase) * Math.PI * 2);
-    return { opacity: 0.18 + 0.82 * wave };
+    return { opacity: peakOpacity * (0.18 + 0.82 * wave) };
   });
 
   return (
@@ -48,28 +50,31 @@ function Sparkle({ clock, period, spark }: SparkleProps) {
   );
 }
 
-type Props = {
-  /** Clamped to 6..12; defaults to 8. */
+type MarksProps = {
+  /** Shared scene clock; this component never starts a loop of its own. */
+  clock: SharedValue<number>;
+  /** Clamped to 4..12; defaults to 8. */
   count?: number;
   size?: number;
   period?: number;
-  delay?: number;
+  /** Peak opacity of each star. Keep <= 0.5 on cards and empty states. */
+  peakOpacity?: number;
   style?: StyleProp<ViewStyle>;
 };
 
 /**
- * Six to twelve SVG stars/hearts that twinkle on one shared clock. Each spark
- * gets a 300-900ms phase offset, but only the single `useIdleClock` timer runs,
- * which keeps the scene within the loop budget.
+ * The stars alone, driven by a clock owned elsewhere. Use this when a scene
+ * already runs one timer (for example a breathing mascot) so the decoration
+ * does not add a second looping driver.
  */
-export function SparkleField({
+export function SparkleMarks({
+  clock,
   count = 8,
   size = 220,
   period = idle.sparklePeriod,
-  delay = 0,
+  peakOpacity = 1,
   style,
-}: Props) {
-  const clock = useIdleClock({ period, delay });
+}: MarksProps) {
   const bounded = Math.min(idle.sparkleCountMax, Math.max(idle.sparkleCountMin, count));
   const sparks = useMemo(() => {
     const spread = idle.sparkleDelayMax - idle.sparkleDelayMin;
@@ -91,8 +96,45 @@ export function SparkleField({
   return (
     <Svg height={size} style={style} viewBox="0 0 100 100" width={size}>
       {sparks.map((spark, index) => (
-        <Sparkle clock={clock} key={index} period={period} spark={spark} />
+        <Sparkle clock={clock} key={index} peakOpacity={peakOpacity} period={period} spark={spark} />
       ))}
     </Svg>
+  );
+}
+
+type Props = {
+  /** Clamped to 4..12; defaults to 8. */
+  count?: number;
+  size?: number;
+  period?: number;
+  delay?: number;
+  /** Peak opacity of each star. Use 0.5 or lower for quiet decoration. */
+  peakOpacity?: number;
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * Four to twelve SVG stars/hearts that twinkle on one shared clock. Each spark
+ * gets a 300-900ms phase offset, but only the single `useIdleClock` timer runs,
+ * which keeps the scene within the loop budget.
+ */
+export function SparkleField({
+  count = 8,
+  size = 220,
+  period = idle.sparklePeriod,
+  delay = 0,
+  peakOpacity = 1,
+  style,
+}: Props) {
+  const clock = useIdleClock({ period, delay });
+  return (
+    <SparkleMarks
+      clock={clock}
+      count={count}
+      peakOpacity={peakOpacity}
+      period={period}
+      size={size}
+      style={style}
+    />
   );
 }

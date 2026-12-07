@@ -68,7 +68,9 @@ export const idle = {
   toolLift: 2,
   chatLift: 2,
   squashScale: 0.93,
-  sparkleCountMin: 6,
+  // Quiet empty states use four to six stars; cards use five. Both stay below
+  // the original six-to-twelve ceiling so decorative fields cannot flood a card.
+  sparkleCountMin: 4,
   sparkleCountMax: 12,
   sparklePeriod: 2600,
   sparkleDelayMin: 300,

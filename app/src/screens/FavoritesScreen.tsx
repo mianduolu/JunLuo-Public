@@ -11,6 +11,7 @@ import {
 } from '../chat/heartCorpusStore';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { IdleEmptyScene } from '../components/motion/IdleEmptyScene';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -101,7 +102,9 @@ export function FavoritesScreen({ navigate }: { navigate: Navigate }) {
       <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
         {rounds.length === 0 ? (
           <View style={styles.empty}>
-            <Image resizeMode="contain" source={homeImages.youPortraitNeutral} style={styles.emptyPortrait} />
+            <IdleEmptyScene>
+              <Image resizeMode="contain" source={homeImages.youPortraitNeutral} style={styles.emptyPortrait} />
+            </IdleEmptyScene>
             <Text style={styles.emptyTitle}>爱心篮子还是空空的</Text>
             <Text style={styles.emptyText}>在聊天里点亮一轮回复旁的 ♡，喜欢的这一轮就会落进来。</Text>
           </View>

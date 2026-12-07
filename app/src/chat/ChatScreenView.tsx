@@ -26,6 +26,7 @@ import type { SubjectiveMessage } from '../ai/subjectiveMessages';
 import { homeImages, baiyunStatusPortraits } from '../assets/homeImages';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { AppText as Text } from '../components/AppText';
+import { IdleEmptyScene } from '../components/motion/IdleEmptyScene';
 import { SoftFloat } from '../components/motion/SoftFloat';
 import { colors } from '../theme/colors';
 import { idle } from '../theme/motion';
@@ -262,12 +263,14 @@ export function ChatScreenView({
       <ActivityIndicator color={colors.actionPrimary} />
     ) : !messages.messages.length ? (
       <View style={styles.emptyState}>
-        <PokeAvatar
-          bubble={messages.pokeBubble?.anchorId === 'empty' ? messages.pokeBubble.text : undefined}
-          imageStyle={styles.emptyPortrait}
-          onDoubleTap={onPokeEmpty}
-          source={phoneLockChat?.sleeping ? baiyunStatusPortraits.asleep : homeImages.youPortraitNeutral}
-        />
+        <IdleEmptyScene>
+          <PokeAvatar
+            bubble={messages.pokeBubble?.anchorId === 'empty' ? messages.pokeBubble.text : undefined}
+            imageStyle={styles.emptyPortrait}
+            onDoubleTap={onPokeEmpty}
+            source={phoneLockChat?.sleeping ? baiyunStatusPortraits.asleep : homeImages.youPortraitNeutral}
+          />
+        </IdleEmptyScene>
         <Text style={[styles.emptyTitle, header.bodyTextStyle]}>白云小姐在这里</Text>
         <Text style={[styles.emptyText, header.bodyTextStyle]}>小仓鼠，今天想从哪里说起呀？</Text>
       </View>
