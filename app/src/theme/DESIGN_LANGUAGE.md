@@ -70,6 +70,8 @@
 
 禁用规则：禁用态保持填充颜色轻淡，但**文字不能淡到看不见**。当前 13、20、21、28、33、35、36 的禁用按钮需要按此修复。
 
+**文字随底色（修订，待所有者确认）**：凡文字位于实色填充上，文字色由 `readableOn(填充色)` 决定——在 `colors.text (#384052)` 与 `colors.onPrimary (#FFFFFF)` 中取对比度更高且 ≥ 4.5:1 的一个；半透明底先用 `compositeOver(fg, bg)` 与白/天空色合成。禁用态仍按 `colors.disabledText`（≥ 3:1），不被 `readableOn` 覆盖。
+
 ### 2.5 家族色（装饰与分组）
 
 设置页的左侧竖条（02）当前 8 种颜色，没有映射到语义。统一为四个家族色，并只在分组标识中使用：
@@ -152,10 +154,10 @@
 
 | 类型 | 样式 | 用途 | 状态 |
 |---|---|---|---|
-| 主按钮 | 珊瑚填充 `actionPrimary`，高 48，文字白 | 每页一个 | 已有（需统一高度与圆角） |
+| 主按钮 | 珊瑚填充 `actionPrimary`，高 48，文字 `readableOn(actionPrimary)` | 每页一个 | 已有（需统一高度与圆角） |
 | 次按钮 | 白底，1px `outline` 描边，文字 `text` | 副动作 | 已有 |
-| 导入按钮 | `actionInfo` 填充 | 导入、添加外部内容 | 已有 |
-| 成功按钮 | `actionSuccess` 填充 | **仅用于确认类弹层**，不用于页面主动作 | 决定 |
+| 导入按钮 | `actionInfo` 填充，文字 `readableOn(actionInfo)` | 导入、添加外部内容 | 已有 |
+| 成功按钮 | `actionSuccess` 填充，文字 `readableOn(actionSuccess)` | **仅用于确认类弹层**，不用于页面主动作 | 决定 |
 | 文字按钮 | 无底，文字 `textSecondary` | 链接式操作（如"展开"） | 已有 |
 | 禁用按钮 | 底保持轻淡，文字 `disabledText` | 所有禁用 | 决定（见 2.4） |
 
@@ -163,7 +165,7 @@
 
 ### 4.3 分段控件与选中态
 
-- 选中填充：珊瑚 `actionPrimary` + 文字 `colors.text (#384052)`。实测白字仅 2.05:1，深字 5.06:1；**白字禁止用于珊瑚填充**（修订，待所有者确认）。
+- 选中填充：珊瑚 `actionPrimary` + `readableOn(actionPrimary)`（当前为 `colors.text (#384052)`）。实测白字仅 2.05:1，深字 5.06:1；**白字禁止用于珊瑚填充**（修订，待所有者确认）。
 - 白底 / 中性底选中：不改为填充，使用 2px `actionPrimary` 描边 + `text` 加粗，保留白底层级。
 - 仅文字选中：文字 `text` + 珊瑚下划线（`textDecorationColor: colors.actionPrimary`）。
 - 仅描边选中：2px `actionPrimary` 描边。
@@ -342,9 +344,10 @@
 
 ### 12.5 选中态与按钮层级（来自：分段与按钮颜色不统一）
 - 选中态一律使用珊瑚，三种修饰二选一：
-  1. 填充：`actionPrimary` 底 + `colors.text` 文字（白字对比 2.05:1，禁止）；
+  1. 填充：`actionPrimary` 底 + `readableOn(actionPrimary)` 文字（当前 `colors.text`；白字对比 2.05:1，禁止）；
   2. 描边：白底/中性底 + 2px `actionPrimary` 描边 + `text` 加粗；
   3. 下划线：仅文字 + `text` + 珊瑚下划线。
+- 其它实色填充（主按钮、导入/成功按钮、徽标）同样用 `readableOn(填充色)` 取文字色；夜空/深色底白字保留。
 - 禁止蓝色、绿色、紫色、玫红、琥珀作为选中色；字面珊瑚必须改为 `actionPrimary`。
 - 每页最多一个珊瑚主按钮。次按钮为白底描边。警示按钮为 `warningSoft`。
 - 确认类系统弹层不在页面内绘制，沿用系统样式。
@@ -380,11 +383,12 @@
 - [ ] 头部使用 AppHeader，标题左对齐
 - [ ] 主动作唯一，为珊瑚；次动作为描边
 - [ ] 选中态为珊瑚（填充 / 2px 描边 / 下划线），文字对比 ≥ 4.5:1
+- [ ] 所有实色填充上的文字使用 `readableOn(填充色)`，或保留夜空/深色底白字
 - [ ] 禁用态与占位字可读（§2.4）
 - [ ] 副标题格式正确，1.0 与 1.3 截图已拍
 - [ ] 若使用动态天空：白昼与夜间两张截图均通过
 - [ ] 无阴影；每页最多一张色调卡
-- [ ] `npm run check` 全部通过（含 audit:contrast、audit:surfaces、audit:headers、audit:subtitles）
+- [ ] `npm run check` 全部通过（含 audit:contrast、audit:surfaces、audit:headers、audit:subtitles、audit:selection、audit:day-night、audit:raw-colors）
 
 ### 12.12 自动化现状与待补
 - 已有：`audit:contrast`、`audit:surfaces`、`audit:headers`、`audit:subtitles`。
