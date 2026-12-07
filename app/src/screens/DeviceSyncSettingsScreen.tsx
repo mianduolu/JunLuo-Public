@@ -1135,7 +1135,7 @@ export function DeviceSyncSettingsScreen({
   return (
     <View style={styles.page}>
       <View style={{ paddingHorizontal: 18 }}>
-        <AppHeader title="设备与同步" variant="back" onNavigateBack={() => navigate('settings')} />
+        <AppHeader title="设备与同步" subtitle="白云小姐在两台设备间对账中" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
       <ScrollView
         contentContainerStyle={styles.content}

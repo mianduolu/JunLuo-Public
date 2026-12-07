@@ -237,6 +237,7 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="Prompt 与缓存"
+          subtitle="白云小姐在检查这次的请求中"
           variant="back"
           actionLabel="刷新"
           actionTone="quiet"

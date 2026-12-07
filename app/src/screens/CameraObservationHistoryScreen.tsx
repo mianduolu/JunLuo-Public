@@ -299,7 +299,7 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
       <View style={{ paddingHorizontal: 18 }}>
-        <AppHeader title="观察历史" variant="back" onNavigateBack={goBack} />
+        <AppHeader title="观察历史" subtitle="白云小姐在回看那些观察中" variant="back" onNavigateBack={goBack} />
       </View>
       {notice ? <View style={[styles.notice, notice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{notice.text}</Text></View> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color="#C95F82" /><Text style={styles.emptyText}>正在读取观察历史…</Text></View> : (

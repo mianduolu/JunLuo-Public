@@ -101,7 +101,7 @@ export function MemoryDuplicateCleanupScreen({ navigate }: { navigate: Navigate 
   return (
     <View style={styles.page}>
       <View style={{ paddingHorizontal: 18 }}>
-        <AppHeader title="清理重复记忆" variant="back" onNavigateBack={() => navigate('settings')} />
+        <AppHeader title="清理重复记忆" subtitle="白云小姐在找出重复的记忆中" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

@@ -663,6 +663,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
           <View style={{ paddingHorizontal: 18 }}>
             <AppHeader
               title="身体日记"
+              subtitle="白云小姐在记下你的作息中"
               variant="menu"
               onNavigateBack={() => setFeatureDrawerVisible(true)}
             />

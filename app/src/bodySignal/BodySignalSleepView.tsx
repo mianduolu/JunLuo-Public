@@ -43,7 +43,7 @@ export function BodySignalSleepView({ data, devices, loading, error, retry, sele
   const Container = embedded ? View : ScrollView;
   return <View style={embedded ? s.embedded : s.root}>
     {!embedded ? <View style={{ paddingHorizontal: 18 }}>
-      <AppHeader title="睡眠趋势" variant="back" onNavigateBack={goBack} />
+      <AppHeader title="睡眠趋势" subtitle="白云小姐在看你最近睡得怎么样中" variant="back" onNavigateBack={goBack} />
     </View> : null}
     <Container {...(embedded ? { style: s.embedded } : { contentContainerStyle: s.content })}>
       <Text style={s.heading}>近七天 · 主要睡眠</Text>

@@ -1165,6 +1165,7 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="白云的视线"
+          subtitle="白云小姐在按你设定的节奏观察中"
           variant="back"
           onNavigateBack={() => navigate('settings')}
         />

@@ -134,7 +134,7 @@ export function SettingsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
-      <AppHeader title="设置" variant="back" onNavigateBack={() => navigate('home')} />
+      <AppHeader title="设置" subtitle="白云小姐在整理这些开关中" variant="back" onNavigateBack={() => navigate('home')} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <SectionTitle>白云与连接</SectionTitle>
         <View style={styles.section}>

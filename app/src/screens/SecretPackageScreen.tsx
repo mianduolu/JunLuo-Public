@@ -241,6 +241,7 @@ export function SecretPackageScreen({ navigate }: Props) {
       <View style={{ paddingHorizontal: 18, paddingTop: 12 }}>
         <AppHeader
           title="君落秘密包"
+          subtitle="白云小姐在把凭据装进加密包中"
           variant="back"
           onNavigateBack={() => { resetSensitiveUi(); navigate('settings'); }}
         />

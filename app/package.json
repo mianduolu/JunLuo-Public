@@ -17,9 +17,10 @@
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "audit:surfaces": "node scripts/audit-page-surfaces.mjs",
     "audit:headers": "node scripts/audit-header-variants.mjs",
+    "audit:subtitles": "node scripts/audit-subtitles.mjs",
     "audit:memory": "python scripts/audit-memory-schema.py",
     "test:public": "node scripts/run-public-evals.mjs",
-    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers",
+    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers && npm run audit:subtitles",
     "generate:you-portraits": "node scripts/generate-you-portraits.js",
     "postinstall": "node scripts/assert-patched-dependencies.mjs --if-installed && node scripts/patch-reanimated-keyboard-teardown.js && node scripts/patch-skia-view-teardown.js && node scripts/patch-expo-runtime-lifecycle.js && node scripts/patch-webrtc-audio-lifecycle.cjs && node scripts/patch-expo-jni-deallocator.cjs && node scripts/patch-expo-sqlite-lifecycle.cjs"
   },

@@ -427,6 +427,7 @@ export function AssistantDiaryScreen({ navigate }: Props) {
       <View style={{ paddingHorizontal: 18, paddingTop: 12 }}>
         <AppHeader
           title="白云日记"
+          subtitle="白云小姐在写今天的日记中"
           variant="back"
           actionLabel={isRefreshing ? '刷新中' : '刷新'}
           actionTone="quiet"

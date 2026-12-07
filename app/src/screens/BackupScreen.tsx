@@ -286,6 +286,7 @@ export function BackupScreen({ navigate }: Props) {
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="备份与迁移"
+          subtitle="白云小姐在整理这份搬家清单中"
           variant="back"
           onNavigateBack={() => navigate('settings')}
         />

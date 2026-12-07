@@ -1823,6 +1823,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title={boardTitle}
+          subtitle="白云小姐在排这一天的事情中"
           variant="menu"
           onNavigateBack={openDrawer}
           actionSlot={

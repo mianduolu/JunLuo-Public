@@ -101,6 +101,7 @@ export function AppearanceSettingsScreen({
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="外观衣柜"
+          subtitle="白云小姐在挑选今天的装扮中"
           variant="back"
           onNavigateBack={() => navigate('settings')}
         />

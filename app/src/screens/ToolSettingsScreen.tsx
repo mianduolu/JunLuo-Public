@@ -410,6 +410,7 @@ export function ToolSettingsScreen({ navigate }: Props) {
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="工具包与权限"
+          subtitle="白云小姐在给工具们排好权限中"
           variant="back"
           onNavigateBack={() => navigate('settings')}
         />
