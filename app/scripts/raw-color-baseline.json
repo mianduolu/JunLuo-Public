@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-07T07:41:12.427Z",
-  "commit": "501c36f40a100aa5fb26441f8b8498322a9d817d",
+  "generatedAt": "2026-12-07T08:10:42.716Z",
+  "commit": "4862a29618d94ae9deda327237dbf93fde55c309",
   "files": {
     "app/src/bodySignal/BodyDataFeature.tsx": 8,
     "app/src/bodySignal/BodyDataSyncStatus.tsx": 4,
@@ -119,7 +119,7 @@
     "app/src/screens/MemoryScreen.tsx": 237,
     "app/src/screens/ModelAccountBalanceCard.tsx": 10,
     "app/src/screens/NearbyWorldSettingsScreen.tsx": 30,
-    "app/src/screens/PeriodScreen.tsx": 59,
+    "app/src/screens/PeriodScreen.tsx": 58,
     "app/src/screens/PromptDiagnosticsScreen.tsx": 30,
     "app/src/screens/ScheduleScreen.tsx": 23,
     "app/src/screens/SecretPackageScreen.tsx": 37,
@@ -170,5 +170,5 @@
     "app/src/wishPool/WishPoolPanel.tsx": 26,
     "app/src/wishPool/WishPoolPond.tsx": 12
   },
-  "total": 3398
+  "total": 3397
 }
