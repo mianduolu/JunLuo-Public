@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../components/AppText';
+import { SparkleField } from '../components/motion/SparkleField';
 import { JUNLUO_DESIRE_IDS, type JunluoAffectStateV1, type JunluoDesireState } from '../life/junluoInnerState';
 import { loadJunluoDesireSnapshot } from '../life/junluoDesireRuntime';
 import type { JunluoDesireEffectiveSnapshot } from '../life/junluoDesireMetabolism';
@@ -25,6 +26,7 @@ import {
 } from '../life/junluoInnerStateStore';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
+import { idle } from '../theme/motion';
 
 type Snapshot = {
   affect: JunluoAffectStateV1;
@@ -81,6 +83,15 @@ function EmotionRecord({ entry }: { entry: NonNullable<JunluoAffectStateV1['emot
   </>;
 }
 
+function MoodSparkles() {
+  // A single small field in the card corner. One driver; the card has no other loop.
+  return (
+    <View pointerEvents="none" style={styles.sparkles}>
+      <SparkleField count={5} peakOpacity={0.5} period={idle.sparklePeriod} size={118} />
+    </View>
+  );
+}
+
 export function JunluoInnerStateDiaryCard({ refreshVersion }: { refreshVersion: number }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [readStatus, setReadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -112,6 +123,7 @@ export function JunluoInnerStateDiaryCard({ refreshVersion }: { refreshVersion: 
   if (!snapshot) {
     return (
       <View style={styles.card}>
+        <MoodSparkles />
         <Text style={styles.title}>云云此刻的心情</Text>
         <Text style={styles.empty}>{readStatus === 'error'
           ? '暂时未能读取内在状态，请稍后点右上角刷新。'
@@ -124,6 +136,7 @@ export function JunluoInnerStateDiaryCard({ refreshVersion }: { refreshVersion: 
   const secondaryEmotion = affect.emotions.secondary[0];
   return (
     <View style={styles.card}>
+      <MoodSparkles />
       <Text style={styles.title}>云云此刻的心情</Text>
       {readStatus !== 'ready' ? <Text style={styles.empty}>{readStatus === 'error'
         ? '暂时显示上次读取结果，请稍后点右上角刷新。'
@@ -186,6 +199,7 @@ export function JunluoInnerStateDiaryCard({ refreshVersion }: { refreshVersion: 
 
 const styles = StyleSheet.create({
   card: { backgroundColor: '#FFFDF8', borderColor: '#F0D8C9', borderRadius: 24, borderWidth: 1, marginBottom: 18, padding: 16 },
+  sparkles: { position: 'absolute', right: 4, top: 2 },
   title: { color: colors.ink, fontSize: 20, fontWeight: '600', marginBottom: 13 },
   subhead: { color: '#76594F', fontSize: 14, fontWeight: '600', marginTop: 15 },
   twoColumnRow: { flexDirection: 'row', gap: 9 },

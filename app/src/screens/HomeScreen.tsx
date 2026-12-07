@@ -43,6 +43,7 @@ import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
 import { JunLuoPortraitSurface } from '../components/JunLuoPortraitSurface';
 import { Breathing } from '../components/motion/Breathing';
 import { IdleMotif } from '../components/motion/IdleMotif';
+import { SparkleField } from '../components/motion/SparkleField';
 import { Squash } from '../components/motion/Squash';
 import { useIdleClock } from '../components/motion/useIdleClock';
 import { ScalePressable } from '../components/ScalePressable';
@@ -505,6 +506,14 @@ export function HomeScreen({
         </View>
 
         <View style={styles.aiCard}>
+          <View pointerEvents="none" style={styles.aiSparkles}>
+            <SparkleField
+              count={5}
+              peakOpacity={0.5}
+              period={idle.sparklePeriod}
+              size={124}
+            />
+          </View>
           <ScalePressable accessibilityRole="button" accessibilityLabel="查看白云日记" onPress={() => navigate('assistant-diary')}>
             <BaiyunPortrait active={active} mood={assistantStatus.moodId} cloudForm={assistantStatus.cloudForm} />
           </ScalePressable>
@@ -628,6 +637,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
+  },
+  aiSparkles: {
+    position: 'absolute',
+    right: 8,
+    top: -14,
   },
   aiPortraitSurfaceFrame: {
     width: 60,
