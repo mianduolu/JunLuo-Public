@@ -365,7 +365,12 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
   return (
     <View style={styles.page}>
       <View style={{ paddingHorizontal: 18 }}>
-        <AppHeader title="语音通话" variant="back" onNavigateBack={() => navigate('settings')} />
+        <AppHeader
+          title="语音通话"
+          subtitle="音色、密钥、预算和测试来电"
+          variant="back"
+          onNavigateBack={() => navigate('settings')}
+        />
       </View>
 
       <Pressable

@@ -25,6 +25,7 @@ const ROUTES = [
   ['tool-settings', 'app/src/screens/ToolSettingsScreen.tsx', '白云小姐在给工具们排好权限中'],
   ['body-signal-activity', 'app/src/bodySignal/BodySignalActivityView.tsx', '白云小姐在看你今天走了多少中'],
   ['body-signal-sleep', 'app/src/bodySignal/BodySignalSleepView.tsx', '白云小姐在看你最近睡得怎么样中'],
+  ['voice-call', 'app/src/screens/VoiceCallSettingsScreen.tsx', '音色、密钥、预算和测试来电'],
 ];
 
 const failures = [];

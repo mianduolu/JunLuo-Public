@@ -5,7 +5,8 @@
  * 规则来源：
  * - app/src/theme/DESIGN_LANGUAGE.md §2.4（正文 ≥4.5:1，大字 ≥3:1）
  * - app/src/theme/DESIGN_LANGUAGE.md §12.1（动态天空页面必须通过昼夜双态）
- * - app/src/theme/DESIGN_LANGUAGE.md §12.2（动态背景上的文字必须按亮度选色，或提供半透明底）
+ * - app/src/theme/DESIGN_LANGUAGE.md §12.2（动态背景上的文字必须按亮度选色，或提供半透明底；
+ *   承载未选中 chip / 分段文字的 scrim 也必须让文字在白昼与夜间达到 §2.4 对比要求）
  *
  * 纯静态：只读取源码，不连接设备、不读取数据库与本地诊断。
  *
@@ -126,7 +127,14 @@ const PAGES = [
       ],
       note: '标题、状态、菜单、空状态和工具文字使用 titleTextStyle / exposedLabelTextStyle；气泡与卡片自带底色。',
     },
-    overSky: [],
+    overSky: [
+      {
+        file: FILES.chatStyles,
+        style: 'clearText',
+        scrim: 'clearButton',
+        note: '顶部次级动作“整理回忆 / 自选整理”承载在浅色 scrim 上并使用固定 ink 文字，不再随天空亮度切换为白字。',
+      },
+    ],
   },
   {
     page: 'FocusScreen',
@@ -138,7 +146,40 @@ const PAGES = [
       evidence: ['getOverlayTextStyle(', 'textOnSky', 'backgroundReadability'],
       note: '页头、计时、活动条与总结页文字通过 getOverlayTextStyle 按天空亮度选色；固定白色不再直接压天空。',
     },
-    overSky: [],
+    // 未选中的 chip / 分段承载在半透明卡上：先把 scrim 合成到每一档天空色，
+    // 再计算文字对比度；选中态仍是珊瑚填充，由 audit:selection 负责。
+    overSky: [
+      {
+        style: 'modeText',
+        scrim: 'modeSwitch',
+        note: '未选中分段“各忙各的 / 陪我做事”：浅色 scrim 上固定 ink 文字；选中态仍是珊瑚填充。',
+      },
+      {
+        style: 'timerModeText',
+        scrim: 'timerModeButton',
+        note: '未选中计时方式 chip“番茄钟 / 倒计时 / 正计时”；选中态仍是珊瑚填充。',
+      },
+      {
+        style: 'minuteChipText',
+        scrim: 'minuteChip',
+        note: '倒计时的快捷分钟 chip（15 / 25 / 45）。',
+      },
+      {
+        style: 'categoryChipText',
+        scrim: 'categoryChip',
+        note: '准备页未选中的分类 chip；chip 自带浅色 scrim，不依赖 noteCard 透出的天空。',
+      },
+      {
+        style: 'pomodoroFieldLabel',
+        scrim: 'pomodoroField',
+        note: '番茄钟字段标签（专注 / 番茄 / 短休 / 长休）。',
+      },
+      {
+        style: 'pomodoroFieldUnit',
+        scrim: 'pomodoroField',
+        note: '番茄钟字段单位（分钟 / 个）。',
+      },
+    ],
   },
   {
     page: 'TodayTimelineScreen',
