@@ -1,0 +1,836 @@
+#!/usr/bin/env node
+/**
+ * 昼夜天空文字对比静态审计。
+ *
+ * 规则来源：
+ * - app/src/theme/DESIGN_LANGUAGE.md §2.4（正文 ≥4.5:1，大字 ≥3:1）
+ * - app/src/theme/DESIGN_LANGUAGE.md §12.1（动态天空页面必须通过昼夜双态）
+ * - app/src/theme/DESIGN_LANGUAGE.md §12.2（动态背景上的文字必须按亮度选色，或提供半透明底）
+ *
+ * 纯静态：只读取源码，不连接设备、不读取数据库与本地诊断。
+ *
+ * 用法（仓库根目录或 app/ 目录均可）：
+ *   node app/scripts/audit-day-night.mjs
+ *
+ * 退出码：存在未列入 ALLOWLIST 的违规时为 1，否则为 0。
+ */
+
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const APP_DIR = path.resolve(SCRIPT_DIR, '..');
+const REPO_ROOT = path.resolve(APP_DIR, '..');
+
+/**
+ * 例外清单。故意默认为空：不要为了让脚本通过而添加例外。
+ * 匹配字段：page / file / style / color 中写出的项必须全部相等。
+ * 示例：
+ *   { page: 'FocusScreen', style: 'headerTitle', color: '#FFFFFF', reason: '设计已确认…' }
+ */
+const ALLOWLIST = [];
+
+/**
+ * 白昼天空色取值范围。
+ *
+ * 来源：app/assets/appearance/home-and-chat.json 第 6-10 行（dawn / morning / noon /
+ * afternoon / evening）。该 JSON 由 app/src/utils/sky.ts 第 26-31 行装载，
+ * 由 app/src/utils/sky.ts 第 39-58 行按时间窗口与 10 分钟渐变计算；
+ * app/App.tsx 第 581 行取当前主题，第 588 行取 skyBottomColor。
+ * 渐变本身见 app/src/components/SkyBackground.tsx 第 46-53 行。
+ */
+const DAY_SKY = [
+  { period: 'dawn', color: '#A8ACEA', source: 'app/assets/appearance/home-and-chat.json:6' },
+  { period: 'dawn', color: '#B4E0FA', source: 'app/assets/appearance/home-and-chat.json:6' },
+  { period: 'dawn', color: '#F9EDCA', source: 'app/assets/appearance/home-and-chat.json:6' },
+  { period: 'morning', color: '#61CAFF', source: 'app/assets/appearance/home-and-chat.json:7' },
+  { period: 'morning', color: '#CBF4EC', source: 'app/assets/appearance/home-and-chat.json:7' },
+  { period: 'noon', color: '#70B7FF', source: 'app/assets/appearance/home-and-chat.json:8' },
+  { period: 'noon', color: '#D6F7FF', source: 'app/assets/appearance/home-and-chat.json:8' },
+  { period: 'afternoon', color: '#A7C6E6', source: 'app/assets/appearance/home-and-chat.json:9' },
+  { period: 'afternoon', color: '#F2D0CA', source: 'app/assets/appearance/home-and-chat.json:9' },
+  { period: 'afternoon', color: '#F1DCB4', source: 'app/assets/appearance/home-and-chat.json:9' },
+  { period: 'evening', color: '#3C4075', source: 'app/assets/appearance/home-and-chat.json:10' },
+  { period: 'evening', color: '#F5AE8B', source: 'app/assets/appearance/home-and-chat.json:10' },
+  { period: 'evening', color: '#FFF9AD', source: 'app/assets/appearance/home-and-chat.json:10' },
+];
+
+/**
+ * 夜间天空色取值范围。
+ *
+ * 来源：app/assets/appearance/home-and-chat.json 第 5、11 行（midnight / night）；
+ * 时间窗口见同文件第 14、20-21 行。
+ */
+const NIGHT_SKY = [
+  { period: 'midnight', color: '#1A183D', source: 'app/assets/appearance/home-and-chat.json:5' },
+  { period: 'midnight', color: '#202347', source: 'app/assets/appearance/home-and-chat.json:5' },
+  { period: 'midnight', color: '#46527A', source: 'app/assets/appearance/home-and-chat.json:5' },
+  { period: 'night', color: '#433A6B', source: 'app/assets/appearance/home-and-chat.json:11' },
+  { period: 'night', color: '#292257', source: 'app/assets/appearance/home-and-chat.json:11' },
+  { period: 'night', color: '#0A7D99', source: 'app/assets/appearance/home-and-chat.json:11' },
+];
+
+const FILES = {
+  colors: 'app/src/theme/colors.ts',
+  focusJournal: 'app/src/focus/FocusJournal.tsx',
+  home: 'app/src/screens/HomeScreen.tsx',
+  chat: 'app/src/screens/ChatScreen.tsx',
+  chatStyles: 'app/src/screens/ChatScreen.styles.ts',
+  focus: 'app/src/screens/FocusScreen.tsx',
+  todayTimeline: 'app/src/screens/TodayTimelineScreen.tsx',
+  period: 'app/src/screens/PeriodScreen.tsx',
+  bodyData: 'app/src/bodySignal/BodyDataFeature.tsx',
+  theaterFullScreen: 'app/src/theater/TheaterFullScreen.tsx',
+  appHeader: 'app/src/components/AppHeader.tsx',
+};
+
+/**
+ * 页面清单。
+ *
+ * skyVisible：
+ * - true  根容器透明，动态天空实际可见，按昼夜两组天空色计算。
+ * - false 虽然外层使用 BackgroundSurface，但根容器使用不透明固定底色，天空被遮住。
+ *
+ * overSky：直接压在天空上的文字样式。scrim 表示文字所在容器声明了半透明底，
+ * 脚本会先把它合成到天空色上再算对比度。fontSize / fontWeight 用于覆盖
+ * 从 tokens 展开、无法静态取到的字号。
+ */
+const PAGES = [
+  {
+    page: 'HomeScreen',
+    label: '首页',
+    file: FILES.home,
+    skyVisible: true,
+    adaptive: {
+      required: true,
+      evidence: [
+        'getOverlayTextStyle(readability.headerText)',
+        'getOverlayTextStyle(readability.exposedLabelText)',
+      ],
+      note: '时间、日期、功能标签分别叠加 headerTextStyle / exposedLabelTextStyle；固定色被覆盖。',
+    },
+    overSky: [],
+  },
+  {
+    page: 'ChatScreen',
+    label: '聊天',
+    file: FILES.chat,
+    colorFiles: [FILES.chat, FILES.chatStyles],
+    skyVisible: true,
+    adaptive: {
+      required: true,
+      evidence: [
+        'getOverlayTextStyle(backgroundReadability.headerText)',
+        'getOverlayTextStyle(backgroundReadability.exposedLabelText)',
+      ],
+      note: '标题、状态、菜单、空状态和工具文字使用 titleTextStyle / exposedLabelTextStyle；气泡与卡片自带底色。',
+    },
+    overSky: [],
+  },
+  {
+    page: 'FocusScreen',
+    label: '一起专注',
+    file: FILES.focus,
+    skyVisible: true,
+    adaptive: {
+      required: true,
+      evidence: ['getOverlayTextStyle(', 'textOnSky', 'backgroundReadability'],
+      note: '页头、计时、活动条与总结页文字使用固定白色；半透明底也按合成后计算。',
+    },
+    overSky: [
+      { style: 'headerTitle', note: '页头标题，无底色' },
+      { style: 'closeText', scrim: 'closeButton', note: '关闭按钮内的 ×' },
+      { style: 'endButtonText', scrim: 'endButton', note: '结束按钮文字' },
+      { style: 'modeText', scrim: 'modeSwitch', note: '协作 / 陪伴分段文字' },
+      { style: 'prepareLabel', scrim: 'timerModeBlock', note: '计时方式标题' },
+      { style: 'timer', note: '运行中的大计时' },
+      { style: 'modeLine', note: '计时下方状态行' },
+      { style: 'activityText', note: '运行中的活动条' },
+      { style: 'summaryDate', note: '总结页日期' },
+      { style: 'summaryTitle', note: '总结页标题' },
+      { style: 'secondaryButtonText', note: '总结页透明描边按钮文字' },
+    ],
+  },
+  {
+    page: 'TodayTimelineScreen',
+    label: '今日时间轴',
+    file: FILES.todayTimeline,
+    skyVisible: false,
+    fixedBackground: '#1A2038',
+    adaptive: {
+      required: false,
+      evidence: [],
+      note: '外层使用 BackgroundSurface，但根容器 styles.root 声明了不透明 colors.pageNight（#1A2038），动态天空实际不可见；页头 tone="dark" 压在该固定底色上。',
+    },
+    overSky: [],
+  },
+  {
+    page: 'PeriodScreen',
+    label: '身体日记 / 经期（含身体数据）',
+    file: FILES.period,
+    skyVisible: true,
+    adaptive: {
+      required: true,
+      evidence: ['getOverlayTextStyle(backgroundReadability.headerText)'],
+      note: '背景是天空；但页面内 AppHeader 使用默认 tone="light"，其标题与副标题是固定深色，直接压在天空上。',
+    },
+    overSky: [
+      {
+        file: FILES.appHeader,
+        style: 'title',
+        fontSize: 20,
+        fontWeight: 700,
+        note: 'PeriodScreen 的 AppHeader 未传 tone，使用 light 默认值',
+      },
+      {
+        file: FILES.appHeader,
+        style: 'subtitle',
+        fontSize: 12,
+        fontWeight: 500,
+        note: 'PeriodScreen 的 AppHeader 副标题',
+      },
+    ],
+  },
+  {
+    page: 'BodyDataFeature',
+    label: '身体数据夜空视图',
+    file: FILES.bodyData,
+    skyVisible: false,
+    fixedBackground: '#1A2038',
+    adaptive: {
+      required: false,
+      evidence: [],
+      note: '固定夜空：styles.page 使用不透明 colors.pageNight（#1A2038），不是动态天空；文字用 surfaceStrong / nightTextMuted / nightCard。',
+    },
+    overSky: [],
+  },
+  {
+    page: 'TheaterFullScreen',
+    label: '剧场全屏阅读 / 编辑（额外发现）',
+    file: FILES.theaterFullScreen,
+    skyVisible: true,
+    adaptive: {
+      required: true,
+      evidence: ['getOverlayTextStyle(', 'textOnSky', 'backgroundReadability'],
+      note: '全屏阅读 / 编辑直接使用 SkyBackground 的当前主题，页头与正文无底色。',
+    },
+    overSky: [
+      { style: 'heading', note: '全屏页标题，无底色' },
+      { style: 'body', note: '正文 / 返回按钮文字，无底色' },
+      { style: 'label', note: '说话人 / 预览标签，无底色' },
+    ],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// 源码读取与静态解析
+// ---------------------------------------------------------------------------
+
+const fileCache = new Map();
+
+function readSource(relativePath) {
+  if (fileCache.has(relativePath)) return fileCache.get(relativePath);
+  const absolutePath = path.join(REPO_ROOT, relativePath);
+  const source = readFileSync(absolutePath, 'utf8');
+  const entry = { source, path: relativePath };
+  fileCache.set(relativePath, entry);
+  return entry;
+}
+
+function lineAt(source, index) {
+  let line = 1;
+  for (let i = 0; i < index && i < source.length; i += 1) {
+    if (source[i] === '\n') line += 1;
+  }
+  return line;
+}
+
+/** 从 { 开始找到配对的 }，跳过字符串与注释。 */
+function findMatchingBrace(source, openIndex) {
+  if (source[openIndex] !== '{') throw new Error(`expected { at ${openIndex}`);
+  let depth = 0;
+  let quote = null;
+  let lineComment = false;
+  let blockComment = false;
+
+  for (let i = openIndex; i < source.length; i += 1) {
+    const char = source[i];
+    const next = source[i + 1];
+
+    if (lineComment) {
+      if (char === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (char === '*' && next === '/') {
+        blockComment = false;
+        i += 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (char === '\\') {
+        i += 1;
+      } else if (char === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (char === '/' && next === '/') {
+      lineComment = true;
+      i += 1;
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      blockComment = true;
+      i += 1;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') {
+      quote = char;
+      continue;
+    }
+    if (char === '{') depth += 1;
+    if (char === '}') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * 按顶层逗号切分对象/样式块，返回 key、原文和位置。
+ * 只处理浅层：嵌套对象作为一项原样返回。
+ */
+function splitTopLevelEntries(source, start, end) {
+  const entries = [];
+  let entryStart = start;
+  let depth = 0;
+  let quote = null;
+  let lineComment = false;
+  let blockComment = false;
+
+  const flush = (stop) => {
+    const raw = source.slice(entryStart, stop);
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    const offset = entryStart + raw.indexOf(trimmed);
+    const colon = findTopLevelColon(source, offset, stop);
+    if (colon < 0) return; // 跳过 ...spread
+    const key = source.slice(offset, colon).trim();
+    const valueRaw = source.slice(colon + 1, stop);
+    const valueTrimmed = valueRaw.trim();
+    if (!key || !valueTrimmed) return;
+    const valueStart = colon + 1 + valueRaw.indexOf(valueTrimmed);
+    entries.push({
+      key,
+      raw: valueTrimmed,
+      valueStart,
+      valueEnd: valueStart + valueTrimmed.length,
+      line: lineAt(source, offset),
+    });
+  };
+
+  for (let i = start; i < end; i += 1) {
+    const char = source[i];
+    const next = source[i + 1];
+
+    if (lineComment) {
+      if (char === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (char === '*' && next === '/') {
+        blockComment = false;
+        i += 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (char === '\\') i += 1;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === '/' && next === '/') {
+      lineComment = true;
+      i += 1;
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      blockComment = true;
+      i += 1;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') {
+      quote = char;
+      continue;
+    }
+    if (char === '{' || char === '[' || char === '(') depth += 1;
+    else if (char === '}' || char === ']' || char === ')') depth -= 1;
+    else if (char === ',' && depth === 0) {
+      flush(i);
+      entryStart = i + 1;
+    }
+  }
+  flush(end);
+  return entries;
+}
+
+function findTopLevelColon(source, start, end) {
+  let depth = 0;
+  let quote = null;
+  for (let i = start; i < end; i += 1) {
+    const char = source[i];
+    const next = source[i + 1];
+    if (quote) {
+      if (char === '\\') i += 1;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') {
+      quote = char;
+      continue;
+    }
+    if (char === '/' && (next === '/' || next === '*')) break;
+    if (char === '{' || char === '[' || char === '(') depth += 1;
+    else if (char === '}' || char === ']' || char === ')') depth -= 1;
+    else if (char === ':' && depth === 0) return i;
+  }
+  return -1;
+}
+
+/** 解析 StyleSheet.create 中的所有样式名。 */
+function parseStyleSheet(source) {
+  const styles = new Map();
+  const marker = /StyleSheet\.create\s*\(\s*/g;
+  let match;
+  while ((match = marker.exec(source))) {
+    const open = source.indexOf('{', match.index + match[0].length);
+    if (open < 0) continue;
+    const close = findMatchingBrace(source, open);
+    if (close < 0) continue;
+    for (const rule of splitTopLevelEntries(source, open + 1, close)) {
+      if (!rule.raw.startsWith('{')) continue;
+      const ruleClose = findMatchingBrace(source, rule.valueStart);
+      if (ruleClose < 0) continue;
+      const props = new Map();
+      for (const prop of splitTopLevelEntries(source, rule.valueStart + 1, ruleClose)) {
+        props.set(prop.key, prop);
+      }
+      styles.set(rule.key, { name: rule.key, line: rule.line, props });
+    }
+    marker.lastIndex = close + 1;
+  }
+  return styles;
+}
+
+/** 解析 const name = { key: 'value' } 这类简单调色板。 */
+function parseSimplePalette(source, constName) {
+  const pattern = new RegExp(`(?:export\\s+)?const\\s+${constName}\\s*=\\s*\\{`);
+  const match = pattern.exec(source);
+  if (!match) return new Map();
+  const open = match.index + match[0].length - 1;
+  const close = findMatchingBrace(source, open);
+  if (close < 0) return new Map();
+  const palette = new Map();
+  for (const entry of splitTopLevelEntries(source, open + 1, close)) {
+    palette.set(entry.key, entry.raw.replace(/^['"]|['"]$/g, ''));
+  }
+  return palette;
+}
+
+const sourceContexts = new Map();
+
+function getSourceContext(relativePath) {
+  if (sourceContexts.has(relativePath)) return sourceContexts.get(relativePath);
+  const { source } = readSource(relativePath);
+  const context = {
+    path: relativePath,
+    source,
+    styles: parseStyleSheet(source),
+  };
+  sourceContexts.set(relativePath, context);
+  return context;
+}
+
+const colorsSource = readSource(FILES.colors).source;
+const focusSource = readSource(FILES.focus).source;
+const focusJournalSource = readSource(FILES.focusJournal).source;
+
+const palettes = {
+  colors: parseSimplePalette(colorsSource, 'colors'),
+  focusPalette: parseSimplePalette(focusSource, 'focusPalette'),
+  focusJournalPalette: parseSimplePalette(focusJournalSource, 'focusJournalPalette'),
+};
+
+// ---------------------------------------------------------------------------
+// 颜色与对比度
+// ---------------------------------------------------------------------------
+
+function parseColor(value) {
+  if (!value) return null;
+  const text = value.trim().replace(/^['"]|['"]$/g, '');
+
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+  if (hex) {
+    const digits = hex[1].length === 3
+      ? hex[1].split('').map((char) => char + char).join('')
+      : hex[1];
+    return {
+      r: parseInt(digits.slice(0, 2), 16),
+      g: parseInt(digits.slice(2, 4), 16),
+      b: parseInt(digits.slice(4, 6), 16),
+      a: 1,
+    };
+  }
+
+  const rgba = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i.exec(text);
+  if (rgba) {
+    return {
+      r: Number(rgba[1]),
+      g: Number(rgba[2]),
+      b: Number(rgba[3]),
+      a: rgba[4] === undefined ? 1 : Number(rgba[4]),
+    };
+  }
+  return null;
+}
+
+function resolveColor(value) {
+  if (!value) return null;
+  const text = value.trim().replace(/^['"]|['"]$/g, '');
+  const literal = parseColor(text);
+  if (literal) return literal;
+
+  const reference = /^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)$/.exec(text);
+  if (reference && palettes[reference[1]]) {
+    const resolved = palettes[reference[1]].get(reference[2]);
+    if (resolved) return parseColor(resolved);
+  }
+  return null;
+}
+
+/** 把带 alpha 的前景色合成到不透明背景上。 */
+function composite(foreground, background) {
+  const alpha = foreground.a ?? 1;
+  return {
+    r: foreground.r * alpha + background.r * (1 - alpha),
+    g: foreground.g * alpha + background.g * (1 - alpha),
+    b: foreground.b * alpha + background.b * (1 - alpha),
+    a: 1,
+  };
+}
+
+function toHex(color) {
+  const channel = (value) => Math.round(Math.max(0, Math.min(255, value))).toString(16).padStart(2, '0').toUpperCase();
+  return `#${channel(color.r)}${channel(color.g)}${channel(color.b)}`;
+}
+
+function formatColor(color) {
+  if (color.a < 1) {
+    return `rgba(${Math.round(color.r)}, ${Math.round(color.g)}, ${Math.round(color.b)}, ${Number(color.a.toFixed(2))})`;
+  }
+  return toHex(color);
+}
+
+function relativeLuminance(color) {
+  const channel = (value) => {
+    const normalized = value / 255;
+    return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+}
+
+function contrastRatio(foreground, background) {
+  const first = relativeLuminance(foreground);
+  const second = relativeLuminance(background);
+  const lighter = Math.max(first, second);
+  const darker = Math.min(first, second);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * 大字：fontSize ≥18，或 ≥14 且 fontWeight ≥600。
+ * React Native 的 fontSize 使用 dp；这里按设计规范把 18 / 14 粗体当作大字门槛。
+ */
+function thresholdFor(fontSize, fontWeight) {
+  const weight = typeof fontWeight === 'string' && /^\d+$/.test(fontWeight)
+    ? Number(fontWeight)
+    : fontWeight;
+  const bold = weight === 'bold' || (typeof weight === 'number' && weight >= 600);
+  if (Number(fontSize) >= 18 || (Number(fontSize) >= 14 && bold)) {
+    return { value: 3, label: '大字 ≥3:1' };
+  }
+  return { value: 4.5, label: '正文 ≥4.5:1' };
+}
+
+function numericProp(rule, name) {
+  const raw = rule?.props.get(name)?.raw;
+  if (!raw) return undefined;
+  const value = raw.trim().replace(/^['"]|['"]$/g, '');
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+// ---------------------------------------------------------------------------
+// 审计
+// ---------------------------------------------------------------------------
+
+function findStyle(context, name) {
+  const rule = context.styles.get(name);
+  if (rule) return { context, rule };
+  return null;
+}
+
+function evaluateCheck(page, check) {
+  const relativePath = check.file || page.file;
+  const context = getSourceContext(relativePath);
+  const found = findStyle(context, check.style);
+  if (!found) {
+    return {
+      manual: true,
+      message: `找不到样式 ${check.style}（${relativePath}）`,
+    };
+  }
+  const { rule } = found;
+  const colorProp = rule.props.get('color');
+  if (!colorProp) {
+    return {
+      manual: true,
+      message: `样式 ${check.style} 没有 color 声明（${relativePath}:${rule.line}）`,
+    };
+  }
+  const declaredColor = resolveColor(colorProp.raw);
+  if (!declaredColor) {
+    return {
+      manual: true,
+      message: `无法静态解析文字色 ${colorProp.raw}（${relativePath}:${colorProp.line}）`,
+    };
+  }
+
+  const fontSize = check.fontSize ?? numericProp(rule, 'fontSize') ?? 14;
+  const fontWeight = check.fontWeight ?? rule.props.get('fontWeight')?.raw?.replace(/^['"]|['"]$/g, '');
+  const threshold = thresholdFor(fontSize, fontWeight);
+
+  let scrim = null;
+  let scrimDescription = '背景来自天空';
+  if (check.scrim) {
+    const scrimRule = findStyle(context, check.scrim);
+    if (!scrimRule) {
+      return {
+        manual: true,
+        message: `找不到半透明底 ${check.scrim}（${relativePath}）`,
+      };
+    }
+    const scrimProp = scrimRule.rule.props.get('backgroundColor');
+    scrim = scrimProp ? resolveColor(scrimProp.raw) : null;
+    if (!scrim) {
+      return {
+        manual: true,
+        message: `无法解析半透明底 ${check.scrim} 的 backgroundColor（${relativePath}:${scrimRule.rule.line}）`,
+      };
+    }
+    scrimDescription = `背景来自天空，先与 ${check.scrim} ${formatColor(scrim)} 合成`;
+  }
+
+  const evaluatePalette = (palette) => {
+    let worst = null;
+    for (const sky of palette) {
+      const skyColor = parseColor(sky.color);
+      if (!skyColor) continue;
+      const background = scrim ? composite(scrim, skyColor) : skyColor;
+      const effectiveText = composite(declaredColor, background);
+      const ratio = contrastRatio(effectiveText, background);
+      if (!worst || ratio < worst.ratio) {
+        worst = {
+          ratio,
+          sky,
+          background,
+          effectiveText,
+        };
+      }
+    }
+    return worst;
+  };
+
+  let day;
+  let night;
+  if (page.skyVisible) {
+    day = evaluatePalette(DAY_SKY);
+    night = evaluatePalette(NIGHT_SKY);
+  } else {
+    const fixed = parseColor(page.fixedBackground);
+    const effectiveText = composite(declaredColor, fixed);
+    const ratio = contrastRatio(effectiveText, fixed);
+    const fixedEntry = { period: '固定底色', color: page.fixedBackground, source: `${relativePath}:${rule.line}` };
+    day = { ratio, sky: fixedEntry, background: fixed, effectiveText };
+    night = day;
+    scrimDescription = `背景为固定底色 ${page.fixedBackground}`;
+  }
+
+  const dayFails = day && day.ratio < threshold.value;
+  const nightFails = night && night.ratio < threshold.value;
+  const allowlisted = ALLOWLIST.some((entry) => (
+    (!entry.page || entry.page === page.page)
+    && (!entry.file || entry.file === relativePath)
+    && (!entry.style || entry.style === check.style)
+    && (!entry.color || entry.color.toLowerCase() === formatColor(declaredColor).toLowerCase())
+  ));
+
+  return {
+    manual: false,
+    style: check.style,
+    file: relativePath,
+    line: colorProp.line,
+    ruleLine: rule.line,
+    declaredColor,
+    day,
+    night,
+    threshold,
+    scrim,
+    scrimDescription,
+    fails: (dayFails || nightFails) && !allowlisted,
+    allowlisted,
+    note: check.note,
+  };
+}
+
+function countColorDeclarations(relativePath) {
+  const { source } = readSource(relativePath);
+  // 只统计文字色 color:，排除 backgroundColor / borderColor / placeholderTextColor 等（后者为大写 C）。
+  const matches = source.match(/(?<![\w$])color\s*:/g);
+  return matches ? matches.length : 0;
+}
+
+function formatResult(result) {
+  const parts = [];
+  parts.push(`文字 ${formatColor(result.declaredColor)}`);
+  if (result.scrim) {
+    parts.push(`${result.scrimDescription}`);
+  } else {
+    parts.push(result.scrimDescription);
+  }
+
+  if (result.declaredColor.a < 1) {
+    parts.push(`文字 alpha 合成后 ${toHex(result.day.effectiveText)}`);
+  }
+
+  const dayStatus = result.day.ratio >= result.threshold.value ? '通过' : '低于阈值';
+  const nightStatus = result.night.ratio >= result.threshold.value ? '通过' : '低于阈值';
+  parts.push(
+    `白昼 ${result.day.sky.period} ${result.day.sky.color} = ${result.day.ratio.toFixed(2)}:1（${dayStatus}）`,
+  );
+  parts.push(
+    `夜间 ${result.night.sky.period} ${result.night.sky.color} = ${result.night.ratio.toFixed(2)}:1（${nightStatus}）`,
+  );
+  parts.push(`阈值 ${result.threshold.label}`);
+  parts.push(`${result.file}:${result.line}`);
+  return parts.join('；');
+}
+
+function main() {
+  console.log('JunLuo 昼夜天空文字对比静态审计');
+  console.log('规则：DESIGN_LANGUAGE.md §2.4 / §12.1 / §12.2');
+  console.log('天空色来源：app/assets/appearance/home-and-chat.json:5-11；由 app/src/utils/sky.ts:26-58 装载与渐变；app/App.tsx:581-588 使用。');
+  console.log('白昼组：dawn / morning / noon / afternoon / evening；夜间组：midnight / night。');
+  console.log('');
+
+  let violationPages = 0;
+  let passPages = 0;
+  let manualPages = 0;
+
+  for (const page of PAGES) {
+    const violations = [];
+    const manuals = [];
+    const passnotes = [];
+
+    for (const check of page.overSky) {
+      const result = evaluateCheck(page, check);
+      if (result.manual) {
+        manuals.push(result.message);
+        continue;
+      }
+      if (result.allowlisted) {
+        passnotes.push(`${result.style} 已列入 ALLOWLIST`);
+        continue;
+      }
+      if (result.fails) {
+        violations.push(result);
+      }
+    }
+
+    const colorFiles = page.colorFiles ?? [page.file];
+    const colorCount = colorFiles.reduce((total, file) => total + countColorDeclarations(file), 0);
+    const adaptiveEvidence = page.adaptive.evidence.filter((snippet) => (
+      readSource(page.file).source.includes(snippet)
+    ));
+    const hasAdaptive = adaptiveEvidence.length > 0;
+
+    let status;
+    if (violations.length > 0) {
+      status = '违规';
+      violationPages += 1;
+    } else if (manuals.length > 0) {
+      status = '需人工';
+      manualPages += 1;
+    } else {
+      status = '通过';
+      passPages += 1;
+    }
+
+    const headerBits = [];
+    headerBits.push(`${page.page}（${page.label}）`);
+    if (page.skyVisible) {
+      headerBits.push('动态天空可见');
+    } else {
+      headerBits.push(`固定底色 ${page.fixedBackground}`);
+    }
+    headerBits.push(`提取 ${colorCount} 处 color`);
+    headerBits.push(`直接压天空 ${page.overSky.length} 处`);
+    if (page.overSky.length > 0) {
+      headerBits.push(`违规 ${violations.length} 处`);
+    }
+    if (page.adaptive.required && !hasAdaptive) {
+      headerBits.push('未采用按亮度选色');
+    } else if (hasAdaptive) {
+      headerBits.push('存在按亮度选色机制');
+    }
+    console.log(`[${status}] ${headerBits.join('；')}`);
+
+    if (page.adaptive.note) {
+      console.log(`  · ${page.adaptive.note}`);
+    }
+    if (page.skyVisible && page.adaptive.required && !hasAdaptive) {
+      console.log('  · 未采用按亮度选色（未发现 getOverlayTextStyle / textOnSky / backgroundReadability 等价机制）。');
+    }
+    const uncheckedCount = Math.max(0, colorCount - page.overSky.length);
+    if (uncheckedCount > 0) {
+      console.log(`  · 其余 ${uncheckedCount} 处 color 未列入压天空清单（多由卡片/气泡等本地底色承载）；祖先背景无法静态确认时需人工复核。`);
+    }
+
+    for (const result of violations) {
+      console.log(`  - ${result.style}: ${formatResult(result)}`);
+      if (result.note) console.log(`    ${result.note}`);
+    }
+    for (const message of manuals) {
+      console.log(`  ? ${message}`);
+    }
+    for (const message of passnotes) {
+      console.log(`  · ${message}`);
+    }
+    console.log('');
+  }
+
+  console.log(`页面合计 ${PAGES.length}：通过 ${passPages}，违规 ${violationPages}，需人工 ${manualPages}。`);
+  if (violationPages > 0) {
+    console.log('结论：存在固定文字色在白天或夜间天空下低于阈值，退出码 1。');
+    process.exitCode = 1;
+  } else {
+    console.log('结论：未发现未列入 ALLOWLIST 的固定文字色违规。');
+    process.exitCode = 0;
+  }
+}
+
+main();
