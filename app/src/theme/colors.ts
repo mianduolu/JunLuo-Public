@@ -44,6 +44,19 @@ export const colors = {
   nightBorder: 'rgba(255,255,255,0.18)',
   nightTextMuted: 'rgba(255,255,255,0.7)',
 
+  // Shared primitive palette (W1-a). Tracks and scrim are the only values the
+  // design language specifies as literals; they live here so src/ui never
+  // carries a raw colour.
+  trackLight: 'rgba(56,64,82,0.06)',
+  scrim: 'rgba(26,32,56,0.48)',
+  // Status pill text roles (DESIGN_LANGUAGE.md 4.5). The success ink is one
+  // step darker than the documented #4E8F6E because that value is only 3.43:1
+  // on successSoft; this one measures 4.77:1.
+  statusSuccessText: '#3F7659',
+  statusWarningText: '#8A6212',
+  statusInfoText: '#2F6E9E',
+  statusMutedSurface: '#EEF1F5',
+
   // Family accents (DESIGN_LANGUAGE.md 2.5): companion / connection / life / system.
   familyCompanion: '#FF9A8B',
   familyConnection: '#8FB3D9',
