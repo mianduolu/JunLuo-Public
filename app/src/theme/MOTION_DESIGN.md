@@ -132,6 +132,44 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 - 启动 1400ms 后整层淡出并卸载；减弱动效时静态显示后直接结束。
 - 组件：`src/components/StartupSplash.tsx`，挂载点 `App.tsx` 根容器。
 
-## 三、验收规则
+## 三、活起来的插画（向量素材与持续动效）
+
+界面此前以静态为主：全项目只有 `StartupSplash` 与 `ChatEntrance` 用到循环动画。本节定义“插画会呼吸”的一套持续动效，让页面在没人操作时也是活的。
+
+### 1. 素材
+- 位图插画已用 `tools/vectorize.py`（vtracer，彩色分层 + 样条）转为 `assets/vector/**`，保留手绘轮廓，丢了部分蜡笔颗粒（已获所有者同意）。
+- 通过 `react-native-svg-transformer` 以 React 组件方式导入，可逐路径控制（眨眼、耳朵摆动）。
+- 位图仍在仓库中作为回退，切换按页面逐个进行，不一次性替换。
+
+### 2. 动效原语（`src/components/motion/`）
+
+| 原语 | 行为 | 默认参数 | 用途 |
+|---|---|---|---|
+| `SoftFloat` | 上下缓慢漂移 | ±4dp，4200ms，`curve.soft` 往返 | 悬浮的插画、卡片 |
+| `Breathing` | 缩放缓呼吸 | 1 → 1.025，3600ms | 云团主体、头像 |
+| `Wobble` | 轻微旋转摆动 | ±1.6°，3000ms，错相位 | 耳朵、翅膀、图标 |
+| `Squash` | 体积守恒挤压 | scaleX/scaleY 互补，`springSpec.snap` | 点击反馈、跳一下 |
+| `SparkleField` | SVG 星点/心形随机闪烁 | 6–12 个，错开 300–900ms | 卡面装饰、空态 |
+| `DrawOn` | 路径逐笔描出 | `strokeDashoffset`，900–1400ms | 首屏图标入场 |
+
+规则：
+- 全部非线性缓动，禁止 `linear`；周期 ≥ 2500ms，避免焦躁。
+- 同一屏同时漂移的元素 ≤ 3 个，其余静止，避免“整页在抖”。
+- 每个元素相位错开（`stagger.step` 的倍数），禁止同步呼吸。
+- 尊重“减弱动效”：直接落终态，不注册循环。
+- 动画只用 Reanimated 工作值，不在 JS 线程逐帧 `setState`。
+
+### 3. 使用位置
+- 首页：六个入口图标 `Wobble` + 错相位悬浮；问候卡云团 `Breathing`；主按钮 `Squash` 按压。
+- 聊天：头像 `Breathing`，等待回复时 `SoftFloat`；新气泡入场沿用 §2.6。
+- 空态：空态云团 `Breathing` + `SparkleField`。
+- 子页图标：进入时 `DrawOn` 一次，之后静止。
+
+### 4. 性能红线
+- 同屏循环动画 ≤ 3 个；每个动画只驱动 `transform` 与 `opacity`，不动布局属性。
+- 列表滚动时不叠加循环动画（滚动结束再恢复）。
+- 真机核对：页面静止 10 秒，`dumpsys gfxinfo` 掉帧 < 5%。
+
+## 四、验收规则
 
 按 `UI_REVIEW.md` 的 8 个采样点复拍，其中动画类必须包含：转场连续帧、抽屉弹簧帧、消息入场帧、启动动画连续帧。每次改动后跑 `npm run check`、`npm run test:public`，并在真机核对 `FATAL EXCEPTION` 为 0。

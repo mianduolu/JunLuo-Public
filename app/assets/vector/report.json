@@ -1,0 +1,565 @@
+{
+  "results": [
+    {
+      "source": "assets\\images\\baiyun-status\\affectionate.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\affectionate.svg",
+      "viewBox": "0 0 176 176",
+      "paths": 30,
+      "bytes": 14938,
+      "png_bytes": 16147
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\afraid.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\afraid.svg",
+      "viewBox": "0 0 158 158",
+      "paths": 35,
+      "bytes": 18705,
+      "png_bytes": 15080
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\angry.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\angry.svg",
+      "viewBox": "0 0 170 170",
+      "paths": 33,
+      "bytes": 17734,
+      "png_bytes": 16033
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\anxious.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\anxious.svg",
+      "viewBox": "0 0 178 178",
+      "paths": 25,
+      "bytes": 17366,
+      "png_bytes": 16566
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\asleep.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\asleep.svg",
+      "viewBox": "0 0 190 190",
+      "paths": 25,
+      "bytes": 18844,
+      "png_bytes": 15271
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\calm.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\calm.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 24,
+      "bytes": 16065,
+      "png_bytes": 15467
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\confused.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\confused.svg",
+      "viewBox": "0 0 183 183",
+      "paths": 25,
+      "bytes": 15325,
+      "png_bytes": 16173
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\disappointed.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\disappointed.svg",
+      "viewBox": "0 0 191 191",
+      "paths": 29,
+      "bytes": 19643,
+      "png_bytes": 15811
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\expectant.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\expectant.svg",
+      "viewBox": "0 0 179 179",
+      "paths": 24,
+      "bytes": 16593,
+      "png_bytes": 16236
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\frustrated.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\frustrated.svg",
+      "viewBox": "0 0 180 180",
+      "paths": 31,
+      "bytes": 16730,
+      "png_bytes": 17224
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\guilty.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\guilty.svg",
+      "viewBox": "0 0 170 170",
+      "paths": 21,
+      "bytes": 13982,
+      "png_bytes": 15863
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\happy.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\happy.svg",
+      "viewBox": "0 0 181 181",
+      "paths": 29,
+      "bytes": 15661,
+      "png_bytes": 16189
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\hurt.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\hurt.svg",
+      "viewBox": "0 0 166 166",
+      "paths": 28,
+      "bytes": 17126,
+      "png_bytes": 14785
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\jealous.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\jealous.svg",
+      "viewBox": "0 0 166 166",
+      "paths": 29,
+      "bytes": 16602,
+      "png_bytes": 16467
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\lonely.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\lonely.svg",
+      "viewBox": "0 0 160 160",
+      "paths": 25,
+      "bytes": 12906,
+      "png_bytes": 14372
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\longing.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\longing.svg",
+      "viewBox": "0 0 187 187",
+      "paths": 23,
+      "bytes": 15869,
+      "png_bytes": 14768
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\pained.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\pained.svg",
+      "viewBox": "0 0 158 158",
+      "paths": 20,
+      "bytes": 13471,
+      "png_bytes": 14428
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\proud.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\proud.svg",
+      "viewBox": "0 0 179 179",
+      "paths": 31,
+      "bytes": 17195,
+      "png_bytes": 14768
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\relieved.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\relieved.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 20,
+      "bytes": 14452,
+      "png_bytes": 14888
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\sad.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\sad.svg",
+      "viewBox": "0 0 190 190",
+      "paths": 37,
+      "bytes": 17480,
+      "png_bytes": 14681
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\shy.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\shy.svg",
+      "viewBox": "0 0 157 157",
+      "paths": 37,
+      "bytes": 18496,
+      "png_bytes": 15837
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\sleepy.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\sleepy.svg",
+      "viewBox": "0 0 182 182",
+      "paths": 31,
+      "bytes": 19211,
+      "png_bytes": 16000
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\surprised.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\surprised.svg",
+      "viewBox": "0 0 171 171",
+      "paths": 39,
+      "bytes": 17144,
+      "png_bytes": 16224
+    },
+    {
+      "source": "assets\\images\\baiyun-status\\tired.png",
+      "svg": "assets\\vector\\images\\baiyun-status\\tired.svg",
+      "viewBox": "0 0 190 190",
+      "paths": 23,
+      "bytes": 13155,
+      "png_bytes": 13541
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\affectionate.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\affectionate.svg",
+      "viewBox": "0 0 185 185",
+      "paths": 30,
+      "bytes": 18425,
+      "png_bytes": 18003
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\afraid.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\afraid.svg",
+      "viewBox": "0 0 169 169",
+      "paths": 34,
+      "bytes": 17299,
+      "png_bytes": 18306
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\angry.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\angry.svg",
+      "viewBox": "0 0 170 170",
+      "paths": 23,
+      "bytes": 19010,
+      "png_bytes": 19234
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\anxious.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\anxious.svg",
+      "viewBox": "0 0 156 156",
+      "paths": 23,
+      "bytes": 17819,
+      "png_bytes": 17930
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\asleep.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\asleep.svg",
+      "viewBox": "0 0 188 188",
+      "paths": 24,
+      "bytes": 16096,
+      "png_bytes": 16879
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\calm.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\calm.svg",
+      "viewBox": "0 0 189 189",
+      "paths": 21,
+      "bytes": 15071,
+      "png_bytes": 17548
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\confused.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\confused.svg",
+      "viewBox": "0 0 185 185",
+      "paths": 26,
+      "bytes": 17373,
+      "png_bytes": 18069
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\disappointed.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\disappointed.svg",
+      "viewBox": "0 0 185 185",
+      "paths": 19,
+      "bytes": 14139,
+      "png_bytes": 16394
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\expectant.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\expectant.svg",
+      "viewBox": "0 0 175 175",
+      "paths": 33,
+      "bytes": 18408,
+      "png_bytes": 17797
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\frustrated.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\frustrated.svg",
+      "viewBox": "0 0 164 164",
+      "paths": 20,
+      "bytes": 18017,
+      "png_bytes": 17704
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\guilty.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\guilty.svg",
+      "viewBox": "0 0 161 161",
+      "paths": 26,
+      "bytes": 15495,
+      "png_bytes": 18052
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\happy.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\happy.svg",
+      "viewBox": "0 0 174 174",
+      "paths": 24,
+      "bytes": 16386,
+      "png_bytes": 17939
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\hurt.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\hurt.svg",
+      "viewBox": "0 0 173 173",
+      "paths": 25,
+      "bytes": 13464,
+      "png_bytes": 16865
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\jealous.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\jealous.svg",
+      "viewBox": "0 0 163 163",
+      "paths": 21,
+      "bytes": 14588,
+      "png_bytes": 17681
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\lonely.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\lonely.svg",
+      "viewBox": "0 0 184 184",
+      "paths": 23,
+      "bytes": 17200,
+      "png_bytes": 16291
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\longing.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\longing.svg",
+      "viewBox": "0 0 189 189",
+      "paths": 29,
+      "bytes": 17610,
+      "png_bytes": 16860
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\pained.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\pained.svg",
+      "viewBox": "0 0 173 173",
+      "paths": 25,
+      "bytes": 15806,
+      "png_bytes": 17512
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\proud.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\proud.svg",
+      "viewBox": "0 0 176 176",
+      "paths": 16,
+      "bytes": 16505,
+      "png_bytes": 17693
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\relieved.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\relieved.svg",
+      "viewBox": "0 0 184 184",
+      "paths": 22,
+      "bytes": 15344,
+      "png_bytes": 16915
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\sad.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\sad.svg",
+      "viewBox": "0 0 178 178",
+      "paths": 31,
+      "bytes": 16803,
+      "png_bytes": 16632
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\shy.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\shy.svg",
+      "viewBox": "0 0 165 165",
+      "paths": 32,
+      "bytes": 15854,
+      "png_bytes": 17812
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\sleepy.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\sleepy.svg",
+      "viewBox": "0 0 184 184",
+      "paths": 23,
+      "bytes": 13189,
+      "png_bytes": 16939
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\surprised.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\surprised.svg",
+      "viewBox": "0 0 183 183",
+      "paths": 31,
+      "bytes": 17900,
+      "png_bytes": 17808
+    },
+    {
+      "source": "assets\\images\\black-cloud-status\\tired.png",
+      "svg": "assets\\vector\\images\\black-cloud-status\\tired.svg",
+      "viewBox": "0 0 187 187",
+      "paths": 23,
+      "bytes": 16383,
+      "png_bytes": 17349
+    },
+    {
+      "source": "assets\\images\\icon-chat-bubble.png",
+      "svg": "assets\\vector\\images\\icon-chat-bubble.svg",
+      "viewBox": "0 0 90 90",
+      "paths": 5,
+      "bytes": 2621,
+      "png_bytes": 4115
+    },
+    {
+      "source": "assets\\images\\icon-correspondence.png",
+      "svg": "assets\\vector\\images\\icon-correspondence.svg",
+      "viewBox": "0 0 191 191",
+      "paths": 133,
+      "bytes": 53516,
+      "png_bytes": 25123
+    },
+    {
+      "source": "assets\\images\\icon-focus.png",
+      "svg": "assets\\vector\\images\\icon-focus.svg",
+      "viewBox": "0 0 388 388",
+      "paths": 37,
+      "bytes": 44721,
+      "png_bytes": 47049
+    },
+    {
+      "source": "assets\\images\\icon-gift.png",
+      "svg": "assets\\vector\\images\\icon-gift.svg",
+      "viewBox": "0 0 189 189",
+      "paths": 85,
+      "bytes": 42319,
+      "png_bytes": 25346
+    },
+    {
+      "source": "assets\\images\\icon-memory.png",
+      "svg": "assets\\vector\\images\\icon-memory.svg",
+      "viewBox": "0 0 187 187",
+      "paths": 68,
+      "bytes": 29152,
+      "png_bytes": 20685
+    },
+    {
+      "source": "assets\\images\\icon-schedule.png",
+      "svg": "assets\\vector\\images\\icon-schedule.svg",
+      "viewBox": "0 0 190 190",
+      "paths": 80,
+      "bytes": 36313,
+      "png_bytes": 21544
+    },
+    {
+      "source": "assets\\images\\icon-settings.png",
+      "svg": "assets\\vector\\images\\icon-settings.svg",
+      "viewBox": "0 0 95 95",
+      "paths": 11,
+      "bytes": 5685,
+      "png_bytes": 6671
+    },
+    {
+      "source": "assets\\images\\icon-timeline.png",
+      "svg": "assets\\vector\\images\\icon-timeline.svg",
+      "viewBox": "0 0 389 389",
+      "paths": 71,
+      "bytes": 41491,
+      "png_bytes": 39945
+    },
+    {
+      "source": "assets\\images\\icon-wallet.png",
+      "svg": "assets\\vector\\images\\icon-wallet.svg",
+      "viewBox": "0 0 188 188",
+      "paths": 70,
+      "bytes": 33085,
+      "png_bytes": 23787
+    },
+    {
+      "source": "assets\\images\\icon-with-you.png",
+      "svg": "assets\\vector\\images\\icon-with-you.svg",
+      "viewBox": "0 0 188 188",
+      "paths": 60,
+      "bytes": 25203,
+      "png_bytes": 19489
+    },
+    {
+      "source": "assets\\images\\me-portrait-default.png",
+      "svg": "assets\\vector\\images\\me-portrait-default.svg",
+      "viewBox": "0 0 175 175",
+      "paths": 19,
+      "bytes": 11025,
+      "png_bytes": 13607
+    },
+    {
+      "source": "assets\\images\\you-portrait-angry.png",
+      "svg": "assets\\vector\\images\\you-portrait-angry.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 20,
+      "bytes": 15434,
+      "png_bytes": 15335
+    },
+    {
+      "source": "assets\\images\\you-portrait-confused.png",
+      "svg": "assets\\vector\\images\\you-portrait-confused.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 29,
+      "bytes": 17369,
+      "png_bytes": 15890
+    },
+    {
+      "source": "assets\\images\\you-portrait-happy.png",
+      "svg": "assets\\vector\\images\\you-portrait-happy.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 22,
+      "bytes": 16047,
+      "png_bytes": 15827
+    },
+    {
+      "source": "assets\\images\\you-portrait-like.png",
+      "svg": "assets\\vector\\images\\you-portrait-like.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 24,
+      "bytes": 16340,
+      "png_bytes": 15778
+    },
+    {
+      "source": "assets\\images\\you-portrait-neutral.png",
+      "svg": "assets\\vector\\images\\you-portrait-neutral.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 20,
+      "bytes": 15535,
+      "png_bytes": 15479
+    },
+    {
+      "source": "assets\\images\\you-portrait-sad.png",
+      "svg": "assets\\vector\\images\\you-portrait-sad.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 26,
+      "bytes": 16486,
+      "png_bytes": 15631
+    },
+    {
+      "source": "assets\\images\\you-portrait-speechless.png",
+      "svg": "assets\\vector\\images\\you-portrait-speechless.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 20,
+      "bytes": 15430,
+      "png_bytes": 15124
+    },
+    {
+      "source": "assets\\images\\you-portrait-surprised.png",
+      "svg": "assets\\vector\\images\\you-portrait-surprised.svg",
+      "viewBox": "0 0 186 186",
+      "paths": 26,
+      "bytes": 16736,
+      "png_bytes": 15736
+    },
+    {
+      "source": "assets\\voice-call\\answer-button.png",
+      "svg": "assets\\vector\\voice-call\\answer-button.svg",
+      "viewBox": "0 0 421 421",
+      "paths": 3,
+      "bytes": 2422,
+      "png_bytes": 12137
+    },
+    {
+      "source": "assets\\voice-call\\avatar.png",
+      "svg": "assets\\vector\\voice-call\\avatar.svg",
+      "viewBox": "0 0 465 465",
+      "paths": 8,
+      "bytes": 5549,
+      "png_bytes": 19659
+    },
+    {
+      "source": "assets\\voice-call\\hangup-button.png",
+      "svg": "assets\\vector\\voice-call\\hangup-button.svg",
+      "viewBox": "0 0 421 421",
+      "paths": 6,
+      "bytes": 3789,
+      "png_bytes": 12475
+    }
+  ],
+  "failures": []
+}
