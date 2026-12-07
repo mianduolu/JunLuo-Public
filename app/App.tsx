@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { usePhoneLockChatVisibility } from './src/phoneRestriction/phoneLockChatSurface';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, DeviceEventEmitter, InteractionManager, LogBox, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import {
   NavigationContext,
@@ -15,6 +15,8 @@ import { SafeAreaProvider, SafeAreaView as InsetsSafeAreaView } from 'react-nati
 import { AiConfigPreferencesProvider, useAiConfigPreferences } from './src/ai/AiConfigPreferences';
 import { PhoneRestrictionRecoveryNotice } from './src/components/PhoneRestrictionRecoveryNotice';
 import { StartupSplash } from './src/components/StartupSplash';
+import { AppSkyLayer } from './src/components/sky/AppSkyLayer';
+import { useWeather } from './src/hooks/useWeather';
 import { useCompanionBodyRuntimes } from './src/runtime/useCompanionBodyRuntimes';
 import type { SubjectiveMessage } from './src/ai/subjectiveMessages';
 import { referenceFromBook, type ReadingReference } from './src/reading/readingReference';
@@ -114,8 +116,9 @@ import {
   recordAppResidencySnapshot,
 } from './src/runtime/appResidencyDiagnostics';
 import { colors } from './src/theme/colors';
-import { splash } from './src/theme/motion';
+import { splash, transition } from './src/theme/motion';
 import { getSkyBackgroundReadability, resolveBackgroundReadability } from './src/theme/homeReadability';
+import { getSkyPageEntry } from './src/theme/skyPages';
 import type { ScreenName } from './src/types/navigation';
 import { ensureSecretPackageImportRecoveryV1 } from './src/secretPackage/secretPackageAndroidController';
 import { getCurrentSkyTheme, skyThemes } from './src/utils/sky';
@@ -201,6 +204,9 @@ import {
 import { WeatherAnimationPreferencesProvider, useWeatherAnimationPreferences } from './src/weather/WeatherAnimationPreferences';
 
 const SKY_THEME_REFRESH_INTERVAL_MS = 60 * 1000;
+// Transition durations come from `theme/motion.ts`; wait one extra frame before
+// flushing a sky refresh that was deferred by a transition.
+const SKY_TRANSITION_SETTLE_MS = 80;
 const PHONE_GUARD_LAUNCH_TTL_MS = 15_000;
 const VOICE_CALL_CONNECTING_DELAY_MS = 900;
 const VOICE_CALL_CONNECT_TIMEOUT_MS = 15_000;
@@ -561,6 +567,10 @@ function AppContent({
   } = useAiConfigPreferences();
   const { settings: backgroundSettings } = useBackgroundPreferences();
   const { enabled: weatherAnimationsEnabled, isReady: weatherAnimationsReady, setEnabled: setWeatherAnimationsEnabled } = useWeatherAnimationPreferences();
+  // Single weather fact for the root sky. HomeScreen keeps its own hook until
+  // page migration (S3/S4); when it moves to transparent roots this becomes the
+  // only instance.
+  const weather = useWeather(!emergencyRebuildActive);
   const aiConfigRef = useRef({ chatConnection, chatKey, profile });
   useEffect(() => {
     aiConfigRef.current = { chatConnection, chatKey, profile };
@@ -578,7 +588,15 @@ function AppContent({
     void recoverInterruptedVoiceCallRecord().catch(() => undefined);
   }, []);
 
-  const sky = backgroundSettings.mode === 'fixed' ? skyThemes[backgroundSettings.fixedPeriod] : getCurrentSkyTheme(skyNow);
+  const sky = useMemo(
+    () => (backgroundSettings.mode === 'fixed'
+      ? skyThemes[backgroundSettings.fixedPeriod]
+      : getCurrentSkyTheme(skyNow)),
+    [backgroundSettings.mode, backgroundSettings.fixedPeriod, skyNow],
+  );
+  // The root sky and every page share one weather kind; disabling weather
+  // animations shows a clear sky, exactly like HomeScreen does today.
+  const weatherKind = weatherAnimationsEnabled ? weather.kind : 'clear';
   const displaysImageBackground = backgroundSettings.mode === 'image' && !!backgroundSettings.imageUri;
   const defaultReadability =
     displaysImageBackground
@@ -586,9 +604,40 @@ function AppContent({
       : getSkyBackgroundReadability(sky);
   const homeReadability = resolveBackgroundReadability(defaultReadability, backgroundSettings);
   const skyBottomColor = sky.colors[sky.colors.length - 1];
-  const usesSkySurface =
-    screen === 'home' || screen === 'chat' || screen === 'focus' || screen === 'today-timeline' || screen === 'period'
-    || screen === 'body' || screen === 'theater' || screen === 'shiying';
+  const skyEntry = getSkyPageEntry(screen);
+  const usesSkySurface = skyEntry?.skyRegion === 'full';
+  const isNightPage = skyEntry?.exempt === 'night-page';
+
+  // Owner decision 4 (SKY_DECISIONS.md §二): keep the 60s sky refresh, but defer
+  // one refresh if it lands mid-transition. The sky layer itself never unmounts,
+  // so a deferred tick only changes colours after the content stops moving.
+  const transitioningRef = useRef(false);
+  const pendingSkyRefreshRef = useRef(false);
+  const transitionEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshSkyNow = useCallback(() => {
+    setSkyNow((current) => {
+      const next = new Date();
+      return isSameSkyTheme(getCurrentSkyTheme(current), getCurrentSkyTheme(next)) ? current : next;
+    });
+  }, []);
+  const beginTransition = useCallback((nextDirection: TransitionDirection) => {
+    transitioningRef.current = true;
+    if (transitionEndTimerRef.current) clearTimeout(transitionEndTimerRef.current);
+    const duration = nextDirection === 'back'
+      ? transition.back
+      : nextDirection === 'root' ? transition.root : transition.forward;
+    transitionEndTimerRef.current = setTimeout(() => {
+      transitionEndTimerRef.current = null;
+      transitioningRef.current = false;
+      if (pendingSkyRefreshRef.current) {
+        pendingSkyRefreshRef.current = false;
+        refreshSkyNow();
+      }
+    }, duration + SKY_TRANSITION_SETTLE_MS);
+  }, [refreshSkyNow]);
+  useEffect(() => () => {
+    if (transitionEndTimerRef.current) clearTimeout(transitionEndTimerRef.current);
+  }, []);
 
   useEffect(() => {
     screenRef.current = screen;
@@ -697,7 +746,9 @@ function AppContent({
       if (nextScreen !== top) {
         const nextHistory: ScreenName[] = nextScreen === 'home' ? ['home'] : [...previous, nextScreen];
         historyRef.current = nextHistory;
-        setDirection(nextScreen === 'home' ? 'root' : 'forward');
+        const nextDirection: TransitionDirection = nextScreen === 'home' ? 'root' : 'forward';
+        setDirection(nextDirection);
+        beginTransition(nextDirection);
         setHistory(nextHistory);
       }
       if (nextScreen === 'chat') mountChatAfterFrame();
@@ -707,18 +758,20 @@ function AppContent({
     if (screenRef.current === 'theater' && nextScreen !== 'theater' && !theaterLeaveConfirmedRef.current) {
       theater.requestLeave(proceed);
     } else proceed();
-  }, [mountChatAfterFrame, theater.requestLeave]);
+  }, [beginTransition, mountChatAfterFrame, theater.requestLeave]);
 
   const goBack = useCallback(() => {
     const previous = historyRef.current;
     if (previous.length <= 1) return false;
     const next = previous.slice(0, -1);
     historyRef.current = next;
-    setDirection(next[next.length - 1] === 'home' ? 'root' : 'back');
+    const nextDirection: TransitionDirection = next[next.length - 1] === 'home' ? 'root' : 'back';
+    setDirection(nextDirection);
+    beginTransition(nextDirection);
     setHistory(next);
     if (next[next.length - 1] === 'chat') mountChatAfterFrame();
     return true;
-  }, [mountChatAfterFrame]);
+  }, [beginTransition, mountChatAfterFrame]);
   theaterNavigateRef.current = () => navigate('chat');
 
   const openShiyingNotification = useCallback((request: ShiyingOpenRequest) => {
@@ -1723,16 +1776,17 @@ function AppContent({
   useEffect(() => {
     if (backgroundSettings.mode === 'fixed') return;
 
-    const refreshSkyNow = () => {
-      setSkyNow((current) => {
-        const next = new Date();
-        return isSameSkyTheme(getCurrentSkyTheme(current), getCurrentSkyTheme(next)) ? current : next;
-      });
+    const refreshWhenIdle = () => {
+      if (transitioningRef.current) {
+        pendingSkyRefreshRef.current = true;
+        return;
+      }
+      refreshSkyNow();
     };
-    const intervalId = setInterval(refreshSkyNow, SKY_THEME_REFRESH_INTERVAL_MS);
+    const intervalId = setInterval(refreshWhenIdle, SKY_THEME_REFRESH_INTERVAL_MS);
     const appStateSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        refreshSkyNow();
+        refreshWhenIdle();
       }
     });
 
@@ -1740,7 +1794,7 @@ function AppContent({
       clearInterval(intervalId);
       appStateSubscription.remove();
     };
-  }, [backgroundSettings.mode]);
+  }, [backgroundSettings.mode, refreshSkyNow]);
 
   useAppRuntimeScheduler({
     chatConnection,
@@ -1802,7 +1856,15 @@ function AppContent({
     return () => clearTimeout(timer);
   }, []);
 
-  const transitionStyle = useScreenTransition(screen, direction);
+  const baseTransitionStyle = useScreenTransition(screen, direction);
+  // Owner decision 6 (SKY_DECISIONS.md §二): the sky is no longer part of the
+  // moving layer, so content only slides and fades. Drop the 0.94 scale the
+  // shared hook still exposes; the gap now shows the static root sky, never a
+  // flat container colour.
+  const transitionStyle = {
+    opacity: baseTransitionStyle.opacity,
+    transform: baseTransitionStyle.transform.filter((entry) => !('scale' in entry)),
+  };
   const navValue: NavigationValue = {
     screen,
     navigate,
@@ -1814,11 +1876,17 @@ function AppContent({
 
   return (
     <NavigationContext.Provider value={navValue}>
-    <View style={[styles.root, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
+    <View style={styles.root}>
+    <AppSkyLayer
+      backgroundSettings={backgroundSettings}
+      effectsReady={weatherAnimationsReady}
+      skyTheme={sky}
+      weatherKind={weatherKind}
+    />
     <Animated.View style={[styles.transitionHost, transitionStyle]}>
       <StatusBar
         style={
-          screen === 'today-timeline' || (screen === 'body' && bodyNight)
+          isNightPage || bodyNight
             ? 'light'
             : usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'
         }

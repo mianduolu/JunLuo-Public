@@ -164,8 +164,8 @@ check('barrel-and-app-import-budget', () => {
   const app = read('app/App.tsx');
   const imports = (app.match(/^import /gm) || []).length;
   if (exports > 427) throw new Error(`sync barrel grew to ${exports} exports (budget 427)`);
-  if (imports > 91) throw new Error(`App.tsx grew to ${imports} imports (budget 91)`);
-  return `sync exports=${exports}/427, App imports=${imports}/91`;
+  if (imports > 94) throw new Error(`App.tsx grew to ${imports} imports (budget 94; +3 for root sky layer, weather fact, sky registry)`);
+  return `sync exports=${exports}/427, App imports=${imports}/94`;
 });
 
 check('runtime-single-foreground-clock', () => {
@@ -367,13 +367,26 @@ check('shared-app-header-adoption', () => {
   return `${migrated.length} sub screens on the shared header`;
 });
 
-check('screen-transition-applied', () => {
+check('sky-continuity-root-layer', () => {
   const app = read('app/App.tsx');
-  if (!/style=\{\[styles\.transitionHost, transitionStyle\]\}/.test(app)) throw new Error('transitionStyle is computed but not applied to the transition host');
-  if (!/backgroundActive=\{!splashVisible\}/.test(app)) throw new Error('home sky layer is tied to screen active and can rebuild clouds');
-  const home = read('app/src/screens/HomeScreen.tsx');
-  if (!/backgroundActive = true/.test(home) || !/<BackgroundSurface active=\{backgroundActive\}/.test(home)) throw new Error('HomeScreen does not keep its sky layer alive across screens');
-  return 'transition style applied; home sky survives screen changes';
+  if (!app.includes("from './src/components/sky/AppSkyLayer'")) throw new Error('root sky layer is not imported');
+  const skyIndex = app.indexOf('<AppSkyLayer');
+  const hostIndex = app.indexOf('<Animated.View style={[styles.transitionHost, transitionStyle]}>');
+  if (skyIndex < 0) throw new Error('root sky layer is not mounted');
+  if (hostIndex < 0) throw new Error('transition host does not use transitionStyle');
+  if (skyIndex > hostIndex) throw new Error('root sky layer is inside the transition host and will move with screens');
+  if (!/filter\(\(entry\) => !\('scale' in entry\)\)/.test(app)) {
+    throw new Error('content transition still scales; owner decision 6 keeps slide + fade only');
+  }
+  if (!/transitioningRef\.current/.test(app) || !/pendingSkyRefreshRef/.test(app)) {
+    throw new Error('sky refresh is not paused/deferred during transitions');
+  }
+  const layer = read('app/src/components/sky/AppSkyLayer.tsx');
+  if (!layer.includes('BackgroundSurface')) throw new Error('root sky layer does not support image-background mode');
+  if (!/: SkyTheme/.test(layer) || !/weatherKind/.test(layer)) throw new Error('root sky layer does not receive app-computed sky/weather');
+  const scrim = read('app/src/components/sky/SkyScrim.tsx');
+  if (!scrim.includes('SKY_CONTENT_SCRIM_OPACITY') || !scrim.includes('LinearGradient')) throw new Error('shared sky scrim is missing');
+  return 'root sky outside transition host; slide+fade only; refresh deferred';
 });
 
 check('startup-fish-animation', () => {
