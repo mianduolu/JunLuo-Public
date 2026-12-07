@@ -102,6 +102,7 @@ type ChatScreenViewProps = {
     onOpenSettings: () => void;
     onOpenTokenDetails: () => void;
     titleTextStyle: StyleProp<TextStyle>;
+    bodyTextStyle: StyleProp<TextStyle>;
     tokenRingColor: string;
   };
   insets: EdgeInsets;
@@ -260,12 +261,12 @@ export function ChatScreenView({
           onDoubleTap={onPokeEmpty}
           source={phoneLockChat?.sleeping ? baiyunStatusPortraits.asleep : homeImages.youPortraitNeutral}
         />
-        <Text style={[styles.emptyTitle, header.titleTextStyle]}>白云小姐在这里</Text>
-        <Text style={[styles.emptyText, header.titleTextStyle]}>小仓鼠，今天想从哪里说起呀？</Text>
+        <Text style={[styles.emptyTitle, header.bodyTextStyle]}>白云小姐在这里</Text>
+        <Text style={[styles.emptyText, header.bodyTextStyle]}>小仓鼠，今天想从哪里说起呀？</Text>
       </View>
     ) : null,
     [
-      header.titleTextStyle,
+      header.bodyTextStyle,
       messages.configLoaded,
       messages.historyLoaded,
       messages.messages.length,
@@ -280,12 +281,12 @@ export function ChatScreenView({
       && messages.historyLoaded
       && messages.configLoaded
       && messages.messages.length ? (
-        <Text style={[styles.hiddenHistoryNotice, header.titleTextStyle]}>
+        <Text style={[styles.hiddenHistoryNotice, header.bodyTextStyle]}>
           上拉继续加载更早的 {messages.hiddenHistoryCount} 条消息
         </Text>
       ) : null,
     [
-      header.titleTextStyle,
+      header.bodyTextStyle,
       messages.configLoaded,
       messages.hiddenHistoryCount,
       messages.historyLoaded,

@@ -87,7 +87,7 @@ import { finishFocusTiming, focusElapsedAt, pauseFocusTiming, resumeFocusTiming,
 import { isFocusOrganizationLog } from '../focus/focusSummaryRecord';
 import { loadCurrentReadingActivity } from '../reading/readingDailyRuntime';
 import { colors } from '../theme/colors';
-import { getOverlayTextStyle, getSkyBackgroundReadability } from '../theme/homeReadability';
+import { getOverlayTextStyle, getSkyTextTone } from '../theme/homeReadability';
 import type { WeatherKind } from '../types/weather';
 import type { SkyTheme } from '../utils/sky';
 
@@ -319,7 +319,8 @@ export function FocusScreen({
   weatherKind,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const skyTextStyle = getOverlayTextStyle(getSkyBackgroundReadability(skyTheme).headerText);
+  const skyHeaderTextStyle = getOverlayTextStyle(getSkyTextTone(skyTheme, 'top'));
+  const skyBodyTextStyle = getOverlayTextStyle(getSkyTextTone(skyTheme, 'body'));
   const {
     chatConnection,
     chatKey,
@@ -1818,15 +1819,15 @@ export function FocusScreen({
       >
       <View style={styles.header}>
         <Pressable onPress={() => historyOpen ? setHistoryOpen(false) : void exitToHome()} style={styles.closeButton}>
-          <Text style={[styles.closeText, skyTextStyle]}>×</Text>
+          <Text style={[styles.closeText, skyHeaderTextStyle]}>×</Text>
         </Pressable>
-        {historyOpen ? <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyTextStyle]}>专注回顾</Text></View> : <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyTextStyle]}>一起专注</Text></View>}
+        {historyOpen ? <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyHeaderTextStyle]}>专注回顾</Text></View> : <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyHeaderTextStyle]}>一起专注</Text></View>}
         {phase === 'running' ? (
           <Pressable onPress={() => Alert.alert('结束这次专注吗？', '结束后会生成这次总结。', [
             { text: '继续专注', style: 'cancel' },
             { text: '结束', style: 'destructive', onPress: () => void finishFocus() },
           ])} style={styles.endButton}>
-            <Text style={[styles.endButtonText, skyTextStyle]}>结束</Text>
+            <Text style={[styles.endButtonText, skyHeaderTextStyle]}>结束</Text>
           </Pressable>
         ) : <View style={styles.headerPlaceholder} />}
       </View>
@@ -1843,7 +1844,7 @@ export function FocusScreen({
           </View>
 
           {userCategory !== 'rest' ? <View style={styles.timerModeBlock}>
-            <Text style={[styles.prepareLabel, skyTextStyle]}>计时方式</Text>
+            <Text style={styles.prepareLabel}>计时方式</Text>
             <View style={styles.timerModeRow}>
               {([
                 ['pomodoro', '番茄钟'],
@@ -2024,8 +2025,8 @@ export function FocusScreen({
           onContentSizeChange={keepComposerVisible}
         >
           <View style={styles.timerBlock}>
-            <Text style={[styles.timer, skyTextStyle]}>{formatDuration(displayedSeconds)}</Text>
-            <Text style={[styles.modeLine, skyTextStyle]}>
+            <Text style={[styles.timer, skyBodyTextStyle]}>{formatDuration(displayedSeconds)}</Text>
+            <Text style={[styles.modeLine, skyBodyTextStyle]}>
               {modeLabel(mode)} · {timerModeLabel(timerMode, pomodoroState?.label)} · {paused ? '暂停中' : '进行中'}
             </Text>
             <Pressable onPress={togglePaused} style={styles.pauseButton}>
@@ -2034,8 +2035,8 @@ export function FocusScreen({
           </View>
 
           <View style={styles.activityStrip}>
-            <Text numberOfLines={2} style={[styles.activityText, skyTextStyle]}>小仓鼠：{userActivity}</Text>
-            <Text numberOfLines={2} style={[styles.activityText, skyTextStyle]}>白云小姐：{effectiveBaiyunActivity || '当前活动待更新'}</Text>
+            <Text numberOfLines={2} style={[styles.activityText, skyBodyTextStyle]}>小仓鼠：{userActivity}</Text>
+            <Text numberOfLines={2} style={[styles.activityText, skyBodyTextStyle]}>白云小姐：{effectiveBaiyunActivity || '当前活动待更新'}</Text>
           </View>
 
           <View style={styles.logPanel}>
@@ -2071,8 +2072,8 @@ export function FocusScreen({
 
       {phase === 'summary' && savedSession ? (
         <ScrollView contentContainerStyle={[styles.summaryContent, { paddingBottom: 42 + insets.bottom }]} keyboardShouldPersistTaps="handled">
-          <Text style={[styles.summaryDate, skyTextStyle]}>{formatDate(savedSession.startedAt)}</Text>
-          <Text style={[styles.summaryTitle, skyTextStyle]}>白云小姐和你一起{mode === 'cowork' ? '各忙各的' : '专注了一会儿'}</Text>
+          <Text style={[styles.summaryDate, skyBodyTextStyle]}>{formatDate(savedSession.startedAt)}</Text>
+          <Text style={[styles.summaryTitle, skyBodyTextStyle]}>白云小姐和你一起{mode === 'cowork' ? '各忙各的' : '专注了一会儿'}</Text>
           <View style={styles.summaryGrid}>
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>开始时间</Text>
@@ -2108,7 +2109,7 @@ export function FocusScreen({
 
           <View style={styles.summaryButtons}>
             <Pressable onPress={() => void resetFocus()} style={styles.secondaryButton}>
-              <Text style={[styles.secondaryButtonText, skyTextStyle]}>再来一次</Text>
+              <Text style={[styles.secondaryButtonText, skyBodyTextStyle]}>再来一次</Text>
             </Pressable>
             <Pressable onPress={() => navigate('home')} style={styles.primaryButtonInline}>
               <Text style={styles.primaryButtonText}>回首页</Text>
@@ -2200,13 +2201,13 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   timerModeBlock: {
-    backgroundColor: 'rgba(255,255,255,0.26)',
+    backgroundColor: colors.surfaceStrong,
     borderRadius: 24,
     marginTop: 14,
     padding: 14,
   },
   prepareLabel: {
-    color: '#FFFFFF',
+    color: colors.ink,
     fontSize: 15,
     fontWeight: '600',
     marginBottom: 10,
@@ -2393,7 +2394,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   historyBlock: {
-    backgroundColor: 'rgba(255,255,255,0.26)',
+    backgroundColor: colors.surfaceStrong,
     borderRadius: 24,
     marginTop: 26,
     padding: 14,

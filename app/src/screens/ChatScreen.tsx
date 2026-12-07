@@ -2143,7 +2143,7 @@ export function ChatScreen({
     replyBusy,
     schedulePlanSaving,
     selectedMemoryMessageIds,
-    titleTextStyle,
+    titleTextStyle: exposedLabelTextStyle,
     transcriptTextStyle: exposedLabelTextStyle,
   }), [
     notebookMarkedMessageIds,
@@ -2157,7 +2157,7 @@ export function ChatScreen({
     replyBusy,
     schedulePlanSaving,
     selectedMemoryMessageIds,
-    titleTextStyle,
+    exposedLabelTextStyle,
   ]);
 
   const expensePlan = useChatExpensePlanBridge({
@@ -2313,7 +2313,7 @@ export function ChatScreen({
         pokeBubble={pokeBubble?.anchorId === message.id ? pokeBubble.text : undefined}
         renderedContent={renderInlineMarkdown(displayedContent, message.id)}
         showAssistantRoundLike={isAssistantRoundStart}
-        titleTextStyle={titleTextStyle}
+        titleTextStyle={exposedLabelTextStyle}
         transcriptTextStyle={exposedLabelTextStyle}
       />
     );
@@ -2439,6 +2439,7 @@ export function ChatScreen({
         onOpenSettings: () => navigate('ai-settings'),
         onOpenTokenDetails: () => setTokenDetailsOpen(true),
         titleTextStyle,
+        bodyTextStyle: exposedLabelTextStyle,
         tokenRingColor,
       }}
       insets={insets}
@@ -2629,7 +2630,7 @@ export function ChatScreen({
       typing={{
         queuedMessageCount,
         replyPhase: visibleReplyPhase,
-        titleTextStyle,
+        titleTextStyle: exposedLabelTextStyle,
         visible: (pokePreparingSessionId !== null && pokePreparingSessionId === activeSessionId) || (visibleReplyBusy && visibleReplyPhase !== 'idle'),
       }}
     />

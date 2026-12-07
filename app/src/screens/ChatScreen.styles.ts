@@ -746,7 +746,6 @@ export const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 11.5,
-    opacity: 0.78,
   },
   chatTools: {
     flexDirection: 'row',
@@ -822,13 +821,11 @@ export const styles = StyleSheet.create({
   emptyText: {
     color: colors.ink,
     fontSize: 14,
-    opacity: 0.72,
   },
   hiddenHistoryNotice: {
     alignSelf: 'center',
     color: colors.ink,
     fontSize: 12,
-    opacity: 0.62,
     paddingVertical: 6,
   },
   messageRow: {
