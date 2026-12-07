@@ -57,6 +57,9 @@ import { MemoryScreen } from './src/screens/MemoryScreen';
 import { MemoryBrowserScreen } from './src/screens/MemoryBrowserScreen';
 import { NearbyWorldSettingsScreen } from './src/screens/NearbyWorldSettingsScreen';
 import { PeriodScreen } from './src/screens/PeriodScreen';
+import { BodyScreen } from './src/screens/BodyScreen';
+import { TheaterScreen } from './src/screens/TheaterScreen';
+import { ShiyingScreen } from './src/screens/ShiyingScreen';
 import type { ShiyingOpenRequest } from './src/shiying/shiyingNotificationPolicy';
 import { useTheaterFeature } from './src/theater/useTheaterFeature';
 import type { BodyDataDestination } from './src/bodySignal/BodyDataFeature';
@@ -587,7 +590,8 @@ function AppContent({
   const homeReadability = resolveBackgroundReadability(defaultReadability, backgroundSettings);
   const skyBottomColor = sky.colors[sky.colors.length - 1];
   const usesSkySurface =
-    screen === 'home' || screen === 'chat' || screen === 'focus' || screen === 'today-timeline' || screen === 'period';
+    screen === 'home' || screen === 'chat' || screen === 'focus' || screen === 'today-timeline' || screen === 'period'
+    || screen === 'body' || screen === 'theater' || screen === 'shiying';
 
   useEffect(() => {
     screenRef.current = screen;
@@ -1901,6 +1905,33 @@ function AppContent({
           navigate={navigate}
           skyTheme={sky}
           onBodyNightChange={setPeriodBodyNight}
+        />
+      ) : null}
+      {screen === 'body' ? (
+        <BodyScreen
+          backgroundSettings={backgroundSettings}
+          initialDestination={bodyDataDestination}
+          navigate={navigate}
+          onBodyNightChange={setPeriodBodyNight}
+          skyTheme={sky}
+        />
+      ) : null}
+      {screen === 'theater' ? (
+        <TheaterScreen
+          backgroundSettings={backgroundSettings}
+          navigate={navigate}
+          skyTheme={sky}
+          theater={theater}
+        />
+      ) : null}
+      {screen === 'shiying' ? (
+        <ShiyingScreen
+          backgroundReadability={homeReadability}
+          backgroundSettings={backgroundSettings}
+          navigate={navigate}
+          onOpenRequestConsumed={consumeShiyingOpenRequest}
+          openRequest={shiyingOpenRequest}
+          skyTheme={sky}
         />
       ) : null}
       {focusMounted ? (

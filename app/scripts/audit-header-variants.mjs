@@ -17,6 +17,9 @@ const SCREEN_EXCEPTIONS = new Map([
   ['BodySignalActivityScreen.tsx', 'delegates to BodySignalActivityView (AppHeader)'],
   ['BodySignalSleepScreen.tsx', 'delegates to BodySignalSleepView (AppHeader)'],
   ['CoReadingScreen.tsx', 'delegates to ReadingLibraryView (AppHeader)'],
+  ['BodyScreen.tsx', 'delegates to BodyDataFeature (AppHeader)'],
+  ['TheaterScreen.tsx', 'delegates to TheaterFeature (custom immersive chrome, registered)'],
+  ['ShiyingScreen.tsx', 'delegates to ShiyingFeature (AppHeader)'],
 ]);
 
 // Non-screen components that own a page-level header. They must either use
