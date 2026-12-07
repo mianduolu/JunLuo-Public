@@ -5,7 +5,7 @@
  * 规则来源：
  * - app/src/theme/DESIGN_LANGUAGE.md §2.4（正文 ≥4.5:1，大字 ≥3:1）
  * - app/src/theme/DESIGN_LANGUAGE.md §12.1（动态天空页面必须通过昼夜双态）
- * - app/src/theme/DESIGN_LANGUAGE.md §12.2（动态背景上的文字必须按亮度选色，或提供半透明底；
+ * - app/src/theme/DESIGN_LANGUAGE.md §12.2（动态背景上的文字必须按对比度选色，或提供半透明底；
  *   承载未选中 chip / 分段文字的 scrim 也必须让文字在白昼与夜间达到 §2.4 对比要求）
  *
  * 纯静态：只读取源码，不连接设备、不读取数据库与本地诊断。
@@ -84,6 +84,7 @@ const FILES = {
   bodyData: 'app/src/bodySignal/BodyDataFeature.tsx',
   theaterFullScreen: 'app/src/theater/TheaterFullScreen.tsx',
   appHeader: 'app/src/components/AppHeader.tsx',
+  homeReadability: 'app/src/theme/homeReadability.ts',
 };
 
 /**
@@ -111,6 +112,10 @@ const PAGES = [
       ],
       note: '时间、日期、功能标签分别叠加 headerTextStyle / exposedLabelTextStyle；固定色被覆盖。',
     },
+    adaptiveChecks: [
+      { region: 'top', style: 'time', note: '时间 / 日期 / 天气行（页头天空）' },
+      { region: 'body', style: 'featureLabel', note: '首页功能标签（页身天空）' },
+    ],
     overSky: [],
   },
   {
@@ -127,6 +132,12 @@ const PAGES = [
       ],
       note: '标题、状态、菜单、空状态和工具文字使用 titleTextStyle / exposedLabelTextStyle；气泡与卡片自带底色。',
     },
+    adaptiveChecks: [
+      { region: 'top', file: FILES.chatStyles, style: 'title', note: '“白云小姐”标题' },
+      { region: 'top', file: FILES.chatStyles, style: 'subtitle', note: '连接状态副标题' },
+      { region: 'body', file: FILES.chatStyles, style: 'messageName', note: '消息作者标签（页身天空）' },
+      { region: 'body', file: FILES.chatStyles, style: 'emptyText', note: '空状态正文（页身天空）' },
+    ],
     overSky: [
       {
         file: FILES.chatStyles,
@@ -143,9 +154,15 @@ const PAGES = [
     skyVisible: true,
     adaptive: {
       required: true,
-      evidence: ['getOverlayTextStyle(', 'textOnSky', 'backgroundReadability'],
-      note: '页头、计时、活动条与总结页文字通过 getOverlayTextStyle 按天空亮度选色；固定白色不再直接压天空。',
+      evidence: ['getOverlayTextStyle(', 'getSkyTextTone', 'skyHeaderTextStyle', 'skyBodyTextStyle'],
+      note: '页头标题用 top 带 tone，计时数字 / 活动条 / 总结标题用 body 带 tone；二者都由 getSkyTextTone 按对比度选色。',
     },
+    adaptiveChecks: [
+      { region: 'top', style: 'headerTitle', note: '页头“一起专注 / 专注回顾”' },
+      { region: 'body', style: 'timer', note: '计时数字' },
+      { region: 'body', style: 'activityText', note: '活动条文字' },
+      { region: 'body', style: 'summaryTitle', note: '专注总结标题' },
+    ],
     // 未选中的 chip / 分段承载在半透明卡上：先把 scrim 合成到每一档天空色，
     // 再计算文字对比度；选中态仍是珊瑚填充，由 audit:selection 负责。
     overSky: [
@@ -179,6 +196,16 @@ const PAGES = [
         scrim: 'pomodoroField',
         note: '番茄钟字段单位（分钟 / 个）。',
       },
+      {
+        style: 'prepareLabel',
+        scrim: 'timerModeBlock',
+        note: '“计时方式”区块标签：浅色 scrim 上固定 ink 文字，不随天空亮度变白。',
+      },
+      {
+        style: 'sectionTitle',
+        scrim: 'historyBlock',
+        note: '“专注回顾”区块标题：浅色 scrim 上固定 ink 文字。',
+      },
     ],
   },
   {
@@ -192,7 +219,10 @@ const PAGES = [
       evidence: [],
       note: '外层使用 BackgroundSurface，但根容器 styles.root 声明了不透明 colors.pageNight（#1A2038），动态天空实际不可见；页头 tone="dark" 压在该固定底色上。',
     },
-    overSky: [],
+    overSky: [
+      { file: FILES.appHeader, style: 'titleDark', note: '时间轴页头标题（AppHeader tone="dark"）' },
+      { file: FILES.appHeader, style: 'subtitleDark', note: '时间轴页头副标题（AppHeader tone="dark"）' },
+    ],
   },
   {
     page: 'PeriodScreen',
@@ -217,7 +247,11 @@ const PAGES = [
       evidence: [],
       note: '固定夜空：styles.page 使用不透明 colors.pageNight（#1A2038），不是动态天空；文字用 surfaceStrong / nightTextMuted / nightCard。',
     },
-    overSky: [],
+    overSky: [
+      { style: 'heading', note: '夜空头部的区块标题（今天的走动记录 / 最近的主要睡眠）' },
+      { style: 'eyebrow', note: '夜空头部的小标签（活动 / 睡眠）' },
+      { style: 'note', note: '夜空头部的说明文字' },
+    ],
   },
   {
     page: 'TheaterFullScreen',
@@ -707,13 +741,147 @@ function evaluateCheck(page, check) {
   };
 }
 
+function groupSkyPalettes(palette) {
+  const groups = new Map();
+  for (const entry of palette) {
+    if (!groups.has(entry.period)) groups.set(entry.period, []);
+    groups.get(entry.period).push(entry);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * 复现运行时按对比度选色的结果：对同一主题同一文字带的所有天空采样，
+ * 选白字或 ink 中worst-case 更高的一档，再返回该档下的最差采样。
+ */
+function evaluateAdaptivePalette(palette, region, scrim) {
+  const ink = parseColor(palettes.colors.get('ink'));
+  const white = parseColor(palettes.colors.get('onPrimary'));
+  let worst = null;
+
+  for (const theme of groupSkyPalettes(palette)) {
+    const regionEntries = region === 'body' ? theme.slice(1) : theme.slice(0, 1);
+    const samples = regionEntries.map((entry) => {
+      const skyColor = parseColor(entry.color);
+      return {
+        entry,
+        background: scrim ? composite(scrim, skyColor) : skyColor,
+      };
+    });
+
+    let darkWorst = Number.POSITIVE_INFINITY;
+    let lightWorst = Number.POSITIVE_INFINITY;
+    for (const sample of samples) {
+      darkWorst = Math.min(darkWorst, contrastRatio(ink, sample.background));
+      lightWorst = Math.min(lightWorst, contrastRatio(white, sample.background));
+    }
+    const tone = lightWorst > darkWorst ? 'light' : 'dark';
+    const toneColor = tone === 'light' ? white : ink;
+
+    for (const sample of samples) {
+      const ratio = contrastRatio(toneColor, sample.background);
+      if (!worst || ratio < worst.ratio) {
+        worst = {
+          ratio,
+          sky: sample.entry,
+          background: sample.background,
+          effectiveText: toneColor,
+          tone,
+        };
+      }
+    }
+  }
+  return worst;
+}
+
+function evaluateAdaptiveCheck(page, check) {
+  const relativePath = check.file || page.file;
+  const context = getSourceContext(relativePath);
+  const found = findStyle(context, check.style);
+  if (!found) {
+    return {
+      manual: true,
+      message: `找不到样式 ${check.style}（${relativePath}）`,
+    };
+  }
+
+  const { rule } = found;
+  const fontSize = check.fontSize ?? numericProp(rule, 'fontSize') ?? 14;
+  const fontWeight = check.fontWeight ?? rule.props.get('fontWeight')?.raw?.replace(/^['"]|['"]$/g, '');
+  const threshold = thresholdFor(fontSize, fontWeight);
+
+  let scrim = null;
+  let scrimDescription = '背景来自天空';
+  if (check.scrim) {
+    const scrimRule = findStyle(context, check.scrim);
+    if (!scrimRule) {
+      return {
+        manual: true,
+        message: `找不到半透明底 ${check.scrim}（${relativePath}）`,
+      };
+    }
+    const scrimProp = scrimRule.rule.props.get('backgroundColor');
+    scrim = scrimProp ? resolveColor(scrimProp.raw) : null;
+    if (!scrim) {
+      return {
+        manual: true,
+        message: `无法解析半透明底 ${check.scrim} 的 backgroundColor（${relativePath}:${scrimRule.rule.line}）`,
+      };
+    }
+    scrimDescription = `背景来自天空，先与 ${check.scrim} ${formatColor(scrim)} 合成`;
+  }
+
+  const day = evaluateAdaptivePalette(DAY_SKY, check.region, scrim);
+  const night = evaluateAdaptivePalette(NIGHT_SKY, check.region, scrim);
+  const dayFails = day && day.ratio < threshold.value;
+  const nightFails = night && night.ratio < threshold.value;
+
+  return {
+    adaptive: true,
+    style: check.style,
+    file: relativePath,
+    ruleLine: rule.line,
+    region: check.region,
+    day,
+    night,
+    threshold,
+    scrim,
+    scrimDescription,
+    fails: Boolean(dayFails || nightFails),
+    note: check.note,
+  };
+}
+
+function formatAdaptiveResult(result) {
+  const toneLabel = (tone) => (tone === 'light' ? '白字' : 'ink');
+  return [
+    `按对比度选色 ${result.region === 'body' ? '页身' : '页头'}带`,
+    `白昼 ${result.day.sky.period} ${result.day.sky.color} = ${result.day.ratio.toFixed(2)}:1（${toneLabel(result.day.tone)}，${result.day.ratio >= result.threshold.value ? '通过' : '低于阈值'}）`,
+    `夜间 ${result.night.sky.period} ${result.night.sky.color} = ${result.night.ratio.toFixed(2)}:1（${toneLabel(result.night.tone)}，${result.night.ratio >= result.threshold.value ? '通过' : '低于阈值'}）`,
+    `阈值 ${result.threshold.label}`,
+    `${result.file}:${result.ruleLine}`,
+    result.scrimDescription,
+  ].join('；');
+}
+
+/** 禁止用亮度阈值近似文字黑白；必须使用 contrastRatio / readableOn。 */
+function auditToneSelection() {
+  const { source, path: relativePath } = readSource(FILES.homeReadability);
+  const forbidden = [];
+  if (/getHexLuminance/.test(source)) forbidden.push('getHexLuminance');
+  if (/\b0\.46\b/.test(source)) forbidden.push('0.46 亮度阈值');
+  if (/relativeLuminance\s*\([^)]*\)\s*[<>]=?/.test(source)) forbidden.push('relativeLuminance 阈值比较');
+  const usesContrast = /contrastRatio\s*\(/.test(source);
+  const usesReadableOn = /readableOn\s*\(/.test(source);
+  return { relativePath, forbidden, usesContrast, usesReadableOn };
+}
+
 function countColorDeclarations(relativePath) {
   const { source } = readSource(relativePath);
   // 只统计文字色 color:，排除 backgroundColor / borderColor / placeholderTextColor 等（后者为大写 C）。
   const matches = source.match(/(?<![\w$])color\s*:/g);
   return matches ? matches.length : 0;
 }
-
 function formatResult(result) {
   const parts = [];
   parts.push(`文字 ${formatColor(result.declaredColor)}`);
@@ -751,6 +919,17 @@ function main() {
   let passPages = 0;
   let manualPages = 0;
 
+  const toneAudit = auditToneSelection();
+  const toneAuditFails = toneAudit.forbidden.length > 0 || !toneAudit.usesContrast || !toneAudit.usesReadableOn;
+  console.log(`[${toneAuditFails ? '违规' : '通过'}] 天空文字选色机制（${toneAudit.relativePath}）`);
+  console.log(`  · contrastRatio：${toneAudit.usesContrast ? '已使用' : '未使用'}；readableOn：${toneAudit.usesReadableOn ? '已使用' : '未使用'}`);
+  if (toneAudit.forbidden.length > 0) {
+    console.log(`  · 禁止的亮度阈值近似：${toneAudit.forbidden.join('、')}`);
+  } else {
+    console.log('  · 未发现 getHexLuminance / 0.46 亮度阈值 / relativeLuminance 比较。');
+  }
+  console.log('');
+
   for (const page of PAGES) {
     const violations = [];
     const manuals = [];
@@ -768,6 +947,19 @@ function main() {
       }
       if (result.fails) {
         violations.push(result);
+      }
+    }
+
+    for (const check of page.adaptiveChecks ?? []) {
+      const result = evaluateAdaptiveCheck(page, check);
+      if (result.manual) {
+        manuals.push(result.message);
+        continue;
+      }
+      if (result.fails) {
+        violations.push(result);
+      } else {
+        passnotes.push(`${result.style} ${result.region === 'body' ? '页身' : '页头'}带：白昼 ${result.day.ratio.toFixed(2)}:1 / 夜间 ${result.night.ratio.toFixed(2)}:1`);
       }
     }
 
@@ -799,13 +991,13 @@ function main() {
     }
     headerBits.push(`提取 ${colorCount} 处 color`);
     headerBits.push(`直接压天空 ${page.overSky.length} 处`);
-    if (page.overSky.length > 0) {
+    if (page.overSky.length + (page.adaptiveChecks?.length ?? 0) > 0) {
       headerBits.push(`违规 ${violations.length} 处`);
     }
     if (page.adaptive.required && !hasAdaptive) {
-      headerBits.push('未采用按亮度选色');
+      headerBits.push('未采用按对比度选色');
     } else if (hasAdaptive) {
-      headerBits.push('存在按亮度选色机制');
+      headerBits.push('存在按对比度选色机制');
     }
     console.log(`[${status}] ${headerBits.join('；')}`);
 
@@ -813,7 +1005,7 @@ function main() {
       console.log(`  · ${page.adaptive.note}`);
     }
     if (page.skyVisible && page.adaptive.required && !hasAdaptive) {
-      console.log('  · 未采用按亮度选色（未发现 getOverlayTextStyle / textOnSky / backgroundReadability 等价机制）。');
+      console.log('  · 未采用按对比度选色（未发现 getOverlayTextStyle / getSkyTextTone / backgroundReadability 等价机制）。');
     }
     const uncheckedCount = Math.max(0, colorCount - page.overSky.length);
     if (uncheckedCount > 0) {
@@ -821,7 +1013,11 @@ function main() {
     }
 
     for (const result of violations) {
-      console.log(`  - ${result.style}: ${formatResult(result)}`);
+      if (result.adaptive) {
+        console.log(`  - ${result.style}: ${formatAdaptiveResult(result)}`);
+      } else {
+        console.log(`  - ${result.style}: ${formatResult(result)}`);
+      }
       if (result.note) console.log(`    ${result.note}`);
     }
     for (const message of manuals) {
@@ -834,11 +1030,11 @@ function main() {
   }
 
   console.log(`页面合计 ${PAGES.length}：通过 ${passPages}，违规 ${violationPages}，需人工 ${manualPages}。`);
-  if (violationPages > 0) {
-    console.log('结论：存在固定文字色在白天或夜间天空下低于阈值，退出码 1。');
+  if (violationPages > 0 || toneAuditFails) {
+    console.log('结论：天空文字选色仍在使用亮度阈值，或动态/固定文字在白天/夜间天空下低于阈值，退出码 1。');
     process.exitCode = 1;
   } else {
-    console.log('结论：未发现未列入 ALLOWLIST 的固定文字色违规。');
+    console.log('结论：天空文字按对比度选色，且未发现低于阈值的文字色。');
     process.exitCode = 0;
   }
 }
