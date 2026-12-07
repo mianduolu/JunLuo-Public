@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { type as typeTokens } from '../theme/tokens';
 import type { Navigate } from '../types/navigation';
 import { BodySignalSummaryCard } from './BodySignalSummaryCard';
 import { BodySignalActivityView } from './BodySignalActivityView';
@@ -176,10 +177,10 @@ const styles = StyleSheet.create({
   headerBar: { paddingTop: 12 },
   headerCopy: { flex: 1, minWidth: 130, gap: 4 },
   region: { backgroundColor: colors.nightCard, borderColor: colors.nightBorder, borderWidth: 1, borderRadius: 18, padding: 18, gap: 12 },
-  eyebrow: { fontSize: 12, lineHeight: 20, color: colors.nightTextMuted, letterSpacing: 2 },
+  eyebrow: { ...typeTokens.eyebrow, color: colors.nightTextMuted },
   headingRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' },
   heading: { fontSize: 18, lineHeight: 27, fontWeight: '700', color: colors.surfaceStrong, flexShrink: 1 },
-  value: { fontSize: 29, lineHeight: 42, fontWeight: '700', color: colors.surfaceStrong, flexShrink: 1 },
+  value: { ...typeTokens.numeric, color: colors.surfaceStrong, flexShrink: 1 },
   unit: { fontSize: 14, fontWeight: '400' },
   note: { fontSize: 13, lineHeight: 21, color: colors.nightTextMuted, flexShrink: 1 },
   link: { fontSize: 14, lineHeight: 23, color: colors.actionPrimary, flexShrink: 1 },

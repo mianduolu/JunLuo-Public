@@ -13,6 +13,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { colors } from '../theme/colors';
+import { type as typeTokens } from '../theme/tokens';
 import {
   commitAndroidSecretPackageImportV1,
   countExportableLocalSecretsV1,
@@ -448,7 +449,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2EBE9',
     backgroundColor: '#FFFFFF',
   },
-  cardLabel: { fontSize: 11, fontWeight: '900', letterSpacing: 1.8, color: '#82A79E' },
+  cardLabel: { ...typeTokens.eyebrow, color: '#82A79E' },
   cardTitle: { marginTop: 8, fontSize: 21, fontWeight: '900', color: '#2F4350' },
   cardDescription: { marginTop: 10, fontSize: 15, lineHeight: 23, color: '#667980' },
   primaryButton: {

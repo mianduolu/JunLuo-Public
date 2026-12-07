@@ -28,6 +28,8 @@ export const type = {
   body: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
   label: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+  numeric: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
+  eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6 },
 } as const;
 
 export const motion = {
