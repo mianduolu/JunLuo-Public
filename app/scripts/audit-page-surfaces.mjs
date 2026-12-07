@@ -17,7 +17,7 @@ const EXCEPTIONS = new Map([
   ['FocusScreen.tsx', 'sky background (BackgroundSurface)'],
   ['CoReadingScreen.tsx', 'registered immersive root exception'],
   ['TodayTimelineScreen.tsx', 'sky background (BackgroundSurface)'],
-  ['PeriodScreen.tsx', 'sky background (BackgroundSurface) with body-data night panels'],
+  ['PeriodScreen.tsx', 'sky background (BackgroundSurface); period diary panels only'],
   ['BodyScreen.tsx', 'sky background (BackgroundSurface); body data paints its own night page'],
   ['TheaterScreen.tsx', 'sky background (BackgroundSurface); theater content is transparent'],
   ['ShiyingScreen.tsx', 'sky background (BackgroundSurface); palette follows live sky readability'],

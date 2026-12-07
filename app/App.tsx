@@ -1896,15 +1896,10 @@ function AppContent({
       ) : null}
       {screen === 'period' ? (
         <PeriodScreen
-          theater={theater}
-          initialBodyData={bodyDataDestination}
-          shiyingOpenRequest={shiyingOpenRequest}
-          onShiyingOpenRequestConsumed={consumeShiyingOpenRequest}
           backgroundReadability={homeReadability}
           backgroundSettings={backgroundSettings}
           navigate={navigate}
           skyTheme={sky}
-          onBodyNightChange={setPeriodBodyNight}
         />
       ) : null}
       {screen === 'body' ? (

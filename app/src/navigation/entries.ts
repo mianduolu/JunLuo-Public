@@ -64,7 +64,7 @@ export const SUB_PAGES: Record<ScreenName, ScreenName[]> = {
   'memory-understandings': ['chat', 'memory'],
   'memory-pending': ['chat', 'memory'],
   expense: ['home', 'chat'],
-  period: ['home', 'chat', 'phone-manager', 'body-signal', 'body-signal-activity'],
+  period: ['home', 'chat', 'body', 'theater', 'shiying', 'phone-manager'],
   body: ['period', 'body-signal', 'body-signal-activity'],
   theater: ['period'],
   shiying: ['period'],

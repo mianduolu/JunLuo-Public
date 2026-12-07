@@ -6,15 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { runBackupProtectedTask } from '../backup/backupService';
 import type { BackgroundSettings } from '../backgrounds/BackgroundPreferences';
-import { BodyDataFeature, type BodyDataDestination } from '../bodySignal/BodyDataFeature';
 import { useWithYouFeaturePreference, type WithYouFeature } from '../period/withYouFeaturePreference';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { BackgroundSurface } from '../components/BackgroundSurface';
-import { ShiyingFeature } from '../shiying/ShiyingFeature';
-import type { ShiyingOpenRequest } from '../shiying/shiyingNotificationPolicy';
-import { TheaterFeature } from '../theater/TheaterFeature';
-import type { TheaterFeatureController } from '../theater/useTheaterFeature';
 import { RelationshipDatesFeature } from '../letters/RelationshipDatesFeature';
 import { PhoneRestrictionFeature } from '../phoneRestriction/PhoneRestrictionFeature';
 import { createPeriodCycleMemory } from '../period/periodCycleMemory';
@@ -51,15 +46,10 @@ import type { Navigate } from '../types/navigation';
 import type { SkyTheme } from '../utils/sky';
 
 type Props = {
-  theater: TheaterFeatureController;
   backgroundReadability: HomeBackgroundReadability;
   backgroundSettings: BackgroundSettings;
   navigate: Navigate;
   skyTheme: SkyTheme;
-  initialBodyData?: BodyDataDestination;
-  shiyingOpenRequest?: ShiyingOpenRequest | null;
-  onShiyingOpenRequestConsumed?: (requestId: string) => void;
-  onBodyNightChange?: (active: boolean) => void;
 };
 
 type PeriodTab = 'today' | 'calendar' | 'insights';
@@ -248,8 +238,7 @@ function buildPeriodInsights(periods: PeriodEntry[], logs: PeriodDailyLog[]) {
   };
 }
 
-export function PeriodScreen({ backgroundReadability, backgroundSettings, navigate, skyTheme, initialBodyData, theater,
-  shiyingOpenRequest, onShiyingOpenRequestConsumed, onBodyNightChange }: Props) {
+export function PeriodScreen({ backgroundReadability, backgroundSettings, navigate, skyTheme }: Props) {
   const insets = useSafeAreaInsets();
   const { chatConnection, chatKey, lifeCreativeConnection, lifeCreativeKey, profile } = useAiConfigPreferences();
   const lifeCreativeConnectionForUse = lifeCreativeConnection ?? chatConnection;
@@ -279,23 +268,12 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
   const scrollRef = useRef<ScrollView>(null);
   const [recordDateKey, setRecordDateKey] = useState(todayKey);
   const [activeTab, setActiveTab] = useState<PeriodTab>('today');
-  const { activeFeature, setActiveFeature } = useWithYouFeaturePreference(initialBodyData ? 'body' : undefined);
-  // Body data is a registered night surface (DESIGN_LANGUAGE.md D8); the host
-  // uses this to switch the status bar to light icons.
-  useEffect(() => {
-    onBodyNightChange?.(activeFeature === 'body');
-    return () => onBodyNightChange?.(false);
-  }, [activeFeature, onBodyNightChange]);
+  const { activeFeature, setActiveFeature } = useWithYouFeaturePreference();
   // Keep visited panels mounted for this With You session: drafts and native scroll offsets survive.
   const visitedFeatures = useRef(new Set<WithYouFeature>());
   visitedFeatures.current.add(activeFeature);
   const featureStyle = (feature: WithYouFeature) => ({ flex: 1, display: activeFeature === feature ? 'flex' as const : 'none' as const });
   const [featureDrawerVisible, setFeatureDrawerVisible] = useState(false);
-  useEffect(() => {
-    if (!shiyingOpenRequest) return;
-    setActiveFeature('shiying');
-    setFeatureDrawerVisible(false);
-  }, [shiyingOpenRequest?.requestId]);
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [selectedDayLog, setSelectedDayLog] = useState<PeriodDailyLog | null>(null);
   const [calendarLogs, setCalendarLogs] = useState<PeriodDailyLog[]>([]);
@@ -649,9 +627,6 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
       >
         <View style={styles.workbench}>
           <View style={styles.featureContent}>
-            {visitedFeatures.current.has('body') ? <View style={featureStyle('body')}>
-              <BodyDataFeature navigate={navigate} initialDestination={initialBodyData} onOpenFeatureDrawer={() => setFeatureDrawerVisible(true)} />
-            </View> : null}
             {visitedFeatures.current.has('diary') ? <View style={featureStyle('diary')}>
         <ScrollView
           ref={scrollRef}
@@ -1093,18 +1068,6 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
           )}
         </ScrollView>
             </View> : null}
-            {visitedFeatures.current.has('theater') ? <View style={featureStyle('theater')}>
-              <TheaterFeature controller={theater} active={activeFeature === 'theater'} onOpenFeatureDrawer={() => setFeatureDrawerVisible(true)} />
-            </View> : null}
-            {visitedFeatures.current.has('shiying') ? <View style={featureStyle('shiying')}>
-              <ShiyingFeature
-                openRequest={shiyingOpenRequest}
-                onOpenRequestConsumed={onShiyingOpenRequestConsumed}
-                active={activeFeature === 'shiying'}
-                backgroundReadability={backgroundReadability}
-                onOpenFeatureDrawer={() => setFeatureDrawerVisible(true)}
-              />
-            </View> : null}
             {visitedFeatures.current.has('anniversary') ? <View style={featureStyle('anniversary')}>
               <RelationshipDatesFeature onOpenFeatureDrawer={() => setFeatureDrawerVisible(true)} />
             </View> : null}
@@ -1149,12 +1112,12 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 <Text style={styles.featureDrawerSection}>与你功能</Text>
                 <Pressable
                   onPress={() => {
-                    setActiveFeature('body');
                     setFeatureDrawerVisible(false);
+                    navigate('body');
                   }}
-                  style={[styles.featureDrawerItem, activeFeature === 'body' && styles.featureDrawerItemActive]}
+                  style={styles.featureDrawerItem}
                 >
-                  <Text style={[styles.featureDrawerItemTitle, activeFeature === 'body' && styles.featureDrawerItemTextActive]}>
+                  <Text style={styles.featureDrawerItemTitle}>
                     身体数据
                   </Text>
                   <Text style={styles.featureDrawerItemMeta}>心率、活动、睡眠和个人参考</Text>
@@ -1170,12 +1133,12 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 </Pressable>
                 <Pressable
                   onPress={() => {
-                    setActiveFeature('theater');
                     setFeatureDrawerVisible(false);
+                    navigate('theater');
                   }}
-                  style={[styles.featureDrawerItem, activeFeature === 'theater' && styles.featureDrawerItemActive]}
+                  style={styles.featureDrawerItem}
                 >
-                  <Text style={[styles.featureDrawerItemTitle, activeFeature === 'theater' && styles.featureDrawerItemTextActive]}>
+                  <Text style={styles.featureDrawerItemTitle}>
                     小剧场
                   </Text>
                   <Text style={styles.featureDrawerItemMeta}>设定、对话和历史</Text>
@@ -1183,12 +1146,12 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 </Pressable>
                 <Pressable
                   onPress={() => {
-                    setActiveFeature('shiying');
                     setFeatureDrawerVisible(false);
+                    navigate('shiying');
                   }}
-                  style={[styles.featureDrawerItem, activeFeature === 'shiying' && styles.featureDrawerItemActive]}
+                  style={styles.featureDrawerItem}
                 >
-                  <Text style={[styles.featureDrawerItemTitle, activeFeature === 'shiying' && styles.featureDrawerItemTextActive]}>
+                  <Text style={styles.featureDrawerItemTitle}>
                     拾荧
                   </Text>
                   <Text style={styles.featureDrawerItemMeta}>手动拾取和荧迹</Text>

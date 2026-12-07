@@ -226,7 +226,7 @@ const PAGES = [
   },
   {
     page: 'PeriodScreen',
-    label: '身体日记 / 经期（含身体数据）',
+    label: '身体日记 / 经期',
     file: FILES.period,
     skyVisible: true,
     adaptive: {

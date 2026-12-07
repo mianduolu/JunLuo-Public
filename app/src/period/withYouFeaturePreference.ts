@@ -6,13 +6,12 @@ import {
   runBackupRestoreDataEpochCommit,
 } from '../backup/backupRestoreCoordinator';
 
-export type WithYouFeature = 'body' | 'diary' | 'theater' | 'shiying' | 'anniversary' | 'phone';
+export type WithYouFeature = 'diary' | 'anniversary' | 'phone';
 
 export const WITH_YOU_FEATURE_STORAGE_KEY = 'junluo.withYou.lastFeature';
 
 export function isWithYouFeature(value: unknown): value is WithYouFeature {
-  return value === 'body' || value === 'diary' || value === 'theater'
-    || value === 'shiying' || value === 'anniversary' || value === 'phone';
+  return value === 'diary' || value === 'anniversary' || value === 'phone';
 }
 
 // Preserve the order of rapid choices, including choices across page mounts.
@@ -29,7 +28,7 @@ export function saveWithYouFeaturePreference(feature: WithYouFeature): Promise<b
 
 export function useWithYouFeaturePreference(initialNavigationFeature?: WithYouFeature) {
   const [activeFeature, updateFeature] = useState<WithYouFeature>(
-    isWithYouFeature(initialNavigationFeature) ? initialNavigationFeature : 'body',
+    isWithYouFeature(initialNavigationFeature) ? initialNavigationFeature : 'diary',
   );
   const explicitlySelected = useRef(isWithYouFeature(initialNavigationFeature));
 
