@@ -57,12 +57,9 @@ import { MemoryScreen } from './src/screens/MemoryScreen';
 import { MemoryBrowserScreen } from './src/screens/MemoryBrowserScreen';
 import { NearbyWorldSettingsScreen } from './src/screens/NearbyWorldSettingsScreen';
 import { PeriodScreen } from './src/screens/PeriodScreen';
-import { BodyScreen } from './src/screens/BodyScreen';
-import { TheaterScreen } from './src/screens/TheaterScreen';
-import { ShiyingScreen } from './src/screens/ShiyingScreen';
-import type { ShiyingOpenRequest } from './src/shiying/shiyingNotificationPolicy';
-import { useTheaterFeature } from './src/theater/useTheaterFeature';
-import type { BodyDataDestination } from './src/bodySignal/BodyDataFeature';
+import { BodyScreen, type BodyDataDestination } from './src/screens/BodyScreen';
+import { TheaterScreen, useTheaterFeature } from './src/screens/TheaterScreen';
+import { ShiyingScreen, type ShiyingOpenRequest } from './src/screens/ShiyingScreen';
 import { ScheduleScreen } from './src/screens/ScheduleScreen';
 import { SecretPackageScreen } from './src/screens/SecretPackageScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
@@ -486,7 +483,7 @@ function AppContent({
     setPendingReadingReference(current => current === sent ? null : current);
   }, []);
   const [bodyDataDestination, setBodyDataDestination] = useState<BodyDataDestination>();
-  const [periodBodyNight, setPeriodBodyNight] = useState(false);
+  const [bodyNight, setBodyNight] = useState(false);
   const [shiyingOpenRequest, setShiyingOpenRequest] = useState<ShiyingOpenRequest | null>(null);
   useEffect(() => subscribeBackupRestoreRuntimeState(state => {
     if (state.status !== 'ready') setShiyingOpenRequest(null);
@@ -681,6 +678,9 @@ function AppContent({
   }, [chatMounted]);
 
   const theaterNavigateRef = useRef<() => void>(() => {});
+  // Set only around a navigation whose theater leave confirmation already ran;
+  // prevents the shared navigate() guard from asking a second time.
+  const theaterLeaveConfirmedRef = useRef(false);
   const theater = useTheaterFeature({
     getModel: () => aiConfigRef.current.chatKey.trim() && aiConfigRef.current.chatConnection
       ? { apiKey: aiConfigRef.current.chatKey.trim(), connection: aiConfigRef.current.chatConnection } : null,
@@ -689,6 +689,7 @@ function AppContent({
   });
   const navigate = useCallback((nextScreen: ScreenName) => {
     const proceed = () => {
+      theaterLeaveConfirmedRef.current = false;
       setShiyingOpenRequest(null);
       setBodyDataDestination(undefined);
       const previous = historyRef.current;
@@ -703,8 +704,9 @@ function AppContent({
       if (nextScreen === 'home') setHomeMounted(true);
       if (nextScreen === 'schedule') setScheduleMounted(true);
     };
-    if (screenRef.current === 'period' && nextScreen !== 'period') theater.requestLeave(proceed);
-    else proceed();
+    if (screenRef.current === 'theater' && nextScreen !== 'theater' && !theaterLeaveConfirmedRef.current) {
+      theater.requestLeave(proceed);
+    } else proceed();
   }, [mountChatAfterFrame, theater.requestLeave]);
 
   const goBack = useCallback(() => {
@@ -723,11 +725,19 @@ function AppContent({
     if (!canCommitBackupRestoreDataEpoch(request.dataEpoch)) return;
     const open = () => {
       if (!canCommitBackupRestoreDataEpoch(request.dataEpoch)) return;
-      navigate('period');
+      // The theater leave guard was already confirmed by requestLeave below, so
+      // mark this one navigation as confirmed and set the request after proceed
+      // has cleared stale open requests.
+      theaterLeaveConfirmedRef.current = true;
+      try {
+        navigate('shiying');
+      } finally {
+        theaterLeaveConfirmedRef.current = false;
+      }
       setShiyingOpenRequest(request);
     };
-    // A period-to-period destination would otherwise bypass the existing theater leave guard.
-    if (screenRef.current === 'period') theater.requestLeave(open);
+    // A theater-to-shiying destination must not bypass the existing theater leave guard.
+    if (screenRef.current === 'theater') theater.requestLeave(open);
     else open();
   }, [navigate, theater.requestLeave]);
   const consumeShiyingOpenRequest = useCallback((requestId: string) => {
@@ -735,7 +745,7 @@ function AppContent({
   }, []);
 
   const openBodyData = useCallback((destination: BodyDataDestination = {}) => {
-    navigate('period');
+    navigate('body');
     setBodyDataDestination(destination);
   }, [navigate]);
 
@@ -1808,7 +1818,7 @@ function AppContent({
     <Animated.View style={[styles.transitionHost, transitionStyle]}>
       <StatusBar
         style={
-          screen === 'today-timeline' || periodBodyNight
+          screen === 'today-timeline' || (screen === 'body' && bodyNight)
             ? 'light'
             : usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'
         }
@@ -1907,7 +1917,7 @@ function AppContent({
           backgroundSettings={backgroundSettings}
           initialDestination={bodyDataDestination}
           navigate={navigate}
-          onBodyNightChange={setPeriodBodyNight}
+          onBodyNightChange={setBodyNight}
           skyTheme={sky}
         />
       ) : null}

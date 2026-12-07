@@ -6,6 +6,8 @@ import { BackgroundSurface } from '../components/BackgroundSurface';
 import type { Navigate } from '../types/navigation';
 import type { SkyTheme } from '../utils/sky';
 
+export type { BodyDataDestination } from '../bodySignal/BodyDataFeature';
+
 /** Body hub: the body-data object, now independent of the period diary route. */
 export function BodyScreen({
   backgroundSettings,

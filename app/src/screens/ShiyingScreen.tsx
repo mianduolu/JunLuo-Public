@@ -6,6 +6,8 @@ import type { HomeBackgroundReadability } from '../theme/homeReadability';
 import type { Navigate } from '../types/navigation';
 import type { SkyTheme } from '../utils/sky';
 
+export type { ShiyingOpenRequest } from '../shiying/shiyingNotificationPolicy';
+
 /** Shiying object: its readability palette still follows the live sky. */
 export function ShiyingScreen({
   backgroundReadability,

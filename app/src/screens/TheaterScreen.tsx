@@ -5,6 +5,8 @@ import type { TheaterFeatureController } from '../theater/useTheaterFeature';
 import type { Navigate } from '../types/navigation';
 import type { SkyTheme } from '../utils/sky';
 
+export { useTheaterFeature } from '../theater/useTheaterFeature';
+
 /** Theater object: the controller still lives in App, the route only mounts it. */
 export function TheaterScreen({
   backgroundSettings,

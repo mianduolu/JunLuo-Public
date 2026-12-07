@@ -240,7 +240,7 @@ check('full-screen-header-coverage', () => {
     const text = read(p);
     return /export function \w+Screen|export const \w+Screen/.test(text);
   });
-  const delegates = ['BodySignalActivityView', 'BodySignalSleepView', 'ReadingLibraryView'];
+  const delegates = ['BodySignalActivityView', 'BodySignalSleepView', 'ReadingLibraryView', 'BodyDataFeature', 'TheaterFeature', 'ShiyingFeature'];
   const uncovered = [];
   for (const path of screenFiles) {
     if (exceptions.some(e => path.endsWith(e))) continue;
