@@ -136,21 +136,9 @@ const PAGES = [
     adaptive: {
       required: true,
       evidence: ['getOverlayTextStyle(', 'textOnSky', 'backgroundReadability'],
-      note: '页头、计时、活动条与总结页文字使用固定白色；半透明底也按合成后计算。',
+      note: '页头、计时、活动条与总结页文字通过 getOverlayTextStyle 按天空亮度选色；固定白色不再直接压天空。',
     },
-    overSky: [
-      { style: 'headerTitle', note: '页头标题，无底色' },
-      { style: 'closeText', scrim: 'closeButton', note: '关闭按钮内的 ×' },
-      { style: 'endButtonText', scrim: 'endButton', note: '结束按钮文字' },
-      { style: 'modeText', scrim: 'modeSwitch', note: '协作 / 陪伴分段文字' },
-      { style: 'prepareLabel', scrim: 'timerModeBlock', note: '计时方式标题' },
-      { style: 'timer', note: '运行中的大计时' },
-      { style: 'modeLine', note: '计时下方状态行' },
-      { style: 'activityText', note: '运行中的活动条' },
-      { style: 'summaryDate', note: '总结页日期' },
-      { style: 'summaryTitle', note: '总结页标题' },
-      { style: 'secondaryButtonText', note: '总结页透明描边按钮文字' },
-    ],
+    overSky: [],
   },
   {
     page: 'TodayTimelineScreen',
@@ -173,24 +161,9 @@ const PAGES = [
     adaptive: {
       required: true,
       evidence: ['getOverlayTextStyle(backgroundReadability.headerText)'],
-      note: '背景是天空；但页面内 AppHeader 使用默认 tone="light"，其标题与副标题是固定深色，直接压在天空上。',
+      note: '身体日记的 AppHeader 按 backgroundReadability.headerText 选择 tone（浅天空深字、深天空白字），不再固定 light。',
     },
-    overSky: [
-      {
-        file: FILES.appHeader,
-        style: 'title',
-        fontSize: 20,
-        fontWeight: 700,
-        note: 'PeriodScreen 的 AppHeader 未传 tone，使用 light 默认值',
-      },
-      {
-        file: FILES.appHeader,
-        style: 'subtitle',
-        fontSize: 12,
-        fontWeight: 500,
-        note: 'PeriodScreen 的 AppHeader 副标题',
-      },
-    ],
+    overSky: [],
   },
   {
     page: 'BodyDataFeature',
@@ -213,13 +186,9 @@ const PAGES = [
     adaptive: {
       required: true,
       evidence: ['getOverlayTextStyle(', 'textOnSky', 'backgroundReadability'],
-      note: '全屏阅读 / 编辑直接使用 SkyBackground 的当前主题，页头与正文无底色。',
+      note: '全屏阅读 / 编辑按 SkyBackground 当前主题计算 getOverlayTextStyle；标题、正文、标签不再使用固定深色。',
     },
-    overSky: [
-      { style: 'heading', note: '全屏页标题，无底色' },
-      { style: 'body', note: '正文 / 返回按钮文字，无底色' },
-      { style: 'label', note: '说话人 / 预览标签，无底色' },
-    ],
+    overSky: [],
   },
 ];
 

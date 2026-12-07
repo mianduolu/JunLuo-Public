@@ -28,6 +28,41 @@ const ALLOWLIST = [];
 // annotated in the manual-review list so the owner can decide.
 const KNOWN_EXCEPTIONS = [
   {
+    file: 'app/src/screens/ChatScreen.styles.ts',
+    style: 'moreGridSwitchActive',
+    note: '更多面板网格开关的“已开启”底色，属于开关状态，不是选中项；保留语义色。',
+  },
+  {
+    file: 'app/src/screens/ChatScreen.styles.ts',
+    style: 'musicGridSwitchActive',
+    note: '音乐网格开关的“已开启”底色，属于开关状态，不是选中项；保留语义色。',
+  },
+  {
+    file: 'app/src/screens/MemoryScreen.tsx',
+    style: 'activeTag',
+    note: '记忆标签的“强关系/已确认”状态徽标，表达状态而非选择；保留语义色。',
+  },
+  {
+    file: 'app/src/screens/PeriodScreen.tsx',
+    style: 'activeBadge',
+    note: '身体日记的状态徽标（进行中），表达状态而非选择；保留语义色。',
+  },
+  {
+    file: 'app/src/screens/schedule/DayTemplateScreen.tsx',
+    style: 'toggleActive',
+    note: '日模板开关的开启状态，表达开关状态而非选择；保留语义色。',
+  },
+  {
+    file: 'app/src/screens/schedule/ScheduleViewTaskCard.tsx',
+    style: 'executionActive',
+    note: '任务“执行中”的状态文字，表达状态而非选择；保留语义色。',
+  },
+  {
+    file: 'app/src/voiceCall/VoiceCallOverlay.tsx',
+    style: 'signalDotActive',
+    note: '通话信号指示点，属于状态灯，不是可选项；保留语义色。',
+  },
+  {
     file: 'app/src/reading/components/ReadingShelfTabs.tsx',
     style: 'selected',
     note: '23 书架分段为白底胶囊，按 P5-2 的说明保留；确认后移入 ALLOWLIST',
@@ -100,6 +135,20 @@ function parseColor(input) {
     return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
   }
   return null;
+}
+
+function contrastRatio(foreground, background) {
+  const fg = parseColor(foreground);
+  const bg = parseColor(background);
+  if (!fg || !bg) return 0;
+  const channel = (value) => {
+    const s = value / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = ({ r, g, b }) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  const light = Math.max(luminance(fg), luminance(bg));
+  const dark = Math.min(luminance(fg), luminance(bg));
+  return (light + 0.05) / (dark + 0.05);
 }
 
 // Approximate HSL family. The coral family is deliberately separate from rose
@@ -236,6 +285,9 @@ function resolveValue(raw) {
     const resolvedValue = TOKENS.get(name);
     return { kind: 'token', token: name, value: resolvedValue, resolved: true, family: colorFamily(resolvedValue), raw: value };
   }
+  if (/^\d+(?:\.\d+)?$/.test(value)) {
+    return { kind: 'literal', token: null, value, resolved: true, family: 'neutral', raw: value };
+  }
   const literal = /^(['"`])([\s\S]*)\1$/.exec(value);
   if (literal) {
     const literalValue = literal[2];
@@ -250,6 +302,20 @@ function resolveValue(raw) {
 
 function isWhite(entry) {
   return entry && entry.resolved && (entry.token === 'onPrimary' || entry.family === 'white');
+}
+
+// Owner decision (P6): white on coral is 2.05:1, so selection labels use
+// colors.text. Any resolved colour with >=4.5:1 on actionPrimary is accepted.
+function isLegibleOnPrimary(entry) {
+  return Boolean(entry && entry.resolved && entry.value && contrastRatio(entry.value, TOKENS.get('actionPrimary')) >= 4.5);
+}
+
+function isCoralOutline(props) {
+  if (!props.has('borderColor')) return false;
+  const border = resolveValue(props.get('borderColor'));
+  if (!border.resolved || border.token !== 'actionPrimary') return false;
+  const width = props.has('borderWidth') ? resolveValue(props.get('borderWidth')).value : null;
+  return width !== null && Number(width) >= 2;
 }
 
 function isNeutralFill(entry) {
@@ -496,12 +562,12 @@ function evaluateStyle(file, name, line, props, pairedFill = false) {
   if (fill) {
     if (fill.token === 'actionPrimary') {
       let ok = true;
-      if (text && text.resolved && !isWhite(text)) {
+      if (text && text.resolved && !isLegibleOnPrimary(text)) {
         ok = false;
         record(file, name, line, 'violation', {
           property: 'color', current: display(text),
-          expected: 'colors.onPrimary (#FFFFFF)',
-          reason: 'selected label on actionPrimary is not white',
+          expected: 'colors.text (#384052), >= 4.5:1 on actionPrimary',
+          reason: 'selected label on actionPrimary is not legible (white is 2.05:1)',
         });
       } else if (text && !text.resolved) {
         ok = false;
@@ -521,11 +587,23 @@ function evaluateStyle(file, name, line, props, pairedFill = false) {
       return;
     }
     if (isNeutralFill(fill)) {
+      if (isCoralOutline(props)) {
+        if (text && text.resolved && !isLegibleOnPrimary(text)) {
+          record(file, name, line, 'violation', {
+            property: 'color', current: display(text),
+            expected: 'colors.text (#384052)',
+            reason: 'outlined selection label is not legible',
+          });
+        } else {
+          record(file, name, line, 'pass');
+        }
+        return;
+      }
       const extra = [];
       if (text && text.resolved && !isWhite(text)) extra.push(`text ${display(text)}`);
       if (border && border.resolved && BANNED_FAMILIES.has(border.family)) extra.push(`frame ${display(border)}`);
       record(file, name, line, 'manual', {
-        reason: `white/neutral fill (${display(fill)})${extra.length ? `, ${extra.join(', ')}` : ''}; not a coral selection fill`,
+        reason: `white/neutral fill (${display(fill)})${extra.length ? `, ${extra.join(', ')}` : ''}; not a coral selection fill or 2px coral outline`,
       });
       return;
     }
@@ -549,7 +627,7 @@ function evaluateStyle(file, name, line, props, pairedFill = false) {
   }
 
   if (text && text.resolved) {
-    if (isWhite(text)) {
+    if (isLegibleOnPrimary(text)) {
       record(file, name, line, 'pass');
       return;
     }
@@ -558,7 +636,7 @@ function evaluateStyle(file, name, line, props, pairedFill = false) {
     if (!pairedFill && BANNED_FAMILIES.has(text.family)) {
       record(file, name, line, 'violation', {
         property: 'color', current: display(text),
-        expected: 'colors.onPrimary (#FFFFFF)',
+        expected: 'colors.text (#384052)',
         reason: `text-only selection uses ${text.family}`,
       });
       return;
@@ -570,6 +648,10 @@ function evaluateStyle(file, name, line, props, pairedFill = false) {
   }
 
   if (border && border.resolved) {
+    if (isCoralOutline(props)) {
+      record(file, name, line, 'pass');
+      return;
+    }
     const colored = BANNED_FAMILIES.has(border.family) ? `, frame ${display(border)}` : '';
     record(file, name, line, 'manual', {
       reason: `border/outline only (${display(border)})${colored}; no fill`,
