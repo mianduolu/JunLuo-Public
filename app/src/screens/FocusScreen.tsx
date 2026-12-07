@@ -1837,7 +1837,7 @@ export function FocusScreen({
           <View style={styles.modeSwitch}>
             {(['cowork', 'support'] as FocusMode[]).map((item) => (
               <Pressable key={item} onPress={() => { preparationEditedRef.current = true; setMode(item); }} style={[styles.modeButton, mode === item ? styles.modeButtonActive : null]}>
-                <Text style={[styles.modeText, skyTextStyle, mode === item ? styles.modeTextActive : null]}>{modeLabel(item)}</Text>
+                <Text style={[styles.modeText, mode === item ? styles.modeTextActive : null]}>{modeLabel(item)}</Text>
               </Pressable>
             ))}
           </View>
@@ -2177,7 +2177,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   modeSwitch: {
-    backgroundColor: 'rgba(255,247,239,0.34)',
+    backgroundColor: colors.surfaceStrong,
     borderRadius: 26,
     flexDirection: 'row',
     padding: 5,
@@ -2192,7 +2192,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionPrimary,
   },
   modeText: {
-    color: 'rgba(255,255,255,0.9)',
+    color: colors.ink,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -2217,7 +2217,7 @@ const styles = StyleSheet.create({
   },
   timerModeButton: {
     alignItems: 'center',
-    backgroundColor: 'rgba(178,217,255,0.32)',
+    backgroundColor: colors.surfaceStrong,
     borderRadius: 18,
     flex: 1,
     paddingVertical: 10,
@@ -2226,7 +2226,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionPrimary,
   },
   timerModeText: {
-    color: 'rgba(56,64,82,0.62)',
+    color: colors.ink,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -2241,7 +2241,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   minuteChip: {
-    backgroundColor: 'rgba(178,217,255,0.36)',
+    backgroundColor: colors.surfaceStrong,
     borderRadius: 15,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -2250,7 +2250,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionPrimary,
   },
   minuteChipText: {
-    color: 'rgba(56,64,82,0.62)',
+    color: colors.ink,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -2277,7 +2277,7 @@ const styles = StyleSheet.create({
   },
   pomodoroField: {
     alignItems: 'center',
-    backgroundColor: 'rgba(178,217,255,0.36)',
+    backgroundColor: colors.surfaceStrong,
     borderRadius: 18,
     flexDirection: 'row',
     gap: 7,
@@ -2287,12 +2287,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   pomodoroFieldLabel: {
-    color: 'rgba(56,64,82,0.62)',
+    color: colors.ink,
     fontSize: 13,
     fontWeight: '600',
   },
   pomodoroFieldUnit: {
-    color: 'rgba(56,64,82,0.62)',
+    color: colors.ink,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -2341,7 +2341,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   categoryChip: {
-    backgroundColor: 'rgba(178,217,255,0.36)',
+    backgroundColor: colors.surfaceStrong,
     borderRadius: 14,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -2355,7 +2355,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.actionPrimary,
   },
   categoryChipText: {
-    color: 'rgba(56,64,82,0.62)',
+    color: colors.ink,
     fontSize: 13,
     fontWeight: '500',
   },

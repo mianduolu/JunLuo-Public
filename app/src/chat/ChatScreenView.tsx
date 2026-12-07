@@ -369,7 +369,7 @@ export function ChatScreenView({
                   : tools.unfinishedOrganization ? tools.onContinueMemoryOrganization : tools.onOrganizeMemories}
                 style={styles.clearButton}
               >
-                <Text style={[styles.clearText, tools.titleTextStyle]}>
+                <Text style={styles.clearText}>
                   {tools.organizing ? '停止整理' : tools.unfinishedOrganization ? '继续上次整理' : '整理回忆'}
                 </Text>
               </Pressable>
@@ -378,7 +378,7 @@ export function ChatScreenView({
                 onPress={tools.onOrganizeSelected}
                 style={styles.clearButton}
               >
-                <Text style={[styles.clearText, tools.titleTextStyle]}>自选整理</Text>
+                <Text style={styles.clearText}>自选整理</Text>
               </Pressable>
             </View>
           )}

@@ -756,13 +756,14 @@ export const styles = StyleSheet.create({
   },
   clearButton: {
     alignSelf: 'flex-end',
-    paddingHorizontal: 8,
+    backgroundColor: colors.surfaceStrong,
+    borderRadius: 12,
+    paddingHorizontal: 10,
     paddingVertical: 5,
   },
   clearText: {
     color: colors.ink,
     fontSize: 12,
-    opacity: 0.7,
   },
   memoryRecallButton: {
     flexShrink: 0,
