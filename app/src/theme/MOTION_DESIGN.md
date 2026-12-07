@@ -88,8 +88,9 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 - 前进：从右 28dp 滑入 + 透明度 0.35→1，`curve.enter [0.22,1,0.36,1]`，360ms。
 - 返回：从左 22dp 滑回，`curve.soft [0.33,1,0.68,1]`，300ms。
 - 回首页：仅原地呼吸 + 淡入，280ms。
-- 动画层嵌在静态根容器内，不露底；`transitionStyle` 必须应用到内层 `Animated.View`，否则只计算不渲染（曾因此导致转场完全不可见）。系统“减弱动效”直接跳终态。
-- 首页天空/天气层用 `backgroundActive` 跨页面保持挂载，返回时不重建云层；原生角色头像仍按页面 active 切换，避免覆盖子界面。
+- 动画层嵌在静态根容器内；天空层在 `transitionHost` **之外**，始终挂载、不参与位移/缩放/透明度，转场只驱动内容层。因此内容滑入时露出的是同一片天空，不再是容器底色（`SKY_CONTINUITY_PLAN.md` S2/S6）。
+- 路由转场只保留位移与淡入，**不使用 0.94 缩放**（`SKY_DECISIONS.md` 决定 6）。`App.tsx` 从 `useScreenTransition` 的 transform 中过滤掉 scale；系统“减弱动效”仍直接跳终态。
+- 天空/天气层是 App 根容器的唯一一份实例，不随 `screen` 重建；`backgroundActive` 只保证组件不卸载，不保证跨页可见连续，可见连续由根层承担。
 
 ### 2. 抽屉与面板
 

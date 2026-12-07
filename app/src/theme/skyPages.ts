@@ -51,7 +51,7 @@ export type SkyPageEntry = {
  * 内容区纱幕的共享配置（`SKY_DECISIONS.md` §二 决定 2 / §三 硬约束 2–3）。
  *
  * 纱幕 = 覆盖在天空之上的浅色层：页头带保持透明以露出天空，向下在
- * `FADE_HEIGHT` 内渐隐到 `SKY_CONTENT_SCRIM_OPACITY`，内容区达到“接近
+ * `SKY_SCRIM_FADE_HEIGHT_DP` 内渐隐到 `SKY_CONTENT_SCRIM_OPACITY`，内容区达到“接近
  * `pageLight`”的厚度。共享组件见 `src/components/sky/SkyScrim.tsx`。
  *
  * 厚度推算（白昼 13 个采样 + 夜间 6 个采样，见 `audit-day-night.mjs`）：
@@ -88,7 +88,7 @@ export const SKY_PAGES = [
   { screen: 'today-timeline', skyRegion: 'none', scrim: null, exempt: 'night-page', note: '现在该做。整屏 pageNight 夜空页，天空在其不透明根下不可见；本次不改底色。' },
   { screen: 'body', skyRegion: 'none', scrim: null, exempt: 'night-page', note: '身体数据。整屏 pageNight 夜空页（D8）；状态栏 light 图标维持现状。' },
 
-  // ---- 子页：顶部天空 + 向下渐隐到内容纱幕（scrim 待实测） ----
+  // ---- 子页：顶部天空 + 向下渐隐到内容纱幕（共享常量 SKY_CONTENT_SCRIM_OPACITY） ----
   { screen: 'favorites', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '聊天收藏。pageLight 根，迁移候选。' },
   { screen: 'memory', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '记忆。pageWarm 根；页头 ink/muted 直接压页底，是首批需处理对象。' },
   { screen: 'memory-maintenance', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '清理重复记忆。pageLight 根。' },

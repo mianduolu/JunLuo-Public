@@ -83,6 +83,7 @@ const FILES = {
   period: 'app/src/screens/PeriodScreen.tsx',
   bodyData: 'app/src/bodySignal/BodyDataFeature.tsx',
   theaterFullScreen: 'app/src/theater/TheaterFullScreen.tsx',
+  shiying: 'app/src/shiying/ShiyingFeature.tsx',
   appHeader: 'app/src/components/AppHeader.tsx',
   homeReadability: 'app/src/theme/homeReadability.ts',
 };
@@ -262,6 +263,18 @@ const PAGES = [
       required: true,
       evidence: ['getOverlayTextStyle(', 'textOnSky', 'backgroundReadability'],
       note: '全屏阅读 / 编辑按 SkyBackground 当前主题计算 getOverlayTextStyle；标题、正文、标签不再使用固定深色。',
+    },
+    overSky: [],
+  },
+  {
+    page: 'ShiyingScreen',
+    label: '拾荧',
+    file: FILES.shiying,
+    skyVisible: true,
+    adaptive: {
+      required: true,
+      evidence: ['getOverlayTextStyle(backgroundReadability.headerText)', 'getShiyingVisualPalette'],
+      note: '拾荧所有文字走 backgroundReadability / visual 调色板（inline color），不存在固定压天空的文字样式；具体对比度仍需逐屏人工复核。',
     },
     overSky: [],
   },
@@ -908,6 +921,140 @@ function formatResult(result) {
   return parts.join('；');
 }
 
+// ---------------------------------------------------------------------------
+// 天空登记表 / 纱幕合同（skyPages.ts）
+// ---------------------------------------------------------------------------
+
+const REGISTRY_FILE = 'app/src/theme/skyPages.ts';
+const NAV_FILE = 'app/src/types/navigation.ts';
+
+function parseSkyRegistry() {
+  const { source } = readSource(REGISTRY_FILE);
+  const constantMatch = /export const SKY_CONTENT_SCRIM_OPACITY\s*=\s*([\d.]+)/.exec(source);
+  const scrimConstant = constantMatch ? Number(constantMatch[1]) : Number.NaN;
+  const start = source.indexOf('export const SKY_PAGES');
+  const end = source.indexOf('\n] as const', start);
+  const block = source.slice(start, end < 0 ? undefined : end);
+  const entries = [];
+  for (const line of block.split(/\r?\n/)) {
+    const screen = /^\s*\{\s*screen:\s*'([^']+)'/.exec(line)?.[1];
+    if (!screen) continue;
+    const skyRegion = /skyRegion:\s*'([^']+)'/.exec(line)?.[1];
+    const scrimRaw = /scrim:\s*(null|[A-Za-z_$][\w$]*|[\d.]+)/.exec(line)?.[1];
+    const exempt = /exempt:\s*'([^']+)'/.exec(line)?.[1];
+    let scrim;
+    if (scrimRaw === undefined) scrim = undefined;
+    else if (scrimRaw === 'null') scrim = null;
+    else if (Number.isFinite(Number(scrimRaw))) scrim = Number(scrimRaw);
+    else if (scrimRaw === 'SKY_CONTENT_SCRIM_OPACITY') scrim = scrimConstant;
+    else scrim = Number.NaN;
+    entries.push({ screen, skyRegion, scrim, exempt });
+  }
+  return { scrimConstant, entries, source };
+}
+
+function parseNavRoutes() {
+  const { source } = readSource(NAV_FILE);
+  const union = /export type ScreenName\s*=([\s\S]*?);/.exec(source);
+  return union ? [...union[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
+}
+
+/** 按 WCAG 重算“纱幕叠在天空上”的最差文字/卡片对比度。 */
+function evaluateScrimContract(alpha) {
+  // `parseSimplePalette` skips entries immediately preceded by a top-level
+  // comment line, so resolve the registry's scrim colour key directly.
+  const registrySource = readSource(REGISTRY_FILE).source;
+  const scrimColorKey = /export const SKY_CONTENT_SCRIM_COLOR\s*=\s*colors\.([A-Za-z0-9_]+)/.exec(registrySource)?.[1]
+    ?? 'pageLight';
+  const pageLightMatch = new RegExp(`${scrimColorKey}:\\s*'([^']+)'`).exec(colorsSource);
+  const scrimColor = pageLightMatch?.[1] ?? palettes.colors.get(scrimColorKey);
+  const text = parseColor(palettes.colors.get('text'));
+  const secondary = parseColor(palettes.colors.get('textSecondary'));
+  const cardWhite = { r: 255, g: 255, b: 255, a: 0.72 };
+  const scrim = parseColor(scrimColor);
+  if (!scrim || !text || !secondary) return null;
+
+  let worstText = null;
+  let worstSecondary = null;
+  let worstCard = null;
+  for (const sky of [...DAY_SKY, ...NIGHT_SKY]) {
+    const skyColor = parseColor(sky.color);
+    if (!skyColor) continue;
+    const background = composite({ ...scrim, a: alpha }, skyColor);
+    const textRatio = contrastRatio(text, background);
+    const secondaryRatio = contrastRatio(secondary, background);
+    const cardBackground = composite(cardWhite, background);
+    const cardRatio = contrastRatio(secondary, cardBackground);
+    if (!worstText || textRatio < worstText.ratio) worstText = { ratio: textRatio, sky, background };
+    if (!worstSecondary || secondaryRatio < worstSecondary.ratio) worstSecondary = { ratio: secondaryRatio, sky, background };
+    if (!worstCard || cardRatio < worstCard.ratio) worstCard = { ratio: cardRatio, sky, background: cardBackground };
+  }
+  return { worstText, worstSecondary, worstCard };
+}
+
+function auditSkyRegistry() {
+  const violations = [];
+  const { scrimConstant, entries } = parseSkyRegistry();
+  const routes = parseNavRoutes();
+
+  if (!Number.isFinite(scrimConstant)) {
+    violations.push(`无法解析 ${REGISTRY_FILE} 的 SKY_CONTENT_SCRIM_OPACITY`);
+  }
+  const registered = new Set(entries.map((entry) => entry.screen));
+  for (const route of routes) {
+    if (!registered.has(route)) violations.push(`缺少天空登记：ScreenName '${route}'`);
+  }
+  for (const entry of entries) {
+    if (!routes.includes(entry.screen)) violations.push(`天空登记有多余路由 '${entry.screen}'`);
+    if (entry.skyRegion && !['full', 'top-fade', 'none'].includes(entry.skyRegion)) {
+      violations.push(`'${entry.screen}' 的 skyRegion '${entry.skyRegion}' 不合法`);
+    }
+    if (entry.skyRegion !== 'top-fade') continue;
+    if (!Number.isFinite(entry.scrim)) {
+      violations.push(`'${entry.screen}' 是 top-fade 但 scrim 不是可解析的数字`);
+      continue;
+    }
+    const contract = evaluateScrimContract(entry.scrim);
+    if (!contract) {
+      violations.push(`'${entry.screen}' 的纱幕合同无法计算`);
+      continue;
+    }
+    if (contract.worstSecondary.ratio < 4.5) {
+      violations.push(
+        `'${entry.screen}' 纱幕 ${entry.scrim}：textSecondary 最差 ${contract.worstSecondary.ratio.toFixed(2)}:1`
+        + `（${contract.worstSecondary.sky.period} ${contract.worstSecondary.sky.color}）< 4.5`,
+      );
+    }
+    if (contract.worstText.ratio < 4.5) {
+      violations.push(
+        `'${entry.screen}' 纱幕 ${entry.scrim}：text 最差 ${contract.worstText.ratio.toFixed(2)}:1 < 4.5`,
+      );
+    }
+    if (contract.worstCard.ratio < 4.5) {
+      violations.push(
+        `'${entry.screen}' 纱幕 ${entry.scrim}：surface 卡片上的 textSecondary 最差 ${contract.worstCard.ratio.toFixed(2)}:1 < 4.5`,
+      );
+    }
+  }
+
+  const topFade = entries.filter((entry) => entry.skyRegion === 'top-fade');
+  const full = entries.filter((entry) => entry.skyRegion === 'full');
+  const none = entries.filter((entry) => entry.skyRegion === 'none');
+  const summary = {
+    scrimConstant,
+    routes: routes.length,
+    total: entries.length,
+    topFade: topFade.length,
+    full: full.length,
+    none: none.length,
+    sample: (() => {
+      const alpha = topFade.find((entry) => Number.isFinite(entry.scrim))?.scrim;
+      return Number.isFinite(alpha) ? evaluateScrimContract(alpha) : null;
+    })(),
+  };
+  return { violations, summary };
+}
+
 function main() {
   console.log('JunLuo 昼夜天空文字对比静态审计');
   console.log('规则：DESIGN_LANGUAGE.md §2.4 / §12.1 / §12.2');
@@ -928,6 +1075,23 @@ function main() {
   } else {
     console.log('  · 未发现 getHexLuminance / 0.46 亮度阈值 / relativeLuminance 比较。');
   }
+  console.log('');
+
+  const registryAudit = auditSkyRegistry();
+  const registryViolations = registryAudit.violations;
+  const registrySummary = registryAudit.summary;
+  console.log(`[${registryViolations.length ? '违规' : '通过'}] 天空登记表 / 纱幕合同（${REGISTRY_FILE}）`);
+  console.log(`  · 路由 ${registrySummary.routes} 条；登记 ${registrySummary.total} 条（full ${registrySummary.full} / top-fade ${registrySummary.topFade} / none ${registrySummary.none}）`);
+  console.log(`  · 共享纱幕 SKY_CONTENT_SCRIM_OPACITY = ${registrySummary.scrimConstant}；top-fade 每条都按自己的 scrim 重算`);
+  if (registrySummary.sample) {
+    const sample = registrySummary.sample;
+    console.log(
+      `  · 最差采样：text ${sample.worstText.ratio.toFixed(2)}:1 / textSecondary ${sample.worstSecondary.ratio.toFixed(2)}:1`
+      + ` / surface 卡片次要文字 ${sample.worstCard.ratio.toFixed(2)}:1`,
+    );
+    console.log(`  · 最差天空色：${sample.worstSecondary.sky.period} ${sample.worstSecondary.sky.color}`);
+  }
+  for (const violation of registryViolations) console.log(`  - ${violation}`);
   console.log('');
 
   for (const page of PAGES) {
@@ -1030,11 +1194,11 @@ function main() {
   }
 
   console.log(`页面合计 ${PAGES.length}：通过 ${passPages}，违规 ${violationPages}，需人工 ${manualPages}。`);
-  if (violationPages > 0 || toneAuditFails) {
-    console.log('结论：天空文字选色仍在使用亮度阈值，或动态/固定文字在白天/夜间天空下低于阈值，退出码 1。');
+  if (violationPages > 0 || toneAuditFails || registryViolations.length > 0) {
+    console.log('结论：天空文字选色仍在使用亮度阈值，或动态/固定文字/纱幕在白天/夜间天空下低于阈值，退出码 1。');
     process.exitCode = 1;
   } else {
-    console.log('结论：天空文字按对比度选色，且未发现低于阈值的文字色。');
+    console.log('结论：天空文字按对比度选色，登记表纱幕满足昼夜阈值，且未发现低于阈值的文字色。');
     process.exitCode = 0;
   }
 }
