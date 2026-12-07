@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -102,9 +103,9 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   segment: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 16, padding: 4, flex: 1 },
   segmentItem: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  segmentSelected: { backgroundColor: '#EAF4FC' },
+  segmentSelected: { backgroundColor: colors.actionPrimary},
   segmentText: { color: '#7A8795', fontSize: 17 },
-  segmentSelectedText: { color: '#3E668E' },
+  segmentSelectedText: { color: colors.text},
   refresh: { padding: 12, minHeight: 44, justifyContent: 'center' },
   action: { fontSize: 17, color: '#557EAC' },
   card: { backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 23, padding: 20 },

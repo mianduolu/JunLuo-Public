@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   busyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headerAction: { minHeight: 44, minWidth: 52, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
   episodeCard: { padding: 18, gap: 8, backgroundColor: '#FFFFFF', borderColor: '#E2EBEF', borderWidth: 1, borderRadius: 18 },
-  selectedCard: { borderColor: '#9DBBCD', backgroundColor: '#F4F9FC' },
+  selectedCard: { borderColor: colors.actionPrimary, backgroundColor: '#F4F9FC', borderWidth: 2 },
   episodeHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   episodeCopy: { flex: 1, gap: 7 },
   episodeTitle: { color: '#344451', fontSize: 18, lineHeight: 27, fontWeight: '500' },

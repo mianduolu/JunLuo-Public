@@ -1,3 +1,4 @@
+import { colors } from '../../theme/colors';
 import { memo, useRef } from 'react';
 import { PanResponder, Pressable, ScrollView, View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
@@ -41,7 +42,7 @@ function QuadrantBoardComponent({
                 ref={(ref) => setQuadrantRef(quadrant.id, ref)}
                 style={[
                   styles.matrixCell,
-                  { borderColor: active ? '#817AE4' : quadrant.border },
+                  { borderColor: quadrant.border },
                   active && styles.matrixCellHover,
                 ]}
               >

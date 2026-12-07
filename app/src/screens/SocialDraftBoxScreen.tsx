@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   tabTextActive: {
-    color: colors.onPrimary,
+    color: colors.text,
     fontWeight: '700',
   },
   content: {

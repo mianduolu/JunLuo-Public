@@ -87,5 +87,5 @@ const styles = StyleSheet.create({
   copy: { flex: 1 },
   label: { fontSize: 16, fontWeight: '500', lineHeight: 21 },
   caption: { color: colors.muted, fontSize: 12, fontWeight: '400', lineHeight: 17, marginTop: 1 },
-  selected: { color: '#817AE4', fontSize: 18, fontWeight: '500' },
+  selected: { color: colors.text, fontSize: 18, fontWeight: '500', backgroundColor: colors.actionPrimary },
 });

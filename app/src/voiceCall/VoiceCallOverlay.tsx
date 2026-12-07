@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useAudioPlayer } from 'expo-audio';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -579,7 +580,7 @@ const styles = StyleSheet.create({
     width: 10,
   },
   signalDotActive: {
-    backgroundColor: '#A8FFD7',
+    backgroundColor: colors.success,
   },
   signalText: {
     color: 'rgba(255,255,255,0.88)',

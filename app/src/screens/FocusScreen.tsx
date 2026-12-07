@@ -2187,7 +2187,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   modeButtonActive: {
-    backgroundColor: focusPalette.cream,
+    backgroundColor: colors.actionPrimary,
   },
   modeText: {
     color: 'rgba(255,255,255,0.9)',
@@ -2221,7 +2221,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   timerModeButtonActive: {
-    backgroundColor: focusPalette.cream,
+    backgroundColor: colors.actionPrimary,
   },
   timerModeText: {
     color: 'rgba(56,64,82,0.62)',
@@ -2229,7 +2229,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   timerModeTextActive: {
-    color: '#2D79A8',
+    color: colors.text,
   },
   minutesRow: {
     alignItems: 'center',
@@ -2245,7 +2245,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   minuteChipActive: {
-    backgroundColor: focusPalette.mint,
+    backgroundColor: colors.actionPrimary,
   },
   minuteChipText: {
     color: 'rgba(56,64,82,0.62)',
@@ -2253,7 +2253,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   minuteChipTextActive: {
-    color: '#2D79A8',
+    color: colors.text,
   },
   minuteInput: {
     backgroundColor: 'rgba(255,247,239,0.9)',
@@ -2346,9 +2346,11 @@ const styles = StyleSheet.create({
   },
   categoryChipActive: {
     backgroundColor: colors.actionSurface,
-  },
+    borderWidth: 2,
+    borderColor: colors.actionPrimary,
+},
   userCategoryChipActive: {
-    backgroundColor: focusPalette.peach,
+    backgroundColor: colors.actionPrimary,
   },
   categoryChipText: {
     color: 'rgba(56,64,82,0.62)',
@@ -2356,11 +2358,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   categoryChipTextActive: {
-    color: '#2D79A8',
+    color: colors.text,
     fontWeight: '700',
   },
   userCategoryChipTextActive: {
-    color: '#FFFFFF',
+    color: colors.text,
   },
   noteInput: {
     backgroundColor: 'rgba(255,255,255,0.58)',

@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   ink: { color: '#475D70', fontSize: 14 }, muted: { color: '#8A9BA7', fontSize: 12, lineHeight: 20 },
   meta: { color: '#8A9BA7', fontSize: 11, lineHeight: 19, marginTop: 4 },
   tabs: { flexDirection: 'row', gap: 4 }, tab: { paddingHorizontal: 22, minHeight: 44, justifyContent: 'center', borderRadius: 16 },
-  selected: { backgroundColor: '#B2D9FF6B' }, period: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 18 },
+  selected: { backgroundColor: colors.actionPrimary}, period: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 18 },
   periodText: { color: '#475D70', fontSize: 13, fontWeight: '500', flex: 1, textAlign: 'center' },
   arrow: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, arrowText: { color: '#8A9BA7', fontSize: 26 },
   total: { color: '#475D70', fontSize: 36, fontWeight: '400', marginTop: 6, lineHeight: 49 }, totalUnit: { fontSize: 14 },

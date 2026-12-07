@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     fontSize: 15, color: colors.ink, backgroundColor: colors.cardStrong, borderWidth: 1, borderColor: colors.border },
   button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10,
     borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  buttonText: { color: colors.ink, fontSize: 14 }, selected: { backgroundColor: colors.secondary }, disabled: { opacity: 0.5 },
+  buttonText: { color: colors.ink, fontSize: 14 }, selected: { backgroundColor: colors.actionPrimary}, disabled: { opacity: 0.5 },
   card: { padding: 16, gap: 12, backgroundColor: colors.card, borderRadius: 18 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cardTitle: { fontSize: 16, fontWeight: '600', color: colors.ink, flexShrink: 1, marginBottom: 6 },

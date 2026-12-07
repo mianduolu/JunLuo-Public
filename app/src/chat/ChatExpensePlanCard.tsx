@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: '#D5C9DF', borderRadius: 8, backgroundColor: '#FFFFFF', color: '#514858', paddingHorizontal: 9, paddingVertical: 7, fontSize: 14 },
   amount: { minWidth: 75, maxWidth: 115 }, date: { minWidth: 140 }, flex: { flex: 1, minWidth: 100 },
   choice: { borderWidth: 1, borderColor: '#DDD1E9', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
-  selected: { backgroundColor: '#E9DFF2' },
+  selected: { backgroundColor: colors.actionPrimary},
   remove: { alignSelf: 'flex-start', paddingVertical: 6 }, removeText: { color: '#9B6475', fontSize: 12 },
   error: { color: '#AB4848', fontSize: 12 },
   save: { alignItems: 'center', borderRadius: 10, paddingVertical: 10, backgroundColor: '#B79CCB' },

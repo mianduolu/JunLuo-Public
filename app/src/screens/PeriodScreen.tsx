@@ -1304,7 +1304,7 @@ const styles = StyleSheet.create({
     paddingRight: 30,
   },
   featureDrawerItemActive: {
-    backgroundColor: '#FFF4F1',
+    backgroundColor: colors.actionPrimary,
     borderColor: 'rgba(244,139,132,0.45)',
   },
   featureDrawerItemTitle: {
@@ -1314,7 +1314,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   featureDrawerItemTextActive: {
-    color: colors.actionPrimary,
+    color: colors.text,
   },
   featureDrawerItemMeta: {
     color: colors.muted,
@@ -1459,6 +1459,8 @@ const styles = StyleSheet.create({
   },
   tabButtonSelected: {
     backgroundColor: 'rgba(255,255,255,0.86)',
+    borderWidth: 2,
+    borderColor: colors.actionPrimary,
   },
   tabText: {
     color: colors.muted,
@@ -1466,7 +1468,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   tabTextSelected: {
-    color: colors.ink,
+    color: colors.text,
     fontWeight: '700',
   },
   panel: {
@@ -1531,7 +1533,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentSelected: {
-    backgroundColor: 'rgba(255,161,138,0.22)',
+    backgroundColor: colors.actionPrimary,
     borderColor: colors.actionPrimary,
   },
   segmentText: {
@@ -1540,7 +1542,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   segmentTextSelected: {
-    color: colors.ink,
+    color: colors.text,
     fontWeight: '700',
   },
   painScale: {
@@ -1563,7 +1565,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   painChipSelected: {
-    backgroundColor: 'rgba(255,161,138,0.2)',
+    backgroundColor: colors.actionPrimary,
     borderColor: colors.actionPrimary,
   },
   painEmoji: {
@@ -1577,7 +1579,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   painLabelSelected: {
-    color: colors.ink,
+    color: colors.text,
   },
   chipWrap: {
     flexDirection: 'row',
@@ -1594,8 +1596,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   chipSelected: {
-    backgroundColor: 'rgba(203,244,236,0.8)',
-    borderColor: '#8FD4D1',
+    backgroundColor: colors.actionPrimary,
+    borderColor: colors.actionPrimary,
   },
   customChip: {
     backgroundColor: 'rgba(255,161,138,0.16)',
@@ -1607,7 +1609,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   chipTextSelected: {
-    color: colors.ink,
+    color: colors.text,
     fontWeight: '700',
   },
   customSymptomRow: {
@@ -1673,7 +1675,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statusActionButtonSelected: {
-    backgroundColor: 'rgba(255,161,138,0.2)',
+    backgroundColor: colors.actionPrimary,
     borderColor: colors.actionPrimary,
   },
   statusActionText: {
@@ -1682,7 +1684,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   statusActionTextSelected: {
-    color: colors.ink,
+    color: colors.text,
   },
   returnTodayButton: {
     alignItems: 'center',
@@ -1750,9 +1752,9 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   activeBadge: {
-    backgroundColor: 'rgba(255,161,138,0.18)',
+    backgroundColor: colors.infoSoft,
     borderRadius: 8,
-    color: colors.actionPrimary,
+    color: '#2F6E9E',
     fontSize: 12,
     fontWeight: '600',
     overflow: 'hidden',

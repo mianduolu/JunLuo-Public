@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: colors.actionPrimary },
   filterRow: { gap: 7, paddingRight: 4 },
   filterText: { color: '#A76F67', fontSize: 12, fontWeight: '700' },
-  filterTextActive: { color: '#FFFFFF' },
+  filterTextActive: { color: colors.text },
   graphLayer: { ...StyleSheet.absoluteFillObject },
   headerRow: { alignItems: 'center', flexDirection: 'row', gap: 10, paddingHorizontal: 14 },
   headerSubtitle: { color: '#6B8398', fontSize: 11, fontWeight: '700', marginTop: 1 },

@@ -87,5 +87,5 @@ const styles = StyleSheet.create({
   kindSchedule: { backgroundColor: '#F0EEFF', color: '#746BDD' },
   meta: { color: colors.muted, fontSize: 11, fontWeight: '400' },
   execution: { color: '#7D788A', fontSize: 11, fontWeight: '400', lineHeight: 15 },
-  executionActive: { color: '#746BDD', fontWeight: '500' },
+  executionActive: { color: colors.success, fontWeight: '500' },
 });

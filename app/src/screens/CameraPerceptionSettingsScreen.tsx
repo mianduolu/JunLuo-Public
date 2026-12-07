@@ -1516,7 +1516,7 @@ const styles = StyleSheet.create({
   segment: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   segmentSelected: { backgroundColor: colors.actionPrimary },
   segmentText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  segmentTextSelected: { color: '#FFFFFF' },
+  segmentTextSelected: { color: colors.text },
   statusBlock: { marginTop: 12, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#F2E2E8' },
   statusLine: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   statusLineMultiline: { minHeight: 52, alignItems: 'flex-start', paddingVertical: 8 },

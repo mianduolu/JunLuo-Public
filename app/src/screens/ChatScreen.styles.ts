@@ -92,8 +92,8 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.56)',
   },
   sessionItemActive: {
-    borderColor: '#B5DAFB',
-    backgroundColor: '#DFEFFF',
+    borderColor: colors.actionPrimary,
+    backgroundColor: colors.actionPrimary,
   },
   sessionCopy: {
     flex: 1,
@@ -410,8 +410,8 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   selectionItemSelected: {
-    borderColor: '#8FC6F3',
-    backgroundColor: '#EAF6FF',
+    borderColor: colors.actionPrimary,
+    backgroundColor: colors.actionPrimary,
   },
   selectionItemTop: {
     flexDirection: 'row',
@@ -857,15 +857,15 @@ export const styles = StyleSheet.create({
     marginTop: 30,
   },
   favoriteCheckSelected: {
-    borderColor: '#FF8BA7',
-    backgroundColor: '#FF8BA7',
+    borderColor: colors.actionPrimary,
+    backgroundColor: colors.actionPrimary,
   },
   favoriteCheckText: {
     color: 'transparent',
     fontSize: 14,
   },
   favoriteCheckTextSelected: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -975,8 +975,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   replyLikeButtonActive: {
-    borderColor: '#FF8BA7',
-    backgroundColor: 'rgba(255, 139, 167, 0.22)',
+    borderColor: colors.actionPrimary,
+    backgroundColor: colors.actionPrimary,
   },
   replyLikeText: {
     color: '#D87B91',
@@ -985,7 +985,7 @@ export const styles = StyleSheet.create({
     lineHeight: 16,
   },
   replyLikeTextActive: {
-    color: '#FF6F95',
+    color: colors.text,
   },
   deliveryRetryButton: {
     alignSelf: 'flex-end',
@@ -1052,9 +1052,10 @@ export const styles = StyleSheet.create({
     lineHeight: 17,
   },
   favoriteSelectedBubble: {
-    borderColor: '#FF8BA7',
+    borderColor: colors.actionPrimary,
     shadowColor: '#FF8BA7',
     shadowOpacity: 0.22,
+    borderWidth: 2,
   },
   messageStickerBlock: {
     marginBottom: 8,
@@ -1523,10 +1524,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   candidateDomainActive: {
-    backgroundColor: '#B2D9FF',
+    backgroundColor: colors.actionPrimary,
   },
   candidateDomainTextActive: {
-    color: '#35678C',
+    color: colors.text,
     fontWeight: '700',
   },
   candidateMeta: {
@@ -1553,10 +1554,10 @@ export const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   candidatePinActive: {
-    backgroundColor: '#D9EBFD',
+    backgroundColor: colors.actionPrimary,
   },
   candidateAnchorActive: {
-    backgroundColor: '#FFF0C9',
+    backgroundColor: colors.actionPrimary,
   },
   candidateToggles: {
     flexDirection: 'row',
@@ -1742,8 +1743,8 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(240, 220, 210, 0.9)',
   },
   voiceModeButtonActive: {
-    backgroundColor: '#FFE9F1',
-    borderColor: '#F7A9C4',
+    backgroundColor: colors.actionPrimary,
+    borderColor: colors.actionPrimary,
   },
   voiceModeCancelButton: {
     backgroundColor: '#FFF0EA',
@@ -1758,7 +1759,7 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   voiceModeButtonTextActive: {
-    color: '#D95F8D',
+    color: colors.text,
   },
   voiceModeCancelText: {
     color: '#D97863',
@@ -1856,8 +1857,8 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(228, 218, 213, 0.9)',
   },
   moreGridIconActive: {
-    backgroundColor: '#EEF7FF',
-    borderColor: '#BFDDF6',
+    backgroundColor: colors.actionPrimary,
+    borderColor: colors.actionPrimary,
   },
   moreGridIconText: {
     color: '#8A9CAA',
@@ -1865,14 +1866,14 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   moreGridIconTextActive: {
-    color: '#648DB4',
+    color: colors.text,
   },
   musicGridIconActive: {
-    backgroundColor: '#FFF1EC',
-    borderColor: '#F1C1B5',
+    backgroundColor: colors.actionPrimary,
+    borderColor: colors.actionPrimary,
   },
   musicGridIconTextActive: {
-    color: '#C87564',
+    color: colors.text,
   },
   moreGridSwitch: {
     position: 'absolute',
@@ -1886,10 +1887,10 @@ export const styles = StyleSheet.create({
     backgroundColor: '#D7DFE5',
   },
   moreGridSwitchActive: {
-    backgroundColor: '#8FC6F1',
+    backgroundColor: colors.actionSuccess,
   },
   musicGridSwitchActive: {
-    backgroundColor: '#E7A89A',
+    backgroundColor: colors.actionSuccess,
   },
   moreGridSwitchThumb: {
     width: 9,

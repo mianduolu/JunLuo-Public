@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   eventScroll: { maxHeight: 430 },
   eventList: { gap: 8, paddingVertical: 3 },
   eventChoice: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, borderRadius: 13, borderColor: '#DDEAF2', borderWidth: 1, backgroundColor: '#FFFFFF', padding: 10 },
-  eventChoiceSelected: { borderColor: '#8DBCD1', backgroundColor: '#EFF9FD' },
+  eventChoiceSelected: { borderColor: colors.actionPrimary, backgroundColor: colors.actionPrimary},
   check: { color: '#5F8BA2', fontSize: 18, lineHeight: 22, fontWeight: '700' },
   eventCopy: { flex: 1, gap: 3 },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },

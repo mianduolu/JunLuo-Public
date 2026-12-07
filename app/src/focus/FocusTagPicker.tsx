@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
   root: { marginTop: 14, marginBottom: 10 }, label: { color: '#8A9BA7', fontSize: 13, marginBottom: 10 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', backgroundColor: '#E8F0F6', borderRadius: 12, maxWidth: '100%' },
-  selected: { backgroundColor: '#B2D9FF' }, pick: { paddingLeft: 12, paddingVertical: 10, minHeight: 44, flexShrink: 1, justifyContent: 'center' },
+  selected: { backgroundColor: colors.actionPrimary}, pick: { paddingLeft: 12, paddingVertical: 10, minHeight: 44, flexShrink: 1, justifyContent: 'center' },
   text: { color: '#475D70', fontSize: 13, fontWeight: '400' }, remove: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   removeText: { color: '#8A9BA7', fontSize: 18 }, add: { flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' },
   input: { flex: 1, minWidth: 0, backgroundColor: '#FDFDFC', borderWidth: StyleSheet.hairlineWidth, borderColor: '#D7E2E9', borderRadius: 12, padding: 12, color: '#475D70', fontSize: 14 },

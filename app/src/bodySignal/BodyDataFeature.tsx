@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   gap: { gap: 5 }, details: { gap: 24 },
   devices: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   device: { paddingVertical: 9, paddingHorizontal: 10, minHeight: 44, borderRadius: 6, maxWidth: '100%', backgroundColor: 'rgba(255,255,255,0.08)' },
-  selected: { backgroundColor: 'rgba(255,255,255,0.16)' },
+  selected: { backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 2, borderColor: colors.actionPrimary },
   error: { fontSize: 13, lineHeight: 22, color: '#FFC7BD', flexShrink: 1 },
   sleepRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.nightBorder },
   date: { fontSize: 13, lineHeight: 24, color: colors.nightTextMuted },

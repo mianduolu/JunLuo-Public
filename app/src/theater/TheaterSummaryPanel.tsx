@@ -190,6 +190,6 @@ const styles = StyleSheet.create({
   deleteRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.muted, paddingTop: 8 },
   deleteButton: { alignItems: 'center' }, danger: { color: '#b04c56' },
   history: { padding: 12, gap: 8, backgroundColor: colors.card, borderRadius: 12 },
-  selected: { borderWidth: 1, borderColor: colors.ink },
+  selected: { borderWidth: 2, borderColor: colors.actionPrimary},
   input: { minHeight: 220, padding: 12, borderRadius: 12, backgroundColor: colors.card, color: colors.ink, fontSize: 15, lineHeight: 23 },
 });

@@ -81,5 +81,5 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 8,
     backgroundColor: 'rgba(255,255,255,0.58)', borderWidth: 1, borderColor: colors.border },
   selected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
-  selectedText: { color: '#FFFFFF' },
+  selectedText: { color: colors.text },
 });

@@ -927,14 +927,16 @@ export const readingStyles = StyleSheet.create({
   },
   tocRowActive: {
     backgroundColor: '#F1F7EF',
-  },
+    borderWidth: 2,
+    borderColor: colors.actionPrimary,
+},
   tocText: {
     color: '#667678',
     fontSize: 14,
     fontWeight: '700',
   },
   tocTextActive: {
-    color: colors.ink,
+    color: colors.text,
     fontWeight: '900',
   },
   tocMeta: {

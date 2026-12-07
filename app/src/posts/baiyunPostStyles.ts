@@ -25,7 +25,7 @@ export const postStyles = StyleSheet.create({
   publishAction: { minWidth: 72, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingHorizontal: 16, backgroundColor: colors.actionPrimary },
   publishActionText: { color: colors.onPrimary, fontSize: 15, lineHeight: 22, fontWeight: '700' },
   publishActionDisabled: { backgroundColor: colors.disabledSurface },
-  disabled: { opacity: 0.45 }, selected: { backgroundColor: postColors.blueSoft },
+  disabled: { opacity: 0.45 }, selected: { backgroundColor: colors.actionPrimary},
   input: { color: postColors.ink, fontSize: 16, lineHeight: 26, minHeight: 80, padding: 12,
     backgroundColor: postColors.surface, borderWidth: 1, borderColor: postColors.line, borderRadius: 12 },
   field: { minHeight: 44 },

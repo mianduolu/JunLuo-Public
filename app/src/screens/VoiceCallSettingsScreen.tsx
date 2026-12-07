@@ -989,7 +989,8 @@ const styles = StyleSheet.create({
   },
   providerChipSelected: {
     backgroundColor: colors.actionSurface,
-    borderColor: '#94C6A8',
+    borderColor: colors.actionPrimary,
+    borderWidth: 2,
   },
   providerChipDisabled: {
     backgroundColor: colors.disabledSurface,
@@ -1001,7 +1002,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   providerChipTextSelected: {
-    color: '#3C7B57',
+    color: colors.text,
     fontSize: 12,
     fontWeight: '700',
     marginBottom: 3,

@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   current: { fontSize: 13, color: colors.ink },
   body: { fontSize: 15, lineHeight: 23, color: colors.ink },
   branch: { padding: 14, gap: 8, borderRadius: 16, backgroundColor: colors.card },
-  selected: { backgroundColor: colors.secondary },
+  selected: { backgroundColor: colors.actionPrimary},
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10,
     borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },

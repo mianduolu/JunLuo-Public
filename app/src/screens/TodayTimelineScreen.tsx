@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   dayTabTextActive: {
-    color: '#FFFFFF',
+    color: colors.text,
   },
   hourRow: {
     alignItems: 'stretch',

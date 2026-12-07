@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   ackText: { color: '#4D7861', fontSize: 12, fontWeight: '500' },
   outcomes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   outcomeButton: { borderColor: '#D8E5DE', borderRadius: 12, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 5 },
-  outcomeButtonActive: { backgroundColor: colors.actionSuccess, borderColor: '#6E9B7E' },
+  outcomeButtonActive: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary},
   outcomeText: { color: '#65736B', fontSize: 11, fontWeight: '400' },
-  outcomeTextActive: { color: '#FFFFFF' },
+  outcomeTextActive: { color: colors.text },
 });

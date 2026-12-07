@@ -677,15 +677,16 @@ const styles = StyleSheet.create({
   },
   chipSelected: {
     backgroundColor: '#EAF6F1',
-    borderColor: '#8DD3B8',
-  },
+    borderColor: colors.actionPrimary,
+    borderWidth: 2,
+},
   chipText: {
     color: colors.muted,
     fontSize: 14,
     fontWeight: '600',
   },
   chipTextSelected: {
-    color: '#377B63',
+    color: colors.text,
   },
   content: {
     gap: 14,
@@ -741,15 +742,16 @@ const styles = StyleSheet.create({
   },
   modeBadgeActive: {
     backgroundColor: '#EAF6F1',
-    borderColor: '#8DD3B8',
-  },
+    borderColor: colors.actionPrimary,
+    borderWidth: 2,
+},
   modeBadgeText: {
     color: colors.muted,
     fontSize: 13,
     fontWeight: '700',
   },
   modeBadgeTextActive: {
-    color: '#377B63',
+    color: colors.text,
   },
   page: {
     backgroundColor: colors.pageLight,

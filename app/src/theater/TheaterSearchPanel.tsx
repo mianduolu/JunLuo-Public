@@ -97,5 +97,5 @@ const styles = StyleSheet.create({
   result: { paddingVertical: 12, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   body: { color: colors.ink, fontSize: 15, lineHeight: 23 }, muted: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   button: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: colors.card },
-  selected: { backgroundColor: colors.mint }, disabled: { opacity: 0.5 }, label: { color: colors.ink, fontSize: 14 },
+  selected: { backgroundColor: colors.actionPrimary}, disabled: { opacity: 0.5 }, label: { color: colors.ink, fontSize: 14 },
 });

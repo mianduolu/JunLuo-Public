@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   day: { width: 34, minHeight: 40, borderRadius: 13, borderWidth: 1, borderColor: '#DDEFFF', backgroundColor: '#F9FCFF', alignItems: 'center', justifyContent: 'center' },
   daySelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   dayText: { color: '#67839D', fontSize: 13 },
-  dayTextSelected: { color: colors.onPrimary, fontWeight: '700' },
+  dayTextSelected: { color: colors.text, fontWeight: '700' },
   window: { padding: 10, borderRadius: 13, backgroundColor: '#F9FCFF', marginBottom: 10 },
   windowTitle: { color: '#557CA1', fontSize: 12, fontWeight: '700' },
   clockRow: { flexDirection: 'row', marginTop: 5 },

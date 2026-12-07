@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { StyleSheet } from 'react-native';
 
 export const giftStyles = StyleSheet.create({
@@ -25,7 +26,7 @@ export const giftStyles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 18, marginBottom: 18 },
   chip: { borderRadius: 13, paddingHorizontal: 13, paddingVertical: 10, minHeight: 44, justifyContent: 'center' },
-  chipActive: { backgroundColor: '#FFFFFF' },
+  chipActive: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: colors.actionPrimary },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 21 },
   tile: { width: '47.5%', borderBottomWidth: 3, borderBottomColor: '#E7DDD4', borderRadius: 2, paddingBottom: 13 },
   cover: { height: 128, borderRadius: 17, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 9 },

@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   panel: { maxHeight: '94%', backgroundColor: colors.cardStrong, borderRadius: 20, padding: 16, gap: 12 },
   scroll: { flexShrink: 1 }, content: { gap: 12, paddingBottom: 8 }, group: { gap: 8 },
   choice: { flexDirection: 'row', gap: 10, padding: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 12 },
-  selected: { backgroundColor: colors.card }, check: { width: 18, color: colors.ink }, choiceText: { flex: 1, flexShrink: 1 },
+  selected: { backgroundColor: colors.card, borderWidth: 2, borderColor: colors.actionPrimary }, check: { width: 18, color: colors.ink }, choiceText: { flex: 1, flexShrink: 1 },
   input: { minHeight: 96, padding: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 12,
     color: colors.ink, fontSize: 15, lineHeight: 23, textAlignVertical: 'top' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end' },

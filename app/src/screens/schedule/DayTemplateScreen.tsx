@@ -237,7 +237,7 @@ function MinuteStepper({ label, onChange, value }: { label: string; onChange: (v
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', backgroundColor: '#FFEDE0', borderRadius: 14, padding: 4, marginBottom: 12 },
   tab: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10 },
-  activeTab: { backgroundColor: '#FFFFFF' },
+  activeTab: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: colors.actionPrimary },
   screen: { backgroundColor: colors.pageLight, flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', paddingBottom: 20, paddingHorizontal: 22 },
   backButton: { alignItems: 'center', backgroundColor: colors.actionSurface, borderColor: '#DEEAF5', borderRadius: 8, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   inlineTimes: { alignItems: 'center', flexDirection: 'row' },
   arrow: { color: '#A0B3C8', fontSize: 26, marginLeft: 8 },
   toggle: { backgroundColor: '#DEE8F1', borderRadius: 14, height: 28, marginRight: 12, padding: 3, width: 48 },
-  toggleActive: { backgroundColor: '#F7C4A3' },
+  toggleActive: { backgroundColor: colors.actionSuccess },
   toggleThumb: { backgroundColor: '#FFFFFF', borderRadius: 11, height: 22, width: 22 },
   toggleThumbActive: { alignSelf: 'flex-end' },
   stepButtons: { flexDirection: 'row', gap: 5, marginLeft: 4 },

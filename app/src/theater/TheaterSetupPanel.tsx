@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10,
     borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   buttonText: { color: colors.ink, fontSize: 14 },
-  selected: { backgroundColor: colors.secondary },
+  selected: { backgroundColor: colors.actionPrimary},
   disabled: { opacity: 0.5 },
   more: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 },
   advanced: { gap: 22 },

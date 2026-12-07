@@ -1138,7 +1138,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   segmentTextSelected: {
-    color: '#FFFFFF',
+    color: colors.text,
   },
   summaryCard: {
     backgroundColor: '#FFFFFF',

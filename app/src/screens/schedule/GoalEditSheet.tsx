@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
   chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   chipText: { color: colors.muted },
-  chipSelectedText: { color: '#FFFFFF' },
+  chipSelectedText: { color: colors.text },
   goalDateRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   goalDateButton: { backgroundColor: colors.actionSurface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
   goalDateText: { color: colors.ink, fontSize: 14, fontWeight: '500', lineHeight: 20 },

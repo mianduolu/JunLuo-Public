@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   ownDot: { backgroundColor: '#417FB8' },
   tabs: { backgroundColor: '#EDEBFA', borderRadius: 16, flexDirection: 'row', marginBottom: 12, padding: 4 },
   tab: { alignItems: 'center', borderRadius: 12, flex: 1, paddingVertical: 9 },
-  tabSelected: { backgroundColor: '#FFFFFF' },
+  tabSelected: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: colors.actionPrimary },
   tabText: { color: colors.muted, fontSize: 14, fontWeight: '400' },
-  tabTextSelected: { color: colors.actionPrimary, fontWeight: '500' },
+  tabTextSelected: { color: colors.text, fontWeight: '500' },
 });

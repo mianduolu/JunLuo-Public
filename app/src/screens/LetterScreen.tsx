@@ -1028,9 +1028,9 @@ const styles = StyleSheet.create({
   drawerQuickNavText: { color: colors.ink, fontSize: 15, fontWeight: '500' },
   drawerSection: { color: colors.ink, fontSize: 16, fontWeight: '600', marginBottom: 8, marginTop: 8 },
   drawerItem: { backgroundColor: '#FFFFFF', borderColor: '#DEE7F6', borderRadius: 16, borderWidth: 1, marginBottom: 10, minHeight: 68, padding: 12, paddingRight: 30 },
-  drawerItemActive: { backgroundColor: '#FFF4F1', borderColor: 'rgba(244,139,132,0.45)' },
+  drawerItemActive: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   drawerItemText: { color: colors.ink, fontSize: 15, fontWeight: '600', marginBottom: 4 },
-  drawerItemTextActive: { color: colors.actionPrimary },
+  drawerItemTextActive: { color: colors.text},
   drawerItemMeta: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   drawerArrow: { color: colors.muted, fontSize: 20, position: 'absolute', right: 12, top: 25 },
   loadingPage: {
@@ -1133,7 +1133,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   filterTextActive: {
-    color: '#FFFFFF',
+    color: colors.text,
   },
   notebookPanel: {
     backgroundColor: '#FFFDF8',
@@ -1454,7 +1454,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   delayChipActive: {
-    backgroundColor: colors.actionInfo,
+    backgroundColor: colors.actionPrimary,
   },
   delayText: {
     color: '#67839E',
@@ -1462,7 +1462,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   delayTextActive: {
-    color: '#FFFFFF',
+    color: colors.text,
   },
   primaryButton: {
     alignItems: 'center',

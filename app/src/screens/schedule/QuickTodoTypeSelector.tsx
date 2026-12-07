@@ -1,3 +1,4 @@
+import { colors } from '../../theme/colors';
 import { memo, useEffect, useState } from 'react';
 import { InteractionManager, Pressable, StyleSheet, View } from 'react-native';
 
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
   chip: { alignItems: 'center', borderRadius: 16, borderWidth: 1.4, justifyContent: 'center', minHeight: 46, paddingHorizontal: 16 },
   normalBorder: { borderColor: '#C8C3DD' },
   inhibitBorder: { borderColor: '#A9D3BA' },
-  normalSelected: { backgroundColor: '#F0EEFA' },
-  inhibitSelected: { backgroundColor: '#E6F4EC' },
+  normalSelected: { backgroundColor: '#F0EEFA', borderWidth: 2, borderColor: colors.actionPrimary },
+  inhibitSelected: { backgroundColor: colors.actionPrimary},
   text: { color: '#343149', fontSize: 14, fontWeight: '400' },
 });
