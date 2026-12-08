@@ -1,6 +1,6 @@
 # 首页视觉回归：保留原始手绘细节
 
-时间：2026-12-08。依据：并排对比 `screenshots/01-home.png`（原始）与 `screenshots/after-unify/home-icons-restored/1080x2400-440-home.png`（当前）。
+时间：2026-12-08。依据：并排对比 `screenshots/01-home.png`（原始）、`screenshots/after-unify/home-icons-restored/1080x2400-440-home.png`（当前）、`screenshots/after-unify/phone/xiaomi14-home-now.png`（**真机小米 14 上仍运行的旧版，即所有者想要的样子**，2026-12-08 03:17:16 安装）。
 
 ## 一、原始首页为什么好看（从截图逐条看）
 
