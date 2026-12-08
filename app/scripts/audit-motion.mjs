@@ -367,6 +367,33 @@ if (!existsSync(refreshPrimitivePath)) {
       detail: 'refresh hand-offs are one-shot; withRepeat would make them ambient loops',
     });
   }
+  // Text slots overlay two strings on the same pixels, so they need an opt-in
+  // vertical hand-off; a bare cross-fade prints both strings at once.
+  const textRise = TOKENS.get('textRise');
+  if (textRise === undefined) {
+    violations.push({
+      file: 'app/src/theme/motion.ts',
+      line: 0,
+      rule: '7',
+      detail: 'refresh.textRise is missing; text cross-fades would overlap glyphs',
+    });
+  } else if (textRise < 6 || textRise > 14) {
+    violations.push({
+      file: 'app/src/theme/motion.ts',
+      line: 0,
+      rule: '7',
+      detail: `refresh.textRise is ${textRise}dp; keep the text hand-off in 6-14dp`,
+    });
+  }
+  for (const [pattern, detail] of [
+    [/separate\s*=\s*false/, 'CrossFade.separate must default to off so card/sky fades stay opaque-underneath'],
+    [/translateY/, 'CrossFade.separate must offset old and new content with translateY'],
+    [/refresh\.textRise/, 'CrossFade.separate must take its travel from refresh.textRise'],
+  ]) {
+    if (!pattern.test(refreshText)) {
+      violations.push({ file: refreshRelative, line: 0, rule: '7', detail });
+    }
+  }
 }
 
 // Every refresh consumer must key the fade to the data identity it replaces.

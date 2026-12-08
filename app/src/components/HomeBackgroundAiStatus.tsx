@@ -25,7 +25,7 @@ export function HomeBackgroundAiStatus({ active }: { active: boolean }) {
         <Text style={styles.label}>后台</Text>
         <View style={styles.statusSlot}>
           {/* 15 秒轮询只换这一行：旧文案保留到新文案落定，避免硬切。 */}
-          <CrossFade contentKey={`${title}|${warning ? 'warn' : 'ok'}`}>
+          <CrossFade contentKey={`${title}|${warning ? 'warn' : 'ok'}`} separate>
             <Text numberOfLines={2} style={[styles.status, warning && styles.warning]}>{title}</Text>
           </CrossFade>
         </View>

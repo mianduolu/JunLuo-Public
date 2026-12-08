@@ -18,6 +18,36 @@ function enteringSoft(duration: number) {
   return FadeIn.duration(duration).easing(easeSoft);
 }
 
+/**
+ * Incoming layer for `separate`: fades in while dropping from `rise` below its
+ * resting position. The transform ends at 0 so the final layout is identical to
+ * the layer it replaced (no permanent offset).
+ */
+function enteringSeparate(duration: number, rise: number) {
+  return () => {
+    'worklet';
+    // Build the easing on the UI thread: a captured `Easing` factory is not
+    // shareable, while `curve.soft` is a plain numeric tuple.
+    const easing = Easing.bezier(curve.soft[0], curve.soft[1], curve.soft[2], curve.soft[3]);
+    return {
+      initialValues: {
+        opacity: 0,
+        transform: [{ translateY: rise }],
+      },
+      animations: {
+        opacity: withTiming(1, { duration, easing }),
+        transform: [{ translateY: withTiming(0, { duration, easing }) }],
+      },
+    };
+  };
+}
+
+/** Resolve the opt-in vertical travel; 0 keeps the legacy stacked cross-fade. */
+function resolveRise(separate: boolean | { rise: number } | undefined): number {
+  if (!separate) return 0;
+  return separate === true ? refresh.textRise : separate.rise;
+}
+
 type Layer = { id: number; node: ReactNode };
 
 type CrossFadeProps = {
@@ -35,16 +65,30 @@ type CrossFadeProps = {
   duration?: number;
   /** How long the old layer is kept after the new one has landed. */
   tail?: number;
+  /**
+   * Text-only opt-in: the old content fades out while rising by `rise` dp and
+   * the new content fades in from `rise` dp below, so two strings in the same
+   * slot never print on top of each other. `true` uses `refresh.textRise`.
+   *
+   * Default off: card and sky cross-fades rely on the old layer staying opaque
+   * underneath, which keeps the slot from dimming or leaving a gap.
+   */
+  separate?: boolean | { rise: number };
 };
 
 /**
- * Cross-fade between two renders of the same slot (MOTION_DESIGN.md §2.8,
+ * Cross-fade between two renders of the same slot (MOTION_DESIGN.md §2.9,
  * `REFRESH_CONTINUITY_PLAN.md` L1).
  *
  * The old tree is never unmounted first: it stays fully opaque underneath and
  * the new tree fades in on top, so the slot is never empty and there is no
  * brightness dip from two half-transparent layers over the page background.
  * When the new tree has landed the old one is dropped after `refresh.exit`.
+ *
+ * Text cannot overlap like that: glyphs of the old and new string would print
+ * on the same pixels for the whole fade. `separate` switches that slot to a
+ * vertical hand-off (old rises out while fading, new drops in from below) and
+ * still lands on the exact same layout.
  *
  * Reduced motion drops the old tree immediately and mounts the new one without
  * an entrance, so no intermediate frame is produced.
@@ -56,6 +100,7 @@ export function CrossFade({
   fill = false,
   duration = refresh.crossfade,
   tail = refresh.exit,
+  separate = false,
 }: CrossFadeProps) {
   const reduceMotion = useReducedMotion();
   const previous = useRef<ReactNode>(null);
@@ -63,6 +108,7 @@ export function CrossFade({
   const nextId = useRef(1);
   const [shownKey, setShownKey] = useState(contentKey);
   const [outgoing, setOutgoing] = useState<Layer[]>([]);
+  const rise = resolveRise(separate);
 
   // Adjust state during render so the old tree is captured before this commit
   // paints; an effect would run one frame late and flash the new content.
@@ -94,11 +140,19 @@ export function CrossFade({
           node={layer.node}
           onDone={() => drop(layer.id)}
           hold={duration + tail}
+          duration={duration}
+          rise={rise}
         />
       ))}
       <Animated.View
         key={`refresh-${shownKey}`}
-        entering={animateIn ? enteringSoft(duration) : undefined}
+        entering={
+          animateIn
+            ? rise > 0
+              ? enteringSeparate(duration, rise)
+              : enteringSoft(duration)
+            : undefined
+        }
         style={fill ? styles.fill : undefined}
       >
         {children}
@@ -107,35 +161,55 @@ export function CrossFade({
   );
 }
 
-/** Old layer: kept opaque (it sits beneath the incoming one) until it is dropped. */
+/**
+ * Old layer: kept opaque (it sits beneath the incoming one) until it is dropped.
+ * With `rise > 0` it also fades out while travelling up, so it clears the
+ * incoming layer's resting position instead of printing over it.
+ */
 function RetainedLayer({
   fill,
   node,
   onDone,
   hold,
+  duration,
+  rise,
 }: {
   fill: boolean;
   node: ReactNode;
   onDone: () => void;
   hold: number;
+  duration: number;
+  rise: number;
 }) {
   const reduceMotion = useReducedMotion();
   const done = useRef(onDone);
   done.current = onDone;
+  const fade = useSharedValue(1);
 
   useEffect(() => {
     if (reduceMotion) {
       done.current();
       return;
     }
+    if (rise > 0) {
+      fade.value = withTiming(0, { duration, easing: easeSoft });
+    }
     const timer = setTimeout(() => done.current(), hold);
     return () => clearTimeout(timer);
-  }, [hold, reduceMotion]);
+  }, [duration, hold, reduceMotion, rise, fade]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: fade.value,
+    transform: [{ translateY: rise > 0 ? -rise * (1 - fade.value) : 0 }],
+  }));
 
   return (
-    <View pointerEvents="none" style={fill ? styles.fill : styles.overlay}>
+    <Animated.View
+      pointerEvents="none"
+      style={[fill ? styles.fill : styles.overlay, rise > 0 ? animatedStyle : null]}
+    >
       {node}
-    </View>
+    </Animated.View>
   );
 }
 

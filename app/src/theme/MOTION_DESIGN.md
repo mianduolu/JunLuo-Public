@@ -194,6 +194,69 @@ const exit = useMorphExit({ end: 0.5, rise: -90 });
 
 真机 1080×2400 / 440dpi、15fps 抽帧：起始、退场中、胶囊变形、输入条就位、水滴分出、稳定态、返回中、回到首页共 8 帧，见 `screenshots/after-unify/motion/morph/`。
 
+## §2.9 文本交叉淡入（refresh 的 `separate`）
+
+数据刷新用 `CrossFade`（`src/components/motion/RefreshFade.tsx`）做一次性交接：旧内容留在下层不透明，新内容在上层淡入，槽位不出现空白，也没有两层半透明叠在页面底色上的亮度洼地。这条规则对卡片和天空成立，**对文字不成立**：两行字落在同一像素区域，无论新旧各占多少透明度，都会互相压印。
+
+### 1. 问题与证据
+
+`l1-home-final-title.png` 的 f019–f024（15fps，约 320ms）里，旧标题“编了一小段旋律”与新标题“巡视自己的小领地”在同一条基线上叠成糊字。硬切换掉了“空一帧”，却换成了“糊八帧”，两种都不舒服。差异在内容类型：图片/卡片叠化读作溶解，文字叠化读作重影。
+
+### 2. 规则
+
+文本类槽位（首页标题、状态行、后台状态行）必须显式开启 `separate`：
+
+- 旧层：`opacity 1 → 0`，同时 `translateY 0 → -refresh.textRise`（默认 8dp，向上）；
+- 新层：`opacity 0 → 1`，同时 `translateY +8dp → 0`（从下方落位）；
+- 两者基线始终相差 `refresh.textRise`（8dp），`0 < progress < 1` 内新旧不会落在同一像素行；
+- 用一个贝塞尔时钟驱动两侧（同一条 `curve.soft`），新层 opacity 与旧层 opacity 之和恒为 1，横向亮度不塌陷；
+- 曲线统一 `curve.soft`，时长沿用 `refresh.crossfade`（320ms），旧层在 `refresh.crossfade + refresh.exit` 后卸载；
+- 新层终态 `translateY = 0`，最终布局与被替换内容逐像素一致，不留永久偏移；
+- 一次只换一行：同一时刻多个文本槽位各自独立交接，不做级联延迟。
+
+### 3. 为什么默认关闭
+
+卡片与天空沿用旧行为（旧层全程不透明垫底）：
+
+- 天空渐变是整屏连续背景，位移会把色带边缘挪出视口，露出接缝；
+- 卡片/图片叠化时旧层保持不透明，避免“两张半透明图叠在页面底色上”的中间亮度塌陷；
+- 位移 8dp 对整块卡片是可见的错位，对 11–28px 的文字才是“换行”的手感。
+
+因此 `separate` 是 opt-in，默认 `false`；调用方不改时行为与之前逐帧一致。
+
+### 4. API
+
+```tsx
+// 默认：保持原样（卡片、天空）
+<CrossFade contentKey={key}>{children}</CrossFade>
+
+// 文字：旧标题上移淡出，新标题从下方落位
+<CrossFade contentKey={`title-${title}`} separate>
+
+// 需要更大错位时显式给值
+<CrossFade contentKey={key} separate={{ rise: 12 }}>
+```
+
+| 取值 | 行为 |
+|---|---|
+| `false`（默认） | 旧层不透明垫底，新层只淡入；卡片 / 天空用 |
+| `true` | 使用 `refresh.textRise`（8dp）做纵向错开 |
+| `{ rise: number }` | 自定义位移；终态仍归零 |
+
+### 5. 减弱动效
+
+`useReducedMotion()` 为真时：旧层立即卸载，新层不带 entering 动画直接挂载，不产生任何中间帧。位移模式不改变这一点。
+
+### 6. 验收
+
+`scripts/audit-motion.mjs` rule 7 增加：
+
+- `refresh.textRise` 必须存在且落在 6–14dp；
+- `CrossFade` 必须有 `separate` 且默认 `false`；
+- 位移模式必须用 `translateY` 且位移量来自 `refresh.textRise`。
+
+真机复测点（本次未连设备）：首页标题/状态行/后台状态行在 15fps 抽帧下应看到旧字上移淡出、新字从下方落位；减弱动效下直接切换；卡片与天空的叠化不变。
+
 ## 三、活起来的插画（向量素材与持续动效）
 
 界面此前以静态为主：全项目只有 `StartupSplash` 与 `ChatEntrance` 用到循环动画。本节定义“插画会呼吸”的一套持续动效，让页面在没人操作时也是活的。

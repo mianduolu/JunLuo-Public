@@ -72,6 +72,8 @@ export const refresh = {
   exit: 140,
   /** Content lift while entering a slot that had no previous content (dp). */
   lift: 6,
+  /** Text-only vertical offset between old and new layers (dp); see CrossFade `separate`. */
+  textRise: 8,
   /** Full-screen sky gradient cross: slow enough to hide the 60s colour step. */
   sky: 640,
   /** Header ink/plate colour interpolation (owner-approved, brief contrast dip). */

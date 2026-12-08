@@ -667,13 +667,13 @@ export function HomeScreen({
               </ScalePressable>
               <View style={styles.aiCopy}>
                 <ScalePressable accessibilityRole="button" onPress={() => navigate('assistant-diary')}>
-                  <CrossFade contentKey={`title-${assistantStatus.title}`}>
+                  <CrossFade contentKey={`title-${assistantStatus.title}`} separate>
                     <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.aiTitle}>
                       {assistantStatus.title}
                     </Text>
                   </CrossFade>
                 </ScalePressable>
-                <CrossFade contentKey={`activity-${assistantStatus.activity}`}>
+                <CrossFade contentKey={`activity-${assistantStatus.activity}`} separate>
                   <Text
                     ellipsizeMode="tail"
                     numberOfLines={compactHeight ? 1 : 2}
