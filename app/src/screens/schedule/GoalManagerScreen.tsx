@@ -11,7 +11,9 @@ type Props = {
     onCreate: () => void;
     onOpenGoal: (goal: Goal) => void;
 };
-export const GoalManagerScreen = memo(function GoalManagerScreen({ goals, onClose, onCreate, onOpenGoal }: Props) { const insets = useSafeAreaInsets(); const groups = LIFE_AREAS.map(area => ({ area, goals: goals.filter(goal => goal.lifeArea === area.type) })).filter(group => group.goals.length); return <View style={[s.page, { paddingBottom: Math.max(insets.bottom + 18, 34) }]}><View style={{ paddingHorizontal: 18 }}><AppHeader
+// managerStyles.page paints an opaque #F8F7FF panel, not the sky, so the
+// header must pin the light tone instead of inheriting the root sky tone (SKY-D2).
+export const GoalManagerScreen = memo(function GoalManagerScreen({ goals, onClose, onCreate, onOpenGoal }: Props) { const insets = useSafeAreaInsets(); const groups = LIFE_AREAS.map(area => ({ area, goals: goals.filter(goal => goal.lifeArea === area.type) })).filter(group => group.goals.length); return <View style={[s.page, { paddingBottom: Math.max(insets.bottom + 18, 34) }]}><View style={{ paddingHorizontal: 18 }}><AppHeader tone="light"
           title="目标"
           subtitle={goals.length ? `记下了 ${goals.length} 个小方向` : '先写下一个温柔的小方向'}
           variant="back"

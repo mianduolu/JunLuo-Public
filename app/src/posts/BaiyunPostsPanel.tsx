@@ -154,7 +154,9 @@ export function BaiyunPostsPanel({ onOpenDrawer, covered = false }: { onOpenDraw
   return <PostNoticeViewportContext.Provider value={viewport.context}><KeyboardAvoidingView style={s.page} enabled={Platform.OS === 'ios' && !editor && !manager && !tagEdit && !detailId && !memoryReviewOpen}
     behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <View style={{ paddingHorizontal: 18 }}>
+      {/* postStyles.page paints an opaque paper surface, not the sky: pin light (SKY-D2). */}
       <AppHeader
+        tone="light"
         title="往来"
         subtitle="白云苍狗 · 动态、评论和两小只的日常"
         variant="menu"

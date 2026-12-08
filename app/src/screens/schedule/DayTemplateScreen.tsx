@@ -129,7 +129,9 @@ export function DayTemplateScreen({ onClose }: { onClose: () => void }) {
   return (
     <View style={styles.screen}>
       <View style={{ paddingHorizontal: 18 }}>
+        {/* screen paints opaque colors.pageLight, not the sky: pin light (SKY-D2). */}
         <AppHeader
+          tone="light"
           title="作息"
           subtitle="给排程留一副熟悉的日常骨架"
           variant="back"

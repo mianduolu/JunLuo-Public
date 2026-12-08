@@ -46,7 +46,9 @@ export const HabitManagerScreen = memo(function HabitManagerScreen({
   return (
     <View style={[s.page, { paddingBottom: Math.max(insets.bottom + 18, 34) }]}>
       <View style={{ paddingHorizontal: 18 }}>
+        {/* managerStyles.page is an opaque #F8F7FF panel, not the sky: pin light (SKY-D2). */}
         <AppHeader
+          tone="light"
           title="习惯与挑战"
           subtitle={count ? `记下了 ${count} 个小方向` : '先从很小的一步开始'}
           variant="back"

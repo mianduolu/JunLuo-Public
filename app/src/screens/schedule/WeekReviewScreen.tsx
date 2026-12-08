@@ -15,7 +15,9 @@ type Props = {
     weekEnd: string;
     weekStart: string;
 };
-export const WeekReviewScreen = memo(function WeekReviewScreen({ error, loading, onClose, onRefresh, review, weekEnd, weekStart }: Props) { const insets = useSafeAreaInsets(); const rangeLabel = `${weekStart.slice(5)} 到 ${weekEnd.slice(5)}`; return <View style={[s.page, { paddingBottom: Math.max(insets.bottom + 18, 34) }]}><View style={{ paddingHorizontal: 18 }}><AppHeader
+// managerStyles.page paints an opaque #F8F7FF panel, not the sky, so the
+// header must pin the light tone instead of inheriting the root sky tone (SKY-D2).
+export const WeekReviewScreen = memo(function WeekReviewScreen({ error, loading, onClose, onRefresh, review, weekEnd, weekStart }: Props) { const insets = useSafeAreaInsets(); const rangeLabel = `${weekStart.slice(5)} 到 ${weekEnd.slice(5)}`; return <View style={[s.page, { paddingBottom: Math.max(insets.bottom + 18, 34) }]}><View style={{ paddingHorizontal: 18 }}><AppHeader tone="light"
           title="周回顾"
           subtitle="{rangeLabel}"
           variant="back"

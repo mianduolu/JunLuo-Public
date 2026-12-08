@@ -71,7 +71,8 @@ export function BodySignalActivityView({ data, loading, error, navigate, selectD
   const Container = embedded ? View : ScrollView;
   return <View style={embedded ? s.embedded : s.root}>
     {!embedded ? <View style={{ paddingHorizontal: 18 }}>
-      <AppHeader title="活动记录" subtitle="白云小姐在看你今天走了多少中" variant="back" onNavigateBack={goBack ?? (() => navigate('body'))} />
+      {/* s.root paints opaque #F7FAF5, not the sky: pin light (SKY-D2). */}
+      <AppHeader tone="light" title="活动记录" subtitle="白云小姐在看你今天走了多少中" variant="back" onNavigateBack={goBack ?? (() => navigate('body'))} />
     </View> : null}
     <Container {...(embedded ? {} : { contentContainerStyle: s.content })}>
       {!embedded ? <Pressable accessibilityRole="button" accessibilityLabel="选择历史设备" disabled={!data?.devices.length}
