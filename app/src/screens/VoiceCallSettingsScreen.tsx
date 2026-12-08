@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -364,6 +365,7 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="语音通话"
@@ -766,7 +768,9 @@ function FixedRow({ label, note, value }: { label: string; note: string; value: 
 
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: colors.pageWarm,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    // The dark status card below keeps its own opaque night surface.
+    backgroundColor: 'transparent',
     flex: 1,
     paddingHorizontal: 18,
     paddingTop: 24,
@@ -861,7 +865,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
-    backgroundColor: '#FFFFFF',
+    // Owner decision 3: identity tone moved from the page surface to the cards.
+    backgroundColor: colors.pageWarm,
     borderColor: '#E7DED4',
     borderRadius: 18,
     borderWidth: 1,

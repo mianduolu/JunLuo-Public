@@ -7,6 +7,7 @@ import {
 } from '../backup/backupRestoreCoordinator';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { runNearbyWorldDataEpochCommit } from '../nearby/nearbyWorldEpochCoordinator';
 import {
   pauseNearbyWorldAutoTogetherForCurrentTrip,
@@ -244,6 +245,7 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
   if (!settings || !status) {
     return (
       <View style={styles.page}>
+        <SkyScrim />
         <Text style={styles.loadingText}>正在打开附近世界...</Text>
       </View>
     );
@@ -258,6 +260,7 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="附近世界"
@@ -755,7 +758,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   page: {
-    backgroundColor: colors.pageLight,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
     flex: 1,
   },
   primaryButton: {

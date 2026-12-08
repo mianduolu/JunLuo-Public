@@ -28,6 +28,7 @@ import {
 } from '../backup/cameraBackupPrivacy';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -284,6 +285,7 @@ export function BackupScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="备份与迁移"
@@ -372,7 +374,8 @@ export function BackupScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: colors.pageWarm },
+  // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: 'transparent' },
   header: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   content: { paddingBottom: 42 },
   backButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },

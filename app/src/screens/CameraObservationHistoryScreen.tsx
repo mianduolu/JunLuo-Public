@@ -36,6 +36,7 @@ import type {
 } from '../camera/cameraObservationTypes';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import type { Navigate } from '../types/navigation';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
@@ -269,6 +270,7 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
     } as const;
     return (
       <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
+        <SkyScrim />
         <View style={{ paddingHorizontal: 18 }}>
           <AppHeader title="观察详情" variant="back" onNavigateBack={goBack} />
         </View>
@@ -299,6 +301,7 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader title="观察历史" subtitle="白云小姐在回看那些观察中" variant="back" onNavigateBack={goBack} />
       </View>
@@ -354,7 +357,8 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.pageLight },
+  // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+  page: { flex: 1, backgroundColor: 'transparent' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12 },
   backButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: '#F0CEDA', backgroundColor: colors.actionInfo, alignItems: 'center', justifyContent: 'center' },
   backText: { color: '#3D4657', fontSize: 38, lineHeight: 40 },

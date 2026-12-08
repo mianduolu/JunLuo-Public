@@ -68,6 +68,7 @@ import {
 } from '../camera/cameraPerceptionSettings';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
@@ -1095,7 +1096,15 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
   };
 
   if (!settings) {
-    return <SafeAreaView edges={['top', 'bottom']} style={styles.page}><View style={styles.loading}><ActivityIndicator color={colors.actionPrimary} /><Text style={styles.loadingText}>正在读取摄像头偏好…</Text></View></SafeAreaView>;
+    return (
+      <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
+        <SkyScrim />
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.actionPrimary} />
+          <Text style={styles.loadingText}>正在读取摄像头偏好…</Text>
+        </View>
+      </SafeAreaView>
+    );
   }
 
   const session = cameraRuntime.session;
@@ -1164,6 +1173,7 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="白云的视线"
@@ -1456,7 +1466,9 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.pageWarm },
+  // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+  // The dark camera preview card keeps its own opaque night surface.
+  page: { flex: 1, backgroundColor: 'transparent' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   loadingText: { color: colors.muted, fontSize: 14 },
   header: { minHeight: 76, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center' },

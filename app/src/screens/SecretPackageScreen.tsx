@@ -12,6 +12,7 @@ import {
 
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
@@ -240,6 +241,7 @@ export function SecretPackageScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18, paddingTop: 12 }}>
         <AppHeader
           title="君落秘密包"
@@ -401,7 +403,8 @@ function Progress({ progress, visible }: { progress: number; visible: boolean })
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.pageLight },
+  // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+  page: { flex: 1, backgroundColor: 'transparent' },
   header: {
     minHeight: 78,
     flexDirection: 'row',
