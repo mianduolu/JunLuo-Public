@@ -53,8 +53,9 @@
 | 自定义 `segment` | 11 | **3** |
 | `src/sync/` 扁平文件 | 504 | **1** |
 | `src/sync/` 子目录 | 0 | **7**（life / memory / reading / relay / objects / schedule / misc，misc 下再分 45 个域目录） |
-| 接触存储的文件 | 348 | **340** |
-| 存储访问审计（文件 / 次数） | 399 / 3191 | **392 / 3163** |
+| 接触存储的文件 | 348 | **345**（拆分 memoryStore 后 SQL 摊到 8 个模块，属纯搬移副作用） |
+| 存储访问审计（文件 / 次数） | 399 / 3191 | **399 / 3168** |
+| 超过 1000 行的文件 | 68 | **67** |
 
 ### 已完成：设计系统接入（17 个页面，chip / segment 各降到 3）
 
@@ -62,6 +63,13 @@
 - 11 个自定义 `segment` 文件 → 取代 8 个，剩 3 个是"阅读段状态标 / 鱼身几何 / 文本分段数据"。
 - 导入 `src/ui` 原语的页面：**1 → 17**。
 - 新增 `audit:ui-adoption` + 基线：自定义样式数量与文件集只许降，回升即失败。
+
+### 已完成：巨型文件拆分（memoryStore 4030 → 176 行）
+
+- `memoryStore.ts` 拆成 `memory/store/` 下 12 个模块：types / shared / database / query / mutation / state / ledger / comments / feedback / graph / maintenance / search。
+- **对外 141 个导出名完全不变**，调用方零改动；模块依赖为无环 DAG。
+- 超千行文件：**68 → 67**。
+- 代价：SQL 从 1 个文件摊到 8 个，接触存储的文件数 340 → 345、访问次数 3163 → 3168（纯搬移副作用，不是新增访问）。
 
 ### 已完成：仓储层起步（expense + tools 域）
 
