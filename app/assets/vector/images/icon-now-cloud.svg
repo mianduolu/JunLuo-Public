@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-drawn companion to icon-chat-bubble / icon-memory: single cloud holding a clock.
+     Same palette (cloud #8EC7FF + coral #FEA28C) and line width as the other home zones.
+     The group scales the drawing so its ink box matches the other zone icons (~92% tall). -->
+<svg viewBox="0 0 96 96" version="1.1" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(48 48) scale(1.08) translate(-48 -48)">
+<path d="M16,50C9,50,5,45,6,39C7,33,12,29,19,29C20,21,27,15,36,15C44,15,50,19,53,26C57,20,64,17,70,19C77,21,81,27,80,34C87,35,91,40,90,45C89,50,85,52,78,52C70,52,62,52,54,52C45,53,37,53,30,52C25,54,20,53,16,50Z" fill="#F6FAFE" stroke="#8EC7FF" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="48" cy="71" r="19.5" fill="#F6FAFE" stroke="#FEA28C" stroke-width="4.6"/>
+<path d="M48,62L48,71L56,76" fill="none" stroke="#FEA28C" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="37" cy="34" r="2.7" fill="#91C8FF"/>
+<circle cx="53" cy="34" r="2.7" fill="#91C8FF"/>
+<path d="M43,41C45,44,49,44,51,41" fill="none" stroke="#8EC7FF" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+</svg>
