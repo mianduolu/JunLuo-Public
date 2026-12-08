@@ -60,7 +60,7 @@ export function FocusTagPicker({ categoryId, selected, onSelect }: {
     <View style={styles.add}>
       <TextInput value={label} onChangeText={value => { if (!locked.current) setLabel(value); }} maxLength={32} placeholder="常做的事情" editable={!busy}
         onSubmitEditing={() => { if (label.trim()) void change({ label }); }} style={styles.input}
-        placeholderTextColor="#8A9BA7" underlineColorAndroid="transparent" />
+        placeholderTextColor={colors.placeholder} underlineColorAndroid="transparent" />
       <Pressable accessibilityRole="button" disabled={busy || !label.trim()} onPress={() => void change({ label })}
         style={[styles.save, !label.trim() && styles.saveDisabled]}><Text style={[styles.text, !label.trim() && styles.textDisabled]}>保存为标签</Text></Pressable>
     </View>
@@ -69,14 +69,14 @@ export function FocusTagPicker({ categoryId, selected, onSelect }: {
   </View>;
 }
 const styles = StyleSheet.create({
-  root: { marginTop: 14, marginBottom: 10 }, label: { color: '#8A9BA7', fontSize: 13, marginBottom: 10 },
+  root: { marginTop: 14, marginBottom: 10 }, label: { color: colors.textSecondary, fontSize: 13, marginBottom: 10 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tagRow: { flexDirection: 'row', alignItems: 'center' },
   text: { color: '#475D70', fontSize: 13, fontWeight: '400' }, remove: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  removeText: { color: '#8A9BA7', fontSize: 18 }, add: { flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' },
+  removeText: { color: colors.textSecondary, fontSize: 18 }, add: { flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' },
   input: { flex: 1, minWidth: 0, backgroundColor: '#FDFDFC', borderWidth: StyleSheet.hairlineWidth, borderColor: '#D7E2E9', borderRadius: 12, padding: 12, color: '#475D70', fontSize: 14 },
   save: { backgroundColor: '#B2D9FF', borderRadius: 12, minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
   saveDisabled: { backgroundColor: colors.disabledSurface },
   textDisabled: { color: colors.disabledText },
-  selection: { color: '#527C9D', fontSize: 12, lineHeight: 20, marginTop: 8 }, notice: { color: '#527C9D', fontSize: 12, lineHeight: 20, marginTop: 8 },
+  selection: { color: colors.textSecondary, fontSize: 12, lineHeight: 20, marginTop: 8 }, notice: { color: colors.textSecondary, fontSize: 12, lineHeight: 20, marginTop: 8 },
 });
