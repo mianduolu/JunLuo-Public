@@ -131,3 +131,114 @@ $adb = "$env:APPDATA\apkstart\runtime\platform-tools\adb.exe"
 - 首次全流程无人工点击：自动展开镜像、建 AVD、开机、装 APK、拉起 Activity（`app.log`：`launch ok … first frame=true +3834ms`）。
 - 收尾时已关闭整个环境（腾出 ~10 GB 内存与 CPU），quickboot 快照保留在 `runtime\avd\apkstart.avd\`，下次启动更快。
 - **停止顺序有讲究**：只 `adb emu kill` 会触发 ApkStart 的看门狗自动重启（实测日志“运行时重启 1/4 次”），要真正停就先退出 ApkStart 主程序（托盘/窗口退出），再确认 `emulator` / `qemu-system-x86_64` / `netsimd` 与 5044 的 adb server 都已退出。
+
+## AOSP AVD（可 root）
+
+上一节那套（ApkStart + Play 镜像）是 `user` 构建、没有 `su`，改不了系统时钟，昼夜分支只能靠改代码验。这一节补的是**另一台**模拟器：AOSP `google_apis` 镜像 + `userdebug` 构建，可以 `adb root`、直接 `date` 改系统时间、`wm size` 任意改分辨率。两套并存互不替代。
+
+### 为什么不复用 ApkStart 的运行时
+
+| 需求 | Play 镜像（user） | AOSP（userdebug） |
+|---|---|---|
+| `adb root` | 不支持 | `restarting adbd as root` → `uid=0(root)` |
+| 改系统时间 | 只能改代码/调试开关 | `date 010112002026.00` 直接生效 |
+| `adb remount` 改 `/system` | 不行 | 可，走 overlayfs |
+| 人工窗口化演示 | 有 GUI | 无头，靠截图 |
+
+### 组件与体积（`android-build\sdk` 内新增）
+
+| 组件 | 版本 | 体积 |
+|---|---|---|
+| `cmdline-tools;latest`（sdkmanager 19.0） | `commandlinetools-win-13114758_latest.zip`（143,040,480 B） | 157.1 MB |
+| `emulator` | 37.3.10（build_id 16970787） | 1,077.7 MB |
+| `system-images;android-36;google_apis;x86_64` | rev 7（`system.img` 4,211 MB） | 4,373.0 MB |
+
+- 宿主机**没有装任何 Java**，`sdkmanager` 起不来。下载了便携 Temurin JDK 21.0.13.1+2（205,447,663 B，解压 328.5 MB）放在 `...\opencode\aosp-avd\jdk\`，只给 sdkmanager/avdmanager 用，没有改系统 `JAVA_HOME`/`PATH`。
+- 镜像选 `google_apis` 而不是 `google_apis_playstore`：playstore 是 `user` 构建不可 root。API 36 有效，没有退到 35/34。
+- 下载走 `dl.google.com` 直连，约 40 MB/s，装 emulator + 镜像共 78 s。
+
+### AVD 参数
+
+| 项目 | 值 |
+|---|---|
+| 名称 | `junluo-debug` |
+| 路径 | `C:\Users\mozhi\AppData\Local\Temp\opencode\aosp-avd\avd\junluo-debug.avd\` |
+| 设备档案 | `pixel_7`（Google） |
+| 分辨率 / 密度 | 1080×2400 / 440 dpi |
+| 内存 / data 分区 | 4096 MB / 6 G |
+| 构建 | Android 16（API 36），`userdebug`，`ro.debuggable=1`，`dev-keys` |
+| serial | `emulator-5560` |
+
+`config.ini` 里改过的项：`hw.keyboard=yes`（guest `dumpsys input` 可见 `AT Translated Set 2 keyboard`）、`hw.lcd.density=440`、`hw.ramSize=4096`、`disk.dataPartition.size=6G`、`hw.gpu.mode=swiftshader_indirect`。
+
+### 启动
+
+```powershell
+# 一条命令（脚本已写好，见 ...\opencode\aosp-avd\launch-aosp.cmd）
+& "$env:TEMP\opencode\aosp-avd\launch-aosp.cmd"
+
+# 等价的手工命令
+$base = "C:\Users\mozhi\AppData\Local\Temp\opencode\aosp-avd"
+$sdk  = "C:\Users\mozhi\AppData\Local\Temp\opencode\android-build\sdk"
+$env:ANDROID_SDK_ROOT = $sdk
+$env:ANDROID_AVD_HOME = "$base\avd"        # AVD 不在默认 ~\.android\avd
+$env:ANDROID_ADB_SERVER_PORT = '5038'      # 专用 adb server，避开 ApkStart 的 5044 与 5037
+& "$sdk\emulator\emulator.exe" -avd junluo-debug -port 5560 -no-window -no-audio `
+  -no-boot-anim -gpu swiftshader_indirect -no-snapshot -writable-system
+```
+
+- `-no-snapshot` 是刻意的：每次都是真冷启动，测“冷启动到首帧”才有意义；代价是没有 quickboot。
+- `-writable-system` 让 `adb remount` 可用（overlayfs，`verity disabled`），改 `/system` 后需重启一次才落到下一次挂载。
+- `emulator.out.log` 里会出现 `ERROR | Unable to connect to adb daemon on port: 5038`——这是在 adb server 起来之前抢先注册导致的，**不影响**后续：server 起来后靠端口扫描会认到 `emulator-5560`。想消掉这行就先 `adb start-server` 再启模拟器。
+
+### 实测数据（2026-12-08）
+
+| 项目 | 结果 |
+|---|---|
+| 冷启动（到 `sys.boot_completed=1`） | **56.5 s** |
+| `adb -s emulator-5560 root` | `restarting adbd as root` |
+| `adb shell id` | `uid=0(root) gid=0(root) … context=u:r:su:s0` |
+| 改时间 | `settings put global auto_time 0` → `date 010112002026.00` → `Thu Jan  1 12:00:00 CST 2026`（epoch 1767240000） |
+| 恢复时间 | `settings put global auto_time 1` → 8 s 内自动对齐回 `Tue Dec  8 14:12:57 CST 2026`，`auto_time=1` |
+| `adb remount` | `Verity disabled; overlayfs enabled`，提示“Now reboot your device”（下次开机生效） |
+| 分辨率 | `wm size 720x1280` 生效（720×1280 截图正常）→ `wm size reset` 复原 1080×2400 |
+| 装 APK | `app-x86_64-release.apk`（88,984,684 B）→ `Success`，5.1 s |
+| 首启 | `am start -W` → `LaunchState: COLD`，`TotalTime: 550` |
+| 首屏 | `screenshots/after-unify/aosp/first-launch.png`，天空底 + 四张卡片 + 底栏渲染正常 |
+| `logcat -b crash` | 空；主 buffer 无 `FATAL EXCEPTION` / `ANR in` |
+| 磁盘 | 装前 87.4 GB 可用 → 装后 76.1 GB（本套共 ~11.3 GB，其中 AVD 实例 4.19 GB） |
+
+### 首次使用的手动步骤
+
+镜像自带 GMS，App 请求定位时会弹 `com.google.android.gms/…LocationSettingsCheckerActivity`（“For a better experience… Location Accuracy”）。**点一次 `Turn on`** 即可，之后不再弹；点 `No thanks` 会在下次请求时再弹。这一台是 debug 机器，GMS 开着无妨，只是拦首屏截图。
+
+### 与 ApkStart 的分工
+
+| | AOSP `junluo-debug` | ApkStart `apkstart` |
+|---|---|---|
+| 用途 | 昼夜时钟、root 操作、任意分辨率/密度的机械抽检 | 给人看的窗口化效果、日常流程回归 |
+| 有窗口 | 无（`-no-window`，只看截图） | 有 GUI |
+| 分辨率 | 1080×2400 @440（可 `wm size` 任意覆盖） | 720×1280 @320 |
+| Android | 16 / API 36 / userdebug | 14 / API 34 / user |
+| 改时间 | 支持 | 不支持 |
+
+昼夜验证就在这一台做：`date` 推到夜里 → 截图 → `auto_time=1` 复原。像素基线仍以真机（小米 14 / 1080×2400）为准，这台只做逻辑分支的“是不是切了”。
+
+### 隔离约定
+
+- **serial 必须显式 `-s emulator-5560`**。两台模拟器共用同一份 device 命名空间（`emulator-<console port>`），漏掉 `-s` 会打到 `emulator-5554`（ApkStart 那台）。
+- AOSP 用 **adb server 5038**，控制台 5560 / adb 5561；ApkStart 用 **5044**，控制台 5554 / adb 5555。互不 `kill-server`。
+- **5037 那一路上有两台真机相关的东西，一律不动**：不 `adb kill-server`、不 `adb start-server`、不 `install`。
+- 实测（本次）：
+  - `ANDROID_ADB_SERVER_PORT=5037` → 仅 `emulator-5554`
+  - `ANDROID_ADB_SERVER_PORT=5038` → `emulator-5554` + `emulator-5560`
+  - `ANDROID_ADB_SERVER_PORT=5044` → ApkStart 自己那一路
+- **修正上一节的说法**：第 111 行写“5037 `adb devices` 为空”，本次不成立——5037 的 server 会按端口扫描认到 `emulator-5554`（`device` 状态，可操作）。所以“互不可见”要靠端口与 `-s` 自觉，不能靠 server 隔离。本次全程没有对 5554 下过任何写操作。
+
+### 已知限制
+
+- **无 Play 服务完整性**：是 `google_apis`，有 GMS 但缺 Play Store 与部分 Google 后台；依赖 Play 登录/支付/推送的路径测不了。
+- **无 BLE**：`netsimd` 起来了但没有真实蓝牙硬件，手环配对/广播测不了；`hw.sensors.orientation` 等虚拟传感器只在“有信号”层面可用。
+- **软件渲染**：`-gpu swiftshader_indirect`，帧率不代表真机（`dumpsys gfxinfo` 的 janky 比例、动画掉帧都不能作为结论），只判“渲染对不对”。
+- **冷启动固定 ~1 分钟**：`-no-snapshot` 无 quickboot；要快速迭代就临时去掉该参数（但会破坏冷启动测量）。
+- **AVD 在 `Temp\opencode` 下**：系统清理临时目录会连 AVD 实例一起删，重建约 78 s（镜像在 SDK 目录，不受影响）。
