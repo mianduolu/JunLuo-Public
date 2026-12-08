@@ -8,8 +8,12 @@
  *   2. 开关必须走 src/ui 的 Toggle，页面里不再直接渲染原生 `<Switch>`（§4.6）；
  *   3. 日期 / 时间选择必须走 src/ui 的 DatePicker；富选择（范围、提醒、重复、
  *      农历、5 分钟步进）继续集中在 DateTimePickerSheet 一处，不得再新增
- *      另一套 DayPicker / WheelPicker / CalendarStrip 实现。
+ *      另一套 DayPicker / WheelPicker / CalendarStrip 实现；
+ *   4. 角色入口必须走 src/ui 的 CharacterButton（DESIGN_LANGUAGE.md §4.11）。
+ *      这一项是**使用量统计**，不是违规闸门：新页面接入得越多越好，基线只用来
+ *      显示增量。
  * 本脚本统计 `src/ui` 之外的这类实现，并与基线快照比较：数量不得增加，增加即失败。
+ * CharacterButton 例外：只统计、不因增加而失败。
  *
  * 用法：
  *   node scripts/audit-ui-adoption.mjs           检查（默认，只读）
@@ -34,7 +38,8 @@
  *     "chip": { "files": [...], "total": n },
  *     "segment": { "files": [...], "total": n },
  *     "switch": { "files": [...], "total": n },
- *     "picker": { "files": [...], "total": n }
+ *     "picker": { "files": [...], "total": n },
+ *     "character": { "files": [...], "total": n }
  *   }
  *
  * 退出码：0 通过；1 数量增加或出现新文件；2 基线缺失或损坏。
@@ -58,6 +63,8 @@ const KINDS = [
   { key: 'switch', label: 'switch（Toggle）', primitive: 'Toggle', pattern: /<Switch\b/ },
   // Picker implementations are counted per file, matching tools/arch-progress.cjs.
   { key: 'picker', label: 'picker（DatePicker）', primitive: 'DatePicker', pattern: /(DateTimePicker|DayPicker|WheelPicker|CalendarStrip)/, once: true },
+  // Adoption metric: each <CharacterButton> usage is a win, so growth is not a failure.
+  { key: 'character', label: 'character（CharacterButton）', primitive: 'CharacterButton', pattern: /<(CharacterButton)\b/, adoption: true },
 ];
 
 const SKIP_DIRS = new Set(['node_modules', '__tests__', '__mocks__', 'assets']);
@@ -147,7 +154,7 @@ if (writeMode) {
   console.log(`  commit：${payload.commit}`);
   for (const kind of KINDS) {
     const entry = payload[kind.key];
-    console.log(`  ${kind.label}：${entry.files.length} 个文件 / ${entry.total} 处定义`);
+    console.log(`  ${kind.label}：${entry.files.length} 个文件 / ${entry.total} 处${kind.adoption ? '使用' : '定义'}`);
     for (const file of entry.files) console.log(`    ${file}`);
   }
   process.exit(0);
@@ -162,9 +169,9 @@ try {
   process.exit(2);
 }
 
-console.log('自定义 chip / segment 样式、原生 Switch 与日期选择审计（DESIGN_LANGUAGE.md §4.3、§4.6）');
+console.log('自定义 chip / segment 样式、原生 Switch、日期选择与角色按钮审计（DESIGN_LANGUAGE.md §4.3、§4.6、§4.11）');
 console.log('范围：app/src/**/*.{ts,tsx}（排除测试、src/ui、node_modules）');
-console.log('口径：行首 ≤6 空格的 chip* / segment* 样式定义、任意 <Switch 开标签，以及按文件计的 picker 实现');
+console.log('口径：行首 ≤6 空格的 chip* / segment* 样式定义、任意 <Switch 开标签、按文件计的 picker 实现，以及 <CharacterButton 使用量');
 
 let failed = false;
 for (const kind of KINDS) {
@@ -176,6 +183,29 @@ for (const kind of KINDS) {
     }
     : { files: [], total: 0 };
   const baseFiles = new Set(base.files);
+
+  if (kind.adoption) {
+    const delta = entry.total - base.total;
+    const change = delta > 0
+      ? `↑ 新增 ${delta} 处使用`
+      : delta < 0
+        ? `↓ 减少 ${-delta} 处`
+        : '与基线一致';
+    console.log(
+      `\n✓ ${kind.label}：${entry.files.length} 个文件 / ${entry.total} 处使用`
+      + `（基线 ${base.files.length} 个文件 / ${base.total} 处，${change}）`,
+    );
+    for (const file of entry.files) {
+      const names = current[kind.key].files.get(file);
+      const flag = baseFiles.has(file) ? ' ' : ' NEW';
+      console.log(`  ${flag} ${file}  ${names.join(', ')}`);
+    }
+    if (delta < 0) {
+      console.log('  ↓ 使用量比基线少：确认没有页面退回自定义角色按钮，然后运行 --write 锁定。');
+    }
+    continue;
+  }
+
   const newFiles = entry.files.filter((file) => !baseFiles.has(file));
   const grew = entry.total > base.total;
 
@@ -206,4 +236,4 @@ if (failed) {
   console.log('\n结论：未通过。选中态胶囊 / 分段控件 / 开关 / 日期选择必须使用 src/ui 原语（Chip / Segment / Toggle / DatePicker）。');
   process.exit(1);
 }
-console.log('\n✓ 通过：src/ui 之外没有新增 chip / segment 样式、原生 Switch 或 picker 实现。');
+console.log('\n✓ 通过：src/ui 之外没有新增 chip / segment 样式、原生 Switch 或 picker 实现；CharacterButton 使用量已统计。');

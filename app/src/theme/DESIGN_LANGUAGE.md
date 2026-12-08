@@ -237,6 +237,52 @@
 - 其余子页使用“顶部天空 + 内容纱幕”（§2.1）。夜空页文字：白色 90%；次要文字白色 70%。
 - 夜空页不使用白昼灰卡（20、35、36）。
 
+### 4.11 角色按钮（CharacterButton）
+
+用于“让角色本人当按钮”的入口、空态与抽屉快捷项。实现见 `src/ui/CharacterButton.tsx`，角色→素材映射集中在 `src/ui/characterStates.ts`。
+
+**结构（三层，全部独立 SVG，叠放而非拼成一张位图）**
+
+```
+角色底板（白云 / 黑云 / 仓鼠整张 SVG，按状态换图）
+  └─ 道具层（星 / 心 / 花 / 气泡；锚定在画板四角，不盖住脸）
+      └─ 星点层（仅 delighted 且 animate=true 时出现）
+```
+
+**状态映射（现有素材）**
+
+| pose | 视觉状态 | 白云 / 黑云 | 仓鼠（CHR-1 手写素材） |
+|---|---|---|---|
+| `idle` | 静止 | `calm` | `hamster-idle` |
+| `hover` | 悬停（桌面/web） | `expectant` | `hamster-idle` |
+| `pressed` | 按下（约 70ms） | `surprised` | `hamster-pressed` + `Squash` |
+| `selected` | 选中 | `happy` | `hamster-happy` |
+| `thinking` | 思考 | `confused` | `hamster-thinking` |
+| `delighted` | 开心 | `affectionate` | `hamster-delighted` + 星点 |
+
+- **换图不换色**：pose 映射到整张 SVG，禁止改 `fill`。选中态也不把云染成珊瑚；如需额外强调用 2px `actionPrimary` 描边。
+- 仓鼠素材在 `assets/vector/images/hand-authored/`，viewBox 统一 96×96；素材缺失时回退 `idle`。如果 CHR-1 产出回退，只改 `characterStates.ts` 的 import。
+
+**交互与动效**
+
+- 点击序列：`pressed`（`stagger.step` 70ms）→ `delighted`（`refresh.crossfade` 320ms）→ 回到传入的 pose。不注册循环。
+- 静止呼吸用 `Breathing`，按压用 `Squash`，开心星点用 `SparkleField count=6 peakOpacity=0.45`。
+- 页面已有共享时钟时传 `animate={false}`：组件不注册任何循环（不挂 `Breathing` / `SparkleField`），只保留按压与换图。
+- 减弱动效：跳过 `pressed`，直接落 `delighted` 静态帧，再回位；星点由 `SparkleField` 的 reduced-motion 分支压到固定低透明度。
+
+**无障碍与尺寸**
+
+- 有 `onPress` 时渲染 `accessibilityRole="button"`、`accessibilityState={{ selected, disabled }}`、`accessibilityLabel`（默认取 `label`）；无 `onPress` 时是 `image`，不伪装成按钮。
+- 触摸目标 ≥ 48dp（`minHeight/minWidth: 48`）；`size` 只是角色画板边长，默认 104dp。
+- 装饰层（角色、道具、星点）对读屏隐藏。
+
+**使用边界**
+
+- 角色按钮是入口/次动作，不承担页面唯一珊瑚主动作（§4.2）。
+- 空态仍由 `EmptyState` 提供标题与说明；CharacterButton 只当 `illustration`，且 `animate={false}` 避免双循环。
+- 首页四区只替换卡内插画与按压层级，`label` / `hint` 与路由仍来自 `navigation/entries.ts`，四区几何仍按 `HOME_REDESIGN.md` 计算。
+- 新页面接入会出现在 `audit:ui-adoption` 的 `character` 统计里（只统计增量，不拦截新增使用）。
+
 ---
 
 ## 5. 间距与形状

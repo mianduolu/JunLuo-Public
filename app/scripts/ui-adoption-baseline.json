@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-08T07:59:07.819Z",
-  "commit": "ccfccba101351801c40bb3aa6565b5921413b579",
+  "generatedAt": "2026-12-08T09:19:55.021Z",
+  "commit": "9eb42af95746e42df23c7c6ff1f9da7d6d5badc7",
   "chip": {
     "files": [
       "app/src/camera/CameraVisionStructuredResultView.tsx",
@@ -31,5 +31,9 @@
       "app/src/screens/schedule/HabitEditSheet.tsx"
     ],
     "total": 6
+  },
+  "character": {
+    "files": [],
+    "total": 0
   }
 }
