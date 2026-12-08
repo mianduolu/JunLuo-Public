@@ -79,4 +79,5 @@ export const colors = {
   actionSuccess: '#7FB89A',
   actionDangerSoft: '#FFE5E0',
   actionSurface: '#FFFFFF',
+  cardSolid: '#FFFFFF', // Opaque card face for full-sky pages; see skyCardSurface.ts.
 } as const;

@@ -86,6 +86,8 @@ import { focusCategoryFromActivity, focusNoteWithoutTag, type FocusTagSnapshot }
 import { finishFocusTiming, focusElapsedAt, pauseFocusTiming, resumeFocusTiming, startFocusTiming, type FocusTimingEvidence } from '../focus/focusTiming';
 import { isFocusOrganizationLog } from '../focus/focusSummaryRecord';
 import { loadCurrentReadingActivity } from '../reading/readingDailyRuntime';
+import { SkyHeaderPlate, useSkyHeaderSurface } from '../components/sky/SkyHeaderPlate';
+import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { colors } from '../theme/colors';
 import { getOverlayTextStyle, getSkyTextTone } from '../theme/homeReadability';
 import type { WeatherKind } from '../types/weather';
@@ -116,7 +118,7 @@ const focusPalette = {
   blue: '#B2D9FF',
   mint: '#CBF4EC',
   cream: '#FFF7EF',
-  panel: 'rgba(255,255,255,0.64)',
+  panel: resolveSkyCardSurface().card,
 };
 
 const USER_CATEGORIES: CategoryOption[] = [
@@ -319,6 +321,7 @@ export function FocusScreen({
   weatherKind,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const headerSurface = useSkyHeaderSurface();
   const skyHeaderTextStyle = getOverlayTextStyle(getSkyTextTone(skyTheme, 'top'));
   const skyBodyTextStyle = getOverlayTextStyle(getSkyTextTone(skyTheme, 'body'));
   const {
@@ -1818,16 +1821,17 @@ export function FocusScreen({
         style={[styles.root, { paddingTop: insets.top + 10 }]}
       >
       <View style={styles.header}>
+        <SkyHeaderPlate surface={headerSurface} style={styles.headerPlate} />
         <Pressable onPress={() => historyOpen ? setHistoryOpen(false) : void exitToHome()} style={styles.closeButton}>
-          <Text style={[styles.closeText, skyHeaderTextStyle]}>×</Text>
+          <Text style={[styles.closeText, skyHeaderTextStyle, { color: headerSurface.title }]}>×</Text>
         </Pressable>
-        {historyOpen ? <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyHeaderTextStyle]}>专注回顾</Text></View> : <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyHeaderTextStyle]}>一起专注</Text></View>}
+        {historyOpen ? <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyHeaderTextStyle, { color: headerSurface.title }]}>专注回顾</Text></View> : <View style={styles.headerTitleWrap}><Text style={[styles.headerTitle, skyHeaderTextStyle, { color: headerSurface.title }]}>一起专注</Text></View>}
         {phase === 'running' ? (
           <Pressable onPress={() => Alert.alert('结束这次专注吗？', '结束后会生成这次总结。', [
             { text: '继续专注', style: 'cancel' },
             { text: '结束', style: 'destructive', onPress: () => void finishFocus() },
           ])} style={styles.endButton}>
-            <Text style={[styles.endButtonText, skyHeaderTextStyle]}>结束</Text>
+            <Text style={[styles.endButtonText, skyHeaderTextStyle, { color: headerSurface.title }]}>结束</Text>
           </Pressable>
         ) : <View style={styles.headerPlaceholder} />}
       </View>
@@ -2133,6 +2137,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 18,
   },
+  headerPlate: {
+    top: -6,
+    bottom: -8,
+  },
   closeButton: {
     alignItems: 'center',
     backgroundColor: 'rgba(56,64,82,0.22)',
@@ -2178,7 +2186,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   modeSwitch: {
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.cardSolid,
     borderRadius: 26,
     flexDirection: 'row',
     padding: 5,
@@ -2201,7 +2209,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   timerModeBlock: {
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.cardSolid,
     borderRadius: 24,
     marginTop: 14,
     padding: 14,
@@ -2218,7 +2226,7 @@ const styles = StyleSheet.create({
   },
   timerModeButton: {
     alignItems: 'center',
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.cardSolid,
     borderRadius: 18,
     flex: 1,
     paddingVertical: 10,
@@ -2242,7 +2250,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   minuteChip: {
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.cardSolid,
     borderRadius: 15,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -2278,7 +2286,7 @@ const styles = StyleSheet.create({
   },
   pomodoroField: {
     alignItems: 'center',
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.cardSolid,
     borderRadius: 18,
     flexDirection: 'row',
     gap: 7,
@@ -2342,7 +2350,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   categoryChip: {
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.cardSolid,
     borderRadius: 14,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -2394,7 +2402,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   historyBlock: {
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.cardSolid,
     borderRadius: 24,
     marginTop: 26,
     padding: 14,

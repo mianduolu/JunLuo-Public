@@ -27,6 +27,7 @@ import type { SubjectiveMessage } from '../ai/subjectiveMessages';
 import { homeImages, baiyunStatusPortraits } from '../assets/homeImages';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { AppText as Text } from '../components/AppText';
+import { SkyHeaderPlate, useSkyHeaderSurface } from '../components/sky/SkyHeaderPlate';
 import { IdleEmptyScene } from '../components/motion/IdleEmptyScene';
 import { SoftFloat } from '../components/motion/SoftFloat';
 import { colors } from '../theme/colors';
@@ -232,6 +233,8 @@ export function ChatScreenView({
   typing,
 }: ChatScreenViewProps) {
   const font = useFontPreferences();
+  // 聊天页头自绘（不是 AppHeader）：复用同一份页头柔和底与可读文字色。
+  const headerSurface = useSkyHeaderSurface();
   const renderMessageBubbleRef = useRef(messages.renderMessageBubble);
   renderMessageBubbleRef.current = messages.renderMessageBubble;
   const messageCallbacksRef = useRef({
@@ -335,12 +338,13 @@ export function ChatScreenView({
           {messages.presentationMounted ? (
           <>
           <View style={styles.header}>
+            <SkyHeaderPlate surface={headerSurface} style={localStyles.headerPlate} />
             <Pressable accessibilityLabel="打开功能栏" onPress={header.onOpenDrawer} style={[styles.headerButton, styles.menuButton]}>
-              <Text style={[styles.menuIcon, header.titleTextStyle]}>☰</Text>
+              <Text style={[styles.menuIcon, header.titleTextStyle, { color: headerSurface.title }]}>☰</Text>
             </Pressable>
             <View style={styles.headerCenter}>
               <View style={styles.titleRow}>
-                <Text style={[styles.title, header.titleTextStyle]}>白云小姐</Text>
+                <Text style={[styles.title, header.titleTextStyle, { color: headerSurface.title }]}>白云小姐</Text>
                 {header.baiyunHeartUnread ? (
                   <Pressable
                     accessibilityLabel="查看新的白云动态"
@@ -353,7 +357,7 @@ export function ChatScreenView({
               </View>
               <View style={styles.connectionRow}>
                 <View style={[styles.connectionDot, header.configured ? styles.connectionDotReady : null]} />
-                <Text style={[styles.subtitle, header.titleTextStyle]}>{header.availabilityText}</Text>
+                <Text style={[styles.subtitle, header.titleTextStyle, { color: headerSurface.subtitle }]}>{header.availabilityText}</Text>
               </View>
             </View>
             <View style={styles.headerActions}>
@@ -676,6 +680,11 @@ export function ChatScreenView({
 // 页面级样式集中在 ChatScreen.styles.ts（不在本包所有权内），这里用本地
 // 覆盖把消息列与输入区收敛到 560dp 并居中；气泡的 94%/86% 因此最多 ~526dp。
 const localStyles = StyleSheet.create({
+  // 页头柔和底只做绘制层：不占布局，向上下各探出几 dp 包住标题/副标题。
+  headerPlate: {
+    top: -6,
+    bottom: -10,
+  },
   messageColumn: {
     flex: 1,
     width: '100%',

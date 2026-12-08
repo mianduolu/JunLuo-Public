@@ -35,6 +35,7 @@ import {
 import { runBackupProtectedTask } from '../backup/backupService';
 import { AppText as Text } from '../components/AppText';
 import { BackgroundSurface } from '../components/BackgroundSurface';
+import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
 import { JunLuoPortraitSurface } from '../components/JunLuoPortraitSurface';
 import { Breathing } from '../components/motion/Breathing';
@@ -95,6 +96,9 @@ const devLogHomePerf = (label: string, fields: Record<string, unknown>) => {
   }
 };
 
+
+/** 首页是整页天空（skyPages `full`）：卡片改为不透明，文字色从卡面推导。 */
+const HOME_CARD = resolveSkyCardSurface();
 
 const HOME_ACTION_HEIGHT = 56;
 const HOME_COMPACT_HEIGHT = 520;
@@ -732,7 +736,7 @@ const styles = StyleSheet.create({
     minHeight: 0,
   },
   greetingCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: HOME_CARD.card,
     borderColor: colors.outline,
     borderRadius: radius.xl,
     borderWidth: 1,
@@ -757,7 +761,7 @@ const styles = StyleSheet.create({
   },
   date: {
     ...typeTokens.subtitle,
-    color: colors.textSecondary,
+    color: HOME_CARD.body,
     flexShrink: 1,
     textAlign: 'right',
   },
@@ -795,7 +799,7 @@ const styles = StyleSheet.create({
   },
   aiStatus: {
     ...typeTokens.body,
-    color: colors.textSecondary,
+    color: HOME_CARD.body,
   },
   zonesSection: {
     alignContent: 'center',
@@ -806,7 +810,7 @@ const styles = StyleSheet.create({
   },
   zoneCard: {
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: HOME_CARD.card,
     borderColor: colors.outline,
     borderRadius: radius.xl,
     borderWidth: 1,
@@ -824,13 +828,13 @@ const styles = StyleSheet.create({
   },
   zoneLabel: {
     ...typeTokens.subtitle,
-    color: colors.text,
+    color: HOME_CARD.title,
     maxWidth: '100%',
     textAlign: 'center',
   },
   zoneHint: {
     ...typeTokens.caption,
-    color: colors.textSecondary,
+    color: HOME_CARD.body,
     maxWidth: '100%',
     textAlign: 'center',
   },
@@ -839,7 +843,7 @@ const styles = StyleSheet.create({
   },
   chatEntry: {
     alignItems: 'center',
-    backgroundColor: colors.card,
+    backgroundColor: HOME_CARD.card,
     borderColor: colors.outline,
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
