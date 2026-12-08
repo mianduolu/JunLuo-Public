@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T06:38:58.439Z",
+  "generatedAt": "2026-12-08T06:52:11.141Z",
   "rule": "Direct storage access per file. Counts include AsyncStorage calls, AsyncStorage/*StorageBridge imports, expo-sqlite imports + openDatabase + SQL statement calls, and RKStorage. See STORAGE_MAP.md and scripts/audit-storage-access.mjs.",
-  "totalFiles": 396,
-  "totalAccess": 3178,
+  "totalFiles": 392,
+  "totalAccess": 3163,
   "byKind": {
-    "async-storage": 1209,
+    "async-storage": 1194,
     "sqlite": 1969,
     "rk-storage": 0
   },
@@ -29,7 +29,6 @@
     "app/src/backend/backendClient.ts": 6,
     "app/src/backend/backendOverviewReadOnly.ts": 6,
     "app/src/backend/phoneLimitStatusNative.ts": 2,
-    "app/src/backgrounds/BackgroundPreferences.tsx": 5,
     "app/src/backup/androidBackupService.ts": 6,
     "app/src/backup/backupRestoreSyncGate.ts": 4,
     "app/src/backup/backupService.ts": 6,
@@ -69,11 +68,10 @@
     "app/src/chat/sleepInteraction.ts": 3,
     "app/src/chat/useChatComposerDraft.ts": 4,
     "app/src/data/expenseRepo.ts": 55,
-    "app/src/data/settingsRepo.ts": 1,
+    "app/src/data/settingsRepo.ts": 4,
     "app/src/focus/focusDatabase.ts": 6,
     "app/src/focus/focusStore.ts": 22,
     "app/src/focus/focusTagStore.ts": 1,
-    "app/src/fonts/FontPreferences.tsx": 3,
     "app/src/gifts/giftActivityMaterials.ts": 1,
     "app/src/gifts/giftAttachmentStore.ts": 2,
     "app/src/gifts/giftCreativeStore.ts": 3,
@@ -396,14 +394,12 @@
     "app/src/tools/toolAuditStore.ts": 4,
     "app/src/tools/toolCallExecutionOnce.ts": 1,
     "app/src/tools/toolExecutionAttemptStore.ts": 1,
-    "app/src/utils/weather.ts": 7,
     "app/src/voiceCall/voiceCallDiagnostics.ts": 8,
     "app/src/voiceCall/voiceCallInvitationStore.ts": 3,
     "app/src/voiceCall/voiceCallRecordDeletion.ts": 4,
     "app/src/voiceCall/voiceCallRecordStorage.ts": 6,
     "app/src/voiceCall/voiceCallSettings.ts": 4,
     "app/src/voiceCall/voiceCallVocabulary.ts": 5,
-    "app/src/weather/WeatherAnimationPreferences.tsx": 3,
     "app/src/wishPool/wishPoolStore.ts": 6
   }
 }
