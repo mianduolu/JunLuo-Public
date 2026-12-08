@@ -24,7 +24,7 @@ import {
 } from './syncChatCore';
 import type {
   SyncCurrentObjectReference,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   emitChatMessagesAppended,
 } from '../chat/chatMessageEvents';

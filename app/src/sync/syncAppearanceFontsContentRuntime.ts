@@ -26,10 +26,10 @@ import type {
 } from './syncDeviceContract';
 import {
   scheduleSyncObjectUpload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   syncObjectExpoFilePort,
-} from './syncObjectExpoFilePort';
+} from './objects/syncObjectExpoFilePort';
 
 async function existingLocalFile(uri: string | undefined) {
   if (!uri || !/^file:\/\//.test(uri)) return false;

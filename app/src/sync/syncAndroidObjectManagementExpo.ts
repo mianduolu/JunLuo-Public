@@ -20,7 +20,7 @@ import {
 } from './syncAndroidNetworkClass';
 import {
   listSyncObjectManagementRecords,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 
 export function createAndroidSyncObjectManagementController(input: {
   baseUrl: string;

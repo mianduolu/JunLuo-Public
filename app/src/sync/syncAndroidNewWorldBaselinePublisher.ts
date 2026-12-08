@@ -23,10 +23,10 @@ import {
 } from './syncNewWorldRelayExpo';
 import {
   createAndroidSyncRelayClient,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 import type {
   SyncRelayActiveEnrollmentV1,
-} from './syncRelayClient';
+} from './relay/syncRelayClient';
 
 const MAX_SEND_BATCHES = 16;
 const MAX_RUNTIME_MS = 30_000;

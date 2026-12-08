@@ -12,7 +12,7 @@ import {
   AndroidPairingInvitationController,
   AndroidPairingInvitationStore,
 } from './syncPairingInvitationController';
-import { createAndroidSyncRelayClient } from './syncRelayClientExpo';
+import { createAndroidSyncRelayClient } from './relay/syncRelayClientExpo';
 
 export function createAndroidPairingInvitationController(input: {
   baseUrl: string;

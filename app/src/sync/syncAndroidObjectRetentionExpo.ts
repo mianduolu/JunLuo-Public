@@ -3,14 +3,14 @@ import {
 } from './syncAndroidObjectRetentionCore';
 import {
   deleteSyncManagedObjectFile,
-} from './syncObjectExpoFilePort';
+} from './objects/syncObjectExpoFilePort';
 import {
   loadSyncObjectRetentionCandidate,
   listUnreferencedVerifiedSyncObjects,
   markSyncObjectLocalEvicted,
   refreshSyncObjectRetentionClocks,
   setSyncObjectPinned,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 
 export function createAndroidSyncObjectRetentionRuntime() {
   return new AndroidSyncObjectRetentionRuntime(

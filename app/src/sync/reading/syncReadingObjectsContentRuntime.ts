@@ -20,10 +20,10 @@ import {
 } from '../syncContentObjectCapture';
 import {
   scheduleSyncObjectUpload,
-} from '../syncObjectJobStore';
+} from '../objects/syncObjectJobStore';
 import {
   syncObjectExpoFilePort,
-} from '../syncObjectExpoFilePort';
+} from '../objects/syncObjectExpoFilePort';
 import {
   parseReadingObjectsLocalIndex,
   prepareReadingObjectsIndexForLibrary,

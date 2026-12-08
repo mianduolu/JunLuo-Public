@@ -20,7 +20,7 @@ import {
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   readVaultExportableSessionProjection,
 } from './syncVaultExportableSessionsDerivation';

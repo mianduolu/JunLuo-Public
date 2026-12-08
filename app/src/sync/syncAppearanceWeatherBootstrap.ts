@@ -31,7 +31,7 @@ import type { SyncDurableIntentState } from './syncRecoveryIntent';
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 
 export const APPEARANCE_WEATHER_BOOTSTRAP_VERSION = 1 as const;
 

@@ -19,7 +19,7 @@ import {
 } from './syncPeriodHealthSql';
 import {
   SCHEDULE_SEMANTIC_RESET_TECHNICAL_STATE_SQL,
-} from './syncScheduleSemanticSql';
+} from './schedule/syncScheduleSemanticSql';
 import {
   THEATER_ISOLATED_RESET_TECHNICAL_STATE_SQL,
 } from './syncTheaterIsolatedSql';

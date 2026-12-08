@@ -36,7 +36,7 @@ import {
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from '../syncStore';
+} from '../objects/syncStore';
 
 const durableCapture = {
   prepareSyncDurableIntent,

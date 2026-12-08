@@ -14,8 +14,8 @@ import type {
 import {
   ensureAndroidContentObjectUpload,
 } from './syncAndroidContentObjectUpload';
-import { scheduleSyncObjectUpload } from './syncObjectJobStore';
-import { syncObjectExpoFilePort } from './syncObjectExpoFilePort';
+import { scheduleSyncObjectUpload } from './objects/syncObjectJobStore';
+import { syncObjectExpoFilePort } from './objects/syncObjectExpoFilePort';
 import {
   parseToolsWorkspaceFileIndex,
   projectToolsWorkspaceFileRecords,

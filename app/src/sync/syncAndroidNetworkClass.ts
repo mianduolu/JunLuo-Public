@@ -2,7 +2,7 @@ import { NativeModules, Platform } from 'react-native';
 
 import type {
   SyncObjectNetworkClass,
-} from './syncObjectPolicy';
+} from './objects/syncObjectPolicy';
 
 type NativeNetworkClassModule = {
   getNetworkClass(): Promise<unknown>;

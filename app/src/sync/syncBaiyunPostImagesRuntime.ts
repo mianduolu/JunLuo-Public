@@ -7,8 +7,8 @@ import { captureSyncContentObject } from './syncContentObjectCapture';
 import { ensureAndroidContentObjectUpload } from './syncAndroidContentObjectUpload';
 import { syncAndroidObjectExpoStore } from './syncAndroidObjectExpoStore';
 import { readBaiyunPostImageAssets } from './memory/syncMemoryRecords';
-import { scheduleSyncObjectUpload } from './syncObjectJobStore';
-import { loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './syncObjectExpoFilePort';
+import { scheduleSyncObjectUpload } from './objects/syncObjectJobStore';
+import { loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './objects/syncObjectExpoFilePort';
 import type { JsonValue } from './syncProtocol';
 
 export function baiyunPostImageUri(id: string) {

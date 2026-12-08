@@ -28,7 +28,7 @@ import {
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 
 type AsyncStorageBridgePort = RelationshipAuthorizationStorageReadPort & {
   multiGet(

@@ -21,10 +21,10 @@ import type {
 } from './syncDeviceContract';
 import {
   scheduleSyncObjectUpload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   syncObjectExpoFilePort,
-} from './syncObjectExpoFilePort';
+} from './objects/syncObjectExpoFilePort';
 
 function extensionFromUri(uri: string) {
   const match = uri.match(

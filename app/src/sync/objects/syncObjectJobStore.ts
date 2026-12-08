@@ -6,13 +6,13 @@ import {
 import {
   assertPlainMutationV1,
   type PlainMutationV1,
-} from './syncProtocol';
+} from '../syncProtocol';
 import {
   openInitializedSyncDatabase,
-} from './syncDatabaseOpen';
+} from '../syncDatabaseOpen';
 import {
   enqueueSyncDatabaseOperation,
-} from './syncDatabaseOperationQueue';
+} from '../syncDatabaseOperationQueue';
 
 export type SyncObjectJob = {
   objectId: string;

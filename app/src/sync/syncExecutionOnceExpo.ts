@@ -16,11 +16,11 @@ import {
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 import {
   resolveSyncDeviceSigningPublicKeyAt,
   saveSyncDevicePublicIdentity,
-} from './syncStore';
+} from './objects/syncStore';
 
 export async function createAndroidSyncExecutionOnceController(input: {
   baseUrl: string;

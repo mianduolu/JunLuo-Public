@@ -29,7 +29,7 @@ import type { SyncDurableIntentState } from './syncRecoveryIntent';
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 
 export const RESEARCH_MATERIALS_BOOTSTRAP_VERSION = 1 as const;
 

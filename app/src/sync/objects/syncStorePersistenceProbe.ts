@@ -1,8 +1,8 @@
 import * as SQLite from 'expo-sqlite';
 
-import type { PlainMutationV1 } from './syncProtocol';
-import type { SyncDurableIntent } from './syncRecoveryIntent';
-import { SYNC_DATABASE_NAME } from './syncSchema';
+import type { PlainMutationV1 } from '../syncProtocol';
+import type { SyncDurableIntent } from '../syncRecoveryIntent';
+import { SYNC_DATABASE_NAME } from '../syncSchema';
 import {
   acknowledgeSyncOutbox,
   advanceSyncDurableIntent,

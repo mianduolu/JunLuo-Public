@@ -154,7 +154,7 @@ async function main() {
         '../runtime/phonePrimaryRuntime': { ensurePhonePrimaryActivation: async () => { activated++; return { activatedAt: activation }; },
           loadPhonePrimaryActivation: async () => ({ activatedAt: activation }) },
         '../sync/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class { async load() { fenceReads++; return null; } } },
-        '../sync/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => ({ publicIdentity: { vaultId: 'v', keyId: 'k', deviceId: 'd' } }) },
+        '../sync/relay/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => ({ publicIdentity: { vaultId: 'v', keyId: 'k', deviceId: 'd' } }) },
         '../sync/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => { throw Error('must not create relay'); } },
         '../backend/backendClient': { loadBackendSettings: async () => { throw Error('must not read backend'); } },
         '../sync/syncExecutionOperationId': operationIdMock,
@@ -228,7 +228,7 @@ async function main() {
       const mocks = {
         '../runtime/phonePrimaryRuntime': { ensurePhonePrimaryActivation: async () => undefined, loadPhonePrimaryActivation: async () => undefined },
         '../sync/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class { async load() { throw Error('no fence read without activation'); } } },
-        '../sync/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => ({ publicIdentity: { vaultId: 'v', keyId: 'k', deviceId: 'd' } }) },
+        '../sync/relay/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => ({ publicIdentity: { vaultId: 'v', keyId: 'k', deviceId: 'd' } }) },
         '../sync/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => { throw Error('must not fallback to relay'); } },
         '../backend/backendClient': { loadBackendSettings: async () => { throw Error('must not load backend'); } },
         '../sync/syncExecutionOperationId': operationIdMock,

@@ -86,7 +86,7 @@ async function validateForAdapter(
           assertRelationshipAuthorizationMutationV1(mutation),
       );
     case 'schedule.semantic':
-      return import('./syncScheduleSemantic').then(
+      return import('./schedule/syncScheduleSemantic').then(
         ({ assertScheduleSemanticMutationV1 }) =>
           assertScheduleSemanticMutationV1(mutation),
       );
@@ -384,8 +384,8 @@ async function materializeForAdapter(
         { ScheduleSemanticBusinessApplier },
         { scheduleSemanticBusinessPort },
       ] = await Promise.all([
-        import('./syncScheduleSemanticApply'),
-        import('./syncScheduleSemanticBusinessPort'),
+        import('./schedule/syncScheduleSemanticApply'),
+        import('./schedule/syncScheduleSemanticBusinessPort'),
       ]);
       return new ScheduleSemanticBusinessApplier(
         scheduleSemanticBusinessPort,

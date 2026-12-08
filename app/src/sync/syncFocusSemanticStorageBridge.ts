@@ -24,7 +24,7 @@ import {
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 
 type AsyncStorageBridgePort = FocusSemanticStorageReadPort & {
   multiGet(

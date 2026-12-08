@@ -10,7 +10,7 @@ import {
   assertSealedChangeV1,
   type SealedChangeV1,
 } from './syncProtocol';
-import type { SyncRelayPullChangesResponseV1 } from './syncRelayClient';
+import type { SyncRelayPullChangesResponseV1 } from './relay/syncRelayClient';
 
 type CursorRow = { cursor_value: number };
 type ChangeInboxRow = {

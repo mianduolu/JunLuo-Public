@@ -16,7 +16,7 @@ import type {
 } from './syncResearchMaterialsApply';
 import type {
   SyncCurrentObjectReference,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   bytesToBase64Url,
 } from './syncBase64Url';

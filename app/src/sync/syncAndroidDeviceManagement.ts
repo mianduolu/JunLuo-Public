@@ -5,7 +5,7 @@ import {
 import type {
   SyncRelayActiveEnrollmentV1,
   SyncRelayClient,
-} from './syncRelayClient';
+} from './relay/syncRelayClient';
 
 export type AndroidManagedSyncDeviceV1 = {
   deviceId: string;

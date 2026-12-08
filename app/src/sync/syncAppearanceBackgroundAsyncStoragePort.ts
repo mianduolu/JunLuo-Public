@@ -26,7 +26,7 @@ import {
   loadSyncObjectJob,
   scheduleSyncObjectDownload,
   type SyncObjectJob,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 
 type AppearanceBackgroundStoragePort = {
   getItem(key: string): Promise<string | null>;

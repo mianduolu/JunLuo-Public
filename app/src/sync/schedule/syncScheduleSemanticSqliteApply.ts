@@ -44,7 +44,7 @@ async function shouldApplyReceivedRevision(
       }
       parents = value;
     } else {
-      const { loadSyncRevisionMutation } = await import('./syncMutationStateStore');
+      const { loadSyncRevisionMutation } = await import('../syncMutationStateStore');
       const mutation = await loadSyncRevisionMutation(revisionId);
       if (!mutation || mutation.entity.domain !== 'schedule'
         || mutation.entity.type !== input.entityType || mutation.entity.id !== input.entityId) {

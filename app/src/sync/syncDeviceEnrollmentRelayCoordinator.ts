@@ -10,7 +10,7 @@ import {
   AndroidEnrollmentRelayReceiptStore,
   type AndroidPairingConsumedReceiptV1,
 } from './syncDeviceEnrollmentRelayReceipt';
-import type { SyncRelayClient } from './syncRelayClient';
+import type { SyncRelayClient } from './relay/syncRelayClient';
 
 type EnrollmentRelayPort = Pick<
   SyncRelayClient,

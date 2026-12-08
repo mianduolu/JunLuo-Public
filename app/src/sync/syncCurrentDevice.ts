@@ -26,7 +26,7 @@ import {
 } from './syncDatabaseOperationQueue';
 import {
   saveSyncDevicePublicIdentity,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   NEW_WORLD_CURRENT_SECRET_KEY,
   loadNewWorldAndroidStagingSecret,

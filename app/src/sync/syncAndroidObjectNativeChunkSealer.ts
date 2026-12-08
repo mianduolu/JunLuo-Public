@@ -5,7 +5,7 @@ import {
   assertSealedSyncObjectChunkV1,
   type SealedSyncObjectChunkV1,
   type SyncObjectManifestPlaintextV1,
-} from './syncObjectProtocol';
+} from './objects/syncObjectProtocol';
 
 type NativeManagedSyncChunkSealer = {
   sealManagedSyncChunk(optionsJson: string): Promise<string>;

@@ -19,7 +19,7 @@ import {
   saveAutomaticDataSyncRuntimeStatus,
   type AutomaticDataSyncRuntimeStateV1,
 } from './automaticDataSyncPolicy';
-import { createAndroidManualSyncController } from './syncAndroidManualSync';
+import { createAndroidManualSyncController } from './relay/syncAndroidManualSync';
 import { androidSyncLedgerSnapshot } from './syncAndroidMutationLedger';
 import { loadAndroidSyncNetworkClass } from './syncAndroidNetworkClass';
 import { getAndroidSyncReceiveFetchCursor } from './syncReceiveStore';
@@ -33,15 +33,15 @@ import {
   loadAutomaticDataSyncProgress,
   updateAutomaticDataSyncProgress,
 } from './automaticDataSyncProgress';
-import { loadSyncObjectProgressSnapshot } from './syncObjectJobStore';
+import { loadSyncObjectProgressSnapshot } from './objects/syncObjectJobStore';
 import { runMemoryRecordsOutboxPromotionRuntime } from './memory/syncMemoryRecordsRuntime';
 import { loadMemoryRecordsDomainDrainSnapshot } from './memory/syncMemoryRecordsSqlitePort';
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 import { assertOrdinarySyncAllowed } from './syncEmergencyWorldRebuildStore';
-import { loadSyncMutationRelayReceiptCursor } from './syncStore';
+import { loadSyncMutationRelayReceiptCursor } from './objects/syncStore';
 
 export type AndroidAutomaticDataSyncSource =
   | 'cold-start'

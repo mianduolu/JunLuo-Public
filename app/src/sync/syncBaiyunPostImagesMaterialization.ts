@@ -6,7 +6,7 @@ import { POST_IMAGE_FILES_CHANGED, runPostImageFileWork } from '../posts/baiyunP
 import { copyFileSafely } from '../storage/safeFileWrite';
 import type { AndroidSyncObjectMaterializer } from './syncAndroidObjectMaterializationCore';
 import { baiyunPostImageUri } from './syncBaiyunPostImagesRuntime';
-import { loadSyncObjectJob } from './syncObjectJobStore';
+import { loadSyncObjectJob } from './objects/syncObjectJobStore';
 
 type Asset = { id: string; object_id: string; width: number; height: number; byte_size: number };
 const CURRENT_ASSETS_SQL = `SELECT DISTINCT i.* FROM baiyun_post_images i WHERE i.object_id IS NOT NULL AND (

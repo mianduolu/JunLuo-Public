@@ -15,7 +15,7 @@ import { openInitializedSyncDatabase } from './syncDatabaseOpen';
 import { runSyncDatabaseTransaction } from './syncDatabaseOperationQueue';
 import type { NewWorldAndroidStagingSecretV1 } from './syncNewWorldSecretsExpo';
 import type { CurrentSnapshotMutationSourceV1 } from './syncNewWorldBaseline';
-import { loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './syncObjectExpoFilePort';
+import { loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './objects/syncObjectExpoFilePort';
 import { rekeyEmergencySyncMutationObjectIds } from './syncEmergencyObjectRekeyPure';
 import {
   assertPlainMutationV1,

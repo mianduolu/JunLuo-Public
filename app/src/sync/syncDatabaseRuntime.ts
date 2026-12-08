@@ -5,9 +5,9 @@ import { closeAndroidCurrentStateRefreshDatabase } from './syncCurrentStateRefre
 import { closeAndroidFiniteDeletionDatabase } from './syncFiniteDeletionMaintenance';
 import { closeSyncMutationStateDatabaseForTests } from './syncMutationStateStore';
 import { closeExpoSyncWorldV2Database } from './syncNewWorldBaselineExpoStore';
-import { closeSyncObjectJobDatabaseForTests } from './syncObjectJobStore';
+import { closeSyncObjectJobDatabaseForTests } from './objects/syncObjectJobStore';
 import { closeAndroidSyncReceiveDatabaseForTests } from './syncReceiveStore';
-import { closeSyncDatabaseForTests } from './syncStore';
+import { closeSyncDatabaseForTests } from './objects/syncStore';
 
 export async function closeAllActiveSyncWorldDatabases() {
   const closers = [

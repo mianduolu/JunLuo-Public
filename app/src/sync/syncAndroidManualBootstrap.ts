@@ -6,11 +6,11 @@ import {
 } from './syncAndroidExplicitOperationQueue';
 import {
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 import {
   initializeSyncStore,
   type SyncStoreStartupRecovery,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   runWithTransientSqliteLockRetry,
 } from './syncSqliteLockRetry';

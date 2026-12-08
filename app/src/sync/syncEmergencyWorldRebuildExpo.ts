@@ -64,7 +64,7 @@ import {
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 import { archiveNewWorldRelayLocalStateForEmergencyRebuild, deleteArchivedNewWorldRelayLocalState } from './syncNewWorldRelayExpo';
 import { assertPlainMutationV1, type PlainMutationV1 } from './syncProtocol';
 import { LEGACY_SYNC_DATABASE_NAME, SYNC_WORLD_V2_DATABASE_NAME } from './syncWorld';

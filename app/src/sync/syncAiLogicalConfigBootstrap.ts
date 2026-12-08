@@ -17,7 +17,7 @@ import type { SyncDurableIntentState } from './syncRecoveryIntent';
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   AI_LOGICAL_CONFIG_ADAPTER_ID,
 } from './syncAiLogicalConfig';

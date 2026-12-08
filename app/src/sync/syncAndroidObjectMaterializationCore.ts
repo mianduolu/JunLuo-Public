@@ -9,13 +9,13 @@ import type {
   SyncCurrentObjectReference,
   SyncObjectJob,
   SyncObjectMaterializationState,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   assertBase64Url,
 } from './syncProtocol';
 import type {
   SyncObjectNetworkClass,
-} from './syncObjectPolicy';
+} from './objects/syncObjectPolicy';
 
 export type AndroidSyncObjectMaterializerResult = {
   handled: boolean;

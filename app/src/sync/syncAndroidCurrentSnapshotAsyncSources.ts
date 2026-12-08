@@ -115,7 +115,7 @@ import {
 } from './syncResearchMaterialsStorageDerivation';
 import {
   runScheduleSemanticStorageBootstrap,
-} from './syncScheduleSemanticBootstrap';
+} from './schedule/syncScheduleSemanticBootstrap';
 import {
   runSemanticReviewBudgetBootstrap,
 } from './syncSemanticReviewBudgetBootstrap';

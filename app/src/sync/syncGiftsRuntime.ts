@@ -21,10 +21,10 @@ import { assertGiftSyncFrozenOriginal, assertGiftsLifeMutationV1, buildGiftSyncM
   type GiftSyncPayload, type GiftSyncRow } from './syncGiftsLife';
 import { GIFT_SYNC_SPECS, type GiftSyncChange } from './syncGiftsSql';
 import { allocateSyncSourceSequence } from './syncMutationStateStore';
-import { loadSyncObjectJob, scheduleSyncObjectUpload } from './syncObjectJobStore';
-import { loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './syncObjectExpoFilePort';
+import { loadSyncObjectJob, scheduleSyncObjectUpload } from './objects/syncObjectJobStore';
+import { loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './objects/syncObjectExpoFilePort';
 import type { JsonValue, PlainMutationV1 } from './syncProtocol';
-import { enqueueSyncMutation } from './syncStore';
+import { enqueueSyncMutation } from './objects/syncStore';
 
 type Upsert = Extract<GiftSyncPayload, { record: unknown }>;
 type HeadGroup = { kind: GiftSyncKind; id: string; mutations: PlainMutationV1[] };

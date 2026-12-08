@@ -22,7 +22,7 @@ import {
   loadSyncObjectJob,
   scheduleSyncObjectDownload,
   type SyncObjectJob,
-} from '../syncObjectJobStore';
+} from '../objects/syncObjectJobStore';
 import {
   materializeTogetherWalkedImageFile,
 } from './syncTogetherWalkedLifeMaterialization';

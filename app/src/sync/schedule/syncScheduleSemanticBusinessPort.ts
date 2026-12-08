@@ -1,7 +1,7 @@
 import type {
   ScheduleSemanticBusinessPort,
 } from './syncScheduleSemanticApply';
-import { requestScheduleNotificationRefresh } from '../schedule/scheduleNotificationRefresh';
+import { requestScheduleNotificationRefresh } from '../../schedule/scheduleNotificationRefresh';
 import {
   scheduleSemanticAsyncStorageBusinessPort,
 } from './syncScheduleSemanticAsyncStoragePort';

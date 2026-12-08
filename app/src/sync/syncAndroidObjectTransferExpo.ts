@@ -14,14 +14,14 @@ import {
   startSyncObjectDownloadJob,
   startSyncObjectUploadJob,
   updateSyncObjectJobProgress,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 import {
   saveSyncDevicePublicIdentity,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   syncAndroidObjectMetadataStore,
 } from './syncAndroidObjectMetadataStore';

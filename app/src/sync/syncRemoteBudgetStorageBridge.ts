@@ -31,7 +31,7 @@ import {
   loadIncompleteSyncDurableIntents,
   loadSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 
 const durableCapture = {
   prepareSyncDurableIntent,

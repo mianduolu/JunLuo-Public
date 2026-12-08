@@ -93,7 +93,7 @@ function adapterFixture(kind, { paired = true, platform = 'android', outcome = '
     '../sync/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class {
       async load() { counts.fence++; return fence; }
     } },
-    '../sync/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => enrollment },
+    '../sync/relay/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => enrollment },
     '../backend/backendClient': { loadBackendSettings: async () => { counts.backend++; throw Error('synthetic backend offline'); } },
     '../sync/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => {
       counts.relay++; throw Error('synthetic relay offline');

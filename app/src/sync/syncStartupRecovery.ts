@@ -8,10 +8,10 @@ import {
 import {
   ScheduleSemanticBusinessApplier,
   SCHEDULE_SEMANTIC_BATCH_CAPTURE_POLICY,
-} from './syncScheduleSemanticApply';
+} from './schedule/syncScheduleSemanticApply';
 import {
   scheduleSemanticBusinessPort,
-} from './syncScheduleSemanticBusinessPort';
+} from './schedule/syncScheduleSemanticBusinessPort';
 import {
   TodoSemanticBusinessApplier,
   TODO_SEMANTIC_BATCH_CAPTURE_POLICY,
@@ -238,7 +238,7 @@ import {
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 
 const durableCapture = {
   prepareSyncDurableIntent,

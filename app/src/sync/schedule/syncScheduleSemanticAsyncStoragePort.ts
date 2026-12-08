@@ -18,7 +18,7 @@ import {
   SCHEDULE_GOAL_COOLDOWN_STORAGE_KEY,
   SCHEDULE_PENDING_REQUEST_STORAGE_KEY,
 } from './syncScheduleSemanticStorageDerivation';
-import type { JsonValue } from './syncProtocol';
+import type { JsonValue } from '../syncProtocol';
 
 async function loadRawObject(key: string) {
   const raw = await RawAsyncStorage.getItem(key);

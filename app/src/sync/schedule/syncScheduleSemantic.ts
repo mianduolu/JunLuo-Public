@@ -1,11 +1,11 @@
-import type { ChatCoreMutationEnvelope } from './syncChatCore';
+import type { ChatCoreMutationEnvelope } from '../syncChatCore';
 import {
   assertJsonValue,
   assertPlainMutationV1,
   type JsonValue,
   type PlainMutationV1,
   type SyncOperation,
-} from './syncProtocol';
+} from '../syncProtocol';
 
 export const SCHEDULE_SEMANTIC_ADAPTER_ID = 'schedule.semantic' as const;
 export const SCHEDULE_SEMANTIC_SCHEMA_VERSION = 1 as const;

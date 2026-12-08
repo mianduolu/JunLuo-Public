@@ -21,7 +21,7 @@ import {
 import {
   AndroidEnrollmentRelayReceiptStore,
 } from './syncDeviceEnrollmentRelayReceipt';
-import { createAndroidSyncRelayClient } from './syncRelayClientExpo';
+import { createAndroidSyncRelayClient } from './relay/syncRelayClientExpo';
 
 export function createAndroidDeviceEnrollmentRelayCoordinator(input: {
   baseUrl: string;

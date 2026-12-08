@@ -20,10 +20,10 @@ import type {
 } from './syncChatStorageDerivation';
 import {
   scheduleSyncObjectUpload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   syncObjectExpoFilePort,
-} from './syncObjectExpoFilePort';
+} from './objects/syncObjectExpoFilePort';
 
 const CHAT_SESSION_MESSAGE_PREFIX = 'junluo.chat.sessionMessage.';
 

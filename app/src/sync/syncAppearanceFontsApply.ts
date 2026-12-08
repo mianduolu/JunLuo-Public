@@ -25,7 +25,7 @@ import type {
 import {
   loadSyncObjectJob,
   scheduleSyncObjectDownload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import type { PlainMutationV1 } from './syncProtocol';
 
 export type AppearanceFontRevisionContext = {

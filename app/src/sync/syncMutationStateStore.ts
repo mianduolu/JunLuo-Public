@@ -388,7 +388,7 @@ export async function enqueueSyncMutationAndAdvanceHeads(mutation: PlainMutation
     if (!['post', 'post-comment', 'post-tag'].includes(mutation.entity.type) && !postMemoryShadow) throw error;
     const { applyVerifiedAndroidSyncMutation } = await import('./syncAndroidMutationLedger');
     await applyVerifiedAndroidSyncMutation(mutation, mutation.createdAt);
-    const { enqueueSyncMutation } = await import('./syncStore');
+    const { enqueueSyncMutation } = await import('./objects/syncStore');
     await enqueueSyncMutation(mutation);
   }
   notifyAutomaticDataSyncWorkAvailable();
@@ -409,7 +409,7 @@ export async function enqueueCapturedMemoryRecordMutation(mutation: PlainMutatio
     }
     const { applyVerifiedAndroidSyncMutation } = await import('./syncAndroidMutationLedger');
     await applyVerifiedAndroidSyncMutation(mutation, mutation.createdAt);
-    const { enqueueSyncMutation } = await import('./syncStore');
+    const { enqueueSyncMutation } = await import('./objects/syncStore');
     await enqueueSyncMutation(mutation);
     notifyAutomaticDataSyncWorkAvailable();
   }
@@ -423,7 +423,7 @@ export async function enqueueCapturedScheduleSemanticMutation(mutation: PlainMut
       || mutation.revision.parents.length > 1) throw error;
     const { applyVerifiedAndroidSyncMutation } = await import('./syncAndroidMutationLedger');
     await applyVerifiedAndroidSyncMutation(mutation, mutation.createdAt);
-    const { enqueueSyncMutation } = await import('./syncStore');
+    const { enqueueSyncMutation } = await import('./objects/syncStore');
     await enqueueSyncMutation(mutation);
     notifyAutomaticDataSyncWorkAvailable();
   }

@@ -2,7 +2,7 @@ import { NativeModules, Platform } from 'react-native';
 
 import type {
   SyncObjectChunkDescriptorV1,
-} from './syncObjectProtocol';
+} from './objects/syncObjectProtocol';
 
 type NativeManagedSyncScanner = {
   scanManagedSyncContent(

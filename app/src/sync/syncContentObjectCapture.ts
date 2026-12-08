@@ -10,7 +10,7 @@ import {
   SYNC_OBJECT_PLAINTEXT_CHUNK_BYTES,
   type SyncObjectChunkDescriptorV1,
   type SyncObjectManifestPlaintextV1,
-} from './syncObjectProtocol';
+} from './objects/syncObjectProtocol';
 
 export interface SyncContentObjectFilePort {
   stageCopy(sourceUri: string, stagingToken: string): Promise<string>;

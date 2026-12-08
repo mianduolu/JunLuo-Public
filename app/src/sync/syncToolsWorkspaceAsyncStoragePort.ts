@@ -36,7 +36,7 @@ import { loadCurrentSyncDevice } from './syncCurrentDevice';
 import {
   loadSyncObjectJob,
   scheduleSyncObjectDownload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import { materializeToolsWorkspaceFile } from './syncToolsWorkspaceMaterialization';
 import { runToolsWorkspaceFileRecordsExclusive } from './syncToolsWorkspaceStorageBridge';
 

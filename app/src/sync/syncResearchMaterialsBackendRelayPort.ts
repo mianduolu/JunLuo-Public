@@ -5,7 +5,7 @@ import type {
 import type {
   SyncRelayActiveEnrollmentV1,
   SyncRelayClient,
-} from './syncRelayClient';
+} from './relay/syncRelayClient';
 
 type ResearchMaterialsBackendRelayClient = Pick<
   SyncRelayClient,

@@ -1,18 +1,18 @@
 import {
   createExpoSyncCryptoPortV1,
   expoSyncRandomUuidV1,
-} from './syncCryptoExpo';
-import { isSupportedTheaterForkBoundaryMutation } from './syncTheaterIsolated';
-import { isSupportedTheaterCoCreationProgressMutation } from './life/syncAssistantLifeState';
+} from '../syncCryptoExpo';
+import { isSupportedTheaterForkBoundaryMutation } from '../syncTheaterIsolated';
+import { isSupportedTheaterCoCreationProgressMutation } from '../life/syncAssistantLifeState';
 import {
   AndroidProductionSyncDomainConsumer,
   type AndroidSyncDomainConsumer,
-} from './syncAndroidDomainConsumer';
+} from '../syncAndroidDomainConsumer';
 import {
   enqueueAndroidExplicitSyncOperation,
-} from './syncAndroidExplicitOperationQueue';
-import { assertOrdinarySyncAllowed } from './syncEmergencyWorldRebuildStore';
-import { assertMemoryDuplicateCleanupAllowsSync } from '../memory/memoryDuplicateCleanupState';
+} from '../syncAndroidExplicitOperationQueue';
+import { assertOrdinarySyncAllowed } from '../syncEmergencyWorldRebuildStore';
+import { assertMemoryDuplicateCleanupAllowsSync } from '../../memory/memoryDuplicateCleanupState';
 import {
   androidSyncLedgerSnapshot,
   applyVerifiedAndroidSyncMutation,
@@ -21,23 +21,23 @@ import {
   loadAndroidManualObjectScanCursor,
   resolveEquivalentAndroidDeleteHeadConflicts,
   saveAndroidManualObjectScanCursor,
-} from './syncAndroidMutationLedger';
+} from '../syncAndroidMutationLedger';
 import {
   createAndroidSyncObjectMaterializationRuntime,
-} from './syncAndroidObjectMaterializationExpo';
+} from '../syncAndroidObjectMaterializationExpo';
 import {
   createAndroidSyncObjectRetentionRuntime,
-} from './syncAndroidObjectRetentionExpo';
+} from '../syncAndroidObjectRetentionExpo';
 import {
   createAndroidSyncObjectTransferRuntime,
-} from './syncAndroidObjectTransferExpo';
+} from '../syncAndroidObjectTransferExpo';
 import {
   getAndroidSyncReceiveFetchCursor,
   listReceivedAndroidSyncInboxChangesAfter,
   loadNextAndroidSyncRelayInboxEntry,
   retryNextAndroidTheaterSchemaQuarantine,
   storeAndroidSyncRelayPage,
-} from './syncReceiveStore';
+} from '../syncReceiveStore';
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
@@ -50,7 +50,7 @@ import {
 import {
   isRetiredCurrentActionMutation,
   type PlainMutationV1,
-} from './syncProtocol';
+} from '../syncProtocol';
 import {
   acknowledgeSyncOutbox,
   claimSyncOutboxBatch,
@@ -65,40 +65,40 @@ import {
   resolveSyncDeviceSigningPublicKeyAt,
   saveSyncDevicePublicIdentity,
   saveSyncDeviceFreshnessCheckpoint,
-} from './syncStore';
+} from '../objects/syncStore';
 import {
   loadSyncObjectJob,
   refreshSyncObjectRetentionClocks,
-} from './syncObjectJobStore';
+} from '../objects/syncObjectJobStore';
 import {
   cleanupStaleSyncObjectExpoStaging,
-} from './syncObjectExpoFilePort';
+} from '../objects/syncObjectExpoFilePort';
 import {
   runAndroidHighSensitivityRetention,
-} from './syncHighSensitivityRetentionRuntime';
+} from '../syncHighSensitivityRetentionRuntime';
 import {
   ensureAndroidNewWorldLiveCursor,
-} from './syncNewWorldLiveCursorExpo';
+} from '../syncNewWorldLiveCursorExpo';
 import {
   promoteAndroidNewWorldLiveChanges,
   restoreAndroidNewWorldLiveCapture,
   hasPendingAndroidNewWorldMemoryChanges,
   hasPendingAndroidNewWorldScheduleChanges,
   hasPendingAndroidNewWorldTodoChanges,
-} from './syncAndroidNewWorldLiveCapture';
-import { hasPendingAndroidGiftSyncChanges } from './syncGiftsRuntime';
+} from '../syncAndroidNewWorldLiveCapture';
+import { hasPendingAndroidGiftSyncChanges } from '../syncGiftsRuntime';
 import {
   loadAndroidSyncNetworkClass,
-} from './syncAndroidNetworkClass';
-import { prepareAndPromoteHighNoiseDomains } from './syncHighNoiseSummaryPromotion';
-import { runAndroidFiniteDeletionMaintenance } from './syncFiniteDeletionMaintenance';
+} from '../syncAndroidNetworkClass';
+import { prepareAndPromoteHighNoiseDomains } from '../syncHighNoiseSummaryPromotion';
+import { runAndroidFiniteDeletionMaintenance } from '../syncFiniteDeletionMaintenance';
 import type {
   AutomaticDataSyncBudgetV1,
   AutomaticDataSyncProgressV1,
-} from './automaticDataSyncProgressCore';
-import { captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
-import { loadSyncEntityHeadMutations, loadSyncBaiyunPostTagHeadMutations, loadSyncRevisionMutation, enqueueSyncMutationAndAdvanceHeads, syncMutationStatePort } from './syncMutationStateStore';
-import { createSyncMutationEnvelope } from './syncMutationEnvelope';
+} from '../automaticDataSyncProgressCore';
+import { captureBackupRestoreDataEpoch } from '../../backup/backupRestoreCoordinator';
+import { loadSyncEntityHeadMutations, loadSyncBaiyunPostTagHeadMutations, loadSyncRevisionMutation, enqueueSyncMutationAndAdvanceHeads, syncMutationStatePort } from '../syncMutationStateStore';
+import { createSyncMutationEnvelope } from '../syncMutationEnvelope';
 
 const MAX_SEND_BATCHES = 16;
 const MAX_RECEIVE_PAGES = 256;
@@ -425,7 +425,7 @@ export class AndroidSyncReceiveRuntime {
     }
     if (!postIds.length) return [];
     const [{ getMemoryDatabase }, { memoryRecordsSqliteApplyPort }] = await Promise.all([
-      import('../memory/memoryStore'), import('./memory/syncMemoryRecordsSqliteApply'),
+      import('../../memory/memoryStore'), import('../memory/syncMemoryRecordsSqliteApply'),
     ]);
     const database = await getMemoryDatabase();
     const missing: string[] = [];
@@ -464,11 +464,11 @@ export class AndroidSyncReceiveRuntime {
   }
 
   private async materializeBaiyunPostHeads(mutation: PlainMutationV1) {
-    const { isBaiyunPostHeadEntity, reconcileBaiyunPostHeads } = await import('./syncBaiyunPostHeadReconciliation');
+    const { isBaiyunPostHeadEntity, reconcileBaiyunPostHeads } = await import('../syncBaiyunPostHeadReconciliation');
     const postMemoryShadow = mutation.entity.domain === 'memory' && mutation.entity.type === 'memory'
       && (await loadSyncEntityHeadMutations({ domain: 'memory', type: 'post', id: mutation.entity.id })).length > 0;
     if (!isBaiyunPostHeadEntity(mutation.entity) && !postMemoryShadow) return false;
-    const captureMerge = async (selection: import('./syncBaiyunPostHeadReconciliation').BaiyunPostHeadSelection, parents: string[]) => {
+    const captureMerge = async (selection: import('../syncBaiyunPostHeadReconciliation').BaiyunPostHeadSelection, parents: string[]) => {
         const envelope = await createSyncMutationEnvelope({ identity: this.enrollment.publicIdentity,
           entity: selection.template.entity, state: syncMutationStatePort, randomUuid: expoSyncRandomUuidV1, now: this.now });
         if (JSON.stringify([...parents].sort()) !== JSON.stringify(envelope.parentRevisionIds)) {
@@ -485,21 +485,21 @@ export class AndroidSyncReceiveRuntime {
         return merged;
     };
     if (mutation.entity.type === 'post-tag') {
-      const { reconcileBaiyunPostTagLibrary } = await import('./syncBaiyunPostTagCoordination');
+      const { reconcileBaiyunPostTagLibrary } = await import('../syncBaiyunPostTagCoordination');
       await reconcileBaiyunPostTagLibrary({ loadHeads: loadSyncBaiyunPostTagHeadMutations,
         loadRevision: loadSyncRevisionMutation, capture: captureMerge,
         materialize: selected => this.domains.materializeCurrentMutation(selected) });
-      await (await import('./syncBaiyunPostTagProjection')).reconcileAndroidBaiyunPostTagReferences();
+      await (await import('../syncBaiyunPostTagProjection')).reconcileAndroidBaiyunPostTagReferences();
       return true;
     }
     const selected = await reconcileBaiyunPostHeads({
       entity: mutation.entity, postMemoryShadow, loadHeads: () => loadSyncEntityHeadMutations(mutation.entity),
       loadRevision: loadSyncRevisionMutation, captureMerge,
-      collapseHeads: async (id, heads) => (await import('./syncMutationStateStore')).collapseSyncEntityHeads(mutation.entity, id, heads, this.now()),
+      collapseHeads: async (id, heads) => (await import('../syncMutationStateStore')).collapseSyncEntityHeads(mutation.entity, id, heads, this.now()),
       materialize: selectedMutation => this.domains.materializeCurrentMutation(selectedMutation),
     });
     if (mutation.entity.type === 'post' && selected) {
-      await (await import('./syncBaiyunPostTagProjection')).reconcileAndroidBaiyunPostTagReferences(mutation.entity.id);
+      await (await import('../syncBaiyunPostTagProjection')).reconcileAndroidBaiyunPostTagReferences(mutation.entity.id);
       const shadows = await loadSyncEntityHeadMutations({ domain: 'memory', type: 'memory', id: mutation.entity.id });
       if (shadows.length) await this.materializeBaiyunPostHeads(shadows[0]);
     }
@@ -532,7 +532,7 @@ export class AndroidSyncReceiveRuntime {
     if (mutation.entity.domain === 'memory' && ['post', 'post-comment', 'post-tag'].includes(mutation.entity.type)) {
       // Local SQLite capture may still be waiting for promotion when mail
       // arrives. Let those original versions join the central heads first.
-      const { runMemoryRecordsOutboxPromotionRuntime } = await import('./memory/syncMemoryRecordsRuntime');
+      const { runMemoryRecordsOutboxPromotionRuntime } = await import('../memory/syncMemoryRecordsRuntime');
       const promotion = await runMemoryRecordsOutboxPromotionRuntime({ now: this.now() });
       if (promotion.report.failed.length) {
         throw new Error(`relay cursor ${entry.relayCursor} 本机动态尚未完成接线，已保留 inbox 且未推进游标，可安全重试。`);
@@ -540,7 +540,7 @@ export class AndroidSyncReceiveRuntime {
     }
 
     if (mutation.entity.domain === 'schedule') {
-      const { runScheduleSemanticOutboxPromotionRuntime } = await import('./syncScheduleSemanticRuntime');
+      const { runScheduleSemanticOutboxPromotionRuntime } = await import('../schedule/syncScheduleSemanticRuntime');
       const promotion = await runScheduleSemanticOutboxPromotionRuntime({ now: this.now(), limit: 100 });
       if (promotion.report.failed.length) {
         throw new Error(`relay cursor ${entry.relayCursor} 本机日程尚未完成接线，已保留 inbox 且未推进游标，可安全重试。`);
@@ -592,8 +592,8 @@ export class AndroidSyncReceiveRuntime {
 
     let wishMaterialized = false;
     if (mutation.entity.domain === 'wish-pool' && mutation.entity.type === 'wish') {
-      const { reconcileWishPoolLifeHeads } = await import('./syncWishPoolLifeAsyncStoragePort');
-      const { buildWishPoolLifeRecordMutation } = await import('./syncWishPoolLife');
+      const { reconcileWishPoolLifeHeads } = await import('../syncWishPoolLifeAsyncStoragePort');
+      const { buildWishPoolLifeRecordMutation } = await import('../syncWishPoolLife');
       wishMaterialized = await reconcileWishPoolLifeHeads({
         wishId: mutation.entity.id,
         dataEpoch,
@@ -607,7 +607,7 @@ export class AndroidSyncReceiveRuntime {
             throw new Error('Wish sync heads changed; retry against current heads.');
           }
           const merged = buildWishPoolLifeRecordMutation({ envelope, entityType: 'wish', entityId: mutation.entity.id,
-            kind: 'wish', value: record as unknown as import('./syncProtocol').JsonValue });
+            kind: 'wish', value: record as unknown as import('../syncProtocol').JsonValue });
           await enqueueSyncMutationAndAdvanceHeads(merged);
           return merged;
         },
@@ -620,7 +620,7 @@ export class AndroidSyncReceiveRuntime {
     }
     let reviewMaterialized = false;
     try {
-      const { reconcileSharedPostReviewSignedHeads } = await import('./syncBaiyunPostReviews');
+      const { reconcileSharedPostReviewSignedHeads } = await import('../syncBaiyunPostReviews');
       reviewMaterialized = await reconcileSharedPostReviewSignedHeads({ entity: mutation.entity,
         loadHeads: () => loadSyncEntityHeadMutations(mutation.entity), loadRevision: loadSyncRevisionMutation,
         // The production consumer invokes the original phone owner handler even
@@ -634,7 +634,7 @@ export class AndroidSyncReceiveRuntime {
     let giftObjectRefs: string[] = [];
     if (mutation.entity.domain === 'gifts') {
       try {
-        const { selectGiftSyncHead } = await import('./syncGiftsLife');
+        const { selectGiftSyncHead } = await import('../syncGiftsLife');
         const selected = selectGiftSyncHead(await loadSyncEntityHeadMutations(mutation.entity));
         // A conflict remains whole branches; a real deletion takes effect even
         // while the central ledger retains a concurrent edit for inspection.
@@ -823,7 +823,7 @@ export class AndroidManualSyncController {
       if (!enrollment) {
         throw new Error('Android 当前没有 active 设备身份，不能执行同步。');
       }
-      await import('./syncChatStorageBridge').then(
+      await import('../syncChatStorageBridge').then(
         ({ flushPendingChatStorageSyncCapture }) => (
           flushPendingChatStorageSyncCapture()
         ),
@@ -1268,7 +1268,7 @@ export class AndroidManualSyncController {
     )).then(async (result) => {
       // Reconcile once after the batch releases its write lease, never per materialized row.
       if (result.consumedEntries > 0) {
-        await import('../life/sleepPlanRuntime')
+        await import('../../life/sleepPlanRuntime')
           .then(({ reconcileSleepPlan }) => reconcileSleepPlan(this.now(), dataEpoch))
           .catch(() => console.warn('[Sync] Sleep/contact alarm reconciliation failed.'));
       }

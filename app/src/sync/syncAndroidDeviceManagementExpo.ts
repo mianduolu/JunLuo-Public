@@ -7,8 +7,8 @@ import {
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
-import { saveSyncDevicePublicIdentity } from './syncStore';
+} from './relay/syncRelayClientExpo';
+import { saveSyncDevicePublicIdentity } from './objects/syncStore';
 import {
   updateNewWorldAndroidCurrentIdentity,
 } from './syncNewWorldSecretsExpo';

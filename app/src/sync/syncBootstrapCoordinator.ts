@@ -11,7 +11,7 @@ import {
   runScheduleSemanticOutboxPromotionRuntime,
   type ScheduleSemanticBootstrapRuntimeResult,
   type ScheduleSemanticPromotionRuntimeResult,
-} from './syncScheduleSemanticRuntime';
+} from './schedule/syncScheduleSemanticRuntime';
 import {
   runTodoSemanticBootstrapRuntime,
   runTodoSemanticOutboxPromotionRuntime,

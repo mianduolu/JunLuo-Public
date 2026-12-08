@@ -88,7 +88,7 @@ async function performCapturedChange<T>(
         import('./syncMutationBatchCapture'),
         import('./syncMutationEnvelope'),
         import('./syncMutationStateStore'),
-        import('./syncStore'),
+        import('./objects/syncStore'),
         import('./syncCryptoExpo'),
       ]);
       return {

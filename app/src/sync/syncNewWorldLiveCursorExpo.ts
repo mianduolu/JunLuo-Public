@@ -15,7 +15,7 @@ import {
 } from './syncNewWorldSecretsExpo';
 import {
   createAndroidSyncRelayClient,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 
 function queryPort(
   database: SQLite.SQLiteDatabase,

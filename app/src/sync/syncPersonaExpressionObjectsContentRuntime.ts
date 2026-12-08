@@ -20,10 +20,10 @@ import type {
 } from './syncPersonaExpressionObjectsStorageDerivation';
 import {
   scheduleSyncObjectUpload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   syncObjectExpoFilePort,
-} from './syncObjectExpoFilePort';
+} from './objects/syncObjectExpoFilePort';
 
 export async function preparePersonaExpressionObjectsStorageChangesRuntime(
   input: {

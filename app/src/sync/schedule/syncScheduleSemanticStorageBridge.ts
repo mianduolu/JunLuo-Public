@@ -12,17 +12,17 @@ import {
   type ScheduleSemanticStorageChange,
   type ScheduleSemanticStorageReadPort,
 } from './syncScheduleSemanticStorageDerivation';
-import { loadCurrentSyncDevice } from './syncCurrentDevice';
-import { captureSyncMutationBatch } from './syncMutationBatchCapture';
-import { createSyncMutationEnvelope } from './syncMutationEnvelope';
+import { loadCurrentSyncDevice } from '../syncCurrentDevice';
+import { captureSyncMutationBatch } from '../syncMutationBatchCapture';
+import { createSyncMutationEnvelope } from '../syncMutationEnvelope';
 import {
   enqueueSyncMutationAndAdvanceHeads,
   syncMutationStatePort,
-} from './syncMutationStateStore';
+} from '../syncMutationStateStore';
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from '../objects/syncStore';
 
 type AsyncStorageBridgePort = ScheduleSemanticStorageReadPort & {
   multiGet(
@@ -54,7 +54,7 @@ function createScheduleSemanticStorageBridge(
     if (!globalChanges.length) return performBusinessWrite();
     const currentDevice = await loadCurrentSyncDevice();
     if (!currentDevice) return performBusinessWrite();
-    const { expoSyncRandomUuidV1 } = await import('./syncCryptoExpo');
+    const { expoSyncRandomUuidV1 } = await import('../syncCryptoExpo');
     const now = Date.now();
     const mutations =
       await deriveScheduleSemanticMutationsForStorageChanges({

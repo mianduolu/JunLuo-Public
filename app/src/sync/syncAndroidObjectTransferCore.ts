@@ -9,11 +9,11 @@ import type {
 } from './syncDeviceContract';
 import type {
   SyncObjectJob,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   decideSyncObjectDownload,
   type SyncObjectNetworkClass,
-} from './syncObjectPolicy';
+} from './objects/syncObjectPolicy';
 import {
   assertSyncObjectIdMatchesManifestV1,
   openSyncObjectChunkV1,
@@ -23,14 +23,14 @@ import {
   type SealedSyncObjectChunkV1,
   type SealedSyncObjectManifestV1,
   type SyncObjectManifestPlaintextV1,
-} from './syncObjectProtocol';
+} from './objects/syncObjectProtocol';
 import {
   assertBase64Url,
 } from './syncProtocol';
 import {
   SyncRelayHttpError,
   type SyncRelayActiveEnrollmentV1,
-} from './syncRelayClient';
+} from './relay/syncRelayClient';
 
 const objectErrorMessage = (error: unknown) => {
   if (error instanceof Error) return error.message;

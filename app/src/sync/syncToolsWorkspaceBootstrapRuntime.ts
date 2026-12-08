@@ -21,7 +21,7 @@ import {
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   readToolsWorkspaceProjection,
   TOOLS_WORKSPACE_FILES_KEY,

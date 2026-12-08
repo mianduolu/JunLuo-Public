@@ -18,7 +18,7 @@ import {
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 
 export async function runAndroidResearchMaterialsBackendBridge(input: {
   baseUrl: string;

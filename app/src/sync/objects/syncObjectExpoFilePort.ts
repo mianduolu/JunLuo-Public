@@ -6,13 +6,13 @@ import {
 
 import {
   scanManagedSyncContentNative,
-} from './syncAndroidObjectNativeScanner';
+} from '../syncAndroidObjectNativeScanner';
 import type {
   SyncContentObjectFilePort,
-} from './syncContentObjectCapture';
+} from '../syncContentObjectCapture';
 import {
   canonicalizeJsonV1,
-} from './syncCrypto';
+} from '../syncCrypto';
 import {
   assertSyncObjectManifestPlaintextV1,
   type SyncObjectManifestPlaintextV1,

@@ -17,8 +17,8 @@ import {
   NEW_WORLD_REBUILD_ROLLBACK_SECRET_KEY,
   type NewWorldAndroidStagingSecretV1,
 } from './syncNewWorldSecretsExpo';
-import { computeSyncObjectIdV1 } from './syncObjectProtocol';
-import { getSyncObjectExpoDirectories, loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './syncObjectExpoFilePort';
+import { computeSyncObjectIdV1 } from './objects/syncObjectProtocol';
+import { getSyncObjectExpoDirectories, loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './objects/syncObjectExpoFilePort';
 import {
   parseTogetherWalkedLifeLocalIndex,
   prepareTogetherWalkedLifeLocalIndex,

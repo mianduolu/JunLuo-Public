@@ -76,10 +76,10 @@ import {
 } from './syncProtocol';
 import {
   SCHEDULE_SEMANTIC_CURRENT_SNAPSHOT_SELECT_SQL,
-} from './syncScheduleSemanticSql';
+} from './schedule/syncScheduleSemanticSql';
 import {
   materializeScheduleSemanticMutation,
-} from './syncScheduleSemanticOutbox';
+} from './schedule/syncScheduleSemanticOutbox';
 import {
   THEATER_ISOLATED_CURRENT_SNAPSHOT_SELECT_SQL,
 } from './syncTheaterIsolatedSql';

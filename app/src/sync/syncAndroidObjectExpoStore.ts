@@ -25,14 +25,14 @@ import {
   loadSyncObjectExpoManifest,
   saveSyncObjectExpoManifest,
   syncObjectExpoFilePort,
-} from './syncObjectExpoFilePort';
+} from './objects/syncObjectExpoFilePort';
 import {
   assertSealedSyncObjectManifestV1,
   assertSyncObjectIdMatchesManifestV1,
   assertSyncObjectManifestPlaintextV1,
   SYNC_OBJECT_PLAINTEXT_CHUNK_BYTES,
   type SyncObjectManifestPlaintextV1,
-} from './syncObjectProtocol';
+} from './objects/syncObjectProtocol';
 
 function sameBytes(left: Uint8Array, right: Uint8Array) {
   if (left.byteLength !== right.byteLength) return false;

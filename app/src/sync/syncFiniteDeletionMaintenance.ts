@@ -18,11 +18,11 @@ import {
   openInitializedSyncDatabase,
 } from './syncDatabaseOpen';
 import { runSyncDatabaseTransaction } from './syncDatabaseOperationQueue';
-import { resolveSyncDeviceSigningPublicKeyAt } from './syncStore';
+import { resolveSyncDeviceSigningPublicKeyAt } from './objects/syncStore';
 import type {
   SyncRelayActiveEnrollmentV1,
   SyncRelayClient,
-} from './syncRelayClient';
+} from './relay/syncRelayClient';
 import {
   parsePlainMutationV1,
   type PlainMutationV1,

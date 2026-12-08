@@ -43,10 +43,10 @@ import {
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,
-} from './syncRelayClientExpo';
+} from './relay/syncRelayClientExpo';
 import {
   getAppliedRelayCursor,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   resolveAndroidSyncDomain,
 } from './syncAndroidDomainCatalog';

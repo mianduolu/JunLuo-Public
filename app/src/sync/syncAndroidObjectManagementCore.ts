@@ -1,7 +1,7 @@
 import {
   canEvictLocalSyncObject,
   type SyncObjectNetworkClass,
-} from './syncObjectPolicy';
+} from './objects/syncObjectPolicy';
 
 export type AndroidManagedObjectStatus =
   | 'pending-upload'

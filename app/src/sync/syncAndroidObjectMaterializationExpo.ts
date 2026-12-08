@@ -21,7 +21,7 @@ import {
   loadSyncObjectJob,
   loadSyncObjectMaterializationState,
   saveSyncObjectMaterializationState,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   materializePersonaStickerObject,
 } from './syncPersonaExpressionObjectsAsyncStoragePort';

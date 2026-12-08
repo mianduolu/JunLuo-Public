@@ -16,17 +16,17 @@ import {
 } from './syncContentObjectCapture';
 import {
   scheduleSyncObjectUpload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   syncObjectExpoFilePort,
-} from './syncObjectExpoFilePort';
+} from './objects/syncObjectExpoFilePort';
 import type {
   ClaimedResearchMaterialsBackendObjectEntry,
   ResearchMaterialsBackendObjectPort,
 } from './syncResearchMaterialsBackendOutbox';
 import type {
   SyncRelayActiveEnrollmentV1,
-} from './syncRelayClient';
+} from './relay/syncRelayClient';
 
 const IMPORT_FOLDER = 'junluo-sync-research-import-v1';
 const CHUNK_BYTES = 512 * 1024;

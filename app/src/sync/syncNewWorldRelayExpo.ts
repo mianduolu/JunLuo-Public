@@ -24,7 +24,7 @@ import {
   loadNewWorldAndroidStagingSecret,
 } from './syncNewWorldSecretsExpo';
 import { SYNC_WORLD_V2_DATABASE_NAME } from './syncWorld';
-import { createAndroidSyncRelayClient } from './syncRelayClientExpo';
+import { createAndroidSyncRelayClient } from './relay/syncRelayClientExpo';
 
 const NEW_WORLD_PAIRING_INVITATION_KEY =
   'junluo.sync.v2.android-pairing-invitation.v1';

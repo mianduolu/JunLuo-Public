@@ -29,7 +29,7 @@ import {
   SyncRelayHttpError,
   type SyncRelayClient,
   type SyncRelayPairingSessionStatusV1,
-} from './syncRelayClient';
+} from './relay/syncRelayClient';
 
 const ANDROID_PAIRING_INVITATION_KEY =
   'junluo.sync.android-pairing-invitation.v1';

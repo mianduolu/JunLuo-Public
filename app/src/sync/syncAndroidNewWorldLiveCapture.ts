@@ -15,15 +15,15 @@ import {
 import { runMemoryRecordsOutboxPromotionRuntime } from './memory/syncMemoryRecordsRuntime';
 import {
   isScheduleSemanticEntityType,
-} from './syncScheduleSemantic';
+} from './schedule/syncScheduleSemantic';
 import {
   activateScheduleSemanticCapture,
   ensureScheduleSemanticCaptureSchema,
   loadScheduleSemanticCaptureRuntime,
-} from './syncScheduleSemanticSqlitePort';
+} from './schedule/syncScheduleSemanticSqlitePort';
 import {
   runScheduleSemanticOutboxPromotionRuntime,
-} from './syncScheduleSemanticRuntime';
+} from './schedule/syncScheduleSemanticRuntime';
 import {
   isTodoSemanticEntityType,
 } from './syncTodoSemantic';

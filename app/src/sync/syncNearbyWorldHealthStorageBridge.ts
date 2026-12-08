@@ -40,7 +40,7 @@ async function performCapturedChangeUnqueued<T>(
     import('./syncMutationBatchCapture'),
     import('./syncMutationEnvelope'),
     import('./syncMutationStateStore'),
-    import('./syncStore'),
+    import('./objects/syncStore'),
     import('./syncCryptoExpo'),
   ]);
   const currentDevice = await loadCurrentSyncDevice();

@@ -8,8 +8,8 @@ import {
 import type {
   SyncMutationBatchCapturePolicy,
   SyncMutationBusinessApplier,
-} from './syncMutationBatchCapture';
-import type { JsonValue, PlainMutationV1 } from './syncProtocol';
+} from '../syncMutationBatchCapture';
+import type { JsonValue, PlainMutationV1 } from '../syncProtocol';
 
 export type ScheduleSemanticRevisionContext = {
   revisionId: string;

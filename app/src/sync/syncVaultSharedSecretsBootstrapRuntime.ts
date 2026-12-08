@@ -25,7 +25,7 @@ import {
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from './objects/syncStore';
 import {
   readVaultSharedSecretProjection,
 } from './syncVaultSharedSecretsDerivation';

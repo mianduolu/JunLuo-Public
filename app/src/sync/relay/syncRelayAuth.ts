@@ -5,7 +5,7 @@ import {
   sha256BytesV1,
   signEd25519V1,
   verifyEd25519V1,
-} from './syncCrypto';
+} from '../syncCrypto';
 
 export const SYNC_RELAY_AUTH_HEADERS_V1 = Object.freeze({
   vaultId: 'X-JunLuo-Vault-Id',

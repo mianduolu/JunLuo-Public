@@ -18,7 +18,7 @@ import {
 } from './syncPersonaExpressionObjectsStorageDerivation';
 import {
   loadSyncObjectJob,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   materializePersonaStickerObjectFile,
 } from './syncPersonaStickerMaterialization';

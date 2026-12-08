@@ -4,7 +4,7 @@ import {
 import {
   loadSyncObjectJob,
   scheduleSyncObjectUpload,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 
 export async function ensureAndroidContentObjectUpload(input: {
   objectId: string;

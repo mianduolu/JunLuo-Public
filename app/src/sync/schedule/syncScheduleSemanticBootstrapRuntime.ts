@@ -10,18 +10,18 @@ import {
 import {
   runScheduleSemanticCaptureExclusive,
 } from './syncScheduleSemanticCaptureQueue';
-import { syncBootstrapStatePort } from './syncBootstrapState';
-import { loadCurrentSyncDevice } from './syncCurrentDevice';
-import { captureSyncMutationBatch } from './syncMutationBatchCapture';
-import { createSyncMutationEnvelope } from './syncMutationEnvelope';
+import { syncBootstrapStatePort } from '../syncBootstrapState';
+import { loadCurrentSyncDevice } from '../syncCurrentDevice';
+import { captureSyncMutationBatch } from '../syncMutationBatchCapture';
+import { createSyncMutationEnvelope } from '../syncMutationEnvelope';
 import {
   enqueueSyncMutationAndAdvanceHeads,
   syncMutationStatePort,
-} from './syncMutationStateStore';
+} from '../syncMutationStateStore';
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
-} from './syncStore';
+} from '../objects/syncStore';
 
 const durableCapture = {
   prepareSyncDurableIntent,
@@ -48,7 +48,7 @@ Promise<ScheduleSemanticStorageBootstrapRuntimeResult> {
     };
   }
   return runScheduleSemanticCaptureExclusive(async () => {
-    const { expoSyncRandomUuidV1 } = await import('./syncCryptoExpo');
+    const { expoSyncRandomUuidV1 } = await import('../syncCryptoExpo');
     const now = Date.now();
     return runScheduleSemanticStorageBootstrap({
       identity: currentDevice.identity,

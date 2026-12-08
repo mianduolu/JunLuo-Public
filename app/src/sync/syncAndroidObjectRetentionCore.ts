@@ -1,9 +1,9 @@
 import type {
   SyncObjectRetentionCandidate,
-} from './syncObjectJobStore';
+} from './objects/syncObjectJobStore';
 import {
   canEvictLocalSyncObject,
-} from './syncObjectPolicy';
+} from './objects/syncObjectPolicy';
 import {
   assertBase64Url,
 } from './syncProtocol';

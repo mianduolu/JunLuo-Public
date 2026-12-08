@@ -10,7 +10,7 @@ import {
 import {
   prepareSyncDurableIntent,
   type SyncStoreStartupRecovery,
-} from './syncStore';
+} from './objects/syncStore';
 
 const PROBE_META_KEY = 'junluo.sync.probe.chat-relationship-recovery.v1';
 const PROBE_BACKUP_KEY = `${PROBE_META_KEY}.favorites-backup`;
