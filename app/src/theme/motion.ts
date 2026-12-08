@@ -10,6 +10,9 @@ export const curve = {
   soft: [0.22, 1, 0.36, 1] as const,
   // Deliberate overshoot for emphasis, kept subtle for a calm UI.
   emphasize: [0.34, 1.35, 0.64, 1] as const,
+  // Symmetric ease-in-out for long shape travel: `enter`/`soft` front-load
+  // almost all of their distance, which reads as a cut on a 1s morph.
+  glide: [0.42, 0, 0.22, 1] as const,
 } as const;
 
 // Duration-based springs (Reanimated 3: duration/dampingRatio and mass are exclusive).
@@ -31,6 +34,54 @@ export const transition = {
   lift: 18,
   scaleFrom: 0.94,
   opacityFrom: 0.1,
+} as const;
+
+// Shape-morph transitions (MOTION_DESIGN.md §2.8). One progress value drives the
+// whole hand-off: the home content recedes, the pill becomes the composer bar and
+// the composer actions split out. Deliberately longer than a plain route change
+// so each stage is readable; the forward leg is 1000ms, the reverse 940ms.
+export const morph = {
+  /** Forward: the pill acknowledges the tap before any long travel. */
+  lead: 120,
+  /** Forward: pill travels to the composer dock while home content recedes. */
+  travel: 480,
+  /** Forward: the bar settles into the input box and actions split out. */
+  settle: 400,
+  /** Reverse: chat chrome recedes and the split actions retract. */
+  close: 420,
+  /** Reverse: the bar returns to the home pill. */
+  return: 520,
+  /** Actions begin splitting this far into the forward timeline. */
+  split: 420,
+  /** One action retracts in this time on the reverse leg. */
+  retract: 160,
+  /** Cold-mount safety net: start anyway if the destination never reports. */
+  ready: 900,
+  /** How far the home sections rise while dissolving into the sky. */
+  rise: 110,
+} as const;
+
+// Content refresh / data replacement (REFRESH_CONTINUITY_PLAN.md L1).
+// These are one-shot hand-offs, not ambient loops: they never register
+// `withRepeat`, so the 2500ms ambient floor does not apply. Durations are long
+// enough to read the change (280-420ms for content) without delaying data.
+export const refresh = {
+  /** New content fades in over the retained old content. */
+  crossfade: 320,
+  /** Old layer is dropped this long after the new one has landed. */
+  exit: 140,
+  /** Content lift while entering a slot that had no previous content (dp). */
+  lift: 6,
+  /** Full-screen sky gradient cross: slow enough to hide the 60s colour step. */
+  sky: 640,
+  /** Header ink/plate colour interpolation (owner-approved, brief contrast dip). */
+  tone: 220,
+  /** Per-item offset when several list entries appear together. */
+  stagger: 40,
+  /** One-shot highlight for an updated row (not a loop). */
+  settle: 1200,
+  /** Layout animation for list reordering (LinearTransition). */
+  layout: 300,
 } as const;
 
 export const entrance = {

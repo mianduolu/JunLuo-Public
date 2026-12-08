@@ -133,6 +133,67 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 - 启动 1400ms 后整层淡出并卸载；减弱动效时静态显示后直接结束。
 - 组件：`src/components/StartupSplash.tsx`，挂载点 `App.tsx` 根容器。
 
+## §2.8 形态转场（shape morph）
+
+适用于“同一件东西改换形态成为下一屏主角”的页面切换：首页 → 聊天是第一个实例（按钮变成输入条）。**不改变导航**：`navigate('chat')`、返回栈、返回键行为都与原来一致，morph 只接管表现层（`useScreenTransition` 传 `skip`，不播放路由位移）。
+
+### 1. 四段连续动作（前进 1000ms）
+
+| 段 | 时间 | 进度 | 动作 | 曲线 |
+|---|---|---|---|---|
+| 交接 | 0–120ms | 0 → 0.12 | 首页按钮 55ms 内让出位置；“来说说话吧”胶囊在按钮原位淡入 | `curve.enter` |
+| 显影 | 120–600ms | 0.12 → 0.6 | 问候卡与四区错相渐隐并上移 110/88dp（沉入云层）；胶囊边移动边把宽度、圆角、底色插值到输入条 | `curve.glide` |
+| 落位 | 600–1000ms | 0.6 → 1 | 输入条收进 dock，占位文案交叉淡入；`+ / 录 / 发送` 以 `springSpec.bubble` 错相（`stagger.step`）从输入条两侧“滴”出 | `curve.soft` |
+| 返回 | 940ms | 1 → 0.45 → 0 | 逆过程：按钮先收回，输入条退回胶囊，首页元素重新浮起 | `curve.exit` ×2 |
+
+- 全链路共用一个 `progress` 值（`useMorphController`），首页退场、聊天淡入、胶囊几何、水滴按钮都由它派生，不会各自计时漂移。
+- `progress` 用 `withSequence` 串起；单段内仍是 `withTiming` + 贝塞尔，**没有 linear**。
+- `curve.glide [0.42,0,0.22,1]` 是新增的对称缓入缓出：`enter/soft` 前段吃掉大部分位移，放在 1s 的形变上会看成硬切。
+- 胶囊宽度 / 圆角 / 底色用插值：`width`、`borderRadius`（角落半径 28→19）、`backgroundColor`（白 → 暖白）、`translateY`；按钮用 `scale 0.3→1 + translateX` 从条内滑出。
+
+### 2. 分层与遮挡
+
+- 首页退场：问候卡 `start 0.06 / end 0.55`，四区 `0.1 / 0.6`，按钮 `0 / 0.055`（先让位，避免与胶囊重影）。
+- 聊天入场：整个 chat host 透明度 `0.3 → 0.66` 线性映射到 progress，实现“首页沉下去、聊天从同一片天空里长出来”；转场期间 `display:none` 暂缓，背面由根天空层保证连续。
+- 真实输入条在 morph 期间 `opacity: 0`，由 `ComposerMorphBar` 全权代表；morph 结束时两者同一帧交接，避免按钮和占位文案重影。
+- 冷启动首次进聊天时输入条还没测量：morph 先保持首页，等 `ChatScreenView` 量到输入条后 `notifyReady()` 才开跑（900ms 兜底）。
+
+### 3. 复用
+
+`src/components/motion/MorphTransition.tsx` 导出：
+
+| API | 作用 |
+|---|---|
+| `useMorphController()` | 建一个控制器：`progress / active / source / target / drops / hostX / hostY` 与 `forward() / backward() / notifyReady()` |
+| `MorphProvider` / `useMorph()` | 跨屏共享控制器；无 Provider 时是 no-op |
+| `useMorphRect('source'\|'target')` | 把任意 View 的窗口矩形填进 source/target |
+| `useMorphExit({ start, end, rise })` | 通用退场样式（idle 时恒等），任意页面可用来“沉入云层” |
+| `MorphChatHost` | 目的地宿主：morph 时按进度淡入，静止时恒等 |
+| `ComposerMorphBar` | 首页胶囊 → 聊天输入条的现成表现层（可传 label / placeholder / glyphs） |
+
+例：把「记忆 → 记忆详情」也做成同款转场，只需在详情页写
+
+```tsx
+const source = useMorphRect('source');   // 列表卡片
+const target = useMorphRect('target');   // 详情头卡
+const exit = useMorphExit({ end: 0.5, rise: -90 });
+```
+
+并在导航处调用同一个控制器的 `forward()`；`ComposerMorphBar` 换成该页自己的形状层即可。
+
+### 4. 减弱动效
+
+`useReducedMotion()` 为真时 `forward/backward` 直接把 `progress` 置到终点、动作水滴置到终态，不注册 `withSequence/withSpring`；`active` 立即归零，因此所有派生样式回到恒等，页面直接落到最终布局。真机“移除动画”开关已验证：进出聊天都是直接切换，无中间帧。
+
+### 5. 验收
+
+`scripts/audit-motion.mjs` 增加两条护栏：
+
+- **rule 5**：morph 原语必须存在 `withSequence`、`curve.enter / soft / exit`、`springSpec.bubble`、`useReducedMotion`，且 `morph.lead + travel + settle` 落在 900–1100ms；
+- **rule 6**：`HomeScreen` 必须仍用 `useMorphExit` 与 `useMorphRect('source')`，`ChatScreenView` 必须仍 `useMorph()`；丢掉任何一处就退化成硬切。
+
+真机 1080×2400 / 440dpi、15fps 抽帧：起始、退场中、胶囊变形、输入条就位、水滴分出、稳定态、返回中、回到首页共 8 帧，见 `screenshots/after-unify/motion/morph/`。
+
 ## 三、活起来的插画（向量素材与持续动效）
 
 界面此前以静态为主：全项目只有 `StartupSplash` 与 `ChatEntrance` 用到循环动画。本节定义“插画会呼吸”的一套持续动效，让页面在没人操作时也是活的。

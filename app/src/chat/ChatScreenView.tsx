@@ -30,6 +30,7 @@ import { AppText as Text } from '../components/AppText';
 import { SkyHeaderPlate, useSkyHeaderSurface } from '../components/sky/SkyHeaderPlate';
 import { IdleEmptyScene } from '../components/motion/IdleEmptyScene';
 import { SoftFloat } from '../components/motion/SoftFloat';
+import { composerMorphMetrics, useMorph } from '../components/motion/MorphTransition';
 import { colors } from '../theme/colors';
 import { idle } from '../theme/motion';
 import { layout } from '../theme/tokens';
@@ -237,6 +238,30 @@ export function ChatScreenView({
   const headerSurface = useSkyHeaderSurface();
   const renderMessageBubbleRef = useRef(messages.renderMessageBubble);
   renderMessageBubbleRef.current = messages.renderMessageBubble;
+  // Publish the composer input-bar rect for the home→chat morph. The measured
+  // node wraps ChatComposer, whose root ends at the composer row's bottom, so a
+  // reply preview above the row is included without any extra bookkeeping.
+  const morph = useMorph();
+  const morphNodeRef = useRef<View>(null);
+  const publishMorphTarget = useCallback(() => {
+    const node = morphNodeRef.current;
+    if (!node) return;
+    const m = composerMorphMetrics;
+    const inset = m.action + m.gap + m.action + m.gap;
+    const rightInset = m.gap + m.send;
+    node.measureInWindow((x, y, width, height) => {
+      if (width <= 0 || height <= 0) return;
+      morph.target.value = {
+        x: x + inset,
+        y: y + height - m.input,
+        width: width - inset - rightInset,
+        height: m.input,
+      };
+      // A cold chat mount publishes late; the morph holds the home screen until
+      // this fires so the hand-off is never hidden by the loading shell.
+      morph.notifyReady();
+    });
+  }, [morph]);
   const messageCallbacksRef = useRef({
     onContentEdgeChange: messages.onContentEdgeChange,
     onPokeEmpty: messages.onPokeEmpty,
@@ -651,7 +676,13 @@ export function ChatScreenView({
             ]}
           >
             {backstage}
-            <ChatComposer {...composer.props} />
+            <Animated.View
+              onLayout={publishMorphTarget}
+              ref={morphNodeRef}
+              style={morph.phase !== 'idle' ? localStyles.composerMorphHidden : null}
+            >
+              <ChatComposer {...composer.props} />
+            </Animated.View>
           </Animated.View>
           </ChatProfilerBoundary>
         </KeyboardAvoidingView>
@@ -695,5 +726,10 @@ const localStyles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.chatMaxWidth,
     alignSelf: 'center',
+  },
+  // The morphing overlay owns the composer row until the hand-off ends, so the
+  // real row (buttons + placeholder) cannot double up underneath it.
+  composerMorphHidden: {
+    opacity: 0,
   },
 });

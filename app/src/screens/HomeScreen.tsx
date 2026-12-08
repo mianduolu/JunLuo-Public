@@ -40,7 +40,7 @@ import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
 import { JunLuoPortraitSurface } from '../components/JunLuoPortraitSurface';
 import { Breathing } from '../components/motion/Breathing';
-import { useMorphExit, useMorphRect } from '../components/motion/MorphTransition';
+import { useMorph, useMorphExit, useMorphRect } from '../components/motion/MorphTransition';
 import { CrossFade } from '../components/motion/RefreshFade';
 import { IdleMotif } from '../components/motion/IdleMotif';
 import { SparkleField } from '../components/motion/SparkleField';
@@ -66,6 +66,7 @@ import { radius, space, layout, type as typeTokens } from '../theme/tokens';
 import { CharacterButton, type CharacterId, type CharacterPropId } from '../ui';
 import type { HomeBackgroundReadability } from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
+import { formatChineseDate, formatChineseTime, formatChineseWeatherLine } from '../utils/zhDate';
 import type { Navigate } from '../types/navigation';
 
 type Props = {
@@ -112,13 +113,18 @@ const HOME_ZONES_FLEX = 2.2;
 const HOME_FLEX_TOTAL = HOME_GREETING_FLEX + HOME_ZONES_FLEX;
 /**
  * 问候卡高度上限：800×1280 上按比例算出的 394dp 会把卡片撑成一块空地，
- * 上限 260dp 让多余高度回到四区，而不是留在卡里当空白。
+ * 上限 228dp 让多余高度回到四区，而不是留在卡里当空白。
+ * 393×873 上实际取 228dp（屏幕高度约 26%），云团同时放大到 100dp。
  */
-const HOME_GREETING_MAX_HEIGHT = 260;
+const HOME_GREETING_MAX_HEIGHT = 228;
 /** 极矮屏仍要放得下时钟 + 白云一行；同时不许挤掉四区（见 flexHeight × 0.45）。 */
 const HOME_GREETING_MIN_HEIGHT = 132;
-/** 窄屏 1×4 / 2×2 时「日期 · 天气」可能换行，高度预算按这个宽度判断。 */
-const HOME_NARROW_WIDTH = 460;
+/**
+ * 问候卡云团：高度占比 0.46、绝对上限 96dp。旧版 70dp 上限在 228dp 的卡里
+ * 只剩约 58dp 的实际绘制高度，卡片中间看起来是空的。
+ */
+const HOME_PORTRAIT_RATIO = 0.46;
+const HOME_PORTRAIT_MAX = 96;
 /** 宽屏 1×4 卡片的高度上限（相对宽度），保证卡片接近方形。 */
 const HOME_WIDE_CELL_MAX_ASPECT = 1.12;
 
@@ -174,16 +180,8 @@ function HomeClock({
     };
   }, [active]);
 
-  const timeText = now.toLocaleTimeString('zh-CN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-  const dateText = now.toLocaleDateString('zh-CN', {
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  });
+  const timeText = formatChineseTime(now);
+  const dateText = formatChineseDate(now);
 
   return (
     <View style={styles.clockRow}>
@@ -196,17 +194,23 @@ function HomeClock({
         {timeText}
       </Text>
       {/*
-        日期 + 天气不再靠 adjustsFontSizeToFit 硬压（393dp + 大号时钟时压到 0.8 仍
-        放不下，文本直接被裁掉）：字号固定，放不下就整行换到时钟下方，最多两行，
-        内容完整可见。
+        日期 + 天气固定中文格式（周二 / 12月8日），不依赖设备 locale；日期单独
+        占一行、单行收尾：内容再长也只缩字，不再换行把卡片顶高。
       */}
       {hideDetail ? null : (
-        <Text
-          numberOfLines={2}
-          style={[styles.date, compact ? styles.dateCompact : null]}
+        <CrossFade
+          contentKey={`${dateText} · ${weatherText}`}
+          style={styles.clockDetail}
         >
-          {dateText} · {weatherText}
-        </Text>
+          <Text
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+            numberOfLines={1}
+            style={[styles.date, compact ? styles.dateCompact : null]}
+          >
+            {dateText} · {weatherText}
+          </Text>
+        </CrossFade>
       )}
     </View>
   );
@@ -253,20 +257,27 @@ function BaiyunPortrait({
         },
       ]}
     >
-      {StatusArt ? (
-        // The vector portrait breathes with the greeting card; only the cloud
-        // body moves so the face stays readable.
-        <Breathing style={[styles.aiPortraitSurface, { height: artSize, width: artSize }]}>
-          <StatusArt height={size} width={size} />
-        </Breathing>
-      ) : (
-        // A mood without vector art still falls back to the original PNG.
-        <JunLuoPortraitSurface
-          active={active}
-          source={getAssistantPortrait(mood, cloudForm)}
-          style={[styles.aiPortraitSurface, { height: artSize, width: artSize }]}
-        />
-      )}
+      {/* 云形态换图不再硬切：旧图留在下层，新图 320ms 淡入（REFRESH_CONTINUITY_PLAN L1-1）。 */}
+      <CrossFade
+        contentKey={`cloud-${cloudForm ?? 'default'}`}
+        fill
+        style={{ height: size, width: size }}
+      >
+        {StatusArt ? (
+          // The vector portrait breathes with the greeting card; only the cloud
+          // body moves so the face stays readable.
+          <Breathing style={[styles.aiPortraitSurface, { height: artSize, width: artSize }]}>
+            <StatusArt height={size} width={size} />
+          </Breathing>
+        ) : (
+          // A mood without vector art still falls back to the original PNG.
+          <JunLuoPortraitSurface
+            active={active}
+            source={getAssistantPortrait(mood, cloudForm)}
+            style={[styles.aiPortraitSurface, { height: artSize, width: artSize }]}
+          />
+        )}
+      </CrossFade>
     </RNAnimated.View>
   );
 }
@@ -318,22 +329,18 @@ export function HomeScreen({
   // 十几秒后因为内容测量再变高，内容只影响卡内对齐（超出部分由 overflow 收住）。
   const greetingMinHeight = Math.round(Math.min(HOME_GREETING_MIN_HEIGHT, flexHeight * 0.45));
   const idealGreetingHeight = flexHeight * (HOME_GREETING_FLEX / HOME_FLEX_TOTAL);
-  const baseGreetingHeight = Math.min(
+  // 日期行已固定单行（不换行），高度预算不再需要为第二行留 allowance。
+  const greetingHeight = Math.min(
     HOME_GREETING_MAX_HEIGHT,
     Math.max(greetingMinHeight, idealGreetingHeight),
   );
-  const compactGreeting = baseGreetingHeight < 200;
-  // 393dp 一类窄屏：16dp 的「日期 · 天气」遇到真实地名 + 温度时可能换到第二行。
-  // 先在高度预算里留出一行，别让天气数据晚到时把内容顶出卡片。
-  const narrowDetail = !wide && !compactGreeting && contentWidth < HOME_NARROW_WIDTH;
-  const detailAllowance = narrowDetail ? typeTokens.subtitle.lineHeight : 0;
-  const greetingHeight = Math.min(
-    HOME_GREETING_MAX_HEIGHT + detailAllowance,
-    Math.max(greetingMinHeight, idealGreetingHeight + detailAllowance),
-  );
+  const compactGreeting = greetingHeight < 200;
   const zonesHeight = Math.max(0, flexHeight - greetingHeight);
-  const showBackgroundStatus = greetingHeight >= 230;
-  const portraitSize = Math.max(44, Math.min(70, Math.round(greetingHeight * HOME_ZONE_ICON_RATIO)));
+  const showBackgroundStatus = greetingHeight >= 220;
+  const portraitSize = Math.max(
+    44,
+    Math.min(HOME_PORTRAIT_MAX, Math.round(greetingHeight * HOME_PORTRAIT_RATIO)),
+  );
 
   const columns = wide ? 4 : 2;
   const rows = wide ? 1 : 2;
@@ -364,16 +371,21 @@ export function HomeScreen({
   // One ambient clock drives all four zones. Individual icons only add phase, so
   // the whole page stays at three looping drivers (this, the cloud, sparkles).
   const idleClock = useIdleClock({ period: idle.floatPeriod });
-  // Morph hand-off into the chat composer (MOTION_DESIGN.md §2.8).
+  // Morph hand-off into the chat composer (MOTION_DESIGN.md §2.8): the greeting
+  // and zones rise into the sky on a trailing schedule while the chat pill hands
+  // its geometry to the composer bar. Every style is identity when idle, so a
+  // screen that never morphs is unaffected.
   const greetingExit = useMorphExit({ start: 0.06, end: 0.55, rise: -morphTiming.rise });
   const zonesExit = useMorphExit({ start: 0.1, end: 0.6, rise: -morphTiming.rise * 0.8 });
   const chatExit = useMorphExit({ start: 0, end: 0.055, rise: -morphTiming.rise * 0.3 });
   const chatSource = useMorphRect('source');
   const weatherText = weather.isLoading
     ? '天气读取中'
-    : `${weather.placeLabel ? `${weather.placeLabel} · ` : ''}${weather.label}${
-        weather.temperature === undefined ? '' : ` ${weather.temperature}°C`
-      }`;
+    : formatChineseWeatherLine({
+        placeLabel: weather.placeLabel,
+        label: weather.label,
+        temperature: weather.temperature,
+      });
   const displayedWeatherKind = weatherAnimationsEnabled ? weather.kind : 'clear';
   const showAssistantState = async (state: AssistantState, isCurrent: () => boolean) => {
     const dataEpoch = captureBackupRestoreDataEpoch();
@@ -602,7 +614,7 @@ export function HomeScreen({
               styles.greetingCard,
               {
                 gap: compactHeight ? space.xs : space.sm,
-                paddingVertical: compactHeight ? space.sm : space.md,
+                paddingVertical: space.sm,
               },
             ]}
           >
@@ -633,24 +645,25 @@ export function HomeScreen({
                   size={portraitSize}
                 />
               </ScalePressable>
-              <CrossFade
-                contentKey={`${assistantStatus.title}|${assistantStatus.activity}`}
-                style={styles.aiCopy}
-              >
+              <View style={styles.aiCopy}>
                 <ScalePressable accessibilityRole="button" onPress={() => navigate('assistant-diary')}>
-                  <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.aiTitle}>
-                    {assistantStatus.title}
-                  </Text>
+                  <CrossFade contentKey={`title-${assistantStatus.title}`}>
+                    <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.aiTitle}>
+                      {assistantStatus.title}
+                    </Text>
+                  </CrossFade>
                 </ScalePressable>
-                <Text
-                  ellipsizeMode="tail"
-                  numberOfLines={compactHeight ? 1 : 2}
-                  style={styles.aiStatus}
-                >
-                  {assistantStatus.activity}
-                </Text>
+                <CrossFade contentKey={`activity-${assistantStatus.activity}`}>
+                  <Text
+                    ellipsizeMode="tail"
+                    numberOfLines={compactHeight ? 1 : 2}
+                    style={styles.aiStatus}
+                  >
+                    {assistantStatus.activity}
+                  </Text>
+                </CrossFade>
                 {showBackgroundStatus ? <HomeBackgroundAiStatus active={active} /> : null}
-              </CrossFade>
+              </View>
             </View>
           </View>
         </Animated.View>
@@ -703,28 +716,30 @@ export function HomeScreen({
         </Animated.View>
 
         {/* 第三层：主动作，固定 56dp 触摸目标 */}
-        <Animated.View style={[styles.sectionColumn, styles.chatSection, chatExit]}>
-        <IdleMotif
-          clock={idleClock}
-          index={8}
-          period={idle.floatPeriod}
-          translateY={idle.chatLift}
+        <Animated.View
+          style={[styles.sectionColumn, styles.chatSection, chatExit]}
         >
-          <View ref={chatSource.ref} onLayout={chatSource.onLayout}>
-          <Squash
-            accessibilityLabel="来说说话吧"
-            accessibilityRole="button"
-            hitSlop={12}
-            onPress={() => navigate('chat')}
-            style={styles.chatEntry}
+          <IdleMotif
+            clock={idleClock}
+            index={8}
+            period={idle.floatPeriod}
+            translateY={idle.chatLift}
           >
-            <ChatBubbleIcon height={28} style={styles.chatBubble} width={28} />
-            <Text numberOfLines={1} style={styles.chatText}>
-              来说说话吧
-            </Text>
-          </Squash>
-          </View>
-        </IdleMotif>
+            <View ref={chatSource.ref} onLayout={chatSource.onLayout}>
+              <Squash
+                accessibilityLabel="来说说话吧"
+                accessibilityRole="button"
+                hitSlop={12}
+                onPress={() => navigate('chat')}
+                style={styles.chatEntry}
+              >
+                <ChatBubbleIcon height={28} style={styles.chatBubble} width={28} />
+                <Text numberOfLines={1} style={styles.chatText}>
+                  来说说话吧
+                </Text>
+              </Squash>
+            </View>
+          </IdleMotif>
         </Animated.View>
       </View>
     </BackgroundSurface>
@@ -758,11 +773,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
   },
   clockRow: {
-    alignItems: 'baseline',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.sm,
-    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    flexDirection: 'column',
+    gap: 2,
+  },
+  clockDetail: {
+    width: '100%',
   },
   time: {
     ...typeTokens.display,
@@ -775,7 +791,8 @@ const styles = StyleSheet.create({
     ...typeTokens.subtitle,
     color: HOME_CARD.body,
     flexShrink: 1,
-    textAlign: 'right',
+    textAlign: 'left',
+    width: '100%',
   },
   dateCompact: {
     ...typeTokens.caption,
@@ -783,7 +800,7 @@ const styles = StyleSheet.create({
   aiCard: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: space.md,
+    gap: space.sm,
     minHeight: 0,
   },
   aiSparkles: {

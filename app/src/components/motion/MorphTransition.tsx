@@ -17,7 +17,6 @@ import Animated, {
 
 import { colors } from '../../theme/colors';
 import { curve, morph, springSpec, stagger } from '../../theme/motion';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** Window-space rectangle (from `measureInWindow`). */
 export type MorphRect = { x: number; y: number; width: number; height: number };
@@ -34,6 +33,9 @@ export type MorphController = {
   target: SharedValue<MorphRect | null>;
   /** Three 0..1 values for the action droplets that split out of the bar. */
   drops: SharedValue<number>[];
+  /** Window origin of the overlay host, so measured rects can be made local. */
+  hostX: SharedValue<number>;
+  hostY: SharedValue<number>;
   phase: MorphPhase;
   reducedMotion: boolean;
   forward: () => void;
@@ -63,6 +65,8 @@ export function useMorphController(): MorphController {
   const active = useSharedValue(0);
   const source = useSharedValue<MorphRect | null>(null);
   const target = useSharedValue<MorphRect | null>(null);
+  const hostX = useSharedValue(0);
+  const hostY = useSharedValue(0);
   const dropA = useSharedValue(0);
   const dropB = useSharedValue(0);
   const dropC = useSharedValue(0);
@@ -183,12 +187,14 @@ export function useMorphController(): MorphController {
     source,
     target,
     drops,
+    hostX,
+    hostY,
     phase,
     reducedMotion,
     forward,
     backward,
     notifyReady,
-  }), [active, backward, drops, forward, notifyReady, phase, progress, reducedMotion, source, target]);
+  }), [active, backward, drops, forward, hostX, hostY, notifyReady, phase, progress, reducedMotion, source, target]);
 }
 
 const noopController: MorphController = {
@@ -197,6 +203,8 @@ const noopController: MorphController = {
   source: makeMutable<MorphRect | null>(null),
   target: makeMutable<MorphRect | null>(null),
   drops: [makeMutable(0), makeMutable(0), makeMutable(0)],
+  hostX: makeMutable(0),
+  hostY: makeMutable(0),
   phase: 'idle',
   reducedMotion: true,
   forward: () => undefined,
@@ -324,12 +332,7 @@ export function ComposerMorphBar({
 }: ComposerMorphBarProps) {
   const fallback = useMorph();
   const morphState = controller ?? fallback;
-  const { progress, source, target, drops } = morphState;
-  // `measureInWindow` reports the window content area, which on Android starts
-  // below the status bar, while this overlay is positioned from the screen top.
-  // Adding the top inset keeps the bar exactly on the measured pill/input.
-  const insets = useSafeAreaInsets();
-  const originY = insets.top;
+  const { progress, source, target, drops, hostX, hostY } = morphState;
 
   const barStyle = useAnimatedStyle(() => {
     const start = source.value;
@@ -337,15 +340,19 @@ export function ComposerMorphBar({
     if (!start || !end) return { opacity: 0 };
     const raw = progress.value;
     const q = raw < 0 ? 0 : raw > 1 ? 1 : raw;
-    const x = start.x + (end.x - start.x) * q;
-    const y = start.y + (end.y - start.y) * q + originY;
+    // Measured window rects are translated into the overlay host's own space so
+    // the bar lands exactly on the real pill/input regardless of insets.
+    const x = start.x + (end.x - start.x) * q - hostX.value;
+    const y = start.y + (end.y - start.y) * q - hostY.value;
     const width = start.width + (end.width - start.width) * q;
     const height = start.height + (end.height - start.height) * q;
     const fromRadius = start.height / 2;
     return {
       width,
       height,
-      opacity: q < 0.1 ? q / 0.1 : 1,
+      // The home pill is already gone by 6% (see HomeScreen chatExit), so the bar
+      // fades in just after it: one pill becomes one bar, never two labels.
+      opacity: q < 0.06 ? 0 : q < 0.12 ? (q - 0.06) / 0.06 : 1,
       transform: [{ translateX: x }, { translateY: y }],
       borderRadius: fromRadius + (COMPOSER.inputRadius - fromRadius) * q,
       backgroundColor: interpolateColor(q, [0, 1], [colors.cardSolid, colors.pageWarm]),
@@ -362,9 +369,9 @@ export function ComposerMorphBar({
     return { opacity: q < 0.55 ? 0 : q > 0.8 ? 1 : (q - 0.55) / 0.25 };
   });
 
-  const actionA = useAnimatedStyle(() => dropletStyle(target.value, drops[0].value, 0, originY));
-  const actionB = useAnimatedStyle(() => dropletStyle(target.value, drops[1].value, 1, originY));
-  const actionC = useAnimatedStyle(() => dropletStyle(target.value, drops[2].value, 2, originY));
+  const actionA = useAnimatedStyle(() => dropletStyle(target.value, drops[0].value, 0, hostX.value, hostY.value));
+  const actionB = useAnimatedStyle(() => dropletStyle(target.value, drops[1].value, 1, hostX.value, hostY.value));
+  const actionC = useAnimatedStyle(() => dropletStyle(target.value, drops[2].value, 2, hostX.value, hostY.value));
   const actionStyles = [actionA, actionB, actionC];
 
   return (
@@ -412,14 +419,21 @@ function BarText({ children, muted, bold, onCoral }: { children: ReactNode; mute
  * measured input-bar rect. The droplets travel out of the bar edges as `d` goes
  * 0 -> 1 and land exactly on the real buttons for a seamless hand-off.
  */
-function dropletStyle(target: MorphRect | null, d: number, index: number, originY: number) {
+function dropletStyle(
+  target: MorphRect | null,
+  d: number,
+  index: number,
+  hostX: number,
+  hostY: number,
+) {
   'worklet';
   if (!target) return { opacity: 0 };
   const clamped = d < 0 ? 0 : d > 1 ? 1 : d;
-  const rowBottom = target.y + target.height + originY;
+  const rowBottom = target.y + target.height - hostY;
+  const rowLeft = target.x - hostX;
   if (index === 2) {
-    const finalLeft = target.x + target.width + COMPOSER.gap;
-    const fromLeft = target.x + target.width - COMPOSER.send;
+    const finalLeft = rowLeft + target.width + COMPOSER.gap;
+    const fromLeft = rowLeft + target.width - COMPOSER.send;
     const top = rowBottom - COMPOSER.send;
     return {
       opacity: clamped,
@@ -431,9 +445,9 @@ function dropletStyle(target: MorphRect | null, d: number, index: number, origin
     };
   }
   const finalLeft = index === 0
-    ? target.x - COMPOSER.action - COMPOSER.gap - COMPOSER.action - COMPOSER.gap
-    : target.x - COMPOSER.action - COMPOSER.gap;
-  const fromLeft = index === 0 ? target.x + 8 : target.x + COMPOSER.action;
+    ? rowLeft - COMPOSER.action - COMPOSER.gap - COMPOSER.action - COMPOSER.gap
+    : rowLeft - COMPOSER.action - COMPOSER.gap;
+  const fromLeft = index === 0 ? rowLeft + 8 : rowLeft + COMPOSER.action;
   const top = rowBottom - COMPOSER.actionBottom - COMPOSER.action;
   return {
     opacity: clamped,

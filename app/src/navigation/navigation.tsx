@@ -38,14 +38,29 @@ export function useNavigationBack(handler: () => boolean, active = true, priorit
  * Direction-aware nonlinear screen transition.
  * Forward enters from the right with a soft-settle curve; back enters from the left
  * faster; returning home only breathes in place. Reduced motion skips the animation.
+ * `skip` lets a screen pair run its own morph instead (it lands on the terminal
+ * progress immediately and never starts a route animation).
  */
-export function useScreenTransition(screen: ScreenName, direction: TransitionDirection) {
+export function useScreenTransition(
+  screen: ScreenName,
+  direction: TransitionDirection,
+  options?: { skip?: boolean },
+) {
   const progress = useRef(new Animated.Value(1)).current;
   const first = useRef(true);
+  // Read at transition time only: a morph hand-off supplies its own choreography,
+  // and toggling `skip` afterwards must not re-run the route animation.
+  const skipRef = useRef(false);
+  skipRef.current = options?.skip ?? false;
 
   useEffect(() => {
     if (first.current) {
       first.current = false;
+      return undefined;
+    }
+    if (skipRef.current) {
+      progress.stopAnimation();
+      progress.setValue(1);
       return undefined;
     }
     let cancelled = false;
@@ -116,3 +131,12 @@ export function installRootBackHandler(run: () => boolean, fallback: () => boole
 export function useNavigationProviderValue(value: NavigationValue) {
   return useMemo(() => value, [value]);
 }
+
+// Re-exported here so the app shell keeps a single navigation import; the morph
+// is a transition concern and shares the same hand-off point as the route hooks.
+export {
+  ComposerMorphBar,
+  MorphChatHost,
+  MorphProvider,
+  useMorphController,
+} from '../components/motion/MorphTransition';

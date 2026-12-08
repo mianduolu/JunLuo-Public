@@ -3,9 +3,13 @@ import { usePhoneLockChatVisibility } from './src/phoneRestriction/phoneLockChat
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, DeviceEventEmitter, InteractionManager, LogBox, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import {
+  ComposerMorphBar,
+  MorphChatHost,
+  MorphProvider,
   NavigationContext,
   createBackRegistry,
   installRootBackHandler,
+  useMorphController,
   useScreenTransition,
   type NavigationValue,
   type TransitionDirection,
@@ -481,6 +485,18 @@ function AppContent({
     : 'home';
   const [history, setHistory] = useState<ScreenName[]>([initialScreen]);
   const [direction, setDirection] = useState<TransitionDirection>('root');
+  // Shared progress for the home↔chat shape morph. It is presentation only: the
+  // history stack and every navigate()/goBack() result stay exactly as before.
+  const morph = useMorphController();
+  // The overlay lives inside the transition host; publishing the host's window
+  // origin lets measured rects be translated into the same coordinate space.
+  const transitionHostRef = useRef<View>(null);
+  const publishTransitionHostOrigin = useCallback(() => {
+    transitionHostRef.current?.measureInWindow((x, y) => {
+      morph.hostX.value = x;
+      morph.hostY.value = y;
+    });
+  }, [morph]);
   const [splashVisible, setSplashVisible] = useState(true);
   const [splashMounted, setSplashMounted] = useState(true);
   const screen = history[history.length - 1];
@@ -760,6 +776,8 @@ function AppContent({
         setDirection(nextDirection);
         beginTransition(nextDirection);
         setHistory(nextHistory);
+        if (top === 'home' && nextScreen === 'chat') morph.forward();
+        else if (top === 'chat' && nextScreen === 'home') morph.backward();
       }
       if (nextScreen === 'chat') mountChatAfterFrame();
       if (nextScreen === 'home') setHomeMounted(true);
@@ -768,7 +786,7 @@ function AppContent({
     if (screenRef.current === 'theater' && nextScreen !== 'theater' && !theaterLeaveConfirmedRef.current) {
       theater.requestLeave(proceed);
     } else proceed();
-  }, [beginTransition, mountChatAfterFrame, theater.requestLeave]);
+  }, [beginTransition, morph.backward, morph.forward, mountChatAfterFrame, theater.requestLeave]);
 
   const goBack = useCallback(() => {
     const previous = historyRef.current;
@@ -779,9 +797,10 @@ function AppContent({
     setDirection(nextDirection);
     beginTransition(nextDirection);
     setHistory(next);
+    if (previous[previous.length - 1] === 'chat' && next[next.length - 1] === 'home') morph.backward();
     if (next[next.length - 1] === 'chat') mountChatAfterFrame();
     return true;
-  }, [beginTransition, mountChatAfterFrame]);
+  }, [beginTransition, morph.backward, mountChatAfterFrame]);
   theaterNavigateRef.current = () => navigate('chat');
 
   const openShiyingNotification = useCallback((request: ShiyingOpenRequest) => {
@@ -1866,7 +1885,8 @@ function AppContent({
     return () => clearTimeout(timer);
   }, []);
 
-  const baseTransitionStyle = useScreenTransition(screen, direction);
+  const morphing = morph.phase !== 'idle';
+  const baseTransitionStyle = useScreenTransition(screen, direction, { skip: morphing });
   // Owner decision 6 (SKY_DECISIONS.md §二): the sky is no longer part of the
   // moving layer, so content only slides and fades. Drop the 0.94 scale the
   // shared hook still exposes; the gap now shows the static root sky, never a
@@ -1886,6 +1906,7 @@ function AppContent({
 
   return (
     <NavigationContext.Provider value={navValue}>
+    <MorphProvider controller={morph}>
     <SkyReadabilityProvider value={skyReadability}>
     <View style={styles.root}>
     <AppSkyLayer
@@ -1906,7 +1927,7 @@ function AppContent({
       {homeMounted ? (
         <View
           pointerEvents={screen === 'home' ? 'auto' : 'none'}
-          style={[styles.homeHost, screen !== 'home' && styles.dormantHome]}
+          style={[styles.homeHost, screen !== 'home' && !morphing && styles.dormantHome]}
         >
           <HomeScreen
             active={screen === 'home' && !splashVisible}
@@ -1920,13 +1941,16 @@ function AppContent({
           />
         </View>
       ) : null}
-      {screen === 'chat' && !chatMounted ? (
+      {screen === 'chat' && !chatMounted && !morphing ? (
         <SafeAreaView style={[styles.chatLoadingShell, { backgroundColor: skyBottomColor }]}>
           <ActivityIndicator color={colors.actionPrimary} />
         </SafeAreaView>
       ) : null}
       {chatMounted ? (
-        <View style={[styles.chatHost, screen !== 'chat' && styles.hiddenScreen]}>
+        <MorphChatHost
+          pointerEvents={screen === 'chat' ? 'auto' : 'none'}
+          style={[styles.chatHost, screen !== 'chat' && !morphing && styles.hiddenScreen]}
+        >
           <ChatScreen
             theaterBackstage={theater.runtime?.backstageOwner.port}
             pendingReadingReference={pendingReadingReference}
@@ -1943,7 +1967,7 @@ function AppContent({
             skyTheme={sky}
             voiceCallAudioActive={voiceCallAudioReserved}
           />
-        </View>
+        </MorphChatHost>
       ) : null}
       {screen === 'memory' ? (
         <SafeAreaView style={styles.safeArea}>
@@ -2165,12 +2189,23 @@ function AppContent({
         state={voiceCallState}
         technicalNotices={[voiceCallBudgetNotice, voiceCallDurationNotice].filter((item): item is string => Boolean(item))}
       />
+      {/* Same coordinate space as the measured pill/input rects: this full-screen
+          layer publishes its window origin, and the morph bar draws inside it. */}
+      <View
+        onLayout={publishTransitionHostOrigin}
+        pointerEvents="none"
+        ref={transitionHostRef}
+        style={StyleSheet.absoluteFill}
+      >
+        {morphing ? <ComposerMorphBar controller={morph} /> : null}
+      </View>
     </Animated.View>
     </View>
     {splashMounted ? (
       <StartupSplash onFinished={() => setSplashMounted(false)} visible={splashVisible} />
     ) : null}
     </SkyReadabilityProvider>
+    </MorphProvider>
     </NavigationContext.Provider>
   );
 }

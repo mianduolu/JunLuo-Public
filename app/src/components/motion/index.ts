@@ -6,4 +6,17 @@ export { SoftFloat } from './SoftFloat';
 export { SparkleField, SparkleMarks } from './SparkleField';
 export { Squash } from './Squash';
 export { Wobble } from './Wobble';
+export { CrossFade, RefreshReveal } from './RefreshFade';
+export {
+  ComposerMorphBar,
+  MorphProvider,
+  composerMorphMetrics,
+  useMorph,
+  useMorphController,
+  useMorphExit,
+  useMorphRect,
+  type MorphController,
+  type MorphPhase,
+  type MorphRect,
+} from './MorphTransition';
 export { idlePhase, useIdleClock } from './useIdleClock';
