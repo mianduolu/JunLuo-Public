@@ -8,5 +8,12 @@
 export * from './storageKeys';
 export * from './codec';
 export * as expenseRepo from './expenseRepo';
+export * as readingRepo from './readingRepo';
 export { settingsRepo } from './settingsRepo';
 export type { SettingsChangeListener, SettingsMigrationReport } from './settingsRepo';
+export type {
+  ReadingChange,
+  ReadingChangeDomain,
+  ReadingResultActionMap,
+  ReadingStorageVersion,
+} from './readingRepo';
