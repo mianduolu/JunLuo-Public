@@ -9,6 +9,7 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import type { VectorImage } from '../assets/vectorImages';
 import { AppText as Text } from '../components/AppText';
 import { Breathing } from '../components/motion/Breathing';
 import { SparkleField } from '../components/motion/SparkleField';
@@ -48,6 +49,19 @@ const FLOWER_CENTER_PATH = circlePath(12, 12, 3.4);
 export type CharacterButtonProps = {
   /** 底板角色。默认 'baiyun'（白云当按钮底板）。 */
   character?: CharacterId;
+  /**
+   * 自定义主图标（`assets/vector/images/icon-*.svg` 的 React 组件）。
+   * 传入后整块角色底板换成该 SVG，`character` / `prop` 不再绘制。
+   * 首页四区用它恢复旧九宫格的手绘插画辨识度。
+   */
+  icon?: VectorImage;
+  /**
+   * 主图标下方的小图标行（子入口代表）。只在传 `icon` 时渲染；
+   * 尺寸由 `subIconSize` 决定，窄屏自动换行。
+   */
+  subIcons?: readonly VectorImage[];
+  /** 小图标边长（dp），默认 30。 */
+  subIconSize?: number;
   /** 按钮主标签，必填。字数建议 ≤ 4（1.3 字号不截断）。 */
   label: string;
   /** 第二行说明；极矮屏可隐藏，和首页四区的做法一致。 */
@@ -144,6 +158,9 @@ function CharacterProp({ id, size }: { id: CharacterPropId; size: number }) {
  */
 export function CharacterButton({
   character = 'baiyun',
+  icon,
+  subIcons,
+  subIconSize = 30,
   label,
   hint,
   prop = null,
@@ -180,7 +197,8 @@ export function CharacterButton({
   const restingPose: CharacterPose = selected ? 'selected' : pose;
   const activePose = pressPose ?? restingPose;
   const Art = poses[activePose] ?? poses.idle;
-  const placement = prop ? characterPropPlacement[prop] : null;
+  const IconArt = icon;
+  const placement = prop && !icon ? characterPropPlacement[prop] : null;
   const propSize = placement ? Math.round(size * placement.scale) : 0;
   const showSparkles = animate && activePose === 'delighted';
 
@@ -213,8 +231,8 @@ export function CharacterButton({
       pointerEvents="none"
       style={[styles.artBoard, { height: size, width: size }]}
     >
-      <Art height={size} width={size} />
-      {prop && placement ? (
+      {IconArt ? <IconArt height={size} width={size} /> : <Art height={size} width={size} />}
+      {!IconArt && prop && placement ? (
         <View
           style={[
             styles.propLayer,
@@ -272,6 +290,18 @@ export function CharacterButton({
   const content = (
     <View style={styles.body}>
       {animate ? <Breathing index={0}>{art}</Breathing> : art}
+      {IconArt && subIcons && subIcons.length ? (
+        <View style={styles.subIconRow}>
+          {subIcons.map((SubIcon, index) => (
+            <View
+              key={index}
+              style={[styles.subIconCell, { height: subIconSize, width: subIconSize }]}
+            >
+              <SubIcon height={subIconSize} width={subIconSize} />
+            </View>
+          ))}
+        </View>
+      ) : null}
       {labelNode}
       {hintNode}
     </View>
@@ -319,6 +349,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   artBoard: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  subIconRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.xs,
+    justifyContent: 'center',
+    marginTop: space.xs,
+    maxWidth: '100%',
+  },
+  subIconCell: {
     alignItems: 'center',
     justifyContent: 'center',
   },

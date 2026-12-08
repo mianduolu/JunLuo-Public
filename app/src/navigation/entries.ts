@@ -19,22 +19,31 @@ import type { ScreenName } from '../types/navigation';
  *
  * 统计（2026-12-08，加入 `life` / `now` 两个枢纽后）：
  *   路由 42 个，全部映射到页面组件。
- *   首页四区：
- *     白云 chat      icon-chat-bubble   直接下游 10
- *     生活 life      icon-memory        直接下游 10
- *     此刻 now       icon-focus         直接下游 2
- *     我的 settings  icon-settings      直接下游 18
+ *   首页四区（大图标 + 小图标行，共 9 种原手绘插画，见 HOME_REDESIGN.md）：
+ *     白云 chat      icon-chat-bubble                       直接下游 10
+ *     生活 life      icon-memory + 往来/记账/日程/共读      直接下游 10
+ *     此刻 now       icon-focus + icon-timeline             直接下游 2
+ *     我的 settings  icon-profile-gear（手绘齿轮）          直接下游 18
  *   生活枢纽：往来 letter、记忆 memory、记账 expense、日程 schedule、共读
  *   co-reading、与你 period、身体 body、感知（白云的视线 camera-perception、
  *   观测历史 camera-observation-history、附近世界 nearby-world）。
  *   此刻枢纽：一起专注 focus、现在该做 / 今天的时间轴 today-timeline。
  */
 
+/**
+ * 首页可见的九种原手绘图标。旧九宫格的每个入口都在首页保留自己的插画：
+ * 白云（聊天）、记忆、往来、记账、日程、共读、专注、时间轴、手绘齿轮。
+ */
 export type HomeIconName =
   | 'icon-chat-bubble'
   | 'icon-memory'
+  | 'icon-correspondence'
+  | 'icon-wallet'
+  | 'icon-schedule'
+  | 'icon-gift'
   | 'icon-focus'
-  | 'icon-settings';
+  | 'icon-timeline'
+  | 'icon-profile-gear';
 
 export type HomeEntry = {
   key: string;
@@ -48,18 +57,56 @@ export type HomeZoneKey = 'baiyun' | 'life' | 'now' | 'profile';
 
 export type HomeZone = HomeEntry & {
   key: HomeZoneKey;
+  /** 卡内大图标（该区的代表入口）。 */
   icon: HomeIconName;
+  /** 卡内小图标行：该区直接承载的其余入口，全部用原 SVG。 */
+  subIcons: readonly HomeIconName[];
   group: 'zone';
   /** 首页卡片第二行；极矮屏会隐藏。 */
   hint: string;
 };
 
-/** 首页四区，顺序就是屏幕上的顺序（2×2 阅读顺序 / 1×4 横排）。 */
+/**
+ * 首页四区，顺序就是屏幕上的顺序（2×2 阅读顺序 / 1×4 横排）。
+ * 大图标 + 小图标行合计 9 种不同插画，保住旧九宫格每个入口的辨识度。
+ */
 export const HOME_ZONES: readonly HomeZone[] = [
-  { key: 'baiyun', label: '白云', target: 'chat', icon: 'icon-chat-bubble', group: 'zone', hint: '说说话' },
-  { key: 'life', label: '生活', target: 'life', icon: 'icon-memory', group: 'zone', hint: '记录与身体' },
-  { key: 'now', label: '此刻', target: 'now', icon: 'icon-focus', group: 'zone', hint: '专注与时间' },
-  { key: 'profile', label: '我的', target: 'settings', icon: 'icon-settings', group: 'zone', hint: '设置与外观' },
+  {
+    key: 'baiyun',
+    label: '白云',
+    target: 'chat',
+    icon: 'icon-chat-bubble',
+    subIcons: [],
+    group: 'zone',
+    hint: '说说话',
+  },
+  {
+    key: 'life',
+    label: '生活',
+    target: 'life',
+    icon: 'icon-memory',
+    subIcons: ['icon-correspondence', 'icon-wallet', 'icon-schedule', 'icon-gift'],
+    group: 'zone',
+    hint: '记录与身体',
+  },
+  {
+    key: 'now',
+    label: '此刻',
+    target: 'now',
+    icon: 'icon-focus',
+    subIcons: ['icon-timeline'],
+    group: 'zone',
+    hint: '专注与时间',
+  },
+  {
+    key: 'profile',
+    label: '我的',
+    target: 'settings',
+    icon: 'icon-profile-gear',
+    subIcons: [],
+    group: 'zone',
+    hint: '设置与外观',
+  },
 ];
 
 /**

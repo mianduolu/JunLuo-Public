@@ -23,10 +23,12 @@ const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const homePath = resolve(appDir, 'src/screens/HomeScreen.tsx');
 const entriesPath = resolve(appDir, 'src/navigation/entries.ts');
 const tokensPath = resolve(appDir, 'src/theme/tokens.ts');
+const characterButtonPath = resolve(appDir, 'src/ui/CharacterButton.tsx');
 
 const home = readFileSync(homePath, 'utf8');
 const entries = readFileSync(entriesPath, 'utf8');
 const tokens = readFileSync(tokensPath, 'utf8');
+const characterButton = readFileSync(characterButtonPath, 'utf8');
 
 // 注释里的说明不应触发禁用词；只检查真正的组件与代码。
 const stripComments = (text) => text
@@ -139,6 +141,59 @@ check(
   '四区路由：白云/生活/此刻/我的',
   missingTargets.length === 0,
   missingTargets.length ? `entries.ts 缺少 ${missingTargets.join(', ')}` : 'chat / life / now / settings',
+);
+
+// 九种原手绘图标必须全部回到首页：四区大图标 + 小图标行合计 ≥ 9 种不同
+// `icon-*.svg`，且 HomeScreen 真的把它们映射进了按钮（不能只写在数据里）。
+const requiredIcons = [
+  'icon-chat-bubble',
+  'icon-memory',
+  'icon-correspondence',
+  'icon-wallet',
+  'icon-schedule',
+  'icon-gift',
+  'icon-focus',
+  'icon-timeline',
+  'icon-profile-gear',
+];
+const zonesBlock = stripComments(entries).match(/export const HOME_ZONES[\s\S]*?\n\];/)?.[0] ?? '';
+const zoneIcons = [...zonesBlock.matchAll(/\bicon:\s*'([^']+)'/g)].map((match) => match[1]);
+const subIcons = [...zonesBlock.matchAll(/subIcons:\s*\[([^\]]*)\]/g)]
+  .flatMap((match) => [...match[1].matchAll(/'([^']+)'/g)].map((name) => name[1]));
+const visibleIcons = new Set([...zoneIcons, ...subIcons]);
+const missingVisibleIcons = requiredIcons.filter((name) => !visibleIcons.has(name));
+check(
+  '首页四区合计 ≥ 9 种不同原图标',
+  visibleIcons.size >= 9 && missingVisibleIcons.length === 0,
+  missingVisibleIcons.length
+    ? `entries.ts 缺少 ${missingVisibleIcons.join(', ')}`
+    : `${visibleIcons.size} 种：${[...visibleIcons].join(' / ')}`,
+);
+
+const unmappedIcons = requiredIcons.filter((name) => !code.includes(`'${name}'`));
+check(
+  '九种图标全部在 HomeScreen 映射并渲染',
+  unmappedIcons.length === 0,
+  unmappedIcons.length
+    ? `HomeScreen.tsx 未引用 ${unmappedIcons.join(', ')}`
+    : 'HOME_ZONE_ICONS 覆盖九种图标',
+);
+
+check(
+  '四区继续用自定义图标（不再退回云团 + 道具）',
+  /icon=\{HOME_ZONE_ICONS\[zone\.icon\]\}/.test(code)
+    && /subIcons=\{zone\.subIcons\.map/.test(code)
+    && !/character=\{/.test(code)
+    && !/zoneProps/.test(code),
+  'CharacterButton 接收 icon / subIcons，且不再传 character / prop',
+);
+
+check(
+  '小图标行 28–36dp 且可换行',
+  /HOME_SUB_ICON_MIN\s*=\s*28\b/.test(code)
+    && /HOME_SUB_ICON_MAX\s*=\s*36\b/.test(code)
+    && /flexWrap:\s*'wrap'/.test(characterButton),
+  '小图标尺寸夹在 28–36dp，行内 flexWrap 防止窄屏溢出',
 );
 
 const failed = results.filter((item) => !item.passed);

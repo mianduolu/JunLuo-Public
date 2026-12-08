@@ -14,14 +14,34 @@
 主动作（来说说话吧）
 ```
 
-| 区 | 图标 | 目标 |
-|---|---|---|
-| 白云 | icon-chat-bubble | 聊天 |
-| 生活 | icon-memory | 生活枢纽 |
-| 此刻 | icon-focus | 此刻枢纽 |
-| 我的 | icon-settings | 设置 |
+| 区 | 卡内大图标 | 卡内小图标行 | 目标 |
+|---|---|---|---|
+| 白云 | icon-chat-bubble | 无 | 聊天 |
+| 生活 | icon-memory | icon-correspondence、icon-wallet、icon-schedule、icon-gift | 生活枢纽 |
+| 此刻 | icon-focus | icon-timeline | 此刻枢纽 |
+| 我的 | icon-profile-gear（手绘齿轮） | 无 | 设置 |
 
-九个旧入口不再出现在首页，而是各自落在对应的枢纽页里。
+### 九种原手绘图标必须可见
+
+四区收敛的是**入口数量**，不是插画语言。旧九宫格的九种手绘插画必须全部
+在首页可见、可辨识，不得用“云团 + 道具”把多个入口压成同一种视觉：
+
+| # | 图标 | 出现在 |
+|---|---|---|
+| 1 | icon-chat-bubble | 白云大图标 |
+| 2 | icon-memory | 生活大图标 |
+| 3 | icon-correspondence | 生活小图标行 |
+| 4 | icon-wallet | 生活小图标行 |
+| 5 | icon-schedule | 生活小图标行 |
+| 6 | icon-gift | 生活小图标行 |
+| 7 | icon-focus | 此刻大图标 |
+| 8 | icon-timeline | 此刻小图标行 |
+| 9 | icon-profile-gear | 我的大图标 |
+
+- 九种都直接渲染 `assets/vector/images/icon-*.svg`；`我的` 用手绘齿轮，
+  不用旧的扁平 `icon-settings`。
+- 小图标行 28–36dp，横向排列，`flexWrap: 'wrap'` 防窄屏溢出。
+- 其余八个旧入口仍各自落在生活 / 此刻枢纽页里，路由不变。
 
 ## 二、枢纽页
 
@@ -54,6 +74,8 @@
 6. 区名与主按钮用固定字号（区名 16dp、按钮 20dp），区名 `numberOfLines={1}`；
    **不靠 `adjustsFontSizeToFit` 压字**。`audit:home-no-scroll` 会拦字号被改小，
    或重新加上缩放。
+7. 九种原图标合计 ≥ 9 种不同 `icon-*.svg`；小图标行 28–36dp 且可换行。
+   `audit:home-no-scroll` 会拦图标退回“云团 + 道具”或数量不足。
 
 ## 四、跨页规则（非首页）
 
@@ -71,7 +93,8 @@
 3. 800×1280dp 下卡片接近方形（宽:高 ≈ 0.83），四区上下留白大致对称，
    **单侧留白不超过可用高度的 15%**。
 4. 首页元素在不同视口下位置随比例变化，不是简单等比缩小。
-5. 未复核的视口必须标注。
+5. 首页截图逐张确认九种原图标都可辨识、无重复踩平、无裁切。
+6. 未复核的视口必须标注。
 
 ## 六、不做的事
 

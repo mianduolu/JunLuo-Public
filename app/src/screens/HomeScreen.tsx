@@ -10,7 +10,12 @@ import {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getVectorAssistantPortrait, vectorHomeIcons } from '../assets/vectorImages';
+import IconProfileGear from '../../assets/vector/images/icon-profile-gear.svg';
+import {
+  getVectorAssistantPortrait,
+  vectorHomeIcons,
+  type VectorImage,
+} from '../assets/vectorImages';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
   getAssistantPortrait,
@@ -53,7 +58,11 @@ import {
   markFocusInviteOffered,
   savePendingFocusInvite,
 } from '../focus/focusStore';
-import { HOME_ZONES, type HomeZoneKey } from '../navigation/entries';
+import {
+  HOME_ZONES,
+  type HomeIconName,
+  type HomeZoneKey,
+} from '../navigation/entries';
 import { useWeather } from '../hooks/useWeather';
 import { beginRuntimeWorkload, observeRuntimeWorkload } from '../runtime/runtimeWorkloadDiagnostics';
 import {
@@ -63,7 +72,7 @@ import {
 import { colors } from '../theme/colors';
 import { idle, morph as morphTiming } from '../theme/motion';
 import { radius, space, layout, type as typeTokens } from '../theme/tokens';
-import { CharacterButton, type CharacterId, type CharacterPropId } from '../ui';
+import { CharacterButton } from '../ui';
 import type { HomeBackgroundReadability } from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
 import { formatChineseDate, formatChineseTime, formatChineseWeatherLine } from '../utils/zhDate';
@@ -107,6 +116,10 @@ const HOME_ACTION_HEIGHT = 56;
 const HOME_COMPACT_HEIGHT = 520;
 const HOME_ZONE_ICON_RATIO = 0.42;
 const HOME_ICON_FLOOR = 40;
+/** 小图标行：随格子宽度缩放，夹在 28–36dp（HOME_REDESIGN.md）。 */
+const HOME_SUB_ICON_RATIO = 0.2;
+const HOME_SUB_ICON_MIN = 28;
+const HOME_SUB_ICON_MAX = 36;
 const HOME_HORIZONTAL_PADDING = 20;
 const HOME_GREETING_FLEX = 1.1;
 const HOME_ZONES_FLEX = 2.2;
@@ -129,15 +142,21 @@ const HOME_PORTRAIT_MAX = 96;
 const HOME_WIDE_CELL_MAX_ASPECT = 1.12;
 
 /**
- * 四区开始用角色按钮（CHARACTER_ASSETS_PLAN.md §5.3）：
- * 三个云区跟随助手的白/黑云形态，`我的` 用仓鼠本人，四个区各自挂一个道具。
- * 角色只换整张素材，不给 SVG 改色；label / hint / 路由仍由 entries.ts 决定。
+ * 首页九种原手绘图标（旧九宫格的每个入口都保留自己的插画）。
+ * 大图标 = 该区代表入口，小图标行 = 该区其余入口；四张卡全部直接渲染
+ * `assets/vector/images/icon-*.svg`，不再用“云团 + 道具”替代。
+ * `我的` 使用手绘齿轮 `icon-profile-gear`，不是旧的扁平金齿轮。
  */
-const zoneProps: Record<HomeZoneKey, CharacterPropId> = {
-  baiyun: 'bubble',
-  life: 'flower',
-  now: 'star',
-  profile: 'heart',
+const HOME_ZONE_ICONS: Record<HomeIconName, VectorImage> = {
+  'icon-chat-bubble': vectorHomeIcons.chatBubble,
+  'icon-memory': vectorHomeIcons.memory,
+  'icon-correspondence': vectorHomeIcons.letter,
+  'icon-wallet': vectorHomeIcons.wallet,
+  'icon-schedule': vectorHomeIcons.schedule,
+  'icon-gift': vectorHomeIcons.gift,
+  'icon-focus': vectorHomeIcons.focus,
+  'icon-timeline': vectorHomeIcons.timeline,
+  'icon-profile-gear': IconProfileGear,
 };
 
 const ChatBubbleIcon = vectorHomeIcons.chatBubble;
@@ -356,6 +375,12 @@ export function HomeScreen({
     compactHeight ? HOME_ICON_FLOOR : 0,
     Math.min(cellW, cellH) * HOME_ZONE_ICON_RATIO,
   );
+  // 小图标行：28–36dp，按格子宽度收敛；四个并排也不撑破卡片。
+  const zoneSubIconSize = Math.round(
+    Math.min(HOME_SUB_ICON_MAX, Math.max(HOME_SUB_ICON_MIN, cellW * HOME_SUB_ICON_RATIO)),
+  );
+  // 有子图标行的卡片把大图标让出一点高度给小图标行和两行文字。
+  const zoneSubIconScale = 0.84;
 
   const zoneActions: Record<HomeZoneKey, () => void> = {
     baiyun: () => navigate('chat'),
@@ -363,11 +388,6 @@ export function HomeScreen({
     now: () => navigate('now'),
     profile: () => navigate('settings'),
   };
-  // 三个云区跟随助手的形态；`我的` 固定用仓鼠本人。
-  const cloudCharacter: CharacterId = assistantStatus.cloudForm === 'black'
-    ? 'baiyun-black'
-    : 'baiyun';
-
   // One ambient clock drives all four zones. Individual icons only add phase, so
   // the whole page stays at three looping drivers (this, the cloud, sparkles).
   const idleClock = useIdleClock({ period: idle.floatPeriod });
@@ -681,38 +701,42 @@ export function HomeScreen({
             zonesExit,
           ]}
         >
-          {HOME_ZONES.map((zone, index) => (
-            <IdleMotif
-              key={zone.key}
-              clock={idleClock}
-              index={index}
-              period={idle.floatPeriod}
-              style={[styles.zoneCard, { height: cellH, width: cellW }]}
-              translateY={idle.iconAreaLift}
-            >
-              <CharacterButton
-                accessibilityLabel={`${zone.label}，${zone.hint}`}
-                animate={false}
-                character={zone.key === 'profile' ? 'hamster' : cloudCharacter}
-                hint={compactHeight ? undefined : zone.hint}
-                label={zone.label}
-                onPress={zoneActions[zone.key]}
-                prop={zoneProps[zone.key]}
-                renderHint={(hint) => (
-                  <Text numberOfLines={1} style={styles.zoneHint}>
-                    {hint}
-                  </Text>
-                )}
-                renderLabel={(label) => (
-                  <Text numberOfLines={1} style={styles.zoneLabel}>
-                    {label}
-                  </Text>
-                )}
-                size={zoneIconSize + 20}
-                style={styles.zonePress}
-              />
-            </IdleMotif>
-          ))}
+          {HOME_ZONES.map((zone, index) => {
+            const hasSubIcons = zone.subIcons.length > 0;
+            return (
+              <IdleMotif
+                key={zone.key}
+                clock={idleClock}
+                index={index}
+                period={idle.floatPeriod}
+                style={[styles.zoneCard, { height: cellH, width: cellW }]}
+                translateY={idle.iconAreaLift}
+              >
+                <CharacterButton
+                  accessibilityLabel={`${zone.label}，${zone.hint}`}
+                  animate={false}
+                  hint={compactHeight ? undefined : zone.hint}
+                  icon={HOME_ZONE_ICONS[zone.icon]}
+                  label={zone.label}
+                  onPress={zoneActions[zone.key]}
+                  renderHint={(hint) => (
+                    <Text numberOfLines={1} style={styles.zoneHint}>
+                      {hint}
+                    </Text>
+                  )}
+                  renderLabel={(label) => (
+                    <Text numberOfLines={1} style={styles.zoneLabel}>
+                      {label}
+                    </Text>
+                  )}
+                  size={hasSubIcons ? Math.round(zoneIconSize * zoneSubIconScale) : zoneIconSize}
+                  style={styles.zonePress}
+                  subIconSize={zoneSubIconSize}
+                  subIcons={zone.subIcons.map((name) => HOME_ZONE_ICONS[name])}
+                />
+              </IdleMotif>
+            );
+          })}
         </Animated.View>
 
         {/* 第三层：主动作，固定 56dp 触摸目标 */}
