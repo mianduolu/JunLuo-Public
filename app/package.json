@@ -19,6 +19,7 @@
     "audit:headers": "node scripts/audit-header-variants.mjs",
     "audit:subtitles": "node scripts/audit-subtitles.mjs",
     "audit:raw-colors": "node scripts/audit-raw-colors.mjs",
+    "audit:ui-adoption": "node scripts/audit-ui-adoption.mjs",
     "audit:day-night": "node scripts/audit-day-night.mjs",
     "audit:selection": "node scripts/audit-selection.mjs",
     "audit:motion": "node scripts/audit-motion.mjs",
@@ -30,7 +31,7 @@
     "audit:chip-wrap": "node scripts/audit-chip-wrap.mjs",
     "audit:memory": "python scripts/audit-memory-schema.py",
     "test:public": "node scripts/run-public-evals.mjs",
-    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast-unit && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers && npm run audit:subtitles && npm run audit:selection && npm run audit:day-night && npm run audit:raw-colors && npm run audit:motion && npm run audit:ui-primitives && npm run audit:band-profiles && npm run audit:storage-access && npm run audit:sky-continuity && npm run audit:home-no-scroll && npm run audit:chip-wrap",
+    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast-unit && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers && npm run audit:subtitles && npm run audit:selection && npm run audit:day-night && npm run audit:raw-colors && npm run audit:ui-adoption && npm run audit:motion && npm run audit:ui-primitives && npm run audit:band-profiles && npm run audit:storage-access && npm run audit:sky-continuity && npm run audit:home-no-scroll && npm run audit:chip-wrap",
     "generate:you-portraits": "node scripts/generate-you-portraits.js",
     "postinstall": "node scripts/assert-patched-dependencies.mjs --if-installed && node scripts/patch-reanimated-keyboard-teardown.js && node scripts/patch-skia-view-teardown.js && node scripts/patch-expo-runtime-lifecycle.js && node scripts/patch-webrtc-audio-lifecycle.cjs && node scripts/patch-expo-jni-deallocator.cjs && node scripts/patch-expo-sqlite-lifecycle.cjs",
     "audit:contrast-unit": "node scripts/contrast-unit.mjs"

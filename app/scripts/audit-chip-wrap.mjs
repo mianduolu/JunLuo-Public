@@ -107,30 +107,6 @@ const ALLOWED = new Map([
     'app/src/screens/schedule/DailyChallengeEditSheet.tsx:header',
     '弹层标题 + × 关闭按钮，不是 chip 行',
   ],
-  [
-    'app/src/screens/schedule/GoalEditSheet.tsx:goalDateRow',
-    '目标日期按钮 + “清除”，不是 chip 行',
-  ],
-  [
-    'app/src/screens/schedule/HabitEditSheet.tsx:modalHeader',
-    '弹层标题 + × 关闭按钮，不是 chip 行',
-  ],
-  [
-    'app/src/screens/schedule/HabitEditSheet.tsx:habitCountRow',
-    '次数步进器（− / 次数 / ＋），不是 chip 行',
-  ],
-  [
-    'app/src/screens/schedule/HabitEditSheet.tsx:scheduleLinkSection',
-    '说明文案 + Switch 开关，不是 chip 行',
-  ],
-  [
-    'app/src/screens/schedule/TaskEditSheet.tsx:modalHeader',
-    '弹层标题 + × 关闭按钮，不是 chip 行',
-  ],
-  [
-    'app/src/screens/schedule/TaskEditSheet.tsx:fieldRow',
-    '日期 + 估时输入行；chip 样式来自上方优先级行，被 ±700 字符窗口误捕',
-  ],
 ]);
 
 const remaining = [];
