@@ -98,7 +98,6 @@ const devLogHomePerf = (label: string, fields: Record<string, unknown>) => {
 
 const HOME_ACTION_HEIGHT = 56;
 const HOME_COMPACT_HEIGHT = 520;
-const HOME_WIDE_ASPECT_RATIO = 0.62;
 const HOME_ZONE_ICON_RATIO = 0.42;
 const HOME_ICON_FLOOR = 40;
 const HOME_HORIZONTAL_PADDING = 20;
@@ -297,7 +296,10 @@ export function HomeScreen({
   const pageGap = compactHeight ? space.sm : space.md;
   const pageInnerHeight = Math.max(0, pageHeight - insets.top - insets.bottom - pageGap * 2);
   const flexHeight = Math.max(0, pageInnerHeight - HOME_ACTION_HEIGHT - pageGap * 2);
-  const wide = height > 0 && width / height >= HOME_WIDE_ASPECT_RATIO;
+  // 首页竖屏锁定，所以 1×4 只用于横屏/方形（宽 > 高）。
+  // 800×1280 这类竖屏宽设备走 2×2：1×4 时四张卡被宽度限制成 ~171dp 宽、
+  // 高度最多 ~191dp，1120dp 的可用高度里必然剩下约 690dp 的竖向空白。
+  const wide = width > height;
   // 内容列封顶并居中（与 layout.maxContentWidth 一致），800dp 宽屏不再把四区拉散。
   const contentWidth = Math.max(
     0,
@@ -329,7 +331,9 @@ export function HomeScreen({
   const columns = wide ? 4 : 2;
   const rows = wide ? 1 : 2;
   const cellW = Math.max(0, (contentWidth - pageGap * (columns - 1)) / columns);
-  // 宽屏 1×4 时高度跟着宽度走（接近方形），不被 zonesHeight 拉成细长条。
+  // 1×4 高度跟着宽度走并封顶 1.12×宽（不被 zonesHeight 拉成细长条）；
+  // 2×2 按区容器均分：800×1280 上 354×424dp（宽:高 ≈ 0.83），
+  // 360×640 上 154×154dp、393×873 上 170×222dp，都不再留竖向空白。
   const cellH = wide
     ? Math.min(Math.max(0, zonesHeight), cellW * HOME_WIDE_CELL_MAX_ASPECT)
     : Math.max(0, (zonesHeight - pageGap * (rows - 1)) / rows);
@@ -631,7 +635,7 @@ export function HomeScreen({
           </View>
         </View>
 
-        {/* 第二层：四区入口；<0.62 走 2×2，否则 1×4 */}
+        {/* 第二层：四区入口；宽 > 高（横屏/方形）走 1×4，竖屏走 2×2 */}
         <View
           style={[
             styles.zonesSection,

@@ -7,10 +7,11 @@
 // 同时锁定自适应几何：
 // - flex 1.1 / 2.2 的垂直分配；
 // - 主动作 56dp 固定触摸目标；
-// - 宽高比 0.62 的 2×2 / 1×4 分支；
+// - 宽 > 高 才走 1×4，否则 2×2；
 // - 图标 min(cellW, cellH) × 0.42；
 // - 可用高度 < 520dp 的紧凑规则与 40dp 图标下限；
-// - 区名单行缩放，minimumFontScale ≥ 0.8。
+// - 区名与主按钮固定字号（区名 ≥ 15、按钮 ≥ 18），且都不许用
+//   adjustsFontSizeToFit 把字压小。
 //
 // 只读源码，不连设备。失败时退出码 1。
 
@@ -21,9 +22,11 @@ import { fileURLToPath } from 'node:url';
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const homePath = resolve(appDir, 'src/screens/HomeScreen.tsx');
 const entriesPath = resolve(appDir, 'src/navigation/entries.ts');
+const tokensPath = resolve(appDir, 'src/theme/tokens.ts');
 
 const home = readFileSync(homePath, 'utf8');
 const entries = readFileSync(entriesPath, 'utf8');
+const tokens = readFileSync(tokensPath, 'utf8');
 
 // 注释里的说明不应触发禁用词；只检查真正的组件与代码。
 const stripComments = (text) => text
@@ -60,15 +63,14 @@ check(
 );
 
 check(
-  '使用 useWindowDimensions 计算宽高比分支',
+  '使用 useWindowDimensions 且宽 > 高才走横排',
   /useWindowDimensions\s*\(/.test(code)
-    && /HOME_WIDE_ASPECT_RATIO\s*=\s*0\.62\b/.test(code)
-    && /width\s*\/\s*height\s*>=\s*HOME_WIDE_ASPECT_RATIO/.test(code),
-  'width / height >= 0.62 时走横排',
+    && /const wide = width > height;/.test(code),
+  'wide 由 width > height 决定（竖屏一律 2×2）',
 );
 
 check(
-  '窄屏 2×2、宽屏 1×4',
+  '竖屏 2×2、横屏/方形 1×4',
   /const columns = wide \? 4 : 2;/.test(code)
     && /const rows = wide \? 1 : 2;/.test(code)
     && /flexWrap:\s*wide \? 'nowrap' : 'wrap'/.test(code),
@@ -91,12 +93,42 @@ check(
   '隐藏副文案/提示、状态限 1 行、图标保底 40dp',
 );
 
+// 区名 / 主按钮的字号：解析 styles.<name> 的 fontSize，或它 spread 的
+// typeTokens.<token>。字号被换小、换成更小的 token、或加 adjustsFontSizeToFit
+// 把字压小，都会失败。
+const typeSizes = {};
+for (const match of tokens.matchAll(/(\w+):\s*\{\s*fontSize:\s*(\d+)/g)) {
+  typeSizes[match[1]] = Number(match[2]);
+}
+const styleBody = (name) => code.match(new RegExp(`\\n  ${name}: \\{([\\s\\S]*?)\\n  \\},`))?.[1] ?? '';
+const fontSizeOf = (name) => {
+  const body = styleBody(name);
+  const direct = body.match(/fontSize:\s*(\d+)/);
+  if (direct) return Number(direct[1]);
+  const tokenUse = body.match(/\.\.\.typeTokens\.(\w+)/);
+  return tokenUse ? typeSizes[tokenUse[1]] ?? null : null;
+};
+// 取使用该 style 的 <Text ...> 开标签，检查是否单行、是否偷偷缩放。
+const textTagOf = (styleName) => {
+  const at = code.indexOf(`style={styles.${styleName}}`);
+  if (at < 0) return '';
+  const start = code.lastIndexOf('<Text', at);
+  const end = code.indexOf('>', at);
+  return start < 0 || end < 0 ? '' : code.slice(start, end);
+};
+const zoneLabelSize = fontSizeOf('zoneLabel');
+const chatTextSize = fontSizeOf('chatText');
+const zoneLabelTag = textTagOf('zoneLabel');
+const chatTextTag = textTagOf('chatText');
 check(
-  '区名单行缩放且 minimumFontScale ≥ 0.8',
-  /numberOfLines=\{1\}/.test(code)
-    && /adjustsFontSizeToFit/.test(code)
-    && /minimumFontScale=\{0\.8\}/.test(code),
-  '区名不会换行溢出',
+  '区名与主按钮为固定字号（区名 ≥ 15、按钮 ≥ 18）',
+  zoneLabelSize !== null && zoneLabelSize >= 15
+    && chatTextSize !== null && chatTextSize >= 18
+    && zoneLabelTag.includes('numberOfLines={1}')
+    && chatTextTag.includes('numberOfLines={1}')
+    && !zoneLabelTag.includes('adjustsFontSizeToFit')
+    && !chatTextTag.includes('adjustsFontSizeToFit'),
+  `区名 ${zoneLabelSize ?? '未解析'}dp、按钮 ${chatTextSize ?? '未解析'}dp，均单行且不缩放`,
 );
 
 const zoneTargets = ['chat', 'life', 'now', 'settings'];
