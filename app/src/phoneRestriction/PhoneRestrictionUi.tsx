@@ -5,6 +5,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-na
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { Segment } from '../ui';
 import type { InstalledPhoneApp } from '../backend/phoneActivityNative';
 import { isJunLuoPhoneApp } from '../proactive/phoneActivityRules';
 import type { PhoneRestrictionTimeWindow, PhoneRestrictionWeekday } from '../proactive/phoneRestrictionSchedule';
@@ -37,8 +38,8 @@ export function PhoneNumber({ label, value, onChange, unit = '分钟' }: { label
 export function PhoneSwitch({ label, value, onChange, sub }: { label: string; value: boolean; onChange: (value: boolean) => void; sub?: string }) {
   return <PhoneRow label={label} sub={sub}><Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ false: '#D6DFE6', true: '#9FC7E9' }} thumbColor="#FFFFFF" /></PhoneRow>;
 }
-export function PhoneSegments<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
-  return <View style={phoneUi.segments}>{options.map(option => <Pressable key={option.value} accessibilityRole="button" accessibilityState={{ selected: value === option.value }} style={[phoneUi.segment, value === option.value && phoneUi.segmentSelected]} onPress={() => onChange(option.value)}><Text style={phoneUi.segmentText}>{option.label}</Text></Pressable>)}</View>;
+export function PhoneSegments<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string }) {
+  return <Segment label={label ?? options.map(option => option.label).join(' / ')} onChange={onChange} options={options} style={phoneUi.tabGroup} value={value} />;
 }
 export function PhoneWeekdays({ value, onChange, color, inline = false }: { value: PhoneRestrictionWeekday[]; onChange: (value: PhoneRestrictionWeekday[]) => void; color?: string; inline?: boolean }) {
   const days: PhoneRestrictionWeekday[] = [1, 2, 3, 4, 5, 6, 7];
@@ -68,7 +69,7 @@ export const phoneUi = StyleSheet.create({
   copy: { flex: 1 }, rowLabel: { fontSize: 17, color: '#384052', lineHeight: 25 }, sub: { color: '#697184', fontSize: 13, lineHeight: 20 },
   arrow: { color: '#8B9AAA', fontSize: 26 }, section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 5, marginTop: 12, marginBottom: 8 }, sectionText: { fontSize: 16, color: '#384052' },
   number: { width: 55, fontSize: 19, color: '#384052', textAlign: 'right', padding: 4 }, unit: { color: '#697184', fontSize: 14 },
-  segments: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: '#EDF3F8', borderRadius: 13, margin: 12 }, segment: { flex: 1, minHeight: 36, justifyContent: 'center', alignItems: 'center', padding: 7, borderRadius: 10 }, segmentSelected: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: colors.actionPrimary }, segmentText: { fontSize: 15, color: '#3B6685' },
+  tabGroup: { margin: 12 },
   weekdays: { paddingHorizontal: 14, paddingTop: 7, paddingBottom: 14, flexDirection: 'row', justifyContent: 'space-between', gap: 5 }, day: { height: 34, flex: 1, maxWidth: 37, borderRadius: 11, backgroundColor: '#EFF4F8', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' }, daySelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary}, dayText: { fontSize: 15, color: readableOn(colors.actionPrimary)}, selectAll: { fontSize: 14, color: '#384052', textDecorationLine: 'underline', padding: 4 },
   clocks: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12 }, clock: { width: '43%', alignItems: 'center' }, clockButton: { width: '100%', minHeight: 39, justifyContent: 'center' }, clockInput: { textAlign: 'center', color: '#384052', fontSize: 27, lineHeight: 39, minHeight: 39, width: '100%' }, dash: { width: 23, height: 1, backgroundColor: '#BDCDDA' },
   saveFooter: { position: 'absolute', left: 20, right: 20 }, save: { height: 49, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: '#D9EDFF', borderWidth: 1, borderColor: '#A5CCEF' }, saveText: { fontSize: 20, color: '#384052' },

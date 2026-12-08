@@ -18,6 +18,7 @@ import type { AssistantStatePersistenceDiagnostic } from '../ai/assistantStatePe
 import type { LifeMaterialItem, LifeMaterialSnapshot } from '../ai/lifeMaterialHub';
 import { AppText as Text } from '../components/AppText';
 import { colors } from '../theme/colors';
+import { Segment } from '../ui';
 
 type Props = {
   connection?: AiConnection;
@@ -260,25 +261,15 @@ export function AssistantLifeMaterialDiagnosticsCard({
         </Pressable>
         {diagnosticsExpanded ? (
           <>
-            <View style={styles.segmentedControl}>
-              {(['state', 'afterglow'] as const).map((context) => {
-                const selected = diagnosticContext === context;
-                return (
-                  <Pressable
-                    key={context}
-                    onPress={() => {
-                      setDiagnosticContext(context);
-                      setShowAllDiagnostics(false);
-                    }}
-                    style={[styles.segmentButton, selected && styles.segmentButtonSelected]}
-                  >
-                    <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
-                      {context === 'state' ? '首页状态' : '对话余韵'}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Segment
+              label="生成记录的上下文"
+              onChange={(context) => {
+                setDiagnosticContext(context);
+                setShowAllDiagnostics(false);
+              }}
+              options={[{ value: 'state', label: '首页状态' }, { value: 'afterglow', label: '对话余韵' }] as const}
+              value={diagnosticContext}
+            />
             <Text style={styles.recentLabel}>最近记录：真实请求 {activeSummary.realRequestCount} · 预算拦截 {activeSummary.budgetSkippedCount} · 合法重试 {activeSummary.allowedRetryCount} · 异常重复 {activeSummary.duplicateRequestCount}</Text>
             <Text style={styles.recentLabel}>已记录用量合计：Prompt tokens {activeSummary.promptTokens} · 输出 tokens {activeSummary.completionTokens}；未知部分不计入。</Text>
             {visibleRecords.length
@@ -338,11 +329,6 @@ const styles = StyleSheet.create({
   refreshText: { color: '#6F55A8', fontSize: 12, fontWeight: '600' },
   sectionDivider: { borderTopColor: 'rgba(56,64,82,0.08)', borderTopWidth: StyleSheet.hairlineWidth, marginTop: 12, paddingTop: 6 },
   sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '700' },
-  segmentedControl: { borderColor: '#D8CDEF', borderRadius: 8, borderWidth: 1, flexDirection: 'row', marginTop: 8, overflow: 'hidden' },
-  segmentButton: { alignItems: 'center', flex: 1, minHeight: 34, justifyContent: 'center' },
-  segmentButtonSelected: { backgroundColor: colors.actionPrimary },
-  segmentText: { color: colors.muted, fontSize: 11, fontWeight: '600' },
-  segmentTextSelected: { color: colors.text},
   statCell: { alignItems: 'center', flex: 1, minWidth: 48 },
   statLabel: { color: colors.muted, fontSize: 9, marginTop: 2, textAlign: 'center' },
   statsRow: { flexDirection: 'row', gap: 4, justifyContent: 'space-between', marginTop: 12 },

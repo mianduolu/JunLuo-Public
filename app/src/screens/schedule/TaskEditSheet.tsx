@@ -7,6 +7,7 @@ import { categoryConfig, priorityLabels, quadrantConfig } from '../../schedule/t
 import type { TodoCategory, TodoItem, TodoQuadrant } from '../../schedule/todoStore';
 import { colors } from '../../theme/colors';
 import { readableOn } from '../../theme/contrast';
+import { Segment } from '../../ui';
 
 export type TaskEditDraft = {
   title: string;
@@ -84,18 +85,16 @@ export const TaskEditSheet = memo(function TaskEditSheet({
             )}
             {!isChallenge ? <><View style={styles.editSection}>
               <Text style={styles.editLabel}>类型</Text>
-              <View style={styles.chipRow}>
-                <Pressable onPress={() => onChange({ ...draft, type: 'normal' })} style={[styles.chip, draft.type === 'normal' && styles.chipSelected]}>
-                  <Text style={draft.type === 'normal' ? styles.chipSelectedText : styles.chipText}>普通任务</Text>
-                </Pressable>
-                <Pressable onPress={() => onChange({ ...draft, type: 'inhibit' })} style={[styles.chip, draft.type === 'inhibit' && styles.chipSelected]}>
-                  <Text style={draft.type === 'inhibit' ? styles.chipSelectedText : styles.chipText}>提醒自己别做</Text>
-                </Pressable>
-              </View>
+              <Segment
+                label="类型"
+                onChange={(type) => onChange({ ...draft, type })}
+                options={[{ value: 'normal', label: '普通任务' }, { value: 'inhibit', label: '提醒自己别做' }] as const}
+                value={draft.type}
+              />
             </View>
             {!isInhibit ? <><View style={styles.editSection}>
               <Text style={styles.editLabel}>象限</Text>
-              <View style={styles.chipGrid}>
+              <View style={styles.optionGrid}>
                 {quadrantConfig.map((quadrant) => (
                   <Pressable
                     key={quadrant.id}
@@ -109,7 +108,7 @@ export const TaskEditSheet = memo(function TaskEditSheet({
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>分类</Text>
-              <View style={styles.chipGrid}>
+              <View style={styles.optionGrid}>
                 {categoryConfig.map((category) => (
                   <Pressable
                     key={category.id}
@@ -123,7 +122,7 @@ export const TaskEditSheet = memo(function TaskEditSheet({
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>关联目标</Text>
-              <View style={styles.chipGrid}>
+              <View style={styles.optionGrid}>
                 <Pressable onPress={() => onChange({ ...draft, goalId: '' })} style={[styles.editChip, !draft.goalId && styles.editChipSelected]}>
                   <Text style={styles.editChipText}>不关联</Text>
                 </Pressable>
@@ -143,13 +142,12 @@ export const TaskEditSheet = memo(function TaskEditSheet({
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>优先级</Text>
-              <View style={styles.chipRow}>
-                {(['high', 'normal', 'low'] as TodoItem['priority'][]).map((priority) => (
-                  <Pressable key={priority} onPress={() => onChange({ ...draft, priority })} style={[styles.chip, draft.priority === priority && styles.chipSelected]}>
-                    <Text style={draft.priority === priority ? styles.chipSelectedText : styles.chipText}>{priorityLabels[priority]}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <Segment
+                label="优先级"
+                onChange={(priority) => onChange({ ...draft, priority })}
+                options={(['high', 'normal', 'low'] as TodoItem['priority'][]).map((priority) => ({ value: priority, label: priorityLabels[priority] }))}
+                value={draft.priority}
+              />
             </View>
             <View style={styles.fieldRow}>
               <TextInput onChangeText={(plannedForDate) => onChange({ ...draft, plannedForDate })} placeholder="日期 2026-06-19" style={[styles.input, styles.flex]} value={draft.plannedForDate} />
@@ -211,17 +209,12 @@ const styles = StyleSheet.create({
   taskExecutionSecondary: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#D9D3F7', borderRadius: 13, borderWidth: 1, flexGrow: 1, paddingHorizontal: 14, paddingVertical: 10 },
   editSection: { gap: 8 },
   editLabel: { color: colors.muted, fontSize: 13, fontWeight: '400' },
-  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   editChip: { backgroundColor: colors.actionSurface, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   editChipSelected: { backgroundColor: colors.actionSurface, borderWidth: 2, borderColor: colors.actionPrimary },
   editChipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
-  chipRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   // 日期 + 估时输入行：保持单行，`flex` 输入会先吃掉剩余宽度，加 wrap 反而会把估时挤到下一行。
   fieldRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
-  chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
-  chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
-  chipText: { color: colors.muted },
-  chipSelectedText: { color: colors.text },
   input: { borderColor: colors.border, borderRadius: 10, borderWidth: 1, color: colors.ink, height: 42, paddingHorizontal: 10 },
   flex: { flex: 1 },
   short: { width: 82 },

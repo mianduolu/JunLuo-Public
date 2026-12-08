@@ -32,6 +32,7 @@ import {
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
+import { Chip } from '../ui';
 
 type Props = {
   navigate: Navigate;
@@ -470,19 +471,15 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>附近地点</Text>
           <Text style={styles.cardDetail}>白云只会把这些当作轻轻参考，不会连续播报位置。</Text>
-          <View style={styles.chips}>
-            {NEARBY_WORLD_POI_CATEGORIES.map((category) => {
-              const selected = settings.poiCategories.includes(category.key);
-              return (
-                <Pressable
-                  key={category.key}
-                  onPress={() => toggleCategory(category.key)}
-                  style={[styles.chip, selected && styles.chipSelected]}
-                >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{category.label}</Text>
-                </Pressable>
-              );
-            })}
+          <View style={styles.categoryRow}>
+            {NEARBY_WORLD_POI_CATEGORIES.map((category) => (
+              <Chip
+                key={category.key}
+                label={category.label}
+                onPress={() => toggleCategory(category.key)}
+                selected={settings.poiCategories.includes(category.key)}
+              />
+            ))}
           </View>
         </View>
 
@@ -671,31 +668,10 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.52,
   },
-  chip: {
-    backgroundColor: '#F3F8FB',
-    borderColor: '#DDEAF2',
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-  },
-  chips: {
+  categoryRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-  },
-  chipSelected: {
-    backgroundColor: '#EAF6F1',
-    borderColor: colors.actionPrimary,
-    borderWidth: 2,
-},
-  chipText: {
-    color: colors.muted,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  chipTextSelected: {
-    color: colors.text,
   },
   content: {
     gap: 14,

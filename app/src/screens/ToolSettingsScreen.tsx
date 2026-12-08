@@ -52,6 +52,7 @@ import {
   type JunLuoToolPermissionSettings,
 } from '../tools';
 import type { Navigate } from '../types/navigation';
+import { Chip } from '../ui';
 
 type Props = {
   navigate: Navigate;
@@ -144,23 +145,15 @@ function PermissionSegment<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <View style={styles.segment}>
-      {choices.map((choice) => {
-        const selected = choice.value === value;
-        return (
-          <Pressable
-            key={choice.value}
-            onPress={() => onChange(choice.value)}
-            style={({ pressed }) => [
-              styles.segmentButton,
-              selected && styles.segmentButtonSelected,
-              pressed && styles.segmentButtonPressed,
-            ]}
-          >
-            <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{choice.label}</Text>
-          </Pressable>
-        );
-      })}
+    <View style={styles.permissionChoices}>
+      {choices.map((choice) => (
+        <Chip
+          key={choice.value}
+          label={choice.label}
+          onPress={() => onChange(choice.value)}
+          selected={choice.value === value}
+        />
+      ))}
     </View>
   );
 }
@@ -1118,35 +1111,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '900',
   },
-  segment: {
+  permissionChoices: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-  },
-  segmentButton: {
-    backgroundColor: colors.actionSurface,
-    borderColor: '#F2DDD6',
-    borderRadius: 12,
-    borderWidth: 1,
-    minWidth: 52,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-  },
-  segmentButtonPressed: {
-    backgroundColor: colors.actionDangerSoft,
-  },
-  segmentButtonSelected: {
-    backgroundColor: colors.actionPrimary,
-    borderColor: '#F2A393',
-  },
-  segmentText: {
-    color: '#9A6258',
-    fontSize: 12,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  segmentTextSelected: {
-    color: colors.text,
   },
   summaryCard: {
     // Owner decision 3: identity tone moved from the page surface to the cards.

@@ -5,6 +5,7 @@ import { AppText as Text, AppTextInput as TextInput } from '../components/AppTex
 import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { changeFocusTag, loadFocusTags } from './focusTagStore';
 import type { FocusTag, FocusTagSnapshot } from './focusReviewData';
+import { Chip } from '../ui';
 
 export function FocusTagPicker({ categoryId, selected, onSelect }: {
   categoryId: string; selected?: FocusTagSnapshot; onSelect: (tag: FocusTagSnapshot | undefined) => void;
@@ -45,16 +46,17 @@ export function FocusTagPicker({ categoryId, selected, onSelect }: {
   };
   return <View style={styles.root}>
     <Text style={styles.label}>常做的事情</Text>
-    <View style={styles.tags}>{tags.filter(tag => tag.categoryId === categoryId).map(tag => <View key={tag.id}
-      style={[styles.chip, selected?.id === tag.id && styles.selected]}>
-      <Pressable accessibilityRole="button" accessibilityState={{ selected: selected?.id === tag.id }} disabled={busy}
-        onPress={() => {
-          if (canCommitBackupRestoreDataEpoch(readEpoch.current)) onSelect(selected?.id === tag.id ? undefined : tag);
+    <View style={styles.tags}>{tags.filter(tag => tag.categoryId === categoryId).map(tag => {
+      const selectedTag = selected?.id === tag.id;
+      return <View key={tag.id} style={styles.tagRow}>
+        <Chip disabled={busy} label={tag.label} onPress={() => {
+          if (canCommitBackupRestoreDataEpoch(readEpoch.current)) onSelect(selectedTag ? undefined : tag);
           else setNotice('标签已变化，请重新读取。');
-        }} style={styles.pick}><Text style={styles.text}>{tag.label}</Text></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={`删除常用标签${tag.label}`} disabled={busy}
-        onPress={() => void change({ deleteId: tag.id })} style={styles.remove}><Text style={styles.removeText}>×</Text></Pressable>
-    </View>)}</View>
+        }} selected={selectedTag} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`删除常用标签${tag.label}`} disabled={busy}
+          onPress={() => void change({ deleteId: tag.id })} style={styles.remove}><Text style={styles.removeText}>×</Text></Pressable>
+      </View>;
+    })}</View>
     <View style={styles.add}>
       <TextInput value={label} onChangeText={value => { if (!locked.current) setLabel(value); }} maxLength={32} placeholder="常做的事情" editable={!busy}
         onSubmitEditing={() => { if (label.trim()) void change({ label }); }} style={styles.input}
@@ -69,8 +71,7 @@ export function FocusTagPicker({ categoryId, selected, onSelect }: {
 const styles = StyleSheet.create({
   root: { marginTop: 14, marginBottom: 10 }, label: { color: '#8A9BA7', fontSize: 13, marginBottom: 10 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexDirection: 'row', backgroundColor: '#E8F0F6', borderRadius: 12, maxWidth: '100%' },
-  selected: { backgroundColor: colors.actionPrimary}, pick: { paddingLeft: 12, paddingVertical: 10, minHeight: 44, flexShrink: 1, justifyContent: 'center' },
+  tagRow: { flexDirection: 'row', alignItems: 'center' },
   text: { color: '#475D70', fontSize: 13, fontWeight: '400' }, remove: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   removeText: { color: '#8A9BA7', fontSize: 18 }, add: { flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' },
   input: { flex: 1, minWidth: 0, backgroundColor: '#FDFDFC', borderWidth: StyleSheet.hairlineWidth, borderColor: '#D7E2E9', borderRadius: 12, padding: 12, color: '#475D70', fontSize: 14 },

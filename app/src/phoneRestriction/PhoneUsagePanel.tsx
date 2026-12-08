@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../components/AppText';
 import type { PhoneUsageAppSummary } from '../phoneActivity/phoneActivityStore';
+import { Segment } from '../ui';
 import { formatPhoneUsageDuration, formatPhoneUsageUpdatedAt } from './phoneUsageFormatting';
 import type { PhoneUsagePanelState } from './usePhoneUsagePanel';
 
@@ -35,14 +36,13 @@ export function PhoneUsagePanel({ panel, onOpenManager }: {
   return (
     <View style={styles.stack}>
       <View style={styles.toolbar}>
-        <View style={styles.segment}>
-          {(['today', 'week'] as const).map(value => (
-            <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: period === value }}
-              onPress={() => setPeriod(value)} style={[styles.segmentItem, period === value && styles.segmentSelected]}>
-              <Text style={[styles.segmentText, period === value && styles.segmentSelectedText]}>{value === 'today' ? '今天' : '近一周'}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <Segment
+          label="统计范围"
+          onChange={setPeriod}
+          options={[{ value: 'today', label: '今天' }, { value: 'week', label: '近一周' }] as const}
+          style={styles.periodSegment}
+          value={period}
+        />
         <Pressable accessibilityRole="button" disabled={loading} onPress={() => void refresh()} style={styles.refresh}>
           <Text style={styles.action}>{loading ? '统计中…' : '刷新'}</Text>
         </Pressable>
@@ -101,11 +101,7 @@ export function PhoneUsagePanel({ panel, onOpenManager }: {
 const styles = StyleSheet.create({
   stack: { gap: 15 },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  segment: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 16, padding: 4, flex: 1 },
-  segmentItem: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  segmentSelected: { backgroundColor: colors.actionPrimary},
-  segmentText: { color: '#7A8795', fontSize: 17 },
-  segmentSelectedText: { color: colors.text},
+  periodSegment: { flex: 1 },
   refresh: { padding: 12, minHeight: 44, justifyContent: 'center' },
   action: { fontSize: 17, color: '#557EAC' },
   card: { backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 23, padding: 20 },

@@ -7,6 +7,7 @@ import { AppText as Text, AppTextInput as TextInput } from './AppText';
 import { homeImages } from '../assets/homeImages';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
+import { Segment } from '../ui';
 import { dateKey, formatLunarDate, formatRecurrenceLabel, buildRecurrenceRule } from '../schedule/calendarRules';
 import {
   addMinutesToClock,
@@ -390,10 +391,13 @@ export function DateTimePickerSheet({ dateOnly = false, timeOnly = false, timeOn
             <Pressable onPress={onClose}><Text style={styles.closeText}>×</Text></Pressable>
           </View>
           {detailMode === 'main' && !dateOnly ? (
-            <View style={styles.segment}>
-              <Pressable onPress={() => setMode('date')} style={[styles.segmentItem, mode === 'date' && styles.segmentActive]}><Text style={[styles.segmentText, mode === 'date' && styles.segmentTextActive]}>日期</Text></Pressable>
-              <Pressable onPress={() => setMode('range')} style={[styles.segmentItem, mode === 'range' && styles.segmentActive]}><Text style={[styles.segmentText, mode === 'range' && styles.segmentTextActive]}>时间段</Text></Pressable>
-            </View>
+            <Segment
+              label="日期或时间段"
+              onChange={setMode}
+              options={[{ value: 'date', label: '日期' }, { value: 'range', label: '时间段' }] as const}
+              style={styles.modeSegment}
+              value={mode}
+            />
           ) : null}
           <ScrollView contentContainerStyle={styles.content} scrollEnabled={!isWheelDetail} showsVerticalScrollIndicator={false}>
             {timeOnly && timeOnlyDates && <View style={styles.routineDateChoices}>
@@ -550,11 +554,7 @@ const styles = StyleSheet.create({
   clearTextFeedback: { color: '#7069C8', fontSize: 15 },
   closeText: { color: '#B96F73', fontSize: 32, fontWeight: '500', lineHeight: 34 },
   sheetTitle: { color: '#11131D', fontSize: 22, fontWeight: '600' },
-  segment: { alignSelf: 'center', backgroundColor: '#F0EEFF', borderRadius: 20, flexDirection: 'row', marginVertical: 12, padding: 4 },
-  segmentItem: { borderRadius: 16, minWidth: 118, paddingHorizontal: 20, paddingVertical: 9 },
-  segmentActive: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: colors.actionPrimary },
-  segmentText: { color: '#8B8995', fontSize: 18, fontWeight: '500', textAlign: 'center' },
-  segmentTextActive: { color: colors.text},
+  modeSegment: { marginVertical: 12 },
   content: { gap: 8, paddingBottom: 12 },
   dayCell: { alignItems: 'center', borderRadius: 24, height: 52, justifyContent: 'center', width: 52 },
   dayCellSelected: { backgroundColor: colors.actionPrimary},

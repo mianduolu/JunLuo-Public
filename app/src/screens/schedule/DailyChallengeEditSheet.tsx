@@ -7,6 +7,7 @@ import type { DailyChallengeDraft } from '../../schedule/dailyChallengeStore';
 import { categoryConfig, quadrantConfig } from '../../schedule/taskMeta';
 import { colors } from '../../theme/colors';
 import { readableOn } from '../../theme/contrast';
+import { Chip } from '../../ui';
 
 export type DailyChallengeEditDraft = DailyChallengeDraft & { id?: string; estimatedMinutesText: string };
 
@@ -53,13 +54,12 @@ export const DailyChallengeEditSheet = memo(function DailyChallengeEditSheet({
               <Text style={styles.label}>分类</Text>
               <View style={styles.grid}>
                 {categoryConfig.map((category) => (
-                  <Pressable
+                  <Chip
                     key={category.id}
+                    label={`${category.icon} ${category.label}`}
                     onPress={() => onChange({ ...draft, category: category.id })}
-                    style={[styles.chip, { borderColor: category.color }, draft.category === category.id && { backgroundColor: `${category.color}22` }]}
-                  >
-                    <Text style={styles.chipText}>{category.icon} {category.label}</Text>
-                  </Pressable>
+                    selected={draft.category === category.id}
+                  />
                 ))}
               </View>
             </View>
@@ -67,13 +67,12 @@ export const DailyChallengeEditSheet = memo(function DailyChallengeEditSheet({
               <Text style={styles.label}>象限</Text>
               <View style={styles.grid}>
                 {quadrantConfig.map((quadrant) => (
-                  <Pressable
+                  <Chip
                     key={quadrant.id}
+                    label={quadrant.title}
                     onPress={() => onChange({ ...draft, quadrant: quadrant.id })}
-                    style={[styles.chip, { borderColor: quadrant.border }, draft.quadrant === quadrant.id && { backgroundColor: quadrant.color }]}
-                  >
-                    <Text style={[styles.chipText, { color: quadrant.textColor }]}>{quadrant.title}</Text>
-                  </Pressable>
+                    selected={draft.quadrant === quadrant.id}
+                  />
                 ))}
               </View>
             </View>
@@ -114,8 +113,6 @@ const styles = StyleSheet.create({
   section: { gap: 8 },
   label: { color: colors.muted, fontSize: 13, fontWeight: '400' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
-  chipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
   input: { backgroundColor: '#FFFFFF', borderColor: colors.border, borderRadius: 14, borderWidth: 1, color: colors.ink, minHeight: 44, paddingHorizontal: 12 },
   hint: { color: colors.muted, fontSize: 12, fontWeight: '400' },
   archive: { alignItems: 'center', backgroundColor: '#FFF0EC', borderColor: '#F4B4A5', borderRadius: 13, borderWidth: 1, paddingVertical: 11 },

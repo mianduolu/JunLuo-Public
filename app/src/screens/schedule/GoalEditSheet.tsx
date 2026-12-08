@@ -7,6 +7,7 @@ import { LIFE_AREAS, type GoalPriority, type LifeAreaType } from '../../schedule
 import { priorityLabels } from '../../schedule/taskMeta';
 import { colors } from '../../theme/colors';
 import { readableOn } from '../../theme/contrast';
+import { Segment } from '../../ui';
 
 export type GoalEditDraft = {
   title: string;
@@ -64,7 +65,7 @@ export const GoalEditSheet = memo(function GoalEditSheet({
             />
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>领域</Text>
-              <View style={styles.chipGrid}>
+              <View style={styles.optionGrid}>
                 {LIFE_AREAS.map((area) => (
                   <Pressable
                     key={area.type}
@@ -78,13 +79,12 @@ export const GoalEditSheet = memo(function GoalEditSheet({
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>优先级</Text>
-              <View style={styles.row}>
-                {(['high', 'normal', 'low'] as GoalPriority[]).map((priority) => (
-                  <Pressable key={priority} onPress={() => onChange({ ...draft, priority })} style={[styles.chip, draft.priority === priority && styles.chipSelected]}>
-                    <Text style={draft.priority === priority ? styles.chipSelectedText : styles.chipText}>{priorityLabels[priority]}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <Segment
+                label="优先级"
+                onChange={(priority) => onChange({ ...draft, priority })}
+                options={(['high', 'normal', 'low'] as GoalPriority[]).map((priority) => ({ value: priority, label: priorityLabels[priority] }))}
+                value={draft.priority}
+              />
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>目标日期</Text>
@@ -123,14 +123,9 @@ const styles = StyleSheet.create({
   taskNotesInput: { backgroundColor: '#FFF7F1', borderRadius: 14, color: colors.ink, minHeight: 74, padding: 12, textAlignVertical: 'top' },
   editSection: { gap: 8 },
   editLabel: { color: colors.muted, fontSize: 13, fontWeight: '400' },
-  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   editChip: { backgroundColor: colors.actionSurface, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   editChipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
-  row: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
-  chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
-  chipText: { color: colors.muted },
-  chipSelectedText: { color: colors.text },
   goalDateRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   goalDateButton: { backgroundColor: colors.actionSurface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
   goalDateText: { color: colors.ink, fontSize: 14, fontWeight: '500', lineHeight: 20 },

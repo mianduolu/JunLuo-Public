@@ -73,6 +73,7 @@ import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
+import { Segment } from '../ui';
 
 type Props = { navigate: Navigate };
 type Notice = { kind: 'ok' | 'warning'; text: string };
@@ -1240,13 +1241,13 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
           <Pressable disabled={previewCaptureBlocked || previewPending || stopPending || cameraInteractionBusy} onPress={() => void togglePreview()} style={[styles.primaryButton, (previewCaptureBlocked || previewPending || stopPending || cameraInteractionBusy) && styles.disabled]}>
             <Text style={styles.primaryButtonText}>{previewRuntime.intentSessionId ? '关闭预览' : '开启预览'}</Text>
           </Pressable>
-          <View style={styles.segmentedControl}>
-            {(['front', 'back'] as const).map((facing) => (
-               <Pressable disabled={manualCaptureBlocked || Boolean(facingPending) || previewBusy || stopPending || cameraInteractionBusy} key={facing} onPress={() => void selectFacing(facing)} style={[styles.segment, selectedFacing === facing && styles.segmentSelected]}>
-                <Text style={[styles.segmentText, selectedFacing === facing && styles.segmentTextSelected]}>{facing === 'front' ? '前置镜头' : '后置镜头'}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <Segment
+            disabled={manualCaptureBlocked || Boolean(facingPending) || previewBusy || stopPending || cameraInteractionBusy}
+            label="选择镜头"
+            onChange={(facing) => void selectFacing(facing)}
+            options={[{ value: 'front', label: '前置镜头' }, { value: 'back', label: '后置镜头' }] as const}
+            value={selectedFacing}
+          />
         </View>
 
         <View style={[styles.card, styles.manualActionsCard]}>
@@ -1529,11 +1530,6 @@ const styles = StyleSheet.create({
   secondaryButtonText: { color: '#A95070', fontSize: 13, fontWeight: '800' },
   stopButton: { minHeight: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.actionPrimary },
   stopButtonText: { color: readableOn(colors.actionPrimary), fontSize: 14, fontWeight: '800' },
-  segmentedControl: { padding: 4, borderRadius: 17, backgroundColor: 'rgba(56,64,82,0.06)', flexDirection: 'row', gap: 4 },
-  segment: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  segmentSelected: { backgroundColor: colors.actionPrimary },
-  segmentText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  segmentTextSelected: { color: colors.text },
   statusBlock: { marginTop: 12, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#F2E2E8' },
   statusLine: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   statusLineMultiline: { minHeight: 52, alignItems: 'flex-start', paddingVertical: 8 },

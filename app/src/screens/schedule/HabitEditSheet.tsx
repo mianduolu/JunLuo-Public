@@ -12,6 +12,7 @@ import type { DateTimeSelection } from '../../schedule/dateTimeSelection';
 import type { TodoCategory } from '../../schedule/todoStore';
 import { colors } from '../../theme/colors';
 import { readableOn } from '../../theme/contrast';
+import { Chip, Segment } from '../../ui';
 
 const weekDayLabels = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -116,7 +117,7 @@ export const HabitEditSheet = memo(function HabitEditSheet({
             <TextInput onChangeText={(title) => onChange({ ...draft, title })} placeholder="例如：读两页书" style={styles.taskTitleInput} value={draft.title} />
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>分类</Text>
-              <View style={styles.chipGrid}>
+              <View style={styles.optionGrid}>
                 {categoryConfig.map((category) => (
                   <Pressable
                     key={category.id}
@@ -130,13 +131,12 @@ export const HabitEditSheet = memo(function HabitEditSheet({
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>频率</Text>
-              <View style={styles.row}>
-                {(['daily', 'weekly', 'custom'] as HabitFrequency[]).map((frequency) => (
-                  <Pressable key={frequency} onPress={() => onChange({ ...draft, frequency })} style={[styles.chip, draft.frequency === frequency && styles.chipSelected]}>
-                    <Text style={draft.frequency === frequency ? styles.chipSelectedText : styles.chipText}>{habitFrequencyLabels[frequency]}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <Segment
+                label="频率"
+                onChange={(frequency) => onChange({ ...draft, frequency })}
+                options={(['daily', 'weekly', 'custom'] as HabitFrequency[]).map((frequency) => ({ value: frequency, label: habitFrequencyLabels[frequency] }))}
+                value={draft.frequency}
+              />
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>每天需要做几次</Text>
@@ -154,9 +154,7 @@ export const HabitEditSheet = memo(function HabitEditSheet({
                     const day = index + 1;
                     const selected = draft.weekDays.includes(day);
                     return (
-                      <Pressable key={day} onPress={() => toggleWeekDay(day)} style={[styles.weekDayChip, selected && styles.weekDayChipSelected]}>
-                        <Text style={selected ? styles.chipSelectedText : styles.chipText}>{label}</Text>
-                      </Pressable>
+                      <Chip key={day} label={label} onPress={() => toggleWeekDay(day)} selected={selected} />
                     );
                   })}
                 </View>
@@ -164,7 +162,7 @@ export const HabitEditSheet = memo(function HabitEditSheet({
             ) : null}
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>关联目标</Text>
-              <View style={styles.chipGrid}>
+              <View style={styles.optionGrid}>
                 <Pressable onPress={() => onChange({ ...draft, goalId: '' })} style={[styles.editChip, !draft.goalId && styles.editChipSelected]}>
                   <Text style={styles.editChipText}>不关联</Text>
                 </Pressable>
@@ -215,20 +213,17 @@ export const HabitEditSheet = memo(function HabitEditSheet({
             {draft.scheduleInstances.enabled ? (
               <View style={styles.editSection}>
                 <Text style={styles.editLabel}>提前提醒</Text>
-                <View style={styles.row}>
+                <View style={styles.reminderRow}>
                   {[0, 5, 10, 15, 30].map((minutes) => (
-                    <Pressable
+                    <Chip
                       key={minutes}
+                      label={minutes ? `${minutes} 分钟` : '到点'}
                       onPress={() => onChange({
                         ...draft,
                         scheduleInstances: { ...draft.scheduleInstances, reminderMinutesBefore: minutes },
                       })}
-                      style={[styles.chip, draft.scheduleInstances.reminderMinutesBefore === minutes && styles.chipSelected]}
-                    >
-                      <Text style={draft.scheduleInstances.reminderMinutesBefore === minutes ? styles.chipSelectedText : styles.chipText}>
-                        {minutes ? `${minutes} 分钟` : '到点'}
-                      </Text>
-                    </Pressable>
+                      selected={draft.scheduleInstances.reminderMinutesBefore === minutes}
+                    />
                   ))}
                 </View>
               </View>
@@ -271,22 +266,16 @@ const styles = StyleSheet.create({
   taskTitleInput: { borderBottomColor: colors.border, borderBottomWidth: 1, color: colors.ink, fontSize: 20, fontWeight: '500', minHeight: 46 },
   editSection: { gap: 8 },
   editLabel: { color: colors.muted, fontSize: 13, fontWeight: '400' },
-  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   editChip: { backgroundColor: colors.actionSurface, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   editChipSelected: { backgroundColor: colors.actionSurface, borderWidth: 2, borderColor: colors.actionPrimary },
   editChipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
-  row: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
-  chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
-  chipText: { color: colors.muted },
-  chipSelectedText: { color: colors.text },
+  reminderRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   habitCountRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   habitCountButton: { alignItems: 'center', backgroundColor: colors.actionSurface, borderColor: '#DCD7FF', borderRadius: 15, borderWidth: 1, height: 38, justifyContent: 'center', width: 46 },
   habitCountButtonText: { color: '#746BDD', fontSize: 22, fontWeight: '500', lineHeight: 26 },
   habitCountValue: { color: colors.ink, fontSize: 16, fontWeight: '500', minWidth: 54, textAlign: 'center' },
   weekDayGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  weekDayChip: { alignItems: 'center', borderColor: colors.border, borderRadius: 14, borderWidth: 1, justifyContent: 'center', minHeight: 38, minWidth: 42, paddingHorizontal: 10 },
-  weekDayChipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   habitTimeRow: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 10, minHeight: 46, paddingHorizontal: 12 },
   habitTimeIndex: { color: colors.ink, fontSize: 14, fontWeight: '500', minWidth: 62 },
   habitTimeValue: { color: colors.ink, flex: 1, fontSize: 15, fontWeight: '400', textAlign: 'right' },
