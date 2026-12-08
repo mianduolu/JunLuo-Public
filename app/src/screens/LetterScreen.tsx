@@ -43,7 +43,7 @@ import {
 } from '../chat/notebookStore';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { persistDeliveredLetterContext, persistOpenedFutureLetterContext } from '../letters/letterContext';
 import { deliverDueLetters } from '../letters/letterDelivery';
 import { cancelLetterNotification, scheduleLetterDueNotification } from '../letters/letterNotifications';
@@ -631,6 +631,7 @@ export function LetterScreen({ navigate }: Props) {
           </Pressable>
         </View>
       ) : (
+      <SkyPageBody topPadding={72}>
       <ScrollView ref={correspondenceScroll} key={activeTab} contentContainerStyle={[styles.content, { paddingBottom: Math.max(32, insets.bottom + 20) }]} keyboardShouldPersistTaps="handled">
         {activeTab === 'letters' ? <>
         <View style={styles.summaryPanel}>
@@ -962,6 +963,7 @@ export function LetterScreen({ navigate }: Props) {
         </View>
         </> : null}
       </ScrollView>
+      </SkyPageBody>
       )}
       {replyLetter ? (
         <Modal animationType="slide" onRequestClose={closeReply} onShow={() => replyInput.current?.focus()}>

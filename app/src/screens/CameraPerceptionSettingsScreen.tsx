@@ -68,7 +68,7 @@ import {
 } from '../camera/cameraPerceptionSettings';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
@@ -1184,6 +1184,8 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
       </View>
       {manualActionNotice ? <View style={[styles.notice, styles.topNotice, manualActionNotice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{manualActionNotice.text}</Text></View> : null}
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={48}>
       <ScrollView contentContainerStyle={styles.content} removeClippedSubviews={false} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <DrawOn style={styles.heroLens}><View style={styles.heroLensInner} /></DrawOn>
@@ -1461,6 +1463,7 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
         <View style={styles.boundaryNote}><Text style={styles.boundaryText}>待命开启且条件满足时，聊天与主动消息可选择看一眼；不会按固定截止时间自行拍摄。</Text></View>
         {notice ? <View style={[styles.notice, notice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{notice.text}</Text></View> : null}
       </ScrollView>
+      </SkyPageBody>
     </SafeAreaView>
   );
 }

@@ -12,7 +12,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { IdleEmptyScene } from '../components/motion/IdleEmptyScene';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -99,6 +99,8 @@ export function FavoritesScreen({ navigate }: { navigate: Navigate }) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={72}>
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
@@ -129,6 +131,7 @@ export function FavoritesScreen({ navigate }: { navigate: Navigate }) {
           </View>
         ))}
       </ScrollView>
+      </SkyPageBody>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
         <Text style={styles.count}>篮子里有 {rounds.length} 轮喜欢</Text>

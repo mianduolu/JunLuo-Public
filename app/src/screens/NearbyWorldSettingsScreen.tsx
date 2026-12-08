@@ -7,7 +7,7 @@ import {
 } from '../backup/backupRestoreCoordinator';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { runNearbyWorldDataEpochCommit } from '../nearby/nearbyWorldEpochCoordinator';
 import {
   pauseNearbyWorldAutoTogetherForCurrentTrip,
@@ -246,7 +246,9 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
     return (
       <View style={styles.page}>
         <SkyScrim />
+        <SkyPageBody topPadding={72}>
         <Text style={styles.loadingText}>正在打开附近世界...</Text>
+        </SkyPageBody>
       </View>
     );
   }
@@ -270,6 +272,8 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={72}>
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="always"
@@ -525,6 +529,7 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
           </Text>
         </View>
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

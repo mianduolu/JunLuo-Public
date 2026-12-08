@@ -10,7 +10,7 @@ import {
 } from '../backgrounds/BackgroundPreferences';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import {
   WeatherOverlay,
   type CloudSpriteRenderingMode,
@@ -109,6 +109,8 @@ export function AppearanceSettingsScreen({
           onNavigateBack={() => navigate('settings')}
         />
       </View>
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={40}>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -362,6 +364,7 @@ export function AppearanceSettingsScreen({
           ) : null}
         </View>
       </ScrollView>
+      </SkyPageBody>
       {WEATHER_PREVIEW_ENABLED && isWeatherPreviewVisible ? (
         <Modal
           animationType="fade"

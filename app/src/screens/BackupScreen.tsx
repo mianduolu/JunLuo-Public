@@ -28,7 +28,7 @@ import {
 } from '../backup/cameraBackupPrivacy';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -294,6 +294,8 @@ export function BackupScreen({ navigate }: Props) {
           onNavigateBack={() => navigate('settings')}
         />
       </View>
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={40}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.intro}>
           <Text style={styles.introTitle}>带着白云小姐搬家</Text>
@@ -369,6 +371,7 @@ export function BackupScreen({ navigate }: Props) {
         </View>
 
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

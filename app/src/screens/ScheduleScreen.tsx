@@ -24,7 +24,7 @@ import { DayTemplateScreen } from './schedule/DayTemplateScreen';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 import { buildRecurrenceRule, formatRecurrenceLabel } from '../schedule/calendarRules';
@@ -1840,6 +1840,8 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
           }
         />
       </View>
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={72}>
       <View style={[styles.boardContent, { paddingBottom: Math.max(insets.bottom + 10, 18) }]}>
         {surfaceError ? <Text style={styles.permission}>{surfaceError}</Text> : null}
         {dayDetailsFailed ? <Text style={styles.permission}>当日作息或待办读取失败，当前列表可能不完整。请重新进入此页重试。</Text> : null}
@@ -1893,6 +1895,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
           />
         ) : null}
       </View>
+      </SkyPageBody>
       {draggingTask ? (
         <View pointerEvents="none" style={[styles.dragGhost, { left: dragPoint.x - 92, top: dragPoint.y - 42 }]}>
           <ScheduleViewTaskCard compact onPress={() => undefined} task={draggingTask} />

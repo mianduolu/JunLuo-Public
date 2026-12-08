@@ -29,7 +29,7 @@ import {
 } from '../ai/promptContextProfile';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import {
   formatPromptCacheChannel,
   formatPromptCacheGroupMeta,
@@ -249,6 +249,8 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={62}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionHeading}>统一主动联系</Text>
         <View style={styles.innerDiagnosticCard}>
@@ -450,6 +452,7 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
           sections={previewSections}
         />
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import {
   approveSocialDraft,
   discardSocialDraft,
@@ -90,6 +90,8 @@ export function SocialDraftBoxScreen({ navigate }: Props) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={72}>
       <View style={styles.tabs}>
         <Pressable onPress={() => setFilter('pending')} style={[styles.tab, filter === 'pending' && styles.tabActive]}>
           <Text style={[styles.tabText, filter === 'pending' && styles.tabTextActive]}>待看看 {pendingCount}</Text>
@@ -150,6 +152,7 @@ export function SocialDraftBoxScreen({ navigate }: Props) {
           </View>
         )}
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

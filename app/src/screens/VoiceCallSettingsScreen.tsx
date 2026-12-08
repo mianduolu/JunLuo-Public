@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -384,6 +384,8 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
         <Text style={styles.secondaryButtonText}>通话诊断</Text>
       </Pressable>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={48}>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 96, 132) }]}
         showsVerticalScrollIndicator={false}
@@ -654,6 +656,7 @@ export function VoiceCallSettingsScreen({ navigate, onStartRealVoiceCallTest, on
           </>
         )}
       </ScrollView>
+      </SkyPageBody>
       <VoiceCallDiagnosticsPanel onClose={() => setDiagnosticsVisible(false)} visible={diagnosticsVisible} />
       <VoiceCallVocabularyPanel onClose={() => setVocabularyVisible(false)} visible={vocabularyVisible} />
     </View>

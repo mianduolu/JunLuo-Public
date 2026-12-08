@@ -24,7 +24,7 @@ import {
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { expenseCategories, incomeCategories } from '../expense/expenseParser';
 import { buildWalletHealthReport, type WalletHealthStatus } from '../expense/walletHealthCheck';
 import { walletProductName, walletSafetyBoundaries, walletSafetySummary } from '../expense/walletSafety';
@@ -1947,6 +1947,8 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={72}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.mainTabRow}>
           {([
@@ -3197,6 +3199,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
           </>
         )}
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

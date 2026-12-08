@@ -7,7 +7,7 @@ import { checkCameraPermission } from '../camera/cameraPermission';
 import { useCameraPerceptionRuntime } from '../camera/cameraPerceptionRuntime';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { fontOptions } from '../fonts/fontCatalog';
 import { useFontPreferences } from '../fonts/FontPreferences';
 import { loadNearbyWorldSnapshot } from '../nearby/nearbyWorldStore';
@@ -155,6 +155,8 @@ export function SettingsScreen({ navigate }: Props) {
     <View style={styles.page}>
       <SkyScrim />
       <AppHeader title="设置" subtitle="白云小姐在整理这些开关中" variant="back" onNavigateBack={() => navigate('home')} />
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={54}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <SectionTitle>连接</SectionTitle>
         <View style={styles.section}>
@@ -258,6 +260,7 @@ export function SettingsScreen({ navigate }: Props) {
           {renderAiEntries('diagnostics')}
         </View>
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

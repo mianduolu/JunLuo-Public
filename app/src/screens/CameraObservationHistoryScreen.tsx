@@ -36,7 +36,7 @@ import type {
 } from '../camera/cameraObservationTypes';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import type { Navigate } from '../types/navigation';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
@@ -275,6 +275,8 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
           <AppHeader title="观察详情" variant="back" onNavigateBack={goBack} />
         </View>
         {notice ? <View style={[styles.notice, notice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{notice.text}</Text></View> : null}
+        {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+        <SkyPageBody topPadding={48}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.metaCard}>
             <Text style={styles.metaTitle}>{formatDateTime(selected.capturedAt)}</Text>
@@ -295,6 +297,7 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
             <Text style={styles.deleteButtonText}>{deleting ? '正在删除' : '删除这条观察'}</Text>
           </Pressable>
         </ScrollView>
+        </SkyPageBody>
       </SafeAreaView>
     );
   }
@@ -306,6 +309,8 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
         <AppHeader title="观察历史" subtitle="白云小姐在回看那些观察中" variant="back" onNavigateBack={goBack} />
       </View>
       {notice ? <View style={[styles.notice, notice.kind === 'warning' && styles.noticeWarning]}><Text style={styles.noticeText}>{notice.text}</Text></View> : null}
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={48}>
       {loading ? <View style={styles.loading}><ActivityIndicator color="#C95F82" /><Text style={styles.emptyText}>正在读取观察历史…</Text></View> : (
         <FlatList
           contentContainerStyle={styles.content}
@@ -352,6 +357,7 @@ export function CameraObservationHistoryScreen({ navigate }: Props) {
           showsVerticalScrollIndicator={false}
         />
       )}
+      </SkyPageBody>
     </SafeAreaView>
   );
 }

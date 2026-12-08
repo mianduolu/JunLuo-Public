@@ -9,7 +9,7 @@ import {
 } from '../backend/backendClient';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import {
@@ -419,6 +419,8 @@ export function ToolSettingsScreen({ navigate }: Props) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={48}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {loadingLabel ? <Text style={styles.loadingText}>{loadingLabel}</Text> : null}
 
@@ -768,6 +770,7 @@ export function ToolSettingsScreen({ navigate }: Props) {
           </>
         ) : null}
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

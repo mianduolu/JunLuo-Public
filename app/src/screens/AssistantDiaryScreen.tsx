@@ -49,7 +49,7 @@ import { TodaySleepScheduleCard } from './TodaySleepScheduleCard';
 import { JunluoThoughtDiaryCard } from './JunluoThoughtDiaryCard';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { BaiyunContinuityContextSummaryCard } from '../memory/BaiyunContinuityContextSummaryCard';
 import type { JunluoThoughtStateV2 } from '../life/junluoInnerState';
 import { loadJunluoThoughtState } from '../life/junluoInnerStateStore';
@@ -439,6 +439,8 @@ export function AssistantDiaryScreen({ navigate }: Props) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={60}>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 72, 96) }]}
         showsVerticalScrollIndicator={false}
@@ -731,6 +733,7 @@ export function AssistantDiaryScreen({ navigate }: Props) {
           </View>
         ) : null}
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

@@ -7,7 +7,7 @@ import { loadChatReplyNotificationPreview, saveChatReplyNotificationPreview, typ
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import { ModelAccountBalanceCard } from './ModelAccountBalanceCard';
 import {
@@ -1250,6 +1250,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
           ) : null}
         </View>
       ) : (
+      <SkyPageBody topPadding={64}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.pageDescription}>{sectionInfo.description}</Text>
         {section === 'ai-settings' ? (<>
@@ -2455,6 +2456,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
         </View>
         </>) : null}
       </ScrollView>
+      </SkyPageBody>
       )}
     </View>
   );

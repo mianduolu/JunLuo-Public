@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import {
   pauseMemoryDuplicateCleanup,
   previewMemoryDuplicateCleanup,
@@ -107,6 +107,8 @@ export function MemoryDuplicateCleanupScreen({ navigate }: { navigate: Navigate 
         <AppHeader title="清理重复记忆" subtitle="白云小姐在找出重复的记忆中" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={54}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.intro}>这里只加载清理数字和进度书签，不会先把整本记忆正文留在页面内存里。</Text>
         <View style={styles.card}>
@@ -179,6 +181,7 @@ export function MemoryDuplicateCleanupScreen({ navigate }: { navigate: Navigate 
           </View>
         </View>
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

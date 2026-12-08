@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { actOnMemoryBrowserCandidate, readMemoryBrowserItem, readMemoryBrowserPage, subscribeMemoryBrowserChanges } from '../memory/memoryBrowser';
 import { useNavigationBack, useGoBack } from '../navigation/navigation';
@@ -278,6 +278,8 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
         onNavigateBack={() => void run('leave', true)}
       />
     </View>
+    {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+    <SkyPageBody topPadding={60} style={{ gap: 10 }}>
     {section !== 'pending' ? <View style={styles.row}>
       <Pressable onPress={() => setPending(false)} style={[styles.chip, !pending && styles.chipActive]}><Text style={[styles.link, !pending && styles.linkActive]}>{section === 'current_states' ? '已保存近况' : '已保存认识'}</Text></Pressable>
       <Pressable onPress={() => setPending(true)} style={[styles.chip, pending && styles.chipActive]}><Text style={[styles.link, pending && styles.linkActive]}>待确认</Text></Pressable>
@@ -305,6 +307,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       {loading ? <Text style={styles.meta}>读取中…</Text> : null}
       {page.hasMore ? <Pressable disabled={loading} onPress={() => void readPage(true)} style={styles.chip}><Text style={styles.link}>加载更多</Text></Pressable> : null}
     </ScrollView>
+    </SkyPageBody>
     <Modal transparent animationType="fade" visible={selected !== null} onRequestClose={() => void run('leave')}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop: Math.max(insets.top, 20), paddingBottom: Math.max(insets.bottom, 20) }]}>
         <View style={styles.panel}>

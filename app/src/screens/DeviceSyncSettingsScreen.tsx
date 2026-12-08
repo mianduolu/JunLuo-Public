@@ -23,7 +23,7 @@ import type {
 } from '../backup/backupRestoreSyncGateCore';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { DrawOn } from '../components/motion/DrawOn';
 import { SyncObjectManagementCard } from '../components/SyncObjectManagementCard';
 import {
@@ -1141,6 +1141,8 @@ export function DeviceSyncSettingsScreen({
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader title="设备与同步" subtitle="白云小姐在两台设备间对账中" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={54}>
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -1608,6 +1610,7 @@ export function DeviceSyncSettingsScreen({
           自动同步和手动同步都只处理当前同步世界。
         </Text>
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

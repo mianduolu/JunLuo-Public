@@ -12,7 +12,7 @@ import {
 
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
@@ -251,6 +251,8 @@ export function SecretPackageScreen({ navigate }: Props) {
         />
       </View>
 
+      {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
+      <SkyPageBody topPadding={60}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <DrawOn style={styles.lockBadge}><Text style={styles.lockGlyph}>◇</Text></DrawOn>
@@ -389,6 +391,7 @@ export function SecretPackageScreen({ navigate }: Props) {
 
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       </ScrollView>
+      </SkyPageBody>
     </View>
   );
 }

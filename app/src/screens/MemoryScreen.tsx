@@ -5,7 +5,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
-import { SkyScrim } from '../components/sky/SkyScrim';
+import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
   MEMORY_ANCHOR_KINDS,
@@ -1784,6 +1784,8 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
             <Text style={styles.editAction}>{timelineEditing ? '好' : '改'}</Text>
           </Pressable>
         </View>
+        {/* SKY-D1: custom 57dp header ends at ~112dp; +48 clears the 160dp full-scrim edge. */}
+        <SkyPageBody topPadding={48}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.threadHero}>
             <Text style={styles.threadTitle}>{threadDetail.thread.title}</Text>
@@ -1864,6 +1866,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
             </View>
           ) : null}
         </ScrollView>
+        </SkyPageBody>
       </View>
     );
   }
@@ -1880,6 +1883,8 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
           </View>
           <Pressable disabled={draftSaving} onPress={() => beginEdit(selected)} style={styles.addButton}><Text style={styles.editAction}>改</Text></Pressable>
         </View>
+        {/* SKY-D1: custom 57dp header ends at ~112dp; +48 clears the 160dp full-scrim edge. */}
+        <SkyPageBody topPadding={48}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {refreshNotice ? <Pressable disabled={refreshing} onPress={() => void retryRefresh()}><Text accessibilityRole="alert" style={styles.operationNotice}>{refreshing ? '正在刷新…' : refreshNotice}</Text></Pressable> : null}
           {editing ? (
@@ -2413,6 +2418,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
           </Pressable>
           ) : null}
         </ScrollView>
+        </SkyPageBody>
         {memoryDrawer}
         {starMapModal}
         {togetherWalkedModal}
@@ -2458,6 +2464,8 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
         />
       </View>
 
+      {/* SKY-D1: the mode switcher is the first block; AppHeader ends at ~130dp, +30 clears 160dp. */}
+      <SkyPageBody topPadding={30}>
       <ScrollView horizontal contentContainerStyle={styles.modeBarContent} showsHorizontalScrollIndicator={false} style={styles.modeBar}>
         {([
           ['calendar', '日历'],
@@ -2750,6 +2758,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
           </>
         )}
       </ScrollView>
+      </SkyPageBody>
       {memoryDrawer}
       {starMapModal}
       {togetherWalkedModal}
