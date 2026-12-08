@@ -50,3 +50,26 @@
 3. 录屏抽帧：主页面 ↔ 子页面切换瞬间，天空层位置与颜色不变化（帧间差异只在内容层）。
 4. 每批重拍受影响页面，逐屏确认文字清晰；未复核的屏标"未复核"。
 5. 真机 `logcat` 无 FATAL EXCEPTION。
+
+## 六、SKY-C 上层收口（2026-12-08，B 组反馈的两个缺陷）
+
+修的是审批后的两个真实回归，不改页面文件（`app/src/screens/**` 由 A 组并行维护）。
+
+### 决定 7：页头自带柔和底 + 天空可读性只下发一次
+
+- **问题**：12 个设置类页面没有拿到天空可读性，`AppHeader` 默认 `tone="light"`，
+  标题 `colors.text` / 副标题 `colors.textSecondary` 直接压夜空，只有 1.0–2.2:1。
+- **下发**：`SkyReadabilityContext`（`app/src/components/sky/SkyReadabilityContext.tsx`）
+  由 `App.tsx` 在根层提供一次 `{ tone, skyTheme, scrimOpacity }`；页面仍不得自算天空。
+  `AppHeader` 未显式传 `tone` 时取 Context，**显式 `tone` 仍然优先**，28 个已接入页面
+  的调用不变。
+- **页头底色**：`AppHeader` 在标题行背后画一层与页头同宽、圆角 `lg` 的柔和底：
+  浅色 tone = `pageLight` @ **0.95**，深色 tone = `pageNight` @ **0.80**。状态栏那一条
+  不铺底，顶部仍能看到天空。文字色由 `readableOn` / `compositeOver` 从该底色推导。
+- **为什么不是 0.86 / 0.55**：以实测为准（硬约束 1）。0.86 时副标题在最亮白昼天空
+  `#70B7FF` 上只有 **4.27:1**；0.55 时“继承 Provider 但背后不是天空”的浅色子屏
+  （日程的 `GoalManagerScreen` / `DayTemplateScreen` 等）白字 3.82:1、副标题 2.72:1。
+  0.95 / 0.80 使 19 个天空采样 + 4 个不透明页面表面全部 ≥4.5:1，而在夜空上 0.80
+  与夜空几乎同色，观感不变。
+- **最差对比**：标题 白昼 9.63:1（`#70B7FF`）/ 夜间 13.08:1（`#0A7D99`）；
+  副标题 白昼 4.53:1 / 夜间 7.23:1。

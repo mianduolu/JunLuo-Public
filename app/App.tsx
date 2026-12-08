@@ -16,6 +16,7 @@ import { AiConfigPreferencesProvider, useAiConfigPreferences } from './src/ai/Ai
 import { PhoneRestrictionRecoveryNotice } from './src/components/PhoneRestrictionRecoveryNotice';
 import { StartupSplash } from './src/components/StartupSplash';
 import { AppSkyLayer } from './src/components/sky/AppSkyLayer';
+import { SkyReadabilityProvider } from './src/components/sky/SkyReadabilityContext';
 import { useWeather } from './src/hooks/useWeather';
 import { useCompanionBodyRuntimes } from './src/runtime/useCompanionBodyRuntimes';
 import type { SubjectiveMessage } from './src/ai/subjectiveMessages';
@@ -118,7 +119,7 @@ import {
 import { colors } from './src/theme/colors';
 import { splash, transition } from './src/theme/motion';
 import { getSkyBackgroundReadability, resolveBackgroundReadability } from './src/theme/homeReadability';
-import { getSkyPageEntry } from './src/theme/skyPages';
+import { getSkyPageEntry, SKY_CONTENT_SCRIM_OPACITY } from './src/theme/skyPages';
 import type { ScreenName } from './src/types/navigation';
 import { ensureSecretPackageImportRecoveryV1 } from './src/secretPackage/secretPackageAndroidController';
 import { getCurrentSkyTheme, skyThemes } from './src/utils/sky';
@@ -607,6 +608,13 @@ function AppContent({
   const skyEntry = getSkyPageEntry(screen);
   const usesSkySurface = skyEntry?.skyRegion === 'full';
   const isNightPage = skyEntry?.exempt === 'night-page';
+  // SKY-C: 页头可读性只在这里算一次（tone + 天空 + 纱幕厚度），
+  // 由 `AppHeader` 通过 Context 消费；页面不得自行计算天空。
+  const skyReadability = useMemo(() => ({
+    tone: (homeReadability.headerText === 'light' ? 'dark' : 'light') as 'light' | 'dark',
+    skyTheme: sky,
+    scrimOpacity: skyEntry?.scrim ?? SKY_CONTENT_SCRIM_OPACITY,
+  }), [homeReadability.headerText, sky, skyEntry?.scrim]);
 
   // Owner decision 4 (SKY_DECISIONS.md §二): keep the 60s sky refresh, but defer
   // one refresh if it lands mid-transition. The sky layer itself never unmounts,
@@ -1876,6 +1884,7 @@ function AppContent({
 
   return (
     <NavigationContext.Provider value={navValue}>
+    <SkyReadabilityProvider value={skyReadability}>
     <View style={styles.root}>
     <AppSkyLayer
       backgroundSettings={backgroundSettings}
@@ -2149,6 +2158,7 @@ function AppContent({
     {splashMounted ? (
       <StartupSplash onFinished={() => setSplashMounted(false)} visible={splashVisible} />
     ) : null}
+    </SkyReadabilityProvider>
     </NavigationContext.Provider>
   );
 }

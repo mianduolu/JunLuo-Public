@@ -164,8 +164,8 @@ check('barrel-and-app-import-budget', () => {
   const app = read('app/App.tsx');
   const imports = (app.match(/^import /gm) || []).length;
   if (exports > 427) throw new Error(`sync barrel grew to ${exports} exports (budget 427)`);
-  if (imports > 94) throw new Error(`App.tsx grew to ${imports} imports (budget 94; +3 for root sky layer, weather fact, sky registry)`);
-  return `sync exports=${exports}/427, App imports=${imports}/94`;
+  if (imports > 95) throw new Error(`App.tsx grew to ${imports} imports (budget 95; +3 for root sky layer, weather fact, sky registry; +1 for the sky readability context)`);
+  return `sync exports=${exports}/427, App imports=${imports}/95`;
 });
 
 check('runtime-single-foreground-clock', () => {
@@ -387,6 +387,29 @@ check('sky-continuity-root-layer', () => {
   const scrim = read('app/src/components/sky/SkyScrim.tsx');
   if (!scrim.includes('SKY_CONTENT_SCRIM_OPACITY') || !scrim.includes('LinearGradient')) throw new Error('shared sky scrim is missing');
   return 'root sky outside transition host; slide+fade only; refresh deferred';
+});
+
+check('sky-header-readability-context', () => {
+  const app = read('app/App.tsx');
+  if (!app.includes("from './src/components/sky/SkyReadabilityContext'")) throw new Error('App does not import the sky readability provider');
+  if (!/<SkyReadabilityProvider\b/.test(app) || !/value=\{skyReadability\}/.test(app)) {
+    throw new Error('App does not provide <SkyReadabilityProvider value={skyReadability}>');
+  }
+  if (!/tone: \(homeReadability\.headerText === 'light' \? 'dark' : 'light'\)/.test(app)) {
+    throw new Error('provider tone is not derived from App-computed sky readability');
+  }
+  const context = read('app/src/components/sky/SkyReadabilityContext.tsx');
+  if (!context.includes('createContext') || !context.includes('useSkyReadability')) throw new Error('sky readability context is not a context module');
+  const header = read('app/src/components/AppHeader.tsx');
+  if (!/useSkyReadability\s*\(/.test(header)) throw new Error('AppHeader does not consume the sky readability context');
+  if (!/tone\s*\?\?\s*readability\?\.tone/.test(header)) throw new Error('explicit AppHeader tone no longer wins over the context tone');
+  if (!/resolveSkyHeaderSurface\s*\(/.test(header)) throw new Error('AppHeader no longer paints its own sky-readable plate');
+  const surface = read('app/src/components/sky/skyHeaderSurface.ts');
+  for (const token of ['readableOn', 'compositeOver', 'relativeLuminance']) {
+    if (!surface.includes(token)) throw new Error(`header plate does not derive ink via ${token}`);
+  }
+  if (/\b(?:title|subtitle|glyph)\s*:\s*['"]#/.test(surface)) throw new Error('header ink is hardcoded');
+  return 'App provides one sky readability value; AppHeader auto-tones and paints a derived plate';
 });
 
 check('startup-fish-animation', () => {

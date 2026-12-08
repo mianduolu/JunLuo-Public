@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from './AppText';
+import { useSkyReadability, type SkyHeaderTone } from './sky/SkyReadabilityContext';
+import { resolveSkyHeaderSurface } from './sky/skyHeaderSurface';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import { radius, space, type as typeTokens } from '../theme/tokens';
@@ -22,7 +24,14 @@ type Props = {
 /**
  * Shared secondary-screen header. Unifies the 48dp leading control, title
  * baseline, optional subtitle and trailing action across sub screens.
- * Dark/immersive surfaces pass tone="dark".
+ *
+ * Sky readability (SKY-C, `SKY_DECISIONS.md` §六 决定 7):
+ * - Without an explicit `tone`, the header takes its tone from
+ *   `SkyReadabilityContext` (provided once by `App.tsx`). Explicit `tone` still
+ *   wins, so the 28 pages already passing it keep their behaviour.
+ * - The header paints its own soft plate behind the title row, so title and
+ *   subtitle sit on a predictable base instead of the raw night sky. Plate and
+ *   ink colours come from `skyHeaderSurface` (derived, never hardcoded).
  */
 export function AppHeader({
   title,
@@ -32,11 +41,19 @@ export function AppHeader({
   onAction,
   onNavigateBack,
   actionTone = 'primary',
-  tone = 'light',
+  tone,
   actionSlot,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const dark = tone === 'dark';
+  const readability = useSkyReadability();
+  // Explicit tone > context tone > legacy light default.
+  const resolvedTone: SkyHeaderTone = tone ?? readability?.tone ?? 'light';
+  const skyColors = readability?.skyTheme.colors;
+  const surface = useMemo(
+    () => resolveSkyHeaderSurface(resolvedTone, skyColors ?? []),
+    [resolvedTone, skyColors],
+  );
+  const dark = resolvedTone === 'dark';
   const glyph = variant === 'back' ? '‹' : variant === 'menu' ? '☰' : variant === 'close' ? '×' : null;
   const leading = glyph ? (
     <Pressable
@@ -49,17 +66,21 @@ export function AppHeader({
         dark ? styles.leadingDark : styles.leadingLight,
       ]}
     >
-      <Text style={[styles.glyph, dark ? styles.glyphDark : null]}>{glyph}</Text>
+      <Text style={[styles.glyph, { color: surface.glyph }]}>{glyph}</Text>
     </Pressable>
   ) : <View style={styles.leading} />;
 
   return (
-    <View style={[styles.header, dark ? styles.headerDark : null, { paddingTop: insets.top }]}>
+    <View style={[styles.header, { paddingTop: insets.top }]}>
+      <View
+        pointerEvents="none"
+        style={[styles.plate, { top: insets.top, backgroundColor: surface.plate }]}
+      />
       {leading}
       <View style={styles.titles}>
-        <Text style={[styles.title, dark ? styles.titleDark : null]} numberOfLines={1}>{title}</Text>
+        <Text style={[styles.title, { color: surface.title }]} numberOfLines={1}>{title}</Text>
         {subtitle ? (
-          <Text style={[styles.subtitle, dark ? styles.subtitleDark : null]} numberOfLines={1}>{subtitle}</Text>
+          <Text style={[styles.subtitle, { color: surface.subtitle }]} numberOfLines={1}>{subtitle}</Text>
         ) : null}
       </View>
       {actionSlot ? actionSlot : actionLabel && onAction ? (
@@ -87,7 +108,14 @@ const styles = StyleSheet.create({
     gap: space.md,
     marginBottom: space.lg,
   },
-  headerDark: {},
+  // 柔和底只覆盖页头内容行：状态栏那一条保持透明，顶部仍能看到天空。
+  plate: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: radius.lg,
+  },
   leading: {
     width: 48,
     height: 48,
@@ -107,14 +135,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.2)',
   },
   glyph: {
-    color: colors.ink,
     fontSize: 30,
     lineHeight: 34,
     fontWeight: '600',
     marginTop: -4,
-  },
-  glyphDark: {
-    color: colors.surfaceStrong,
   },
   titles: {
     flex: 1,
@@ -125,16 +149,10 @@ const styles = StyleSheet.create({
     ...typeTokens.title,
     color: colors.text,
   },
-  titleDark: {
-    color: colors.surfaceStrong,
-  },
   subtitle: {
     ...typeTokens.caption,
     color: colors.textSecondary,
     marginTop: 2,
-  },
-  subtitleDark: {
-    color: 'rgba(255,255,255,0.7)',
   },
   action: {
     minWidth: 72,

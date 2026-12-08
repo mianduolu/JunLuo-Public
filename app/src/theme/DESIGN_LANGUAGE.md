@@ -157,6 +157,12 @@
   - 主动作：珊瑚胶囊（如"发布"，当前 18 的做法）
 - 禁止：灰色矩形头部板（20、35）、图标方框（34 的 ↻）、蓝色大标题（18）。
 - 头部纵向位置统一：`paddingTop = insets.top + 12`。当前 16、17 比其它页高约 40px，需要修正。
+- **天空可读性（SKY-C）**：`AppHeader` 不再依赖背后的天色。未显式传 `tone` 时由 `SkyReadabilityContext`（App 根层唯一一份）给出 tone；显式 `tone` 仍然优先。页头在标题行背后画一层与页头同宽、圆角 `lg(16)` 的柔和底：
+  | tone | 底色（叠在 `pageLight` / `pageNight` 上） | 标题 | 副标题 | 最差对比（白昼 / 夜间） |
+  |---|---|---|---|---|
+  | `light`（深字） | `pageLight` @ 0.95 | `colors.text` | `colors.textSecondary` | 9.63:1 / — |
+  | `dark`（白字） | `pageNight` @ 0.80 | `colors.onPrimary` | `rgba(255,255,255,0.7)` | — / 13.08:1（副标题 7.23:1） |
+  0.95 / 0.80 由 `audit:day-night` 的“页头契约”重算得出（0.86 时副标题在最亮白昼天空只有 4.27:1；0.55 时继承 Context 的浅色子屏只有 2.72:1）。文字色不写死，由 `readableOn` / `compositeOver` 从该底色推导；状态栏那一条不铺底，顶部仍能看到天空。
 
 ### 4.2 按钮
 
