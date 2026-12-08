@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- wallet - cloud layer only - icon-wallet layer set - 96x96 shared canvas - cloud back, hamster mid, phone front -->
+<svg viewBox="0 0 96 96" version="1.1" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g transform="translate(49.674,51.023) scale(0.465)">
+<path d="M16,50C9,50,5,45,6,39C7,33,12,29,19,29C20,21,27,15,36,15C44,15,50,19,53,26C57,20,64,17,70,19C77,21,81,27,80,34C87,35,91,40,90,45C89,50,85,52,78,52C70,52,62,52,54,52C45,53,37,53,30,52C25,54,20,53,16,50Z" fill="#F6FAFE" stroke="#B2D9FF" stroke-width="9.89" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<circle cx="68.93" cy="66.837" r="2.9" fill="#8FC7FE"/>
+<circle cx="75.07" cy="66.837" r="2.9" fill="#8FC7FE"/>
+<path d="M69.488,69.814C70.791,71.302,73.209,71.302,74.512,69.814" fill="none" stroke="#B2D9FF" stroke-width="3.1" stroke-linecap="round"/>
+</g>
+</svg>

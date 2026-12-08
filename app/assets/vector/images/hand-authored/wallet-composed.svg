@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- wallet - composed (3 layers) - icon-wallet layer set - 96x96 shared canvas - cloud back, hamster mid, phone front -->
+<svg viewBox="0 0 96 96" version="1.1" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g transform="translate(49.674,51.023) scale(0.465)">
+<path d="M16,50C9,50,5,45,6,39C7,33,12,29,19,29C20,21,27,15,36,15C44,15,50,19,53,26C57,20,64,17,70,19C77,21,81,27,80,34C87,35,91,40,90,45C89,50,85,52,78,52C70,52,62,52,54,52C45,53,37,53,30,52C25,54,20,53,16,50Z" fill="#F6FAFE" stroke="#B2D9FF" stroke-width="9.89" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<circle cx="68.93" cy="66.837" r="2.9" fill="#8FC7FE"/>
+<circle cx="75.07" cy="66.837" r="2.9" fill="#8FC7FE"/>
+<path d="M69.488,69.814C70.791,71.302,73.209,71.302,74.512,69.814" fill="none" stroke="#B2D9FF" stroke-width="3.1" stroke-linecap="round"/>
+</g>
+<g transform="translate(34,86) scale(0.66) translate(-48,-84)">
+<g fill="#F7F9FD" stroke="#FFA18A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="28" cy="26" rx="11" ry="10.5"/>
+<ellipse cx="68" cy="26" rx="11" ry="10.5"/>
+<path d="M48,21C60,21,70,28,72,38C79,42,84,51,84,61C84,74,68,84,48,84C28,84,12,74,12,61C12,51,17,42,24,38C26,28,36,21,48,21Z"/>
+</g>
+<g fill="#FFD3C6" stroke="none">
+<ellipse cx="28" cy="25" rx="4.6" ry="3.6"/>
+<ellipse cx="68" cy="25" rx="4.6" ry="3.6"/>
+<ellipse cx="24" cy="54" rx="5.5" ry="4"/>
+<ellipse cx="72" cy="54" rx="5.5" ry="4"/>
+</g>
+<g fill="#FFA18A">
+<rect x="33.5" y="40" width="7.5" height="9.5" rx="3.75"/>
+<rect x="55" y="40" width="7.5" height="9.5" rx="3.75"/>
+<path d="M45.7,53C46.7,52.3,49.3,52.3,50.3,53C49.5,55.3,46.5,55.3,45.7,53Z"/>
+</g>
+<path d="M48,55.3C46.9,58.1,45.3,59.2,43.4,58.4M48,55.3C49.1,58.1,50.7,59.2,52.6,58.4" stroke="#FFA18A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M24,72C28,78,35,79,40,75" stroke="#FFA18A" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+<path d="M72,72C74,62,71,55,66,52" stroke="#FFA18A" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+<ellipse cx="66" cy="51" rx="4.6" ry="4" fill="#F7F9FD" stroke="#FFA18A" stroke-width="4"/>
+</g>
+<g transform="translate(68.5,31.5) rotate(-14) scale(0.875) translate(-12,-20)">
+<rect x="0" y="0" width="24" height="40" rx="6" fill="#F6FAFE" stroke="#FFA18A" stroke-width="4.8" stroke-linejoin="round"/>
+<rect x="3" y="5" width="18" height="27" rx="3" fill="#EAF4FF"/>
+<path d="M6,27L15,9M10,29L19,11M4,22L9,12" stroke="#B2D9FF" stroke-width="2.971" stroke-linecap="round"/>
+<path d="M9.5,2.8L14.5,2.8" stroke="#FFA18A" stroke-width="2.514" stroke-linecap="round"/>
+<circle cx="12" cy="35.6" r="1.7" fill="#FFA18A"/>
+</g>
+</svg>

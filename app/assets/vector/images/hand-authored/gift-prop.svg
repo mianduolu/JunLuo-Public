@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gift - prop layer only - icon-gift layer set - 96x96 shared canvas - cloud back, hamster mid, gift box front -->
+<svg viewBox="0 0 96 96" version="1.1" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(8,48.5) scale(0.833)">
+<rect x="3" y="18" width="42" height="27" rx="3" fill="#F6FAFE" stroke="#B2D9FF" stroke-width="4.8" stroke-linejoin="round"/>
+<rect x="0" y="7" width="48" height="13" rx="3" fill="#F6FAFE" stroke="#B2D9FF" stroke-width="4.8" stroke-linejoin="round"/>
+<rect x="21" y="7" width="7" height="38" fill="#FFA18A"/>
+<path d="M24,7C19,1,11,0.5,11,6.5C11,11.5,19,11,24,7Z" fill="#F6FAFE" stroke="#FFA18A" stroke-width="4.32" stroke-linejoin="round"/>
+<path d="M24,7C29,1,37,0.5,37,6.5C37,11.5,29,11,24,7Z" fill="#F6FAFE" stroke="#FFA18A" stroke-width="4.32" stroke-linejoin="round"/>
+<circle cx="24" cy="7.6" r="3.4" fill="#FFA18A"/>
+</g>
+</svg>
