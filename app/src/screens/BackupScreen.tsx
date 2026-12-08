@@ -1,9 +1,10 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { PostBackupMissingImagesError } from '../backup/postBackupContract';
+import { Toggle } from '../ui';
 import {
   ShiyingMissingImagesError,
   type CreateBackupArchiveOptions,
@@ -327,11 +328,11 @@ export function BackupScreen({ navigate }: Props) {
               <Text style={styles.cardTitle}>结构化摄像头观察（敏感）</Text>
               <Text style={styles.cardText}>默认关闭。开启后，当前及未来的结构化记录可作为敏感类别进入备份；临时原图和外部保存照片始终排除。</Text>
             </View>
-            <Switch
+            <Toggle
               disabled={busy || cameraPolicyPending}
+              label="结构化摄像头观察（敏感）"
               onValueChange={toggleCameraBackupConsent}
-              trackColor={{ false: '#EADDE4', true: '#E7A4BA' }}
-              thumbColor={cameraBackupConsent ? '#C95F82' : '#FFFFFF'}
+              showLabel={false}
               value={cameraBackupConsent}
             />
           </View>

@@ -9,7 +9,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -73,7 +72,7 @@ import { DrawOn } from '../components/motion/DrawOn';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
-import { Segment } from '../ui';
+import { Segment, Toggle } from '../ui';
 
 type Props = { navigate: Navigate };
 type Notice = { kind: 'ok' | 'warning'; text: string };
@@ -1260,12 +1259,11 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
               <Text style={styles.sectionLabel}>看完让云云回应</Text>
               <Text style={styles.cardDetail}>{manualReplyPreference === null ? '回应设置尚未读取完成。' : '只用于“现在看一眼”；开启后成功保存观察，再返回主聊天生成回应，可能产生聊天模型费用。关闭时只展示观察结果。'}</Text>
             </View>
-            <Switch
-              accessibilityLabel="看完让云云回应"
+            <Toggle
               disabled={manualReplyPreference === null || manualReplyPreferencePending || cameraInteractionBusy}
+              label="看完让云云回应"
               onValueChange={(enabled) => void persistManualReplyPreference(enabled)}
-              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-              thumbColor="#FFFFFF"
+              showLabel={false}
               value={manualReplyPreference === true}
             />
           </View>
@@ -1401,12 +1399,12 @@ export function CameraPerceptionSettingsScreen({ navigate }: Props) {
           </View>
           <View style={styles.switchRow}>
             <View style={styles.foldCopy}><Text style={styles.sectionLabel}>聊天遵守最短观察间隔</Text><Text style={styles.cardDetail}>默认开启以限制看图频率；关闭后只放开聊天中的间隔限制。主动消息仍遵守最短间隔。</Text></View>
-            <Switch disabled={settingsPending} onValueChange={(chatMinimumIntervalEnabled) => void persistSettings({ ...settings, chatMinimumIntervalEnabled })} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} thumbColor="#FFFFFF" value={settings.chatMinimumIntervalEnabled} />
+            <Toggle disabled={settingsPending} label="聊天遵守最短观察间隔" onValueChange={(chatMinimumIntervalEnabled) => void persistSettings({ ...settings, chatMinimumIntervalEnabled })} showLabel={false} value={settings.chatMinimumIntervalEnabled} />
           </View>
           <View style={styles.sectionDivider} />
           <View style={styles.switchRow}>
             <View style={styles.foldCopy}><Text style={styles.sectionLabel}>静默时段</Text><Text style={styles.cardDetail}>静默期间不抓帧、不打开 CameraX，也不调用模型。</Text></View>
-            <Switch disabled={settingsPending} onValueChange={(enabled) => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, enabled } })} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} thumbColor="#FFFFFF" value={settings.quietHours.enabled} />
+            <Toggle disabled={settingsPending} label="静默时段" onValueChange={(enabled) => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, enabled } })} showLabel={false} value={settings.quietHours.enabled} />
           </View>
           {settings.quietHours.enabled ? <View style={styles.stepperGroup}>
             <Stepper decreaseDisabled={settingsPending || quietStartDown === settings.quietHours.endMinuteOfDay} increaseDisabled={settingsPending || quietStartUp === settings.quietHours.endMinuteOfDay} label="开始" onDecrease={() => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, startMinuteOfDay: quietStartDown } })} onIncrease={() => void persistSettings({ ...settings, quietHours: { ...settings.quietHours, startMinuteOfDay: quietStartUp } })} value={formatMinuteOfDay(settings.quietHours.startMinuteOfDay)} />

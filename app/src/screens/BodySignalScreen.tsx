@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import {
   authenticateMiBand6AndSubscribeHeartRate,
@@ -26,6 +26,7 @@ import { getMiBand6AuthKey, setMiBand6AuthKey } from '../bodySignal/colmi/miBand
 import { miBand6TimeSyncErrorMessage, supportsMiBand6TimeCalibration } from '../bodySignal/colmi/miBand6TimeProtocol';
 import { readMiBand6Battery, restorePersistedMiBand6Battery } from '../bodySignal/miBand6Battery';
 import { MiBand6ActivitySection } from '../bodySignal/MiBand6ActivitySection';
+import { Toggle } from '../ui';
 import { BodyDataSyncStatus } from '../bodySignal/BodyDataSyncStatus';
 import type { BodyDataDestination } from '../bodySignal/BodyDataFeature';
 import { miBand6BatteryErrorMessage } from '../bodySignal/colmi/miBand6BatteryProtocol';
@@ -1386,12 +1387,13 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 <Text style={styles.autoSettingTitle}>识别休息与活动</Text>
                 <Text style={styles.autoSettingHint}>只记录活动类别与切换时间，不保存路线或坐标。</Text>
               </View>
-              <Switch
+              <Toggle
                 disabled={activityContextBusy || !careRuntimeState.activitySupport.supported}
+                label="识别休息与活动"
                 onValueChange={handleActivityContextToggle}
+                showLabel={false}
+                tone="dark"
                 value={careRuntimeState.activitySupport.enabled}
-                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>
@@ -1438,12 +1440,13 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 <Text style={styles.autoSettingTitle}>启用节制采样</Text>
                 <Text style={styles.autoSettingHint}>仅由已就绪的 Mi Band 6 全天守候服务执行。</Text>
               </View>
-              <Switch
+              <Toggle
                 disabled={scheduledSamplingBusy || !guardianState.enabled}
+                label="启用节制采样"
                 onValueChange={handleScheduledSamplingToggle}
+                showLabel={false}
+                tone="dark"
                 value={scheduledSamplingSettings.enabled}
-                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>
@@ -1493,12 +1496,13 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 <Text style={styles.autoSettingTitle}>启用全天守候</Text>
                 <Text style={styles.autoSettingHint}>目前只支持已关联且已保存认证密钥的 Mi Band 6。</Text>
               </View>
-              <Switch
+              <Toggle
                 disabled={guardianActionBusy}
+                label="启用全天守候"
                 onValueChange={handleGuardianEnablePress}
+                showLabel={false}
+                tone="dark"
                 value={guardianState.enabled}
-                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>
@@ -1546,11 +1550,12 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 <Text style={styles.autoSettingTitle}>自动恢复穿戴设备</Text>
                 <Text style={styles.autoSettingHint}>不会后台常驻，只在 App 前台轻轻尝试。</Text>
               </View>
-              <Switch
+              <Toggle
+                label="自动恢复穿戴设备"
                 onValueChange={handleToggleAutoReconnect}
+                showLabel={false}
+                tone="dark"
                 value={runtimeState.isAutoReconnectEnabled}
-                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.autoSettingRow}>
@@ -1558,11 +1563,12 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
                 <Text style={styles.autoSettingTitle}>重连后恢复心率</Text>
                 <Text style={styles.autoSettingHint}>R99 测一次；手环 6 自动开始一轮五分钟；其他标准设备只恢复监听。</Text>
               </View>
-              <Switch
+              <Toggle
+                label="重连后恢复心率"
                 onValueChange={handleToggleAutoMeasure}
+                showLabel={false}
+                tone="dark"
                 value={runtimeState.isAutoMeasureAfterReconnectEnabled}
-                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-                thumbColor="#FFFFFF"
               />
             </View>
             <View style={styles.runtimeStatusBox}>

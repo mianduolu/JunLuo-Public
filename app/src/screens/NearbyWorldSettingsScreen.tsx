@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import {
   canCommitBackupRestoreDataEpoch,
@@ -32,7 +32,7 @@ import {
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
-import { Chip } from '../ui';
+import { Chip, Toggle } from '../ui';
 
 type Props = {
   navigate: Navigate;
@@ -286,9 +286,9 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
               <Text style={styles.cardTitle}>启用附近世界</Text>
               <Text style={styles.cardDetail}>默认关闭。开启后，白云才会读取附近状态。</Text>
             </View>
-            <Switch
-              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-              thumbColor="#FFFFFF"
+            <Toggle
+              label="启用附近世界"
+              showLabel={false}
               value={settings.enabled}
               onValueChange={(enabled) => void updateSettings({ enabled }, enabled ? '附近世界已开启。' : '附近世界已关闭。')}
             />
@@ -298,9 +298,9 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
               <Text style={styles.cardTitle}>后台低频心跳</Text>
               <Text style={styles.cardDetail}>需要后台定位权限；不允许时会降级为前台刷新。</Text>
             </View>
-            <Switch
-              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-              thumbColor="#FFFFFF"
+            <Toggle
+              label="后台低频心跳"
+              showLabel={false}
               disabled={!settings.enabled}
               value={settings.backgroundEnabled}
               onValueChange={(backgroundEnabled) => void updateSettings({ backgroundEnabled })}
@@ -347,9 +347,9 @@ export function NearbyWorldSettingsScreen({ navigate }: Props) {
               <Text style={styles.cardTitle}>自动一起</Text>
               <Text style={styles.cardDetail}>开启后，白云发现鼠在走或在交通工具上，会自动进入对应状态。</Text>
             </View>
-            <Switch
-              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
-              thumbColor="#FFFFFF"
+            <Toggle
+              label="自动一起"
+              showLabel={false}
               disabled={saving || !settings.enabled}
               value={settings.autoTogetherEnabled}
               onValueChange={(autoTogetherEnabled) => void updateSettings({ autoTogetherEnabled })}

@@ -6,11 +6,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   TextInput,
   View,
 } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
+import { Toggle } from '../ui';
 
 import { loadBackendSettings } from '../backend/backendClient';
 import {
@@ -1374,13 +1374,12 @@ export function DeviceSyncSettingsScreen({
                       : ''}
                   </Text>
                 </View>
-                <Switch
-                  accessibilityLabel="自动同步数据"
+                <Toggle
                   disabled={isWorking}
-                  value={automaticSyncPolicy.enabled}
+                  label="自动同步数据"
                   onValueChange={toggleAutomaticSync}
-                  trackColor={{ false: '#D5DEDD', true: '#86CFC2' }}
-                  thumbColor="#FFFFFF"
+                  showLabel={false}
+                  value={automaticSyncPolicy.enabled}
                 />
               </View>
             </View>

@@ -1,4 +1,4 @@
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
+import { Toggle } from '../ui';
 import {
   WeatherOverlay,
   type CloudSpriteRenderingMode,
@@ -260,11 +261,11 @@ export function AppearanceSettingsScreen({
               <Text style={styles.cardText}>在天空背景上显示与实际天气对应的动态效果</Text>
               <Text style={styles.helpText}>自定义图片背景暂不叠加天气动画。</Text>
             </View>
-            <Switch
+            <Toggle
+              label="天气动画"
+              showLabel={false}
               value={weatherAnimationsEnabled}
               onValueChange={setWeatherAnimationsEnabled}
-              trackColor={{ false: '#E5E1DE', true: '#FFC1B4' }}
-              thumbColor={weatherAnimationsEnabled ? '#FF8F79' : '#FFFFFF'}
             />
           </View>
           {WEATHER_PREVIEW_ENABLED ? (

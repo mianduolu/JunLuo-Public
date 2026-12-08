@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text, AppTextInput as TextInput } from './AppText';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import { normalizeCostSavingSettings, type CostSavingSettings } from '../runtime/automaticRemoteAiPolicyCore';
+import { Toggle } from '../ui';
 
 const clockText = (minute: number) => `${Math.floor(minute / 60).toString().padStart(2, '0')}:${(minute % 60).toString().padStart(2, '0')}`;
 const draftFrom = (value?: CostSavingSettings) => {
@@ -46,9 +47,8 @@ export function AutomaticCostSavingSettingsCard({ value, saving, onSave }: {
         <Text style={styles.title}>省钱时段</Text>
         <Text style={styles.text}>固定北京时间 · 仅 DeepSeek 官方 HTTPS 接口</Text>
       </View>
-      <Switch accessibilityLabel="启用省钱时段" disabled={saving} value={draft.enabled}
-        onValueChange={enabled => { setDraft({ ...draft, enabled }); setNotice(''); }}
-        thumbColor={draft.enabled ? '#FFFFFF' : '#F8F5F2'} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} />
+      <Toggle disabled={saving} label="启用省钱时段" showLabel={false} value={draft.enabled}
+        onValueChange={enabled => { setDraft({ ...draft, enabled }); setNotice(''); }} />
     </View>
     <Text style={styles.label}>适用星期</Text>
     <View style={styles.days}>
@@ -65,9 +65,8 @@ export function AutomaticCostSavingSettingsCard({ value, saving, onSave }: {
     {draft.windows.map((window, index) => <View key={index} style={styles.window}>
       <View style={styles.heading}>
         <Text style={styles.windowTitle}>时段 {index + 1}</Text>
-        <Switch accessibilityLabel={`启用时段 ${index + 1}`} disabled={saving} value={window.enabled}
-          onValueChange={enabled => { setDraft({ ...draft, windows: draft.windows.map((item, i) => i === index ? { ...item, enabled } : item) }); setNotice(''); }}
-          thumbColor={window.enabled ? '#FFFFFF' : '#F8F5F2'} trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }} />
+        <Toggle disabled={saving} label={`启用时段 ${index + 1}`} showLabel={false} value={window.enabled}
+          onValueChange={enabled => { setDraft({ ...draft, windows: draft.windows.map((item, i) => i === index ? { ...item, enabled } : item) }); setNotice(''); }} />
       </View>
       <View style={styles.clockRow}>
         {(['start', 'end'] as const).map((key, position) => <View key={key} style={styles.clockGroup}>

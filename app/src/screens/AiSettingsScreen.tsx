@@ -2,7 +2,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_READ_TIMEOUT_MS, useSettingsRead, withSettingsTimeout, type SettingsReadState } from './useSettingsRead';
-import { Alert, AppState, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, AppState, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { loadChatReplyNotificationPreview, saveChatReplyNotificationPreview, type ChatReplyNotificationPreview } from '../chat/chatReplyBackground';
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
@@ -10,6 +10,7 @@ import { AppHeader } from '../components/AppHeader';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import { ModelAccountBalanceCard } from './ModelAccountBalanceCard';
+import { Toggle } from '../ui';
 import {
   canCommitBackupRestoreDataEpoch,
   captureBackupRestoreDataEpoch,
@@ -1411,12 +1412,12 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                   <Text style={styles.parameterName}>JSON 对象输出</Text>
                   <Text style={styles.parameterApiName}>向支持的模型请求 response_format: json_object</Text>
                 </View>
-                <Switch
+                <Toggle
+                  label="JSON 对象输出"
                   onValueChange={(value) => setDraft((current) => current
                     ? { ...current, chatJsonOutputEnabled: value }
                     : current)}
-                  thumbColor={draft.chatJsonOutputEnabled === true ? colors.surfaceStrong : '#F8F5F2'}
-                  trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                  showLabel={false}
                   value={draft.chatJsonOutputEnabled === true}
                 />
               </View>
@@ -1457,10 +1458,10 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                         `${currentParameter?.value ?? chatModelParameterDefinitions[parameter.id].defaultValue}`
                       }
                     />
-                    <Switch
+                    <Toggle
+                      label={parameter.label}
                       onValueChange={(enabled) => updateDraftModelParameter(parameter.id, { enabled })}
-                      thumbColor={currentParameter?.enabled ? colors.surfaceStrong : '#F8F5F2'}
-                      trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                      showLabel={false}
                       value={currentParameter?.enabled === true}
                     />
                   </View>
@@ -1493,10 +1494,10 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                   <Text style={styles.parameterName}>自动压缩</Text>
                   <Text style={styles.parameterApiName}>回复完成后在后台整理</Text>
                 </View>
-                <Switch
+                <Toggle
+                  label="自动压缩"
                   onValueChange={(value) => setDraft((current) => current ? { ...current, contextCompressionEnabled: value } : current)}
-                  thumbColor={draft.contextCompressionEnabled !== false ? colors.surfaceStrong : '#F8F5F2'}
-                  trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                  showLabel={false}
                   value={draft.contextCompressionEnabled !== false}
                 />
               </View>
@@ -1521,10 +1522,10 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                   <Text style={styles.parameterName}>按消息数触发</Text>
                   <Text style={styles.parameterApiName}>与 Token 阈值满足任一项即可</Text>
                 </View>
-                <Switch
+                <Toggle
+                  label="按消息数触发"
                   onValueChange={(value) => setDraft((current) => current ? { ...current, contextCompressionByMessageCount: value } : current)}
-                  thumbColor={draft.contextCompressionByMessageCount !== false ? colors.surfaceStrong : '#F8F5F2'}
-                  trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                  showLabel={false}
                   value={draft.contextCompressionByMessageCount !== false}
                 />
               </View>
@@ -2101,10 +2102,10 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               <Text style={styles.memorySwitchTitle}>启用向量检索</Text>
               <Text style={styles.memorySwitchText}>聊天和记忆页会同时使用语义相似度与文字匹配；连接失败时会自动回落。</Text>
             </View>
-            <Switch
+            <Toggle
+              label="启用向量检索"
               onValueChange={(enabled) => setEmbeddingSettings((current) => ({ ...current, enabled }))}
-              thumbColor={embeddingSettings.enabled ? colors.surfaceStrong : '#F8F5F2'}
-              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+              showLabel={false}
               value={embeddingSettings.enabled}
             />
           </View>
@@ -2175,10 +2176,10 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               <Text style={styles.memorySwitchTitle}>启用 LLM 记忆重排</Text>
               <Text style={styles.memorySwitchText}>本地召回先筛候选，再让重排连接挑出更贴近本轮语境的 4-8 条；默认条件触发。</Text>
             </View>
-            <Switch
+            <Toggle
+              label="启用 LLM 记忆重排"
               onValueChange={(enabled) => setRerankerSettings((current) => ({ ...current, enabled }))}
-              thumbColor={rerankerSettings.enabled ? colors.surfaceStrong : '#F8F5F2'}
-              trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+              showLabel={false}
               value={rerankerSettings.enabled}
             />
           </View>
@@ -2222,14 +2223,14 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             <Text style={styles.memorySwitchTitle}>允许白云小姐提议记忆</Text>
             <Text style={styles.memorySwitchText}>积累一小段新对话后，会调用整理模型审视这段故事；有值得留下的事时，她才提出待确认卡片。</Text>
           </View>
-          <Switch
+          <Toggle
+            label="允许白云小姐提议记忆"
             onValueChange={(value) => {
               const next = { ...persona, proactiveMemorySuggestions: value };
               setPersona(next);
               void saveProfile(next);
             }}
-            thumbColor={persona.proactiveMemorySuggestions ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+            showLabel={false}
             value={persona.proactiveMemorySuggestions}
           />
         </View>
@@ -2238,14 +2239,14 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             <Text style={styles.memorySwitchTitle}>自动记下明确事实</Text>
             <Text style={styles.memorySwitchText}>例如身体情况、明确偏好或相处边界。会调用整理模型判断，并直接保存进本机记忆本。</Text>
           </View>
-          <Switch
+          <Toggle
+            label="自动检索明确事实"
             onValueChange={(value) => {
               const next = { ...persona, automaticExplicitFactMemories: value };
               setPersona(next);
               void saveProfile(next);
             }}
-            thumbColor={persona.automaticExplicitFactMemories ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+            showLabel={false}
             value={persona.automaticExplicitFactMemories}
           />
         </View>
@@ -2276,11 +2277,11 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               开启后，君落会在没有正在进行的聊天或手动操作时，使用已配置的模型生成生活状态、日记、梦、爱意总结、信件、主动消息与远游内容。聊天后的余韵和记忆整理仍属于聊天链路。每台设备分别控制。
             </Text>
           </View>
-          <Switch
+          <Toggle
             disabled={automaticPolicySaving}
+            label="后台自动调用模型"
             onValueChange={updateAutomaticRemoteAiPolicy}
-            thumbColor={automaticRemoteAiPolicy.enabled ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+            showLabel={false}
             value={automaticRemoteAiPolicy.enabled}
           />
         </View>
@@ -2294,7 +2295,8 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             <Text style={styles.memorySwitchTitle}>允许白云小姐主动说话</Text>
             <Text style={styles.memorySwitchText}>白天安静一会儿后，我会偶尔前来看看小仓鼠。不会在深夜打扰。</Text>
           </View>
-          <Switch
+          <Toggle
+            label="允许白云小姐主动说话"
             onValueChange={(value) => {
               if (value) void requestNotificationPermission();
               updateProactiveSettings({
@@ -2303,8 +2305,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 firstPromptAnswered: true,
               });
             }}
-            thumbColor={proactiveSettings?.enabled ? colors.surfaceStrong : '#F8F5F2'}
-            trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+            showLabel={false}
             value={proactiveSettings?.enabled === true}
           />
         </View>
@@ -2344,16 +2345,16 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 <Text style={styles.memorySwitchTitle}>{title}</Text>
                 <Text style={styles.memorySwitchText}>{text}</Text>
               </View>
-              <Switch
+              <Toggle
                 disabled={busy}
+                label={title}
                 onValueChange={(value) => key === 'webVoyageEnabled' ? void updatePublicExploration(value) : key === 'dailyPlanningEnabled'
                   ? void setDailyPlanningEnabled(value).then(async settings => {
                     setAutonomySettings(settings);
                     await (await import('../life/sleepPlanRuntime')).reconcileSleepPlanLocally().catch(() => undefined);
                   })
                   : updateAutonomySettings({ [key]: value } as Partial<AutonomySettings>)}
-                thumbColor={(key === 'webVoyageEnabled' ? autonomySettings.webVoyageEnabled && autonomySettings.githubVoyageEnabled : autonomySettings[key]) ? colors.surfaceStrong : '#F8F5F2'}
-                trackColor={{ false: '#D8DEE5', true: colors.actionSuccess }}
+                showLabel={false}
                 value={key === 'webVoyageEnabled' ? autonomySettings.webVoyageEnabled && autonomySettings.githubVoyageEnabled : autonomySettings[key] === true}
               />
             </View>

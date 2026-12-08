@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
@@ -8,6 +8,7 @@ import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
+import { Toggle } from '../ui';
 import {
   clearVoiceCallSecrets,
   defaultVoiceCallSettings,
@@ -747,10 +748,10 @@ function ToggleRow({
         <Text style={styles.toggleLabel}>{label}</Text>
         <Text style={styles.toggleNote}>{note}</Text>
       </View>
-      <Switch
+      <Toggle
+        label={label}
         onValueChange={onValueChange}
-        thumbColor={enabled ? '#FFFFFF' : '#F8F5F2'}
-        trackColor={{ false: '#D8DEE5', true: '#88BFA1' }}
+        showLabel={false}
         value={enabled}
       />
     </View>
