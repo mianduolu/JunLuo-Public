@@ -75,24 +75,28 @@ check(
   '竖屏 2×2、横屏/方形 1×4',
   /const columns = wide \? 4 : 2;/.test(code)
     && /const rows = wide \? 1 : 2;/.test(code)
-    && /flexWrap:\s*wide \? 'nowrap' : 'wrap'/.test(code),
-  'columns/rows/flexWrap 均由 wide 分支决定',
+    && /Array\.from\(\{ length: rows \}/.test(code)
+    && /HOME_ZONES\.slice\(rowIndex \* columns, rowIndex \* columns \+ columns\)/.test(code)
+    && /zoneRow: \{[\s\S]*?flexDirection: 'row'/.test(code),
+  'zoneRows 按 rows/columns 切成 2×2 或 1×4',
 );
 
 check(
-  '图标尺寸 = min(cellW, cellH) × 0.42',
-  /HOME_ZONE_ICON_RATIO\s*=\s*0\.42\b/.test(code)
-    && /Math\.min\(cellW, cellH\) \* HOME_ZONE_ICON_RATIO/.test(code),
-  '图标不写死尺寸，由测量的格子计算',
+  '图标尺寸 = min(cellW, cellH) × 比例，且主图标 ≥ 96dp',
+  /HOME_ZONE_ICON_RATIO\s*=\s*0\.5\b/.test(code)
+    && /HOME_ZONE_ICON_MIN\s*=\s*96\b/.test(code)
+    && /HOME_ZONE_ICON_MAX\s*=\s*108\b/.test(code)
+    && /Math\.min\(cellW, cellH\) \* HOME_ZONE_ICON_RATIO/.test(code)
+    && /Math\.max\(\s*HOME_ZONE_ICON_MIN,/.test(code),
+  '由测量的格子推导，主图标夹在 96–108dp',
 );
 
 check(
   '可用高度 < 520dp 的紧凑规则',
   /HOME_COMPACT_HEIGHT\s*=\s*520\b/.test(code)
-    && /HOME_ICON_FLOOR\s*=\s*40\b/.test(code)
     && /compactHeight \? 1 : 2/.test(code)
-    && /compactHeight \? HOME_ICON_FLOOR : 0/.test(code),
-  '隐藏副文案/提示、状态限 1 行、图标保底 40dp',
+    && /compactHeight \? null :/.test(code),
+  '隐藏副文案/提示、状态限 1 行；主图标不再退回 40dp',
 );
 
 // 区名 / 主按钮的字号：解析 styles.<name> 的 fontSize，或它 spread 的
@@ -111,16 +115,18 @@ const fontSizeOf = (name) => {
   return tokenUse ? typeSizes[tokenUse[1]] ?? null : null;
 };
 // 取使用该 style 的 <Text ...> 开标签，检查是否单行、是否偷偷缩放。
+// 样式可以用数组形式叠加（[styles.featureLabel, skyLabelStyle]），所以
+// 按 `styles.<name>` 的第一次出现定位，而不是要求精确的 style={styles.x}。
 const textTagOf = (styleName) => {
-  const at = code.indexOf(`style={styles.${styleName}}`);
+  const at = code.indexOf(`styles.${styleName}`);
   if (at < 0) return '';
   const start = code.lastIndexOf('<Text', at);
   const end = code.indexOf('>', at);
   return start < 0 || end < 0 ? '' : code.slice(start, end);
 };
-const zoneLabelSize = fontSizeOf('zoneLabel');
+const zoneLabelSize = fontSizeOf('featureLabel');
 const chatTextSize = fontSizeOf('chatText');
-const zoneLabelTag = textTagOf('zoneLabel');
+const zoneLabelTag = textTagOf('featureLabel');
 const chatTextTag = textTagOf('chatText');
 check(
   '区名与主按钮为固定字号（区名 ≥ 15、按钮 ≥ 18）',
@@ -181,19 +187,38 @@ check(
 
 check(
   '四区继续用自定义图标（不再退回云团 + 道具）',
-  /icon=\{HOME_ZONE_ICONS\[zone\.icon\]\}/.test(code)
-    && /subIcons=\{zone\.subIcons\.map/.test(code)
+  /const MainIcon = HOME_ZONE_ICONS\[zone\.icon\];/.test(code)
+    && /const SubIcon = HOME_ZONE_ICONS\[name\];/.test(code)
     && !/character=\{/.test(code)
     && !/zoneProps/.test(code),
-  'CharacterButton 接收 icon / subIcons，且不再传 character / prop',
+  '主/子图标都从 HOME_ZONE_ICONS 取值，且不再传 character / prop',
 );
 
 check(
-  '小图标行 28–36dp 且可换行',
-  /HOME_SUB_ICON_MIN\s*=\s*28\b/.test(code)
-    && /HOME_SUB_ICON_MAX\s*=\s*36\b/.test(code)
-    && /flexWrap:\s*'wrap'/.test(characterButton),
-  '小图标尺寸夹在 28–36dp，行内 flexWrap 防止窄屏溢出',
+  '生活区四枚子图标 ≥ 48dp，并排 2×2',
+  /HOME_SUB_ICON_SIZE\s*=\s*48\b/.test(code)
+    && /HOME_SUB_ICON_GAP\s*=\s*6\b/.test(code)
+    && /zoneSubGridSize = zoneSubIconSize \* 2 \+ HOME_SUB_ICON_GAP/.test(code)
+    && /zoneSubGrid: \{[\s\S]*?flexWrap: 'wrap'/.test(code),
+  '子图标 48dp；四枚按 2×2 换行，不挤成 31dp 一行',
+);
+
+// 回归原始手绘最重要的外观：四区不再套白色圆角大卡。问候卡与主动作仍可
+// 使用 HOME_CARD 的实心卡面，因此只检查 role 容器 / zone 样式本身。
+check(
+  '四区不再套白色大卡（图标直接浮在天空上）',
+  !/zoneCard: \{[^}]*backgroundColor/.test(code)
+    && !/zonePress: \{[^}]*backgroundColor/.test(code)
+    && !/zoneCluster: \{[^}]*backgroundColor/.test(code)
+    && !/zoneCard: \{[^}]*borderRadius/.test(code),
+  'zoneCard / zonePress / zoneCluster 均无背景与圆角卡面',
+);
+
+check(
+  '手绘纸片底透明度 ≤ 0.25',
+  /HOME_PAPER_OPACITY\s*=\s*0\.16\b/.test(code)
+    && /fillOpacity=\{HOME_PAPER_OPACITY\}/.test(code),
+  '主图标只露一角纸片 0.16；子图标不垫纸片，保持 48dp 形状',
 );
 
 const failed = results.filter((item) => !item.passed);

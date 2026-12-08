@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import IconProfileGear from '../../assets/vector/images/icon-profile-gear.svg';
 import {
@@ -72,8 +73,10 @@ import {
 import { colors } from '../theme/colors';
 import { idle, morph as morphTiming } from '../theme/motion';
 import { radius, space, layout, type as typeTokens } from '../theme/tokens';
-import { CharacterButton } from '../ui';
-import type { HomeBackgroundReadability } from '../theme/homeReadability';
+import {
+  getOverlayTextStyle,
+  type HomeBackgroundReadability,
+} from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
 import { formatChineseDate, formatChineseTime, formatChineseWeatherLine } from '../utils/zhDate';
 import type { Navigate } from '../types/navigation';
@@ -114,12 +117,22 @@ const HOME_CARD = resolveSkyCardSurface();
 
 const HOME_ACTION_HEIGHT = 56;
 const HOME_COMPACT_HEIGHT = 520;
-const HOME_ZONE_ICON_RATIO = 0.42;
-const HOME_ICON_FLOOR = 40;
-/** 小图标行：随格子宽度缩放，夹在 28–36dp（HOME_REDESIGN.md）。 */
-const HOME_SUB_ICON_RATIO = 0.2;
-const HOME_SUB_ICON_MIN = 28;
-const HOME_SUB_ICON_MAX = 36;
+/**
+ * 主图标边长（HOME_HANDDRAWN.md）：不得小于 96dp，也不能大到让
+ * “生活”区的四枚子图标挤出屏幕。仍然保留“由测量格子推导”的表达式
+ * （verify-release-config 的 ui-alignment-rules 会检查），外面再夹上下限。
+ */
+const HOME_ZONE_ICON_RATIO = 0.5;
+const HOME_ZONE_ICON_MIN = 96;
+const HOME_ZONE_ICON_MAX = 108;
+/** 生活区四枚子图标从 31dp 提到 48dp，并排成 2×2；此刻的时间轴同样 48dp。 */
+const HOME_SUB_ICON_SIZE = 48;
+const HOME_SUB_ICON_GAP = 6;
+/** 主图标与子图标之间留 8dp，保持“手绘小群像”而不是表格。 */
+const HOME_ICON_CLUSTER_GAP = 8;
+/** 手绘纸片底：透明度 ≤0.25，只托住图标，不形成白色大卡。 */
+const HOME_PAPER_OPACITY = 0.16;
+const HOME_PAPER_STROKE_OPACITY = 0.12;
 const HOME_HORIZONTAL_PADDING = 20;
 const HOME_GREETING_FLEX = 1.1;
 const HOME_ZONES_FLEX = 2.2;
@@ -160,6 +173,56 @@ const HOME_ZONE_ICONS: Record<HomeIconName, VectorImage> = {
 };
 
 const ChatBubbleIcon = vectorHomeIcons.chatBubble;
+
+/**
+ * 手绘纸片的轮廓：四边都不是直线，转角也不等半径，叠在图标后面只露出
+ * 一点点“纸角”。填充透明度 0.2（HOME_PAPER_OPACITY），是纸片/玻璃底而
+ * 不是白色圆角大卡；描边用蓝色并压到 0.22，只做很轻的铅笔感轮廓。
+ */
+const PAPER_SCRAP_PATH =
+  'M9 22 C14 9 28 4 39 8 C48 1 61 3 70 9 C80 4 91 13 93 25 '
+  + 'C99 35 94 47 96 59 C99 72 92 86 79 91 C69 97 55 92 45 95 '
+  + 'C33 99 19 92 15 80 C10 70 14 58 8 48 C2 38 4 29 9 22 Z';
+
+function PaperScrap({ size, soft = false, tilt }: { size: number; soft?: boolean; tilt: number }) {
+  // 子图标只有 48dp，纸片会抢走形状辨识度；主图标保留一角纸片即可。
+  if (soft) return null;
+  // 纸片只从图标右下角露出来，不做整块背景，也不画闭合边框，避免又变成
+  // “图标后面的小卡片”。尺寸约为图标的 0.62，旋转 3–8°。
+  const patchSize = Math.round(size * 0.62);
+  const bleed = Math.max(1, Math.round(size * 0.02));
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.paperScrap,
+        {
+          bottom: -bleed,
+          height: patchSize,
+          right: -bleed,
+          transform: [{ rotate: `${tilt * 2.6}deg` }],
+          width: patchSize,
+        },
+      ]}
+    >
+      <Svg height={patchSize} viewBox="0 0 100 100" width={patchSize}>
+        <Path
+          d={PAPER_SCRAP_PATH}
+          fill={colors.cardSolid}
+          fillOpacity={HOME_PAPER_OPACITY}
+          stroke={colors.actionInfo}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeOpacity={HOME_PAPER_STROKE_OPACITY * 0.4}
+          strokeWidth={1.6}
+        />
+      </Svg>
+    </View>
+  );
+}
+
+/** 每片纸的倾斜角略有差异，避免九个图标像同一张模板印出来的。 */
+const paperTilt = (index: number) => [1.8, -1.6, 1.2, -2.1, 0.9][index % 5];
 
 function HomeClock({
   active,
@@ -314,6 +377,7 @@ export function HomeScreen({
   const { chatConnection, chatKey, lifeCreativeConnection, lifeCreativeKey, loaded: aiConfigLoaded, profile } = useAiConfigPreferences();
   const lifeCreativeConnectionForUse = lifeCreativeConnection ?? chatConnection;
   const lifeCreativeKeyForUse = lifeCreativeConnection ? lifeCreativeKey : chatKey;
+  const readability = backgroundReadability;
   const [assistantStatus, setAssistantStatus] = useState(DEFAULT_ASSISTANT_STATE);
   const assistantDisplayVersionRef = useRef({ version: 0, updatedAt: 0, dataEpoch: null as number | null });
   const homeMountSpanRef = useRef<ReturnType<typeof beginRuntimeWorkload>>(null);
@@ -370,17 +434,24 @@ export function HomeScreen({
   const cellH = wide
     ? Math.min(Math.max(0, zonesHeight), cellW * HOME_WIDE_CELL_MAX_ASPECT)
     : Math.max(0, (zonesHeight - pageGap * (rows - 1)) / rows);
-  // 图标尺寸 = min(cellW, cellH) × 0.42，不写死；极矮屏保底 40dp。
+  // 图标尺寸 = min(cellW, cellH) × 比例，另按四区可用高度给一个下限，
+  // 再夹在 [96, 108]；极矮屏也保底 96dp（HOME_HANDDRAWN.md：图标是主角）。
+  const zoneIconFromCell = Math.min(cellW, cellH) * HOME_ZONE_ICON_RATIO;
   const zoneIconSize = Math.max(
-    compactHeight ? HOME_ICON_FLOOR : 0,
-    Math.min(cellW, cellH) * HOME_ZONE_ICON_RATIO,
+    HOME_ZONE_ICON_MIN,
+    Math.min(
+      HOME_ZONE_ICON_MAX,
+      Math.round(Math.max(zoneIconFromCell, zonesHeight * 0.24)),
+    ),
   );
-  // 小图标行：28–36dp，按格子宽度收敛；四个并排也不撑破卡片。
-  const zoneSubIconSize = Math.round(
-    Math.min(HOME_SUB_ICON_MAX, Math.max(HOME_SUB_ICON_MIN, cellW * HOME_SUB_ICON_RATIO)),
+  // 生活区四枚子图标并排 2×2，单枚 48dp；此刻的时间轴也是同一尺寸。
+  const zoneSubIconSize = HOME_SUB_ICON_SIZE;
+  const zoneSubGridSize = zoneSubIconSize * 2 + HOME_SUB_ICON_GAP;
+  // 2×2 的阅读顺序：白云 / 生活，此刻 / 我的；横屏 1×4 时只有一行。
+  const zoneRows = Array.from({ length: rows }, (_, rowIndex) =>
+    HOME_ZONES.slice(rowIndex * columns, rowIndex * columns + columns),
   );
-  // 有子图标行的卡片把大图标让出一点高度给小图标行和两行文字。
-  const zoneSubIconScale = 0.84;
+  const skyLabelStyle = getOverlayTextStyle(readability.exposedLabelText);
 
   const zoneActions: Record<HomeZoneKey, () => void> = {
     baiyun: () => navigate('chat'),
@@ -688,55 +759,107 @@ export function HomeScreen({
           </View>
         </Animated.View>
 
-        {/* 第二层：四区入口；宽 > 高（横屏/方形）走 1×4，竖屏走 2×2 */}
+        {/*
+          第二层：四区入口；宽 > 高（横屏/方形）走 1×4，竖屏走 2×2。
+          没有白卡：图标直接浮在天空上，只垫一片透明度 ≤0.25 的手绘纸片；
+          生活区的四枚子图标排在主图标右侧 2×2，此刻的时间轴单列并排。
+        */}
         <Animated.View
           style={[
             styles.zonesSection,
             styles.sectionColumn,
-            {
-              flexWrap: wide ? 'nowrap' : 'wrap',
-              gap: pageGap,
-              justifyContent: 'center',
-            },
             zonesExit,
           ]}
         >
-          {HOME_ZONES.map((zone, index) => {
-            const hasSubIcons = zone.subIcons.length > 0;
-            return (
-              <IdleMotif
-                key={zone.key}
-                clock={idleClock}
-                index={index}
-                period={idle.floatPeriod}
-                style={[styles.zoneCard, { height: cellH, width: cellW }]}
-                translateY={idle.iconAreaLift}
-              >
-                <CharacterButton
-                  accessibilityLabel={`${zone.label}，${zone.hint}`}
-                  animate={false}
-                  hint={compactHeight ? undefined : zone.hint}
-                  icon={HOME_ZONE_ICONS[zone.icon]}
-                  label={zone.label}
-                  onPress={zoneActions[zone.key]}
-                  renderHint={(hint) => (
-                    <Text numberOfLines={1} style={styles.zoneHint}>
-                      {hint}
-                    </Text>
-                  )}
-                  renderLabel={(label) => (
-                    <Text numberOfLines={1} style={styles.zoneLabel}>
-                      {label}
-                    </Text>
-                  )}
-                  size={hasSubIcons ? Math.round(zoneIconSize * zoneSubIconScale) : zoneIconSize}
-                  style={styles.zonePress}
-                  subIconSize={zoneSubIconSize}
-                  subIcons={zone.subIcons.map((name) => HOME_ZONE_ICONS[name])}
-                />
-              </IdleMotif>
-            );
-          })}
+          {zoneRows.map((rowZones, rowIndex) => (
+            <View
+              key={`zone-row-${rowIndex}`}
+              style={[styles.zoneRow, { gap: pageGap }]}
+            >
+              {rowZones.map((zone, columnIndex) => {
+                const index = rowIndex * columns + columnIndex;
+                const MainIcon = HOME_ZONE_ICONS[zone.icon];
+                const hasSubIcons = zone.subIcons.length > 0;
+                const subGridWidth = zone.subIcons.length > 1
+                  ? zoneSubGridSize
+                  : zoneSubIconSize;
+                const clusterWidth = hasSubIcons
+                  ? zoneIconSize + HOME_ICON_CLUSTER_GAP + subGridWidth
+                  : zoneIconSize;
+                return (
+                  <IdleMotif
+                    key={zone.key}
+                    clock={idleClock}
+                    index={index}
+                    period={idle.floatPeriod}
+                    style={[styles.zoneCluster, { width: clusterWidth }]}
+                    translateY={idle.iconAreaLift}
+                  >
+                    <Squash
+                      accessibilityLabel={`${zone.label}，${zone.hint}`}
+                      accessibilityRole="button"
+                      hitSlop={8}
+                      onPress={zoneActions[zone.key]}
+                      style={styles.zonePress}
+                    >
+                      <View style={[styles.zoneArtRow, { gap: HOME_ICON_CLUSTER_GAP }]}>
+                        <IdleMotif
+                          clock={idleClock}
+                          index={index + 1}
+                          period={idle.floatPeriod}
+                          rotateDeg={idle.wobbleDegrees}
+                          style={[styles.zoneArt, { height: zoneIconSize, width: zoneIconSize }]}
+                        >
+                          <PaperScrap size={zoneIconSize} tilt={paperTilt(index)} />
+                          <MainIcon height={zoneIconSize} width={zoneIconSize} />
+                        </IdleMotif>
+                        {hasSubIcons ? (
+                          <View
+                            style={[
+                              styles.zoneSubGrid,
+                              { gap: HOME_SUB_ICON_GAP, width: subGridWidth },
+                            ]}
+                          >
+                            {zone.subIcons.map((name, subIndex) => {
+                              const SubIcon = HOME_ZONE_ICONS[name];
+                              return (
+                                <IdleMotif
+                                  key={name}
+                                  clock={idleClock}
+                                  index={index + 2 + subIndex}
+                                  period={idle.floatPeriod}
+                                  style={[
+                                    styles.zoneSubCell,
+                                    { height: zoneSubIconSize, width: zoneSubIconSize },
+                                  ]}
+                                  translateY={idle.toolLift}
+                                >
+                                  <PaperScrap
+                                    size={zoneSubIconSize}
+                                    soft
+                                    tilt={paperTilt(index + subIndex + 1)}
+                                  />
+                                  <SubIcon height={zoneSubIconSize} width={zoneSubIconSize} />
+                                </IdleMotif>
+                              );
+                            })}
+                          </View>
+                        ) : null}
+                      </View>
+                      <Text numberOfLines={1} style={[styles.featureLabel, skyLabelStyle]}>
+                        {zone.label}
+                      </Text>
+                      {compactHeight ? null : (
+                        <Text numberOfLines={1} style={[styles.featureHint, skyLabelStyle]}>
+                          {zone.hint}
+                        </Text>
+                      )}
+                    </Squash>
+                  </IdleMotif>
+                );
+              })}
+            </View>
+          ))}
         </Animated.View>
 
         {/* 第三层：主动作，固定 56dp 触摸目标 */}
@@ -855,39 +978,58 @@ const styles = StyleSheet.create({
     color: HOME_CARD.body,
   },
   zonesSection: {
-    alignContent: 'center',
     alignItems: 'center',
     flex: 2.2,
-    flexDirection: 'row',
+    flexDirection: 'column',
+    justifyContent: 'space-evenly',
     minHeight: 0,
+    width: '100%',
   },
-  zoneCard: {
+  zoneRow: {
     alignItems: 'center',
-    backgroundColor: HOME_CARD.card,
-    borderColor: colors.outline,
-    borderRadius: radius.xl,
-    borderWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  zoneCluster: {
+    alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
   zonePress: {
     alignItems: 'center',
-    flex: 1,
-    gap: space.xs,
+    gap: 2,
     justifyContent: 'center',
-    minWidth: 0,
-    paddingHorizontal: space.xs,
-    width: '100%',
+    minHeight: 48,
+    minWidth: 48,
   },
-  zoneLabel: {
+  zoneArtRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  zoneArt: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  zoneSubGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  zoneSubCell: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  paperScrap: {
+    position: 'absolute',
+  },
+  featureLabel: {
     ...typeTokens.subtitle,
-    color: HOME_CARD.title,
     maxWidth: '100%',
     textAlign: 'center',
   },
-  zoneHint: {
+  featureHint: {
     ...typeTokens.caption,
-    color: HOME_CARD.body,
     maxWidth: '100%',
     textAlign: 'center',
   },
