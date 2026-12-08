@@ -1135,12 +1135,12 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   pickToolbarMain: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 13,
+    alignItems: 'flex-start',
+    flexDirection: 'column',
+    gap: 12,
   },
-  pickToolbarCopy: { flex: 1, minWidth: 190 },
+  // 文案块占满卡片可用宽度后自行换行；按钮在窄屏/宽屏都紧跟在文案下方，不再靠 flexWrap 决定位置。
+  pickToolbarCopy: { alignSelf: 'stretch' },
   pickTitle: { fontSize: 16, fontWeight: '700' },
   pickHint: { fontSize: 12, lineHeight: 18, marginTop: 5 },
   pickButton: {
