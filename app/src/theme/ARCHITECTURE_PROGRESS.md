@@ -53,4 +53,20 @@
 | 自定义 `segment` | 11 | 待填 |
 | `src/sync/` 扁平文件 | 504 | 待填 |
 | `src/sync/` 子目录 | 0 | 待填 |
-| 接触存储的文件 | 348 | 待填 |
+| 接触存储的文件 | 348 | **344** |
+| 存储访问审计（文件 / 次数） | 399 / 3191 | **396 / 3178** |
+
+### 已完成：仓储层起步（expense + tools 域）
+
+- `src/data/` 新建：`expenseRepo`、`settingsRepo`、`storageKeys`、`codec`、`index`。
+- `expense` 域：**2 文件 / 56 次 → 0 文件 / 0 次**（数据库句柄归 `data/expenseRepo.ts`）。
+- 三个工具 store（browser / workflow / permissions）：各 5 / 4 / 4 次 → 0；改由 `settingsRepo` 统一 1 次。
+- 对外 API 未变：`expenseStore` / `walletStore` 变为 `export * from '../data/expenseRepo'` 的兼容层，页面与同步代码无需改动。
+- 基线下调并已提交（`e01d183`），`audit:storage-access` 通过。
+
+### 待续
+
+- settings 域不在 `src/settings/**`，实际散在 `backgrounds/`、`fonts/`、`weather/`、`utils/weather.ts`，需要下一批收口。
+- `settingsRepo.migrate()` 已提供，尚未接入启动装配。
+- `expenseRepo.ts` 约 1.9k 行，后续可按 ledger / wallet 拆子模块（同目录内，不影响审计边界）。
+
