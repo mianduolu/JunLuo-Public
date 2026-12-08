@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  Animated,
+  Animated as RNAnimated,
   AppState,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getVectorAssistantPortrait, vectorHomeIcons, type VectorImage } from '../assets/vectorImages';
+import { getVectorAssistantPortrait, vectorHomeIcons } from '../assets/vectorImages';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
   getAssistantPortrait,
@@ -39,6 +40,8 @@ import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
 import { JunLuoPortraitSurface } from '../components/JunLuoPortraitSurface';
 import { Breathing } from '../components/motion/Breathing';
+import { useMorphExit, useMorphRect } from '../components/motion/MorphTransition';
+import { CrossFade } from '../components/motion/RefreshFade';
 import { IdleMotif } from '../components/motion/IdleMotif';
 import { SparkleField } from '../components/motion/SparkleField';
 import { Squash } from '../components/motion/Squash';
@@ -50,7 +53,7 @@ import {
   markFocusInviteOffered,
   savePendingFocusInvite,
 } from '../focus/focusStore';
-import { HOME_ZONES, type HomeIconName, type HomeZoneKey } from '../navigation/entries';
+import { HOME_ZONES, type HomeZoneKey } from '../navigation/entries';
 import { useWeather } from '../hooks/useWeather';
 import { beginRuntimeWorkload, observeRuntimeWorkload } from '../runtime/runtimeWorkloadDiagnostics';
 import {
@@ -58,8 +61,9 @@ import {
   loadAutomaticRemoteAiPolicy,
 } from '../runtime/automaticRemoteAiPolicy';
 import { colors } from '../theme/colors';
-import { idle } from '../theme/motion';
+import { idle, morph as morphTiming } from '../theme/motion';
 import { radius, space, layout, type as typeTokens } from '../theme/tokens';
+import { CharacterButton, type CharacterId, type CharacterPropId } from '../ui';
 import type { HomeBackgroundReadability } from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
 import type { Navigate } from '../types/navigation';
@@ -75,8 +79,6 @@ type Props = {
   weatherAnimationsEnabled: boolean;
   weatherAnimationsReady?: boolean;
 };
-
-type FeatureVisual = Record<HomeIconName, VectorImage>;
 
 const FORCE_DIAGNOSTIC_HOME_RAIN =
   process.env.EXPO_PUBLIC_JUNLUO_RAIN_HOME_DIAGNOSTICS === '1';
@@ -121,14 +123,15 @@ const HOME_NARROW_WIDTH = 460;
 const HOME_WIDE_CELL_MAX_ASPECT = 1.12;
 
 /**
- * 四区图标全部走 `assets/vector/images/` 的矢量组件（HOME_REDESIGN.md 一、二）。
- * entries.ts 只存文件名，这里把文件名收成一个可类型检查的映射。
+ * 四区开始用角色按钮（CHARACTER_ASSETS_PLAN.md §5.3）：
+ * 三个云区跟随助手的白/黑云形态，`我的` 用仓鼠本人，四个区各自挂一个道具。
+ * 角色只换整张素材，不给 SVG 改色；label / hint / 路由仍由 entries.ts 决定。
  */
-const zoneVisuals: FeatureVisual = {
-  'icon-chat-bubble': vectorHomeIcons.chatBubble,
-  'icon-memory': vectorHomeIcons.memory,
-  'icon-focus': vectorHomeIcons.focus,
-  'icon-settings': vectorHomeIcons.settings,
+const zoneProps: Record<HomeZoneKey, CharacterPropId> = {
+  baiyun: 'bubble',
+  life: 'flower',
+  now: 'star',
+  profile: 'heart',
 };
 
 const ChatBubbleIcon = vectorHomeIcons.chatBubble;
@@ -220,7 +223,7 @@ function BaiyunPortrait({
   cloudForm?: AssistantState['cloudForm'];
   size?: number;
 }) {
-  const moodBounce = useRef(new Animated.Value(1)).current;
+  const moodBounce = useRef(new RNAnimated.Value(1)).current;
   const previousMood = useRef(mood);
   const StatusArt = getVectorAssistantPortrait(mood, cloudForm);
   const artSize = size + 10;
@@ -232,7 +235,7 @@ function BaiyunPortrait({
 
     previousMood.current = mood;
     moodBounce.setValue(0.9);
-    Animated.spring(moodBounce, {
+    RNAnimated.spring(moodBounce, {
       toValue: 1,
       speed: 22,
       bounciness: 12,
@@ -241,7 +244,7 @@ function BaiyunPortrait({
   }, [mood, moodBounce]);
 
   return (
-    <Animated.View
+    <RNAnimated.View
       style={[
         styles.aiPortraitSurfaceFrame,
         { height: size, width: size },
@@ -264,7 +267,7 @@ function BaiyunPortrait({
           style={[styles.aiPortraitSurface, { height: artSize, width: artSize }]}
         />
       )}
-    </Animated.View>
+    </RNAnimated.View>
   );
 }
 
@@ -353,10 +356,19 @@ export function HomeScreen({
     now: () => navigate('now'),
     profile: () => navigate('settings'),
   };
+  // 三个云区跟随助手的形态；`我的` 固定用仓鼠本人。
+  const cloudCharacter: CharacterId = assistantStatus.cloudForm === 'black'
+    ? 'baiyun-black'
+    : 'baiyun';
 
   // One ambient clock drives all four zones. Individual icons only add phase, so
   // the whole page stays at three looping drivers (this, the cloud, sparkles).
   const idleClock = useIdleClock({ period: idle.floatPeriod });
+  // Morph hand-off into the chat composer (MOTION_DESIGN.md §2.8).
+  const greetingExit = useMorphExit({ start: 0.06, end: 0.55, rise: -morphTiming.rise });
+  const zonesExit = useMorphExit({ start: 0.1, end: 0.6, rise: -morphTiming.rise * 0.8 });
+  const chatExit = useMorphExit({ start: 0, end: 0.055, rise: -morphTiming.rise * 0.3 });
+  const chatSource = useMorphRect('source');
   const weatherText = weather.isLoading
     ? '天气读取中'
     : `${weather.placeLabel ? `${weather.placeLabel} · ` : ''}${weather.label}${
@@ -577,11 +589,12 @@ export function HomeScreen({
         ]}
       >
         {/* 第一层：问候卡（时钟 + 白云状态）；高度由 flex 1.1 比例 + 上下限夹死 */}
-        <View
+        <Animated.View
           style={[
             styles.greetingSection,
             styles.sectionColumn,
             { maxHeight: greetingHeight, minHeight: greetingHeight },
+            greetingExit,
           ]}
         >
           <View
@@ -620,7 +633,10 @@ export function HomeScreen({
                   size={portraitSize}
                 />
               </ScalePressable>
-              <View style={styles.aiCopy}>
+              <CrossFade
+                contentKey={`${assistantStatus.title}|${assistantStatus.activity}`}
+                style={styles.aiCopy}
+              >
                 <ScalePressable accessibilityRole="button" onPress={() => navigate('assistant-diary')}>
                   <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.aiTitle}>
                     {assistantStatus.title}
@@ -634,13 +650,13 @@ export function HomeScreen({
                   {assistantStatus.activity}
                 </Text>
                 {showBackgroundStatus ? <HomeBackgroundAiStatus active={active} /> : null}
-              </View>
+              </CrossFade>
             </View>
           </View>
-        </View>
+        </Animated.View>
 
         {/* 第二层：四区入口；宽 > 高（横屏/方形）走 1×4，竖屏走 2×2 */}
-        <View
+        <Animated.View
           style={[
             styles.zonesSection,
             styles.sectionColumn,
@@ -649,58 +665,52 @@ export function HomeScreen({
               gap: pageGap,
               justifyContent: 'center',
             },
+            zonesExit,
           ]}
         >
-          {HOME_ZONES.map((zone, index) => {
-            const Icon = zoneVisuals[zone.icon];
-            return (
-              <IdleMotif
-                key={zone.key}
-                clock={idleClock}
-                index={index}
-                period={idle.floatPeriod}
-                style={[styles.zoneCard, { height: cellH, width: cellW }]}
-                translateY={idle.iconAreaLift}
-              >
-                <ScalePressable
-                  accessibilityLabel={`${zone.label}，${zone.hint}`}
-                  accessibilityRole="button"
-                  onPress={zoneActions[zone.key]}
-                  style={styles.zonePress}
-                >
-                  <IdleMotif
-                    clock={idleClock}
-                    index={index + 4}
-                    period={idle.floatPeriod}
-                    rotateDeg={idle.wobbleDegrees}
-                  >
-                    <Icon height={zoneIconSize} width={zoneIconSize} />
-                  </IdleMotif>
-                  <Text
-                    numberOfLines={1}
-                    style={styles.zoneLabel}
-                  >
-                    {zone.label}
+          {HOME_ZONES.map((zone, index) => (
+            <IdleMotif
+              key={zone.key}
+              clock={idleClock}
+              index={index}
+              period={idle.floatPeriod}
+              style={[styles.zoneCard, { height: cellH, width: cellW }]}
+              translateY={idle.iconAreaLift}
+            >
+              <CharacterButton
+                accessibilityLabel={`${zone.label}，${zone.hint}`}
+                animate={false}
+                character={zone.key === 'profile' ? 'hamster' : cloudCharacter}
+                hint={compactHeight ? undefined : zone.hint}
+                label={zone.label}
+                onPress={zoneActions[zone.key]}
+                prop={zoneProps[zone.key]}
+                renderHint={(hint) => (
+                  <Text numberOfLines={1} style={styles.zoneHint}>
+                    {hint}
                   </Text>
-                  {compactHeight ? null : (
-                    <Text numberOfLines={1} style={styles.zoneHint}>
-                      {zone.hint}
-                    </Text>
-                  )}
-                </ScalePressable>
-              </IdleMotif>
-            );
-          })}
-        </View>
+                )}
+                renderLabel={(label) => (
+                  <Text numberOfLines={1} style={styles.zoneLabel}>
+                    {label}
+                  </Text>
+                )}
+                size={zoneIconSize + 20}
+                style={styles.zonePress}
+              />
+            </IdleMotif>
+          ))}
+        </Animated.View>
 
         {/* 第三层：主动作，固定 56dp 触摸目标 */}
+        <Animated.View style={[styles.sectionColumn, styles.chatSection, chatExit]}>
         <IdleMotif
           clock={idleClock}
           index={8}
           period={idle.floatPeriod}
-          style={[styles.sectionColumn, styles.chatSection]}
           translateY={idle.chatLift}
         >
+          <View ref={chatSource.ref} onLayout={chatSource.onLayout}>
           <Squash
             accessibilityLabel="来说说话吧"
             accessibilityRole="button"
@@ -713,7 +723,9 @@ export function HomeScreen({
               来说说话吧
             </Text>
           </Squash>
+          </View>
         </IdleMotif>
+        </Animated.View>
       </View>
     </BackgroundSurface>
   );
