@@ -36,7 +36,10 @@ param(
   [int]$Height = 1280,
   [int]$Density = 320,
   [string]$OutDir = 'screenshots/after-unify/ratio/A-720x1280',
-  [string]$Screens = 'home,settings,memory,expense,schedule,focus,period,co-reading,theater,shiying,letter,chat'
+  [string]$Screens = 'home,settings,memory,expense,schedule,focus,period,co-reading,theater,shiying,letter,chat',
+  # 首页问候卡会先按估算高度渲染、onLayout 量到真实高度后再收缩/展开一次；
+  # 起 App 后等一小段时间再截，避免拍到中间态。
+  [int]$SettleSeconds = 15
 )
 
 $ErrorActionPreference = 'Stop'
@@ -330,6 +333,7 @@ try {
       continue
     }
     Clear-Dialogs
+    if ($SettleSeconds -gt 0) { Start-Sleep -Seconds $SettleSeconds }
 
     $ok = $false
     switch ($page) {
