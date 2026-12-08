@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-08T07:45:29.415Z",
-  "commit": "57bb5d6719d88010685d3facca9dfcfb07acc6d0",
+  "generatedAt": "2026-12-08T07:59:07.819Z",
+  "commit": "ccfccba101351801c40bb3aa6565b5921413b579",
   "chip": {
     "files": [
       "app/src/camera/CameraVisionStructuredResultView.tsx",
@@ -20,5 +20,16 @@
   "switch": {
     "files": [],
     "total": 0
+  },
+  "picker": {
+    "files": [
+      "app/src/chat/ChatHistorySearchScreen.tsx",
+      "app/src/chat/ChatMessageCards.tsx",
+      "app/src/components/DateTimePickerSheet.tsx",
+      "app/src/screens/ScheduleScreen.tsx",
+      "app/src/screens/schedule/DayRoutineOverrides.tsx",
+      "app/src/screens/schedule/HabitEditSheet.tsx"
+    ],
+    "total": 6
   }
 }

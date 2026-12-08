@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * audit-ui-adoption.mjs — 自定义 chip / segment 样式与原生 Switch 闸门
+ * audit-ui-adoption.mjs — 自定义 chip / segment 样式、原生 Switch 与日期选择闸门
  *
  * 目的：
  *   1. 选中态的胶囊与分段控件必须走 src/ui 的 Chip / Segment，
  *      页面里不再各自定义 `chip*` / `segment*` 样式（DESIGN_LANGUAGE.md §4.3）；
- *   2. 开关必须走 src/ui 的 Toggle，页面里不再直接渲染原生 `<Switch>`（§4.6）。
+ *   2. 开关必须走 src/ui 的 Toggle，页面里不再直接渲染原生 `<Switch>`（§4.6）；
+ *   3. 日期 / 时间选择必须走 src/ui 的 DatePicker；富选择（范围、提醒、重复、
+ *      农历、5 分钟步进）继续集中在 DateTimePickerSheet 一处，不得再新增
+ *      另一套 DayPicker / WheelPicker / CalendarStrip 实现。
  * 本脚本统计 `src/ui` 之外的这类实现，并与基线快照比较：数量不得增加，增加即失败。
  *
  * 用法：
@@ -15,12 +18,14 @@
  * 扫描范围：app/src/**\/*.{ts,tsx}
  *   - 跳过 node_modules 与以 . 开头的目录；
  *   - 跳过测试文件（*.test.ts[x] / *.spec.ts[x]、__tests__、__mocks__）；
- *   - 跳过 app/src/ui/（Chip / Segment / Toggle 原语自身就是唯一合法来源）。
+ *   - 跳过 app/src/ui/（Chip / Segment / Toggle / DatePicker 原语自身就是唯一合法来源）。
  *
  * 匹配规则：
  *   - chip / segment：行首缩进不超过 6 个空格、键名以 chip / segment 开头的
  *     StyleSheet 样式定义（与 tools/arch-progress.cjs 口径一致）；
- *   - switch：任意 `<Switch` 开标签。只做文本匹配，不解析 AST。
+ *   - switch：任意 `<Switch` 开标签。只做文本匹配，不解析 AST；
+ *   - picker：文件内出现 DateTimePicker / DayPicker / WheelPicker / CalendarStrip。
+ *     按文件计数（与 tools/arch-progress.cjs 的 pickerFiles 口径一致）。
  *
  * 基线快照结构：
  *   {
@@ -28,7 +33,8 @@
  *     "commit": HEAD,
  *     "chip": { "files": [...], "total": n },
  *     "segment": { "files": [...], "total": n },
- *     "switch": { "files": [...], "total": n }
+ *     "switch": { "files": [...], "total": n },
+ *     "picker": { "files": [...], "total": n }
  *   }
  *
  * 退出码：0 通过；1 数量增加或出现新文件；2 基线缺失或损坏。
@@ -50,6 +56,8 @@ const KINDS = [
   { key: 'chip', label: 'chip（Chip）', primitive: 'Chip', pattern: /^\s{0,6}(chip\w*)\s*:\s*\{/ },
   { key: 'segment', label: 'segment（Segment）', primitive: 'Segment', pattern: /^\s{0,6}(segment\w*)\s*:\s*\{/ },
   { key: 'switch', label: 'switch（Toggle）', primitive: 'Toggle', pattern: /<Switch\b/ },
+  // Picker implementations are counted per file, matching tools/arch-progress.cjs.
+  { key: 'picker', label: 'picker（DatePicker）', primitive: 'DatePicker', pattern: /(DateTimePicker|DayPicker|WheelPicker|CalendarStrip)/, once: true },
 ];
 
 const SKIP_DIRS = new Set(['node_modules', '__tests__', '__mocks__', 'assets']);
@@ -85,10 +93,22 @@ function collect() {
     const repoPath = toRepoPath(file);
     const lines = readFileSync(file, 'utf8').split(/\r?\n/);
     for (const kind of KINDS) {
+      const entry = result[kind.key];
+      if (kind.once) {
+        const names = new Set();
+        for (const line of lines) {
+          const match = kind.pattern.exec(line);
+          if (match) names.add(match[1] ?? match[0]);
+        }
+        if (names.size) {
+          entry.total += 1;
+          entry.files.set(repoPath, [...names]);
+        }
+        continue;
+      }
       for (const line of lines) {
         const match = kind.pattern.exec(line);
         if (!match) continue;
-        const entry = result[kind.key];
         entry.total += 1;
         if (!entry.files.has(repoPath)) entry.files.set(repoPath, []);
         entry.files.get(repoPath).push(match[1] ?? 'Switch');
@@ -142,9 +162,9 @@ try {
   process.exit(2);
 }
 
-console.log('自定义 chip / segment 样式与原生 Switch 审计（DESIGN_LANGUAGE.md §4.3、§4.6）');
+console.log('自定义 chip / segment 样式、原生 Switch 与日期选择审计（DESIGN_LANGUAGE.md §4.3、§4.6）');
 console.log('范围：app/src/**/*.{ts,tsx}（排除测试、src/ui、node_modules）');
-console.log('口径：行首 ≤6 空格的 chip* / segment* 样式定义，以及任意 <Switch 开标签');
+console.log('口径：行首 ≤6 空格的 chip* / segment* 样式定义、任意 <Switch 开标签，以及按文件计的 picker 实现');
 
 let failed = false;
 for (const kind of KINDS) {
@@ -183,7 +203,7 @@ for (const kind of KINDS) {
 }
 
 if (failed) {
-  console.log('\n结论：未通过。选中态胶囊 / 分段控件 / 开关必须使用 src/ui 原语（Chip / Segment / Toggle）。');
+  console.log('\n结论：未通过。选中态胶囊 / 分段控件 / 开关 / 日期选择必须使用 src/ui 原语（Chip / Segment / Toggle / DatePicker）。');
   process.exit(1);
 }
-console.log('\n✓ 通过：src/ui 之外没有新增 chip / segment 样式或原生 Switch。');
+console.log('\n✓ 通过：src/ui 之外没有新增 chip / segment 样式、原生 Switch 或 picker 实现。');
