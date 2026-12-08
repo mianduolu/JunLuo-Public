@@ -325,6 +325,7 @@ function component(snapshot, readFailed = false) {
     'react-native': { Alert: { alert: (...args) => alerts.push(args) }, Pressable: 'Pressable', View: 'View',
       StyleSheet: { hairlineWidth: 1, create: value => value } },
     './AppText': { AppText: 'Text' },
+    './motion/RefreshFade': { CrossFade: 'CrossFade' },
     '../runtime/useHomeBackgroundAiStatus': { useHomeBackgroundAiStatus: () => ({ snapshot, readFailed }) },
   };
   new Function('require', 'exports', componentJs)(name => {

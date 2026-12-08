@@ -3,9 +3,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
 import { WeatherOverlay } from './WeatherOverlay';
+import { CrossFade } from './motion/RefreshFade';
 import type { WeatherKind } from '../types/weather';
 import type { SkyTheme } from '../utils/sky';
 import { getCurrentSkyTheme } from '../utils/sky';
+import { refresh } from '../theme/motion';
 
 type Props = PropsWithChildren<{
   active?: boolean;
@@ -43,14 +45,23 @@ export function SkyBackground({
   return (
     <View style={styles.root}>
       {/* The weather canvas keeps its own sky to preserve the original cloud blending. */}
-      {active ? <LinearGradient
-        pointerEvents="none"
-        colors={theme.colors}
-        locations={theme.colors.map((_, index) => index / (theme.colors.length - 1)) as [number, number, ...number[]]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      /> : null}
+      {active ? (
+        <CrossFade
+          contentKey={theme.colors.join('|')}
+          duration={refresh.sky}
+          fill
+          style={StyleSheet.absoluteFill}
+        >
+          <LinearGradient
+            pointerEvents="none"
+            colors={theme.colors}
+            locations={theme.colors.map((_, index) => index / (theme.colors.length - 1)) as [number, number, ...number[]]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </CrossFade>
+      ) : null}
       {effectsReady && effectsMounted ? <WeatherOverlay active={active} kind={weatherKind} theme={theme} /> : null}
       {safeChildren}
     </View>

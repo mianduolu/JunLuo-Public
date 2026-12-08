@@ -1,5 +1,6 @@
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from './AppText';
+import { CrossFade } from './motion/RefreshFade';
 import { useHomeBackgroundAiStatus } from '../runtime/useHomeBackgroundAiStatus';
 
 export function HomeBackgroundAiStatus({ active }: { active: boolean }) {
@@ -22,7 +23,12 @@ export function HomeBackgroundAiStatus({ active }: { active: boolean }) {
       style={styles.container}>
       <View style={styles.row}>
         <Text style={styles.label}>后台</Text>
-        <Text numberOfLines={2} style={[styles.status, warning && styles.warning]}>{title}</Text>
+        <View style={styles.statusSlot}>
+          {/* 15 秒轮询只换这一行：旧文案保留到新文案落定，避免硬切。 */}
+          <CrossFade contentKey={`${title}|${warning ? 'warn' : 'ok'}`}>
+            <Text numberOfLines={2} style={[styles.status, warning && styles.warning]}>{title}</Text>
+          </CrossFade>
+        </View>
         <Text style={styles.arrow}>›</Text>
       </View>
       {view?.lastFailure && !readFailed ? <Text numberOfLines={2} style={styles.failure}>{view.lastFailure}</Text> : null}
@@ -33,8 +39,10 @@ export function HomeBackgroundAiStatus({ active }: { active: boolean }) {
 const styles = StyleSheet.create({
   container: { marginTop: 6, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#CBD9E2' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  statusSlot: { flex: 1, minWidth: 0 },
   label: { color: '#687D8C', fontSize: 11 },
-  status: { color: '#4F6777', fontSize: 11, lineHeight: 16, flex: 1 },
+  // 文字在 CrossFade 的纵向容器里：不要再带 `flex: 1`，否则列方向会把高度压成 0。
+  status: { color: '#4F6777', fontSize: 11, lineHeight: 16 },
   warning: { color: '#A35A45' },
   arrow: { color: '#687D8C', fontSize: 17 },
   failure: { color: '#A35A45', fontSize: 11, lineHeight: 16, marginTop: 3 },

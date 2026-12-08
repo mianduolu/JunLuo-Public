@@ -7,6 +7,7 @@ import { loadChatReplyNotificationPreview, saveChatReplyNotificationPreview, typ
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppHeader } from '../components/AppHeader';
+import { RefreshReveal } from '../components/motion/RefreshFade';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import { ModelAccountBalanceCard } from './ModelAccountBalanceCard';
@@ -1241,16 +1242,20 @@ export function AiSettingsScreen({ navigate, section }: Props) {
         </View>
       ) : null}
 
-      {!sectionReady || !loaded ? (
-        <View style={styles.loadingCard}>
-          <Text style={styles.sectionHint}>{notice?.kind === 'error' ? '读取失败后可重新尝试。' : '正在读取本页设置…'}</Text>
-          {notice?.kind === 'error' ? (
-            <Pressable accessibilityRole="button" onPress={() => setLoadRevision(value => value + 1)} style={styles.secondaryButton}>
-              <Text style={styles.secondaryButtonText}>重新读取</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : (
+      <RefreshReveal
+        ready={sectionReady && loaded}
+        style={styles.revealGate}
+        placeholder={(
+          <View style={styles.loadingCard}>
+            <Text style={styles.sectionHint}>{notice?.kind === 'error' ? '读取失败后可重新尝试。' : '正在读取本页设置…'}</Text>
+            {notice?.kind === 'error' ? (
+              <Pressable accessibilityRole="button" onPress={() => setLoadRevision(value => value + 1)} style={styles.secondaryButton}>
+                <Text style={styles.secondaryButtonText}>重新读取</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        )}
+      >
       <SkyPageBody topPadding={64}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.pageDescription}>{sectionInfo.description}</Text>
@@ -2458,7 +2463,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
         </>) : null}
       </ScrollView>
       </SkyPageBody>
-      )}
+      </RefreshReveal>
     </View>
   );
 }
@@ -2502,6 +2507,7 @@ const styles = StyleSheet.create({
   // proactive-settings / relationship-settings), so the scrim and transparent
   // root apply to every section.
   page: { flex: 1, paddingTop: 8, paddingHorizontal: 18, backgroundColor: 'transparent' },
+  revealGate: { flex: 1 },
   header: { minHeight: 52, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   backButton: { width: 44, height: 44, flexShrink: 0, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
   backText: { color: colors.ink, fontWeight: '700' },

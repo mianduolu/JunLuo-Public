@@ -1,13 +1,33 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  interpolateColor,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from './AppText';
 import { useSkyReadability, type SkyHeaderTone } from './sky/SkyReadabilityContext';
-import { resolveSkyHeaderSurface } from './sky/skyHeaderSurface';
+import { resolveSkyHeaderSurface, type SkyHeaderSurface } from './sky/skyHeaderSurface';
+import { useFontPreferences } from '../fonts/FontPreferences';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
+import { curve, refresh } from '../theme/motion';
 import { radius, space, type as typeTokens } from '../theme/tokens';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+const easeSoft = Easing.bezier(curve.soft[0], curve.soft[1], curve.soft[2], curve.soft[3]);
+
+/** Leading control surface per tone; the two ends of the 220ms colour blend. */
+const LEADING_TONE: Record<SkyHeaderTone, { backgroundColor: string; borderColor: string }> = {
+  light: { backgroundColor: colors.surfaceStrong, borderColor: colors.primarySoft },
+  dark: { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.2)' },
+};
 
 type Props = {
   title: string;
@@ -32,6 +52,11 @@ type Props = {
  * - The header paints its own soft plate behind the title row, so title and
  *   subtitle sit on a predictable base instead of the raw night sky. Plate and
  *   ink colours come from `skyHeaderSurface` (derived, never hardcoded).
+ *
+ * Refresh continuity (`REFRESH_CONTINUITY_PLAN.md` L1-5): when the sky flips the
+ * header tone, plate, title, subtitle, glyph and the leading pill interpolate
+ * over `refresh.tone` (220ms) instead of switching in one frame. The owner
+ * accepted that contrast may dip below 4.5:1 for a few frames during that blend.
  */
 export function AppHeader({
   title,
@@ -46,6 +71,8 @@ export function AppHeader({
 }: Props) {
   const insets = useSafeAreaInsets();
   const readability = useSkyReadability();
+  const { fontFamily } = useFontPreferences();
+  const reduceMotion = useReducedMotion();
   // Explicit tone > context tone > legacy light default.
   const resolvedTone: SkyHeaderTone = tone ?? readability?.tone ?? 'light';
   const skyColors = readability?.skyTheme.colors;
@@ -53,41 +80,94 @@ export function AppHeader({
     () => resolveSkyHeaderSurface(resolvedTone, skyColors ?? []),
     [resolvedTone, skyColors],
   );
-  const dark = resolvedTone === 'dark';
+
+  const progress = useSharedValue(1);
+  const committed = useRef<SkyHeaderSurface>(surface);
+  const [blend, setBlend] = useState<{ from: SkyHeaderSurface; to: SkyHeaderSurface }>({
+    from: surface,
+    to: surface,
+  });
+
+  useEffect(() => {
+    const last = committed.current;
+    if (last.tone === surface.tone
+      && last.plate === surface.plate
+      && last.title === surface.title
+      && last.subtitle === surface.subtitle
+      && last.glyph === surface.glyph) return;
+    committed.current = surface;
+    if (reduceMotion) {
+      setBlend({ from: surface, to: surface });
+      progress.value = 1;
+      return;
+    }
+    setBlend({ from: last, to: surface });
+    progress.value = 0;
+    progress.value = withTiming(1, { duration: refresh.tone, easing: easeSoft });
+  }, [progress, reduceMotion, surface]);
+
+  const plateStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.value, [0, 1], [blend.from.plate, blend.to.plate]),
+  }));
+  const titleStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.value, [0, 1], [blend.from.title, blend.to.title]),
+  }));
+  const subtitleStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.value, [0, 1], [blend.from.subtitle, blend.to.subtitle]),
+  }));
+  const glyphStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.value, [0, 1], [blend.from.glyph, blend.to.glyph]),
+  }));
+  const leadingStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      progress.value,
+      [0, 1],
+      [LEADING_TONE[blend.from.tone].backgroundColor, LEADING_TONE[blend.to.tone].backgroundColor],
+    ),
+    borderColor: interpolateColor(
+      progress.value,
+      [0, 1],
+      [LEADING_TONE[blend.from.tone].borderColor, LEADING_TONE[blend.to.tone].borderColor],
+    ),
+  }));
+
   const glyph = variant === 'back' ? '‹' : variant === 'menu' ? '☰' : variant === 'close' ? '×' : null;
+  const fontOverride = fontFamily ? { fontFamily, fontWeight: 'normal' as const } : null;
   const leading = glyph ? (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={variant === 'back' ? '返回' : variant === 'menu' ? '打开功能栏' : '关闭'}
       hitSlop={8}
       onPress={onNavigateBack}
-      style={[
-        styles.leading,
-        dark ? styles.leadingDark : styles.leadingLight,
-      ]}
+      style={[styles.leading, leadingStyle]}
     >
-      <Text style={[styles.glyph, { color: surface.glyph }]}>{glyph}</Text>
-    </Pressable>
+      <Animated.Text style={[styles.glyph, fontOverride, glyphStyle]}>{glyph}</Animated.Text>
+    </AnimatedPressable>
   ) : <View style={styles.leading} />;
 
   return (
     <View style={[styles.header, { paddingTop: insets.top }]}>
-      <View
+      <Animated.View
         pointerEvents="none"
-        style={[styles.plate, { top: insets.top, backgroundColor: surface.plate }]}
+        style={[styles.plate, { top: insets.top }, plateStyle]}
       />
       {leading}
       <View style={styles.titles}>
-        <Text style={[styles.title, { color: surface.title }]} numberOfLines={1}>{title}</Text>
+        <Animated.Text
+          numberOfLines={1}
+          style={[styles.title, fontOverride, titleStyle]}
+        >
+          {title}
+        </Animated.Text>
         {subtitle ? (
-          <Text
+          <Animated.Text
             adjustsFontSizeToFit
             minimumFontScale={0.8}
             numberOfLines={1}
-            style={[styles.subtitle, { color: surface.subtitle }]}
+            style={[styles.subtitle, fontOverride, subtitleStyle]}
           >
             {subtitle}
-          </Text>
+          </Animated.Text>
         ) : null}
       </View>
       {actionSlot ? actionSlot : actionLabel && onAction ? (
@@ -130,16 +210,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  },
-  leadingLight: {
-    backgroundColor: colors.surfaceStrong,
     borderWidth: 1,
-    borderColor: colors.primarySoft,
-  },
-  leadingDark: {
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
   },
   glyph: {
     fontSize: 30,

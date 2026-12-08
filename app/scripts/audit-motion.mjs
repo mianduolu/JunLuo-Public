@@ -7,6 +7,15 @@
 // 2. Ambient loop periods must be >= 2500ms so motion reads as breathing.
 // 3. Every file that calls `withRepeat` must also check reduced motion.
 // 4. A page may register at most three looping animation DRIVERS.
+// 5. The shape-morph primitive must chain stages nonlinearly (withSequence +
+//    curve.enter/soft/exit + springSpec.bubble), respect reduced motion, and
+//    keep the forward leg between 900 and 1100ms.
+// 6. Home and chat must keep publishing the morph hand-off (exit styles,
+//    source/target rects); losing it would silently fall back to a hard cut.
+// 7. Refresh hand-offs are one-shot, nonlinear and reduced-motion aware. They
+//    must never use `withRepeat`, so the 2500ms ambient floor does not apply;
+//    instead the refresh durations are range-checked and every consumer must
+//    key the fade to the data identity (`contentKey` / `ready`).
 //
 // Rule 4 counts drivers, not animated elements: one `withRepeat` or one
 // `useIdleClock` call is a driver. Any number of `useAnimatedStyle` /
@@ -14,7 +23,7 @@
 // sharing one clock) do not add a driver. Do not "fix" this by flagging each
 // animated element; that would defeat the single-clock design.
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -227,11 +236,157 @@ for (const file of pageFiles) {
   }
 }
 
+// Rule 5 + 6: the shape morph stays nonlinear, long enough to read, and wired in.
+const morphPrimitivePath = resolve(motionDir, 'MorphTransition.tsx');
+if (!existsSync(morphPrimitivePath)) {
+  violations.push({
+    file: 'app/src/components/motion/MorphTransition.tsx',
+    line: 0,
+    rule: '5',
+    detail: 'shape-morph primitive is missing',
+  });
+} else {
+  const morphText = stripComments(readFileSync(morphPrimitivePath, 'utf8'));
+  const morphRelative = relative(repoRoot, morphPrimitivePath).split('\\').join('/');
+  const morphContract = [
+    [/withSequence\s*\(/, 'stage timeline must use withSequence'],
+    [/curve\.enter/, 'forward travel must ease with curve.enter'],
+    [/curve\.soft/, 'forward settle must ease with curve.soft'],
+    [/curve\.exit/, 'reverse legs must ease with curve.exit'],
+    [/springSpec\.bubble/, 'split actions must spring with springSpec.bubble'],
+    [/useReducedMotion\s*\(/, 'morph must read the reduced-motion setting'],
+    [/morph\.travel/, 'forward duration must come from morph.travel'],
+    [/morph\.settle/, 'forward settle must come from morph.settle'],
+    [/morph\.split/, 'action split delay must come from morph.split'],
+  ];
+  for (const [pattern, detail] of morphContract) {
+    if (!pattern.test(morphText)) {
+      violations.push({ file: morphRelative, line: 0, rule: '5', detail });
+    }
+  }
+  // Scope the numbers to the morph block: other tokens may reuse names such as
+  // `settle` for a different feature, so the global token map is not safe here.
+  const morphBlock = /export const morph = \{([\s\S]*?)\} as const;/.exec(motionSource);
+  const morphTokens = new Map();
+  for (const match of (morphBlock?.[1] ?? '').matchAll(/([A-Za-z_$][\w$]*)\s*:\s*(\d+(?:\.\d+)?)/g)) {
+    morphTokens.set(match[1], Number(match[2]));
+  }
+  const forwardMs = (morphTokens.get('lead') ?? 0)
+    + (morphTokens.get('travel') ?? 0)
+    + (morphTokens.get('settle') ?? 0);
+  if (forwardMs < 900 || forwardMs > 1100) {
+    violations.push({
+      file: 'app/src/theme/motion.ts',
+      line: 0,
+      rule: '5',
+      detail: `morph lead+travel+settle is ${forwardMs}ms; keep the forward leg in 900-1100ms`,
+    });
+  }
+  const reverseMs = (morphTokens.get('close') ?? 0) + (morphTokens.get('return') ?? 0);
+  if (reverseMs < 800) {
+    violations.push({
+      file: 'app/src/theme/motion.ts',
+      line: 0,
+      rule: '5',
+      detail: `morph.close + morph.return is ${reverseMs}ms; the reverse leg must stay readable`,
+    });
+  }
+  for (const [name, signal] of [
+    ['app/src/screens/HomeScreen.tsx', /useMorphExit/],
+    ['app/src/screens/HomeScreen.tsx', /useMorphRect\(\s*'source'\s*\)/],
+    ['app/src/chat/ChatScreenView.tsx', /useMorph\s*\(/],
+  ]) {
+    const file = resolve(repoRoot, name);
+    if (!existsSync(file) || !signal.test(readFileSync(file, 'utf8'))) {
+      violations.push({
+        file: name,
+        line: 0,
+        rule: '6',
+        detail: 'morph hand-off is no longer wired; it would degrade to a hard cut',
+      });
+    }
+  }
+}
+
+// Rule 7: refresh hand-offs stay one-shot, nonlinear and reduced-motion aware.
+const REFRESH_TOKENS = ['crossfade', 'exit', 'sky', 'tone', 'layout'];
+for (const key of REFRESH_TOKENS) {
+  if (!TOKENS.has(key)) {
+    violations.push({
+      file: 'app/src/theme/motion.ts',
+      line: 0,
+      rule: '7',
+      detail: `refresh.${key} is missing`,
+    });
+  }
+}
+const refreshRange = (key, min, max) => {
+  const value = TOKENS.get(key);
+  if (value === undefined) return;
+  if (value < min || value > max) {
+    violations.push({
+      file: 'app/src/theme/motion.ts',
+      line: 0,
+      rule: '7',
+      detail: `refresh.${key} is ${value}ms; keep it in ${min}-${max}ms`,
+    });
+  }
+};
+refreshRange('crossfade', 280, 420);
+refreshRange('tone', 180, 300);
+refreshRange('sky', 500, 800);
+refreshRange('layout', 200, 500);
+
+const refreshPrimitivePath = resolve(motionDir, 'RefreshFade.tsx');
+if (!existsSync(refreshPrimitivePath)) {
+  violations.push({
+    file: 'app/src/components/motion/RefreshFade.tsx',
+    line: 0,
+    rule: '7',
+    detail: 'refresh hand-off primitive is missing',
+  });
+} else {
+  const refreshText = stripComments(readFileSync(refreshPrimitivePath, 'utf8'));
+  const refreshRelative = relative(repoRoot, refreshPrimitivePath).split('\\').join('/');
+  for (const [pattern, detail] of [
+    [/export function CrossFade/, 'CrossFade export is missing'],
+    [/export function RefreshReveal/, 'RefreshReveal export is missing'],
+    [/Easing\.bezier\(\s*curve\.soft/, 'refresh fades must ease with curve.soft'],
+    [/useReducedMotion\s*\(/, 'refresh fades must read the reduced-motion setting'],
+    [/contentKey/, 'CrossFade must be driven by a content key'],
+  ]) {
+    if (!pattern.test(refreshText)) {
+      violations.push({ file: refreshRelative, line: 0, rule: '7', detail });
+    }
+  }
+  if (/withRepeat\s*\(/.test(refreshText)) {
+    violations.push({
+      file: refreshRelative,
+      line: 0,
+      rule: '7',
+      detail: 'refresh hand-offs are one-shot; withRepeat would make them ambient loops',
+    });
+  }
+}
+
+// Every refresh consumer must key the fade to the data identity it replaces.
+for (const [name, signal, detail] of [
+  ['app/src/screens/HomeScreen.tsx', /contentKey=/, 'greeting card must key its cross-fades'],
+  ['app/src/components/HomeBackgroundAiStatus.tsx', /contentKey=/, 'background AI line must key its cross-fade'],
+  ['app/src/components/SkyBackground.tsx', /contentKey=/, 'sky gradient must cross-fade on colour change'],
+  ['app/src/screens/AiSettingsScreen.tsx', /<RefreshReveal/, 'AI settings gate must dissolve instead of swapping trees'],
+  ['app/src/screens/MemoryScreen.tsx', /LinearTransition\.duration\(\s*refresh\w*\.layout/, 'memory list must animate reordering'],
+]) {
+  const file = resolve(repoRoot, name);
+  if (!existsSync(file) || !signal.test(readFileSync(file, 'utf8'))) {
+    violations.push({ file: name, line: 0, rule: '7', detail });
+  }
+}
+
 console.log(
   `motion audit: ${walk(motionDir).length} primitive file(s), ${pageFiles.length} page file(s), ` +
   `${pageDriverCount} looping driver(s) across pages, ${violations.length} violation(s)`,
-);
-for (const note of notes) console.log(`  note: ${note}`);
+);for (const note of notes) console.log(`  note: ${note}`);
 for (const violation of violations) {
   console.log(`  VIOLATION [rule ${violation.rule}] ${violation.file}:${violation.line} ${violation.detail}`);
 }

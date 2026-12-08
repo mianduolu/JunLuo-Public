@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
+import Animated, { Easing, FadeIn, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
@@ -98,6 +99,7 @@ import {
 import { TogetherWalkedScreen } from '../memory/TogetherWalkedScreen';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
+import { curve, refresh as refreshTiming } from '../theme/motion';
 import type { Navigate } from '../types/navigation';
 import { Chip } from '../ui';
 
@@ -273,6 +275,10 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
       rerankerKey: memoryRerankerKey,
     },
   });
+  // 刷新连续性（REFRESH_CONTINUITY_PLAN L1-3）：只有真正新增的 id 淡入，
+  // 已存在的卡片换位交给 LinearTransition，不再整块瞬移。
+  const reduceMotion = useReducedMotion();
+  const seenMemoryIds = useRef<Set<string>>(new Set());
   const {
     addComment,
     addMemoryToCurrentTimeline,
@@ -404,6 +410,11 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
     toggleSelectedDigested,
     toggleSelectedSurfaceMuted,
   } = memoryScreen;
+  const showsCardList = mode !== 'all' || query.trim().length > 0 || domain !== undefined;
+  useEffect(() => {
+    if (!showsCardList) return;
+    for (const memory of filteredMemories) seenMemoryIds.current.add(memory.id);
+  }, [filteredMemories, showsCardList]);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [abilityMapOpen, setAbilityMapOpen] = useState(false);
   const [maintenanceCenterOpen, setMaintenanceCenterOpen] = useState(false);
@@ -2750,16 +2761,28 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                 这一页暂时还是空白的。
               </Text>
             ) : null}
-            {(mode !== 'all' || query.trim() || domain) ? filteredMemories.map((memory) => (
-              <MemoryCard
-                key={memory.id}
-                memory={memory}
-                onArchiveToggle={async () => {
-                  await toggleMemoryArchive(memory);
-                }}
-                onPress={() => void openMemory(memory)}
-              />
-            )) : null}
+            {(mode !== 'all' || query.trim() || domain) ? filteredMemories.map((memory, index) => {
+              const isNew = !seenMemoryIds.current.has(memory.id);
+              return (
+                <Animated.View
+                  key={memory.id}
+                  entering={!reduceMotion && isNew
+                    ? FadeIn.duration(refreshTiming.crossfade).easing(Easing.bezier(...curve.soft))
+                    : undefined}
+                  layout={!reduceMotion && index < 20
+                    ? LinearTransition.duration(refreshTiming.layout).easing(Easing.bezier(...curve.soft))
+                    : undefined}
+                >
+                  <MemoryCard
+                    memory={memory}
+                    onArchiveToggle={async () => {
+                      await toggleMemoryArchive(memory);
+                    }}
+                    onPress={() => void openMemory(memory)}
+                  />
+                </Animated.View>
+              );
+            }) : null}
           </>
         )}
       </ScrollView>
