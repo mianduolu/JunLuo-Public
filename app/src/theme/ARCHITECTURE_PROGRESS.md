@@ -65,12 +65,32 @@
 - 导入 `src/ui` 原语的页面：**1 → 17**。
 - 新增 `audit:ui-adoption` + 基线：自定义样式数量与文件集只许降，回升即失败。
 
-### 已完成：巨型文件拆分（memoryStore 4030 → 176 行）
+### 已完成：巨型文件拆分（memoryStore 4030 → 176 行；ExpenseScreen 3430 → 124 行）
 
-- `memoryStore.ts` 拆成 `memory/store/` 下 12 个模块：types / shared / database / query / mutation / state / ledger / comments / feedback / graph / maintenance / search。
-- **对外 141 个导出名完全不变**，调用方零改动；模块依赖为无环 DAG。
-- 超千行文件：**68 → 67**。
-- 代价：SQL 从 1 个文件摊到 8 个，接触存储的文件数 340 → 345、访问次数 3163 → 3168（纯搬移副作用，不是新增访问）。
+- `memoryStore.ts` 拆成 `memory/store/` 下 12 个模块，**对外 141 个导出名完全不变**。
+- `ExpenseScreen.tsx` 拆成 `screens/expense/` 下 29 个文件（最大 549 行），容器只留骨架与两个控制器组合。
+- 超千行文件：**68 → 65**。
+
+## 六、目的达成情况（可核对）
+
+| 原始目的 | 判定依据 | 证据 |
+|---|---|---|
+| 设计规范由组件执行，而非逐文件手改 | 改一次选中色只需改 `src/ui/Chip.tsx` 与 `Segment.tsx`；页面不再持有该样式 | 自定义 chip/segment 从 13/11 降到 3/3，且 `audit:ui-adoption` 冻结数量 |
+| 结构可定位 | `src/sync` 从 504 个平铺文件变为 7 个领域目录（misc 内再分 44 域） | `syncFlatFiles = 1`，`syncSubdirs = 7` |
+| 数据边界清晰 | expense / tools / 偏好 / reading 四个域接入 `src/data`；页面调用不变 | 仓储/同步层之外直接碰存储的文件 **188**；`audit:storage-access` 冻结 |
+| 复杂度可控 | 两个最大文件已拆；容器均 ≤ 200 行 | 超千行文件 **68 → 65**；`memoryStore` 190 行、`ExpenseScreen` 124 行 |
+| 改动不再牵一发动全身 | 三次领域迁移都保持对外 API 不变，页面零改动 | expense/wallet store、reading store 均改为 repo 转发 |
+
+## 七、剩余债务（下一轮）
+
+| 项 | 现状 | 目标 |
+|---|---|---|
+| 超千行文件 | 65 | 继续拆 `MemoryScreen`(3459)、`AiSettingsScreen`(2694)、`ChatScreen`(2640)、`FocusScreen`(2633)、`ScheduleScreen`(2391)、`BodySignalScreen`(2381) |
+| 仓储/同步层外直接存储 | 188 个文件 | 逐域迁移至 ≤ 50 |
+| 直接使用 `<Modal>` | 60 个文件 | 收敛到 `Sheet` 原语 |
+| 直接使用 `<Switch>` | 22 个文件 | 收敛到 `Toggle` |
+| 日期/时间选择 | 9 处 | 收敛到 `DatePicker` |
+
 
 ### 已完成：仓储层起步（expense + tools 域）
 
