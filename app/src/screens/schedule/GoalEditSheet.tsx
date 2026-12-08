@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   editChip: { backgroundColor: colors.actionSurface, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   editChipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
-  row: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  row: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
   chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   chipText: { color: colors.muted },

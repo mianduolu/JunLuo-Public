@@ -14,7 +14,8 @@
 // - “多个 chip”按容器附近出现的 <Chip> 或 styles.chip / segment / pill /
 //   tag / filter 计数 ≥ 2 估算；
 // - 容器附近出现 <ScrollView horizontal> 视为安全。
-// 误报会留在清单里，人工复核后补 flexWrap 或登记例外。
+// 误报在下面的 ALLOWED 表里登记并写明理由（只登记真误报，真问题必须改样式）；
+// 登记项不再命中时会打印 STALE，方便清理过期条目。
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -91,13 +92,70 @@ for (const file of files) {
 
 needsAttention.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.name.localeCompare(b.name));
 
-console.log(`chip-wrap 审计：扫描 ${files.length} 个页面文件、${scannedRows.size} 个横向容器`);
-console.log(`  需处理：${needsAttention.length} 个（清单模式，退出码 0，不判违规）`);
+// 已人工复核的例外：命中启发式，但不是“一排 chip 需要换行”的容器。
+// key = `${仓库相对路径}:${styles 名}`。只登记真误报；真问题必须改样式。
+const ALLOWED = new Map([
+  [
+    'app/src/screens/CameraObservationHistoryScreen.tsx:timelineHeader',
+    '记录时间 + 前后置徽标，一行两段两端对齐，不是 chip 行',
+  ],
+  [
+    'app/src/screens/PeriodScreen.tsx:customSymptomRow',
+    '自定义症状输入框 + “加入”按钮，不是 chip 行',
+  ],
+  [
+    'app/src/screens/schedule/DailyChallengeEditSheet.tsx:header',
+    '弹层标题 + × 关闭按钮，不是 chip 行',
+  ],
+  [
+    'app/src/screens/schedule/GoalEditSheet.tsx:goalDateRow',
+    '目标日期按钮 + “清除”，不是 chip 行',
+  ],
+  [
+    'app/src/screens/schedule/HabitEditSheet.tsx:modalHeader',
+    '弹层标题 + × 关闭按钮，不是 chip 行',
+  ],
+  [
+    'app/src/screens/schedule/HabitEditSheet.tsx:habitCountRow',
+    '次数步进器（− / 次数 / ＋），不是 chip 行',
+  ],
+  [
+    'app/src/screens/schedule/HabitEditSheet.tsx:scheduleLinkSection',
+    '说明文案 + Switch 开关，不是 chip 行',
+  ],
+  [
+    'app/src/screens/schedule/TaskEditSheet.tsx:modalHeader',
+    '弹层标题 + × 关闭按钮，不是 chip 行',
+  ],
+  [
+    'app/src/screens/schedule/TaskEditSheet.tsx:fieldRow',
+    '日期 + 估时输入行；chip 样式来自上方优先级行，被 ±700 字符窗口误捕',
+  ],
+]);
+
+const remaining = [];
+const allowedHits = [];
 for (const item of needsAttention) {
+  const key = `${item.file}:${item.name}`;
+  if (ALLOWED.has(key)) allowedHits.push({ ...item, reason: ALLOWED.get(key) });
+  else remaining.push(item);
+}
+const matchedKeys = new Set(allowedHits.map((item) => `${item.file}:${item.name}`));
+const staleKeys = [...ALLOWED.keys()].filter((key) => !matchedKeys.has(key));
+
+console.log(`chip-wrap 审计：扫描 ${files.length} 个页面文件、${scannedRows.size} 个横向容器`);
+console.log(`  需处理：${remaining.length} 个（已登记例外 ${allowedHits.length} 个，清单模式，退出码 0，不判违规）`);
+for (const item of remaining) {
   console.log(
     `  NEED  ${item.file}:${item.line}  styles.${item.name}  `
     + `附近 ${item.chipCount} 个 chip/segment，无 flexWrap 或横向 ScrollView`,
   );
 }
-if (!needsAttention.length) console.log('  没有发现需要处理的横向 chip 行。');
+if (!remaining.length) console.log('  没有发现需要处理的横向 chip 行。');
+for (const item of allowedHits) {
+  console.log(`  OK    ${item.file}:${item.line}  styles.${item.name}  ${item.reason}`);
+}
+for (const key of staleKeys) {
+  console.log(`  STALE ${key}  已登记例外不再命中，请删除该条登记`);
+}
 console.log('\n处理方式：给容器加 flexWrap: \'wrap\'，或把 chip 行放进 <ScrollView horizontal>。');

@@ -84,7 +84,7 @@ export const TaskEditSheet = memo(function TaskEditSheet({
             )}
             {!isChallenge ? <><View style={styles.editSection}>
               <Text style={styles.editLabel}>类型</Text>
-              <View style={styles.row}>
+              <View style={styles.chipRow}>
                 <Pressable onPress={() => onChange({ ...draft, type: 'normal' })} style={[styles.chip, draft.type === 'normal' && styles.chipSelected]}>
                   <Text style={draft.type === 'normal' ? styles.chipSelectedText : styles.chipText}>普通任务</Text>
                 </Pressable>
@@ -143,7 +143,7 @@ export const TaskEditSheet = memo(function TaskEditSheet({
             </View>
             <View style={styles.editSection}>
               <Text style={styles.editLabel}>优先级</Text>
-              <View style={styles.row}>
+              <View style={styles.chipRow}>
                 {(['high', 'normal', 'low'] as TodoItem['priority'][]).map((priority) => (
                   <Pressable key={priority} onPress={() => onChange({ ...draft, priority })} style={[styles.chip, draft.priority === priority && styles.chipSelected]}>
                     <Text style={draft.priority === priority ? styles.chipSelectedText : styles.chipText}>{priorityLabels[priority]}</Text>
@@ -151,7 +151,7 @@ export const TaskEditSheet = memo(function TaskEditSheet({
                 ))}
               </View>
             </View>
-            <View style={styles.row}>
+            <View style={styles.fieldRow}>
               <TextInput onChangeText={(plannedForDate) => onChange({ ...draft, plannedForDate })} placeholder="日期 2026-06-19" style={[styles.input, styles.flex]} value={draft.plannedForDate} />
               <TextInput keyboardType="numeric" onChangeText={(estimatedMinutes) => onChange({ ...draft, estimatedMinutes })} placeholder="估时" style={[styles.input, styles.short]} value={draft.estimatedMinutes} />
             </View>
@@ -215,7 +215,9 @@ const styles = StyleSheet.create({
   editChip: { backgroundColor: colors.actionSurface, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   editChipSelected: { backgroundColor: colors.actionSurface, borderWidth: 2, borderColor: colors.actionPrimary },
   editChipText: { color: colors.ink, fontSize: 12, fontWeight: '400' },
-  row: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  chipRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // 日期 + 估时输入行：保持单行，`flex` 输入会先吃掉剩余宽度，加 wrap 反而会把估时挤到下一行。
+  fieldRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   chip: { borderColor: colors.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
   chipSelected: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
   chipText: { color: colors.muted },

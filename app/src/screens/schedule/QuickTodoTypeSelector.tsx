@@ -38,7 +38,7 @@ export const QuickTodoTypeSelector = memo(function QuickTodoTypeSelector({
 });
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 10 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   chip: { alignItems: 'center', borderRadius: 16, borderWidth: 1.4, justifyContent: 'center', minHeight: 46, paddingHorizontal: 16 },
   normalBorder: { borderColor: '#C8C3DD' },
   inhibitBorder: { borderColor: '#A9D3BA' },
