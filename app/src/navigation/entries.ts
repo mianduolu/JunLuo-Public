@@ -63,20 +63,10 @@ export const HOME_ZONES: readonly HomeZone[] = [
 ];
 
 /**
- * `nav-graph.cjs` 的首页入口数组。N2 替换首页之前，旧九宫格仍是实际渲染值，
- * 所以这里保持旧九项；HOME-2 把本数组换成 `HOME_ZONES`。
+ * `nav-graph.cjs` 的首页入口数组。首页已替换为四区，所以本数组与
+ * `HOME_ZONES` 同源（同源避免注册表与屏幕各自维护一份）。
  */
-export const HOME_ENTRIES: readonly HomeEntry[] = [
-  { key: 'letter', label: '往来', target: 'letter', icon: 'icon-correspondence', group: 'grid' },
-  { key: 'memory', label: '记忆', target: 'memory', icon: 'icon-memory', group: 'grid' },
-  { key: 'period', label: '与你', target: 'period', icon: 'icon-with-you', group: 'grid' },
-  { key: 'expense', label: '记账', target: 'expense', icon: 'icon-wallet', group: 'grid' },
-  { key: 'schedule', label: '日程', target: 'schedule', icon: 'icon-schedule', group: 'grid' },
-  { key: 'co-reading', label: '共读', target: 'co-reading', icon: 'icon-gift', group: 'grid' },
-  { key: 'focus', label: '专注', target: 'focus', icon: 'icon-focus', group: 'tool' },
-  { key: 'today-timeline', label: '现在该做', target: 'today-timeline', icon: 'icon-timeline', group: 'tool' },
-  { key: 'chat', label: '聊天', target: 'chat', icon: 'icon-chat-bubble', group: 'primary' },
-];
+export const HOME_ENTRIES: readonly HomeEntry[] = HOME_ZONES;
 
 // ---------------------------------------------------------------- 生活枢纽
 
@@ -233,7 +223,7 @@ export const NOW_HUB_ENTRIES: readonly NowHubEntry[] = [
 ];
 
 export const SUB_PAGES: Record<ScreenName, ScreenName[]> = {
-  home: ['chat', 'memory', 'expense', 'period', 'focus', 'letter', 'co-reading', 'schedule', 'assistant-diary', 'today-timeline', 'settings'],
+  home: ['life', 'now', 'chat', 'focus', 'assistant-diary', 'settings'],
   life: ['home', 'letter', 'memory', 'expense', 'period', 'body', 'schedule', 'co-reading', 'camera-perception', 'camera-observation-history', 'nearby-world'],
   now: ['home', 'focus', 'today-timeline'],
   chat: ['home', 'favorites', 'memory', 'memory-current-states', 'memory-understandings', 'expense', 'letter', 'schedule', 'assistant-diary', 'ai-settings'],

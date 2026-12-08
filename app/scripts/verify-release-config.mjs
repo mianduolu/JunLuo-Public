@@ -430,9 +430,9 @@ check('startup-fish-animation', () => {
 
 check('ui-alignment-rules', () => {
   const home = read('app/src/screens/HomeScreen.tsx');
-  if (!/right: 20,\s*top: 44,/.test(home)) throw new Error('home settings slot is off the 20dp grid');
-  if (!/width: 48,\s*height: 48,[\s\S]*?settingsIcon/.test(home)) throw new Error('home settings touch target is below 48dp');
-  if (!/lineHeight \* 3 \+ 40\) \* fontScale/.test(home)) throw new Error('greeting status region can clip text again');
+  if (!/height: HOME_ACTION_HEIGHT,[\s\S]*?minHeight: HOME_ACTION_HEIGHT,/.test(home)) throw new Error('home primary action is not a 56dp target');
+  if (!/numberOfLines=\{compactHeight \? 1 : 2\}/.test(home)) throw new Error('greeting status is not clamped to the greeting card');
+  if (!/Math\.min\(cellW, cellH\) \* HOME_ZONE_ICON_RATIO/.test(home)) throw new Error('zone icons are not sized from the measured cell');
   const settings = read('app/src/screens/SettingsScreen.tsx');
   if (!/sectionTitle: \{[\s\S]*?marginLeft: 0,/.test(settings)) throw new Error('section title is indented from list items');
   const chatStyles = read('app/src/screens/ChatScreen.styles.ts');
@@ -441,7 +441,7 @@ check('ui-alignment-rules', () => {
   if (!/headerButton: \{\s*width: 48,\s*height: 48,/.test(chatStyles)) throw new Error('app bar touch target is below 48dp');
   if (!/headerActions: \{\s*width: 96,/.test(chatStyles)) throw new Error('app bar action width does not match 48dp targets');
   if (!/backgroundColor: colors\.drawerSurface,/.test(chatStyles)) throw new Error('drawer panel is translucent and leaks background text');
-  return '48dp targets, zero-offset labels, opaque drawer, no clipped greeting status';
+  return '56dp action, adaptive zone icons, clamped greeting status';
 });
 
 check('nonlinear-motion-system', () => {

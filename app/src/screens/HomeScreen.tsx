@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Animated,
   Alert,
+  Animated,
   AppState,
-  Image,
-  SafeAreaView,
-  ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { homeImages } from '../assets/homeImages';
 import { getVectorAssistantPortrait, vectorHomeIcons, type VectorImage } from '../assets/vectorImages';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
@@ -38,7 +35,6 @@ import {
 import { runBackupProtectedTask } from '../backup/backupService';
 import { AppText as Text } from '../components/AppText';
 import { BackgroundSurface } from '../components/BackgroundSurface';
-import { HomeNowScheduleCard } from '../components/HomeNowScheduleCard';
 import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
 import { JunLuoPortraitSurface } from '../components/JunLuoPortraitSurface';
 import { Breathing } from '../components/motion/Breathing';
@@ -50,12 +46,10 @@ import { ScalePressable } from '../components/ScalePressable';
 import { generateFocusInvitation } from '../focus/focusCompanion';
 import {
   canOfferFocusInvite,
-  getActiveFocusDisplaySeconds,
-  loadActiveFocusSession,
   markFocusInviteOffered,
   savePendingFocusInvite,
-  type ActiveFocusSession,
 } from '../focus/focusStore';
+import { HOME_ZONES, type HomeIconName, type HomeZoneKey } from '../navigation/entries';
 import { useWeather } from '../hooks/useWeather';
 import { beginRuntimeWorkload, observeRuntimeWorkload } from '../runtime/runtimeWorkloadDiagnostics';
 import {
@@ -65,9 +59,9 @@ import {
 import { colors } from '../theme/colors';
 import { idle } from '../theme/motion';
 import { radius, space, type as typeTokens } from '../theme/tokens';
-import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
+import type { HomeBackgroundReadability } from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
-import type { Navigate, ScreenName } from '../types/navigation';
+import type { Navigate } from '../types/navigation';
 
 type Props = {
   active: boolean;
@@ -81,11 +75,7 @@ type Props = {
   weatherAnimationsReady?: boolean;
 };
 
-type FeatureButton = {
-  label: string;
-  Icon: VectorImage;
-  target: ScreenName;
-};
+type FeatureVisual = Record<HomeIconName, VectorImage>;
 
 const FORCE_DIAGNOSTIC_HOME_RAIN =
   process.env.EXPO_PUBLIC_JUNLUO_RAIN_HOME_DIAGNOSTICS === '1';
@@ -106,32 +96,38 @@ const devLogHomePerf = (label: string, fields: Record<string, unknown>) => {
 };
 
 
-const featureButtons: FeatureButton[] = [
-  { label: '往来', Icon: vectorHomeIcons.letter, target: 'letter' },
-  { label: '记忆', Icon: vectorHomeIcons.memory, target: 'memory' },
-  { label: '与你', Icon: vectorHomeIcons.withYou, target: 'period' },
-  { label: '记账', Icon: vectorHomeIcons.wallet, target: 'expense' },
-  { label: '日程', Icon: vectorHomeIcons.schedule, target: 'schedule' },
-  { label: '共读', Icon: vectorHomeIcons.gift, target: 'co-reading' },
-];
+const HOME_ACTION_HEIGHT = 56;
+const HOME_COMPACT_HEIGHT = 520;
+const HOME_WIDE_ASPECT_RATIO = 0.62;
+const HOME_ZONE_ICON_RATIO = 0.42;
+const HOME_ICON_FLOOR = 40;
+const HOME_HORIZONTAL_PADDING = 20;
+const HOME_GREETING_FLEX = 1.1;
+const HOME_ZONES_FLEX = 2.2;
+const HOME_FLEX_TOTAL = HOME_GREETING_FLEX + HOME_ZONES_FLEX;
 
-const FocusIcon = vectorHomeIcons.focus;
+/**
+ * 四区图标全部走 `assets/vector/images/` 的矢量组件（HOME_REDESIGN.md 一、二）。
+ * entries.ts 只存文件名，这里把文件名收成一个可类型检查的映射。
+ */
+const zoneVisuals: FeatureVisual = {
+  'icon-chat-bubble': vectorHomeIcons.chatBubble,
+  'icon-memory': vectorHomeIcons.memory,
+  'icon-focus': vectorHomeIcons.focus,
+  'icon-settings': vectorHomeIcons.settings,
+};
+
 const ChatBubbleIcon = vectorHomeIcons.chatBubble;
-
-function formatFocusCardTimer(totalSeconds: number) {
-  const safeSeconds = Math.max(0, totalSeconds);
-  const minutes = Math.floor(safeSeconds / 60);
-  const seconds = safeSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-}
 
 function HomeClock({
   active,
-  headerTextStyle,
+  compact,
+  hideDetail,
   weatherText,
 }: {
   active: boolean;
-  headerTextStyle: ReturnType<typeof getOverlayTextStyle>;
+  compact: boolean;
+  hideDetail: boolean;
   weatherText: string;
 }) {
   const [now, setNow] = useState(() => new Date());
@@ -173,19 +169,44 @@ function HomeClock({
   });
 
   return (
-    <View style={styles.topModule}>
-      <Text style={[styles.time, headerTextStyle]}>{timeText}</Text>
-      <Text style={[styles.date, headerTextStyle]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
-        {dateText} · {weatherText}
+    <View style={styles.clockRow}>
+      <Text
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        numberOfLines={1}
+        style={[styles.time, compact ? styles.timeCompact : null]}
+      >
+        {timeText}
       </Text>
+      {hideDetail ? null : (
+        <Text
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          numberOfLines={1}
+          style={[styles.date, compact ? styles.dateCompact : null]}
+        >
+          {dateText} · {weatherText}
+        </Text>
+      )}
     </View>
   );
 }
 
-function BaiyunPortrait({ active, mood, cloudForm }: { active: boolean; mood: AssistantMoodId; cloudForm?: AssistantState['cloudForm'] }) {
+function BaiyunPortrait({
+  active,
+  mood,
+  cloudForm,
+  size = 70,
+}: {
+  active: boolean;
+  mood: AssistantMoodId;
+  cloudForm?: AssistantState['cloudForm'];
+  size?: number;
+}) {
   const moodBounce = useRef(new Animated.Value(1)).current;
   const previousMood = useRef(mood);
   const StatusArt = getVectorAssistantPortrait(mood, cloudForm);
+  const artSize = size + 10;
 
   useEffect(() => {
     if (previousMood.current === mood) {
@@ -206,23 +227,24 @@ function BaiyunPortrait({ active, mood, cloudForm }: { active: boolean; mood: As
     <Animated.View
       style={[
         styles.aiPortraitSurfaceFrame,
+        { height: size, width: size },
         {
           transform: [{ scale: moodBounce }],
         },
       ]}
     >
       {StatusArt ? (
-        // The vector portrait keeps the same 70dp footprint as the native
-        // surface; only the cloud body breathes so the face stays readable.
-        <Breathing style={styles.aiPortraitSurface}>
-          <StatusArt height={70} width={70} />
+        // The vector portrait breathes with the greeting card; only the cloud
+        // body moves so the face stays readable.
+        <Breathing style={[styles.aiPortraitSurface, { height: artSize, width: artSize }]}>
+          <StatusArt height={size} width={size} />
         </Breathing>
       ) : (
         // A mood without vector art still falls back to the original PNG.
         <JunLuoPortraitSurface
           active={active}
           source={getAssistantPortrait(mood, cloudForm)}
-          style={styles.aiPortraitSurface}
+          style={[styles.aiPortraitSurface, { height: artSize, width: artSize }]}
         />
       )}
     </Animated.View>
@@ -244,27 +266,67 @@ export function HomeScreen({
   const lifeCreativeKeyForUse = lifeCreativeConnection ? lifeCreativeKey : chatKey;
   const [assistantStatus, setAssistantStatus] = useState(DEFAULT_ASSISTANT_STATE);
   const assistantDisplayVersionRef = useRef({ version: 0, updatedAt: 0, dataEpoch: null as number | null });
-  const [activeFocus, setActiveFocus] = useState<ActiveFocusSession | null>(null);
-  const [focusCardSeconds, setFocusCardSeconds] = useState(25 * 60);
   const homeMountSpanRef = useRef<ReturnType<typeof beginRuntimeWorkload>>(null);
   const sky = skyTheme;
-  const readability = backgroundReadability;
   const weather = useWeather(active);
-  const { width, fontScale } = useWindowDimensions();
-  // One ambient clock drives all nine home entries. Individual icons only add
-  // phase, so the whole page stays at two looping drivers (this + the cloud).
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [greetingHeight, setGreetingHeight] = useState(0);
+  const [zoneBox, setZoneBox] = useState({ width: 0, height: 0 });
+
+  // 首页禁止滚动（HOME_REDESIGN.md 三）：可用高度 = 窗口 − 安全区 − 上下内边距。
+  const provisionalGap = space.md;
+  const provisionalAvailable = Math.max(0, height - insets.top - insets.bottom - provisionalGap * 2);
+  const compactHeight = provisionalAvailable < HOME_COMPACT_HEIGHT;
+  const pageGap = compactHeight ? space.sm : space.md;
+  const availableHeight = Math.max(0, height - insets.top - insets.bottom - pageGap * 2);
+  const flexHeight = Math.max(0, availableHeight - HOME_ACTION_HEIGHT - pageGap * 2);
+  const wide = height > 0 && width / height >= HOME_WIDE_ASPECT_RATIO;
+  const contentWidth = Math.max(0, width - HOME_HORIZONTAL_PADDING * 2);
+
+  const estimatedGreetingHeight = flexHeight * (HOME_GREETING_FLEX / HOME_FLEX_TOTAL);
+  const effectiveGreetingHeight = greetingHeight > 0 ? greetingHeight : estimatedGreetingHeight;
+  const compactGreeting = effectiveGreetingHeight < 200;
+  const showBackgroundStatus = effectiveGreetingHeight >= 230;
+  const portraitSize = Math.max(44, Math.min(70, Math.round(effectiveGreetingHeight * HOME_ZONE_ICON_RATIO)));
+
+  const columns = wide ? 4 : 2;
+  const rows = wide ? 1 : 2;
+  const estimatedZoneHeight = flexHeight * (HOME_ZONES_FLEX / HOME_FLEX_TOTAL);
+  const estimatedCellW = Math.max(0, (contentWidth - pageGap * (columns - 1)) / columns);
+  const estimatedCellH = wide
+    ? Math.min(estimatedZoneHeight, estimatedCellW * 1.15)
+    : Math.max(0, (estimatedZoneHeight - pageGap * (rows - 1)) / rows);
+  const cellW = zoneBox.width > 0
+    ? Math.max(0, (zoneBox.width - pageGap * (columns - 1)) / columns)
+    : estimatedCellW;
+  const cellH = zoneBox.height > 0
+    ? (wide
+      ? Math.min(zoneBox.height, cellW * 1.15)
+      : Math.max(0, (zoneBox.height - pageGap * (rows - 1)) / rows))
+    : estimatedCellH;
+  // 图标尺寸 = min(cellW, cellH) × 0.42，不写死；极矮屏保底 40dp。
+  const zoneIconSize = Math.max(
+    compactHeight ? HOME_ICON_FLOOR : 0,
+    Math.min(cellW, cellH) * HOME_ZONE_ICON_RATIO,
+  );
+
+  const zoneActions: Record<HomeZoneKey, () => void> = {
+    baiyun: () => navigate('chat'),
+    life: () => navigate('life'),
+    now: () => navigate('now'),
+    profile: () => navigate('settings'),
+  };
+
+  // One ambient clock drives all four zones. Individual icons only add phase, so
+  // the whole page stays at three looping drivers (this, the cloud, sparkles).
   const idleClock = useIdleClock({ period: idle.floatPeriod });
-  const contentWidth = width - 40;
-  const featureSize = (contentWidth - 24) / 3;
-  const toolSize = (contentWidth - 16) / 2;
   const weatherText = weather.isLoading
     ? '天气读取中'
     : `${weather.placeLabel ? `${weather.placeLabel} · ` : ''}${weather.label}${
         weather.temperature === undefined ? '' : ` ${weather.temperature}°C`
       }`;
   const displayedWeatherKind = weatherAnimationsEnabled ? weather.kind : 'clear';
-  const headerTextStyle = getOverlayTextStyle(readability.headerText);
-  const exposedLabelTextStyle = getOverlayTextStyle(readability.exposedLabelText);
   const showAssistantState = async (state: AssistantState, isCurrent: () => boolean) => {
     const dataEpoch = captureBackupRestoreDataEpoch();
     const previous = assistantDisplayVersionRef.current;
@@ -383,31 +445,6 @@ export function HomeScreen({
     weather.error, weather.isLoading, weather.kind, weather.temperature]);
 
   useEffect(() => {
-    if (!active) return;
-    let current = true;
-    const refreshFocusCard = async () => {
-      const session = await loadActiveFocusSession();
-      if (!current) return;
-      setActiveFocus(session);
-      setFocusCardSeconds(session ? getActiveFocusDisplaySeconds(session) : 25 * 60);
-    };
-    void refreshFocusCard();
-    const intervalId = setInterval(() => void refreshFocusCard(), 30 * 1000);
-    return () => {
-      current = false;
-      clearInterval(intervalId);
-    };
-  }, [active]);
-
-  useEffect(() => {
-    if (!active || !activeFocus) return;
-    const intervalId = setInterval(() => {
-      setFocusCardSeconds(getActiveFocusDisplaySeconds(activeFocus));
-    }, 1000);
-    return () => clearInterval(intervalId);
-  }, [active, activeFocus]);
-
-  useEffect(() => {
     if (!active || !lifeCreativeConnectionForUse || !lifeCreativeKeyForUse.trim()) return;
     let current = true;
     const timerId = setTimeout(() => {
@@ -489,154 +526,209 @@ export function HomeScreen({
       skyTheme={sky}
       weatherKind={FORCE_DIAGNOSTIC_HOME_DUST ? 'dust' : FORCE_DIAGNOSTIC_HOME_FOG ? 'fog' : FORCE_DIAGNOSTIC_HOME_HAIL ? 'hail' : FORCE_DIAGNOSTIC_HOME_SNOW ? 'snow' : FORCE_DIAGNOSTIC_HOME_RAIN ? 'rain' : displayedWeatherKind}
     >
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.page}>
-        <HomeClock active={active} headerTextStyle={headerTextStyle} weatherText={weatherText} />
-
-        <View style={styles.settingsSlot}>
-          <ScalePressable
-            accessibilityRole="button"
-            accessibilityLabel="设置"
-            hitSlop={12}
-            onPress={() => navigate('settings')}
-            style={styles.settingsButton}
+      <View
+        style={[
+          styles.page,
+          {
+            gap: pageGap,
+            paddingBottom: (insets.bottom || 0) + pageGap,
+            paddingTop: (insets.top || 0) + pageGap,
+          },
+        ]}
+      >
+        {/* 第一层：问候卡（时钟 + 白云状态），flex 1.1 */}
+        <View
+          onLayout={(event) => {
+            const measured = Math.round(event.nativeEvent.layout.height);
+            setGreetingHeight((current) => (current === measured ? current : measured));
+          }}
+          style={styles.greetingSection}
+        >
+          <View
+            style={[
+              styles.greetingCard,
+              {
+                gap: compactHeight ? space.xs : space.sm,
+                paddingVertical: compactHeight ? space.sm : space.md,
+              },
+            ]}
           >
-            <Image source={homeImages.settings} resizeMode="contain" style={styles.settingsIcon} />
-          </ScalePressable>
-        </View>
-
-        <View style={styles.aiCard}>
-          <View pointerEvents="none" style={styles.aiSparkles}>
-            <SparkleField
-              count={5}
-              peakOpacity={0.5}
-              period={idle.sparklePeriod}
-              size={124}
+            <HomeClock
+              active={active}
+              compact={compactGreeting}
+              hideDetail={compactHeight}
+              weatherText={weatherText}
             />
-          </View>
-          <ScalePressable accessibilityRole="button" accessibilityLabel="查看白云日记" onPress={() => navigate('assistant-diary')}>
-            <BaiyunPortrait active={active} mood={assistantStatus.moodId} cloudForm={assistantStatus.cloudForm} />
-          </ScalePressable>
-          <View style={styles.aiCopy}>
-            <ScalePressable accessibilityRole="button" onPress={() => navigate('assistant-diary')}>
-              <Text style={styles.aiTitle}>{assistantStatus.title}</Text>
-            </ScalePressable>
-            <ScrollView style={{ maxHeight: (styles.aiStatus.lineHeight * 3 + 40) * fontScale }} nestedScrollEnabled showsVerticalScrollIndicator>
-              <Text style={styles.aiStatus}>{assistantStatus.activity}</Text>
-              <HomeBackgroundAiStatus active={active} />
-            </ScrollView>
+            <View style={styles.aiCard}>
+              <View pointerEvents="none" style={styles.aiSparkles}>
+                <SparkleField
+                  count={5}
+                  peakOpacity={0.5}
+                  period={idle.sparklePeriod}
+                  size={124}
+                />
+              </View>
+              <ScalePressable
+                accessibilityLabel="查看白云日记"
+                accessibilityRole="button"
+                onPress={() => navigate('assistant-diary')}
+              >
+                <BaiyunPortrait
+                  active={active}
+                  cloudForm={assistantStatus.cloudForm}
+                  mood={assistantStatus.moodId}
+                  size={portraitSize}
+                />
+              </ScalePressable>
+              <View style={styles.aiCopy}>
+                <ScalePressable accessibilityRole="button" onPress={() => navigate('assistant-diary')}>
+                  <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.aiTitle}>
+                    {assistantStatus.title}
+                  </Text>
+                </ScalePressable>
+                <Text
+                  ellipsizeMode="tail"
+                  numberOfLines={compactHeight ? 1 : 2}
+                  style={styles.aiStatus}
+                >
+                  {assistantStatus.activity}
+                </Text>
+                {showBackgroundStatus ? <HomeBackgroundAiStatus active={active} /> : null}
+              </View>
+            </View>
           </View>
         </View>
 
-        <IdleMotif
-          clock={idleClock}
-          index={0}
-          period={idle.floatPeriod}
-          style={styles.featureGrid}
-          translateY={idle.iconAreaLift}
+        {/* 第二层：四区入口，flex 2.2；<0.62 走 2×2，否则 1×4 */}
+        <View
+          onLayout={(event) => {
+            const { height: measuredHeight, width: measuredWidth } = event.nativeEvent.layout;
+            setZoneBox((current) => (
+              current.width === measuredWidth && current.height === measuredHeight
+                ? current
+                : { height: measuredHeight, width: measuredWidth }
+            ));
+          }}
+          style={[
+            styles.zonesSection,
+            {
+              flexWrap: wide ? 'nowrap' : 'wrap',
+              gap: pageGap,
+              justifyContent: wide ? 'center' : 'flex-start',
+            },
+          ]}
         >
-          {featureButtons.map(({ Icon, label, target }, index) => (
-            <ScalePressable
-              key={label}
-              onPress={() => navigate(target)}
-              style={[styles.featureCard, { width: featureSize, height: featureSize }]}
-            >
+          {HOME_ZONES.map((zone, index) => {
+            const Icon = zoneVisuals[zone.icon];
+            return (
               <IdleMotif
+                key={zone.key}
                 clock={idleClock}
-                index={index + 1}
+                index={index}
                 period={idle.floatPeriod}
-                rotateDeg={idle.wobbleDegrees}
+                style={[styles.zoneCard, { height: cellH, width: cellW }]}
+                translateY={idle.iconAreaLift}
               >
-                <Icon height={78} style={styles.featureIcon} width={78} />
+                <ScalePressable
+                  accessibilityLabel={`${zone.label}，${zone.hint}`}
+                  accessibilityRole="button"
+                  onPress={zoneActions[zone.key]}
+                  style={styles.zonePress}
+                >
+                  <IdleMotif
+                    clock={idleClock}
+                    index={index + 4}
+                    period={idle.floatPeriod}
+                    rotateDeg={idle.wobbleDegrees}
+                  >
+                    <Icon height={zoneIconSize} width={zoneIconSize} />
+                  </IdleMotif>
+                  <Text
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                    numberOfLines={1}
+                    style={styles.zoneLabel}
+                  >
+                    {zone.label}
+                  </Text>
+                  {compactHeight ? null : (
+                    <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.zoneHint}>
+                      {zone.hint}
+                    </Text>
+                  )}
+                </ScalePressable>
               </IdleMotif>
-              <Text style={[styles.featureLabel, exposedLabelTextStyle]}>{label}</Text>
-            </ScalePressable>
-          ))}
-        </IdleMotif>
+            );
+          })}
+        </View>
 
-        <IdleMotif
-          clock={idleClock}
-          index={7}
-          period={idle.floatPeriod}
-          style={styles.toolsRow}
-          translateY={idle.toolLift}
-        >
-          <ScalePressable onPress={() => navigate('focus')} style={[styles.toolCard, { width: toolSize, height: toolSize }]}>
-            <FocusIcon height="100%" style={styles.toolImage} width="100%" />
-            <View style={styles.timerPill}>
-              <Text style={styles.timerText}>{formatFocusCardTimer(focusCardSeconds)}</Text>
-            </View>
-          </ScalePressable>
-
-          <HomeNowScheduleCard active={active} size={toolSize} onPress={() => navigate('today-timeline')} />
-        </IdleMotif>
-
+        {/* 第三层：主动作，固定 56dp 触摸目标 */}
         <IdleMotif clock={idleClock} index={8} period={idle.floatPeriod} translateY={idle.chatLift}>
           <Squash
-            accessibilityRole="button"
             accessibilityLabel="来说说话吧"
+            accessibilityRole="button"
             hitSlop={12}
             onPress={() => navigate('chat')}
             style={styles.chatEntry}
           >
-            <ChatBubbleIcon height={42} style={styles.chatBubble} width={42} />
-            <Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={styles.chatText}>来说说话吧</Text>
-            <Image source={homeImages.mePortraitDefault} resizeMode="contain" style={styles.mePortrait} />
+            <ChatBubbleIcon height={28} style={styles.chatBubble} width={28} />
+            <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.chatText}>
+              来说说话吧
+            </Text>
           </Squash>
         </IdleMotif>
-        </View>
-      </SafeAreaView>
+      </View>
     </BackgroundSurface>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
   page: {
     flex: 1,
-    paddingTop: 34,
-    paddingHorizontal: 20,
-    paddingBottom: 50,
-    justifyContent: 'space-between',
+    paddingHorizontal: HOME_HORIZONTAL_PADDING,
   },
-  topModule: {
-    minHeight: 112,
-    alignItems: 'center',
+  greetingSection: {
+    flex: 1.1,
+    minHeight: 0,
     justifyContent: 'center',
+  },
+  greetingCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.outline,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    paddingHorizontal: space.lg,
+  },
+  clockRow: {
+    alignItems: 'baseline',
+    flexDirection: 'row',
+    gap: space.sm,
+    justifyContent: 'space-between',
   },
   time: {
     ...typeTokens.display,
-    color: colors.onPrimary,
+    color: colors.text,
+  },
+  timeCompact: {
+    ...typeTokens.headline,
   },
   date: {
     ...typeTokens.subtitle,
-    color: colors.onPrimary,
+    color: colors.textSecondary,
+    flexShrink: 1,
+    textAlign: 'right',
   },
-  settingsSlot: {
-    position: 'absolute',
-    right: 20,
-    top: 44,
-  },
-  settingsButton: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  settingsIcon: {
-    width: 46,
-    height: 46,
+  dateCompact: {
+    ...typeTokens.caption,
   },
   aiCard: {
-    minHeight: 104,
-    borderRadius: 34,
-    backgroundColor: 'rgba(255,255,255,0.72)',
-    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    flexDirection: 'row',
+    gap: space.md,
+    minHeight: 0,
   },
   aiSparkles: {
     position: 'absolute',
@@ -644,22 +736,18 @@ const styles = StyleSheet.create({
     top: -14,
   },
   aiPortraitSurfaceFrame: {
-    width: 60,
-    height: 60,
     overflow: 'visible',
   },
   aiPortraitSurface: {
-    position: 'absolute',
     left: -5,
+    position: 'absolute',
     top: -5,
-    width: 70,
-    height: 70,
   },
   aiCopy: {
     flex: 1,
+    gap: 2,
     justifyContent: 'center',
-    marginLeft: 12,
-    minHeight: 68,
+    minWidth: 0,
   },
   aiTitle: {
     ...typeTokens.title,
@@ -668,78 +756,65 @@ const styles = StyleSheet.create({
   aiStatus: {
     ...typeTokens.body,
     color: colors.textSecondary,
-    marginTop: space.xs,
   },
-  featureGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.md,
-  },
-  featureCard: {
+  zonesSection: {
+    alignContent: 'center',
     alignItems: 'center',
+    flexDirection: 'row',
+    flex: 2.2,
+    minHeight: 0,
+  },
+  zoneCard: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.outline,
+    borderRadius: radius.xl,
+    borderWidth: 1,
     justifyContent: 'center',
+    overflow: 'hidden',
   },
-  featureIcon: {
-    width: 78,
-    height: 78,
+  zonePress: {
+    alignItems: 'center',
+    flex: 1,
+    gap: space.xs,
+    justifyContent: 'center',
+    minWidth: 0,
+    paddingHorizontal: space.xs,
+    width: '100%',
   },
-  featureLabel: {
-    ...typeTokens.label,
-    marginTop: space.xs,
+  zoneLabel: {
+    ...typeTokens.subtitle,
     color: colors.text,
+    maxWidth: '100%',
     textAlign: 'center',
   },
-  toolsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  toolCard: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  toolImage: {
-    ...StyleSheet.absoluteFillObject,
-    width: '100%',
-    height: '100%',
-    opacity: 0.92,
-  },
-  timerPill: {
-    alignItems: 'center',
-    height: '50%',
-    justifyContent: 'center',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  timerText: {
-    ...typeTokens.headline,
-    color: colors.text,
+  zoneHint: {
+    ...typeTokens.caption,
+    color: colors.textSecondary,
+    maxWidth: '100%',
     textAlign: 'center',
   },
   chatEntry: {
-    minHeight: 92,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.outline,
-    flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: space.xl,
-    paddingRight: space.sm,
-  },
-  mePortrait: {
-    width: 88,
-    height: 80,
+    backgroundColor: colors.card,
+    borderColor: colors.outline,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    gap: space.sm,
+    height: HOME_ACTION_HEIGHT,
+    justifyContent: 'center',
+    minHeight: HOME_ACTION_HEIGHT,
+    paddingHorizontal: space.lg,
   },
   chatText: {
-    ...typeTokens.headline,
-    flex: 1,
+    ...typeTokens.title,
     color: colors.text,
+    flexShrink: 1,
     textAlign: 'center',
   },
   chatBubble: {
-    width: 42,
-    height: 42,
+    height: 28,
+    width: 28,
   },
 });
