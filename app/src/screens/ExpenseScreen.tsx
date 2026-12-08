@@ -24,6 +24,7 @@ import {
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { expenseCategories, incomeCategories } from '../expense/expenseParser';
 import { buildWalletHealthReport, type WalletHealthStatus } from '../expense/walletHealthCheck';
 import { walletProductName, walletSafetyBoundaries, walletSafetySummary } from '../expense/walletSafety';
@@ -1936,6 +1937,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
 
   return (
     <View style={styles.root}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="小账本"
@@ -3200,7 +3202,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.pageWarm },
+  root: { flex: 1, backgroundColor: 'transparent' },
   header: { alignItems: 'center', flexDirection: 'row', paddingHorizontal: 18, paddingBottom: 12 },
   backButton: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
   backText: { color: colors.ink, fontSize: 38, lineHeight: 40 },
@@ -3208,7 +3210,15 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 25, fontWeight: '800', lineHeight: 31 },
   subtitle: { color: colors.muted, fontSize: 13, fontWeight: '600', lineHeight: 18 },
   content: { gap: 14, paddingHorizontal: 20, paddingBottom: 34 },
-  mainTabRow: { backgroundColor: '#FFFFFF', borderRadius: 18, flexDirection: 'row', gap: 6, padding: 5 },
+  mainTabRow: {
+    // Warm page identity now lives on the tab group instead of the page root
+    // (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageWarm,
+    borderRadius: 18,
+    flexDirection: 'row',
+    gap: 6,
+    padding: 5,
+  },
   mainTabButton: { alignItems: 'center', borderRadius: 14, flex: 1, paddingVertical: 9 },
   mainTabButtonActive: { backgroundColor: colors.actionPrimary },
   mainTabText: { color: colors.muted, fontSize: 14, fontWeight: '800' },

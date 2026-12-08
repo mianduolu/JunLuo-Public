@@ -119,6 +119,7 @@ import { useBodySignalSnapshot } from '../bodySignal/useBodySignalSnapshot';
 import { openPhoneNotificationListenerSettings } from '../backend/phoneActivityNative';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -1069,6 +1070,7 @@ export function BodySignalScreen({ navigate, onOpenBodyData }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader title="身体感知" subtitle="连接、后台守候与心率采集" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
@@ -1885,7 +1887,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 24,
     paddingHorizontal: 18,
-    backgroundColor: colors.pageLight,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
   },
   header: {
     height: 58,
@@ -1923,7 +1926,9 @@ const styles = StyleSheet.create({
   },
   panel: {
     borderRadius: 8,
-    backgroundColor: '#FFFFFF',
+    // Mint page identity moved from the page root onto the device panel
+    // (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageLight,
     borderWidth: 1,
     borderColor: '#E0EAD8',
     padding: 16,

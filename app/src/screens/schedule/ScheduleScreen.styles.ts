@@ -3,7 +3,12 @@ import { colors } from '../../theme/colors';
 import { readableOn } from '../../theme/contrast';
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.pageWarm },
+  screen: {
+    flex: 1,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2);
+    // the former warm identity tone lives on the task cards and sheets below.
+    backgroundColor: 'transparent',
+  },
   boardHeader: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between', paddingBottom: 18, paddingHorizontal: 18 },
   boardIconButton: { alignItems: 'center', backgroundColor: colors.primarySoft, borderRadius: 14, height: 50, justifyContent: 'center', width: 50 },
   boardIconText: { color: colors.text, fontSize: 29, fontWeight: '600', lineHeight: 33 },

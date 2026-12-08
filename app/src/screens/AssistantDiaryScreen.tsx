@@ -49,6 +49,7 @@ import { TodaySleepScheduleCard } from './TodaySleepScheduleCard';
 import { JunluoThoughtDiaryCard } from './JunluoThoughtDiaryCard';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { BaiyunContinuityContextSummaryCard } from '../memory/BaiyunContinuityContextSummaryCard';
 import type { JunluoThoughtStateV2 } from '../life/junluoInnerState';
 import { loadJunluoThoughtState } from '../life/junluoInnerStateStore';
@@ -425,6 +426,7 @@ export function AssistantDiaryScreen({ navigate }: Props) {
   const visibleWebVoyageLog = webVoyageLog.filter(shouldShowWebVoyageLogEntry).slice(0, 3);
   return (
     <View style={styles.root}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18, paddingTop: 12 }}>
         <AppHeader
           title="白云日记"
@@ -736,7 +738,8 @@ export function AssistantDiaryScreen({ navigate }: Props) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.pageLight,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
   },
   header: {
     alignItems: 'center',
@@ -831,7 +834,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   continuityEventCard: {
-    backgroundColor: 'rgba(255,255,255,0.76)',
+    // Mint page identity now lives on the continuity cards (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageLight,
     borderColor: '#F0D8CE',
     borderRadius: 18,
     borderWidth: 1,

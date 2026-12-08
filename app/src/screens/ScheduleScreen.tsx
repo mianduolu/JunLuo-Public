@@ -24,6 +24,7 @@ import { DayTemplateScreen } from './schedule/DayTemplateScreen';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 import { buildRecurrenceRule, formatRecurrenceLabel } from '../schedule/calendarRules';
@@ -1820,6 +1821,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
 
   return (
     <View style={styles.screen}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title={boardTitle}

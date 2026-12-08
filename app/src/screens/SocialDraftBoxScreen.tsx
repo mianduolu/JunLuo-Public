@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import {
   approveSocialDraft,
   discardSocialDraft,
@@ -76,6 +77,7 @@ export function SocialDraftBoxScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="君落草稿箱"
@@ -154,7 +156,8 @@ export function SocialDraftBoxScreen({ navigate }: Props) {
 
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: colors.pageLight,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
     flex: 1,
     paddingHorizontal: 18,
   },
@@ -241,7 +244,9 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
   draftCard: {
-    backgroundColor: '#FFFFFF',
+    // Mint page identity moved from the page root onto the draft cards
+    // (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageLight,
     borderColor: '#DDEBE2',
     borderRadius: 8,
     borderWidth: 1,
