@@ -8,7 +8,7 @@ import type {
   JsonValue,
   PlainMutationV1,
   SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export type TogetherWalkedLifeRevisionValue = {
   revisionId: string;

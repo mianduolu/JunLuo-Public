@@ -17,10 +17,10 @@ import {
 } from './syncTogetherWalkedLife';
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import type {
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const TOGETHER_WALKED_ENTRIES_KEY =
   'junluo.togetherWalked.entries.v1' as const;

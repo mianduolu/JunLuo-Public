@@ -1,9 +1,9 @@
 import { canonicalizeContinuityMatterRecord } from '../../ai/behavior/continuityMatterRecord';
-import { normalizePostConfirmationRecord } from '../syncBaiyunPostConfirmations';
-import { assertPostReviewActionIntentUnchanged } from '../syncBaiyunPostReviews';
+import { normalizePostConfirmationRecord } from '../misc/baiyun/syncBaiyunPostConfirmations';
+import { assertPostReviewActionIntentUnchanged } from '../misc/baiyun/syncBaiyunPostReviews';
 import {
   assertContinuityEventRecordSuccessor,
-} from '../syncContinuityLedger';
+} from '../misc/continuity/syncContinuityLedger';
 import {
   assertMemoryRecordPayload,
   getMemoryRecordEntitySpec,
@@ -14,7 +14,7 @@ import {
 import type {
   JsonValue,
   SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export type MemoryRecordRevisionValue = {
   revisionId: string;

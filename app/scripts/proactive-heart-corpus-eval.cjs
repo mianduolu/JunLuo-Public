@@ -39,7 +39,7 @@ function loadStore() {
       captureBackupRestoreDataEpoch: () => 7,
       runBackupRestoreDataEpochCommit: async (_epoch, work) => ({ committed: true, value: await work() }),
     },
-    '../sync/syncChatRelationshipStorageBridge': { chatRelationshipStorageBridge: storage },
+    '../sync/misc/chat/syncChatRelationshipStorageBridge': { chatRelationshipStorageBridge: storage },
     './chatStorage': chatStorage,
     './heartCorpus': corpus,
   });

@@ -3,13 +3,13 @@ import { Buffer } from 'buffer';
 
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   assertJsonValue,
   assertPlainMutationV1,
   type JsonValue,
   type PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const TOGETHER_WALKED_LIFE_ADAPTER_ID =
   'together-walked.life' as const;

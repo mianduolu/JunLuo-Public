@@ -3,16 +3,16 @@ import {
 } from './syncTogetherWalkedLife';
 import {
   syncBootstrapOperationId,
-} from '../syncBootstrapContract';
+} from '../misc/bootstrap/syncBootstrapContract';
 import type {
   SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import type {
   SyncDurableIntentState,
-} from '../syncRecoveryIntent';
+} from '../misc/recovery/syncRecoveryIntent';
 import type {
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 import type {
   TogetherWalkedLifeLocalIndex,
 } from './syncTogetherWalkedLifeStorageDerivation';

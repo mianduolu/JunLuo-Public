@@ -6,7 +6,7 @@ import {
   retainScheduleExecution,
   type ScheduleSemanticRecordKind,
 } from './syncScheduleSemantic';
-import type { JsonValue } from '../syncProtocol';
+import type { JsonValue } from '../misc/core/syncProtocol';
 
 type ScheduleRecord = JsonValue & Record<string, JsonValue>;
 

@@ -36,7 +36,7 @@ const backupMocks = { '../backup/backupRestoreCoordinator': backup };
 const executorPath = 'app/src/runtime/phonePrimaryInternalExecution.ts';
 const internal = load(executorPath, backupMocks);
 const operationIdMock = { createSyncExecutionOperationId: value => JSON.stringify(value) };
-const coreMocks = { '../sync/syncExecutionOperationId': operationIdMock };
+const coreMocks = { '../sync/misc/execution/syncExecutionOperationId': operationIdMock };
 const alarmCore = load('app/src/schedule/alarmExecutionOnceCore.ts', coreMocks);
 const toolCore = load('app/src/tools/toolCallExecutionOnceCore.ts', coreMocks);
 let sequence = 0;
@@ -90,15 +90,15 @@ function adapterFixture(kind, { paired = true, platform = 'android', outcome = '
       ensurePhonePrimaryActivation: async () => { counts.ensure++; return handoff ? { activatedAt } : undefined; },
       loadPhonePrimaryActivation: async () => handoff ? { activatedAt } : undefined,
     },
-    '../sync/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class {
+    '../sync/misc/execution/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class {
       async load() { counts.fence++; return fence; }
     } },
     '../sync/relay/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => enrollment },
     '../backend/backendClient': { loadBackendSettings: async () => { counts.backend++; throw Error('synthetic backend offline'); } },
-    '../sync/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => {
+    '../sync/misc/execution/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => {
       counts.relay++; throw Error('synthetic relay offline');
     } },
-    '../sync/syncExecutionOperationId': operationIdMock,
+    '../sync/misc/execution/syncExecutionOperationId': operationIdMock,
     './alarmStore': {
       loadAlarmRecordById: async () => ({ ...record }),
       applyAlarmExecutionReceipt: async (_id, value, at) => {

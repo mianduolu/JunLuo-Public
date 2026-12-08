@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { isRetiredContinuityCard } from '../../ai/behavior/continuityMatterRecord';
-import { canonicalizeJsonV1 } from '../syncCrypto';
+import { canonicalizeJsonV1 } from '../misc/crypto/syncCrypto';
 
 import {
   getMemoryDatabase as getMemoryDatabaseForSource,
@@ -8,7 +8,7 @@ import {
 import {
   assertSyncDevicePublicIdentityV1,
   type SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   isRetiredStayMemoryRecordPayload,
   readBaiyunPostImageAssets,
@@ -30,7 +30,7 @@ import type {
   JsonValue,
   PlainMutationV1,
   SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 const getMemoryDatabase = () => getMemoryDatabaseForSource('sync_capture');
 
@@ -470,7 +470,7 @@ export const memoryRecordsDomainOutboxPort: MemoryRecordsDomainOutboxPort = {
     if (![6, 9].includes(entry.schemaVersion) || entry.operation === 'delete'
       || !['post', 'post-comment'].includes(entry.entityType)) return entry;
     const [{ loadCurrentSyncDevice }, { prepareBaiyunPostImagesPayload }] = await Promise.all([
-      import('../syncCurrentDevice'), import('../syncBaiyunPostImagesRuntime'),
+      import('../misc/current/syncCurrentDevice'), import('../misc/baiyun/syncBaiyunPostImagesRuntime'),
     ]);
     const current = await loadCurrentSyncDevice();
     if (!current || current.identity.vaultId !== entry.vaultId || current.identity.deviceId !== entry.sourceDeviceId) {

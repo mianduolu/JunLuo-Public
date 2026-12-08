@@ -2,7 +2,7 @@ import {
   assertSyncDevicePublicIdentityV1,
   assertSyncUuidV4,
   type SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   assertMemoryRecordPayload,
   assertMemoryRecordsMutationV1,
@@ -15,14 +15,14 @@ import {
 } from './syncMemoryRecords';
 import type {
   SyncMutationStatePort,
-} from '../syncMutationEnvelope';
+} from '../misc/mutation/syncMutationEnvelope';
 import {
   assertJsonValue,
   getSyncEntityIdMaximumLength,
   type JsonValue,
   type PlainMutationV1,
   type SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export type MemoryRecordsOutboxState =
   | 'pending'

@@ -2,8 +2,8 @@ import {
   assertSyncDevicePublicIdentityV1,
   assertSyncUuidV4,
   type SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
-import type { SyncMutationStatePort } from '../syncMutationEnvelope';
+} from '../misc/device/syncDeviceContract';
+import type { SyncMutationStatePort } from '../misc/mutation/syncMutationEnvelope';
 import {
   assertScheduleSemanticMutationV1,
   assertScheduleSemanticPayload,
@@ -17,7 +17,7 @@ import {
   type JsonValue,
   type PlainMutationV1,
   type SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export type ScheduleSemanticOutboxState =
   | 'pending'

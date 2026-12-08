@@ -1,12 +1,12 @@
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   assertJsonValue,
   assertPlainMutationV1,
   type JsonValue,
   type PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const MEMORY_EXPERIENCE_SCHEMA_VERSION = 1 as const;
 export const MEMORY_EXPERIENCE_RETENTION_CLASS = 'relationship-history' as const;

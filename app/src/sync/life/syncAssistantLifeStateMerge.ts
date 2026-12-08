@@ -1,4 +1,4 @@
-import { mergeOwnDayPlanState } from '../syncOwnDayPlanState';
+import { mergeOwnDayPlanState } from '../misc/core/syncOwnDayPlanState';
 import {
   assertAssistantLifeStateMutationV1,
   assertAssistantLifeStateRecord,
@@ -26,7 +26,7 @@ import type {
   JsonValue,
   PlainMutationV1,
   SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export type AssistantLifeStateRevisionValue = {
   revisionId: string;

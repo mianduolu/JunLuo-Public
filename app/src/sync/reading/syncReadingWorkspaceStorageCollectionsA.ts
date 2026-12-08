@@ -22,7 +22,7 @@ import {
 } from './syncReadingWorkspaceIdentity';
 import type {
   JsonValue,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 type IndexedReadingKey = {
   bookId: string;

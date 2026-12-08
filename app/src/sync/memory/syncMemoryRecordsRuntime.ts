@@ -1,12 +1,12 @@
 import type * as SQLite from 'expo-sqlite';
-import { ensurePostReviewColumns } from '../syncBaiyunPostReviews';
+import { ensurePostReviewColumns } from '../misc/baiyun/syncBaiyunPostReviews';
 
 import {
   loadCurrentSyncDevice,
-} from '../syncCurrentDevice';
+} from '../misc/current/syncCurrentDevice';
 import type {
   SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   assertMemoryRecordPayload,
   MEMORY_RECORDS_SCHEMA_VERSION,
@@ -26,11 +26,11 @@ import {
 import {
   enqueueCapturedMemoryRecordMutation,
   syncMutationStatePort,
-} from '../syncMutationStateStore';
+} from '../misc/mutation/syncMutationStateStore';
 import {
   getSyncEntityIdMaximumLength,
   type JsonValue,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const MEMORY_RECORDS_BOOTSTRAP_VERSION = 7 as const;
 export const MEMORY_RECORDS_ADAPTER_ID = 'memory.records' as const;
@@ -439,7 +439,7 @@ export async function runMemoryRecordsOutboxPromotionRuntime(input: {
       report: emptyPromotionReport(),
     };
   }
-  const { expoSyncRandomUuidV1 } = await import('../syncCryptoExpo');
+  const { expoSyncRandomUuidV1 } = await import('../misc/crypto/syncCryptoExpo');
   const aggregate = emptyPromotionReport();
   for (let index = 0; index < maximumBatches; index += 1) {
     const leaseId = `memory-records:${await expoSyncRandomUuidV1()}`;

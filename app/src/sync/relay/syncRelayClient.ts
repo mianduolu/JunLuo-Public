@@ -1,6 +1,6 @@
 import {
   canonicalizeJsonV1,
-} from '../syncCrypto';
+} from '../misc/crypto/syncCrypto';
 import {
   assertSyncDevicePublicIdentityV1,
   assertSyncDeviceSecretsV1,
@@ -9,14 +9,14 @@ import {
   sameSyncDeviceIdentityExceptDisplayNameV1,
   type SyncDevicePublicIdentityV1,
   type SyncDeviceSecretsV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   assertSyncPairingPackageV1,
   assertSyncPairingRequestV1,
   type SyncPairingPackageV1,
   type SyncPairingRequestV1,
   type SyncPairingSessionDescriptorV1,
-} from '../syncPairing';
+} from '../misc/pairing/syncPairing';
 import {
   assertSealedSyncObjectChunkV1,
   assertSealedSyncObjectManifestV1,
@@ -27,11 +27,11 @@ import {
   assertBase64Url,
   assertSealedChangeV1,
   type SealedChangeV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 import {
   assertSyncInitialDeviceRegistrationV1,
   type SyncInitialDeviceRegistrationV1,
-} from '../syncInitialProvisioning';
+} from '../misc/core/syncInitialProvisioning';
 import {
   createSignedRelayRequestV1,
 } from './syncRelayAuth';
@@ -45,23 +45,23 @@ import {
   type SyncExecutionIntentV1,
   type SyncExecutionReceiptV1,
   type SyncExecutionStartV1,
-} from '../syncExecutionLeaseProtocol';
+} from '../misc/execution/syncExecutionLeaseProtocol';
 import {
   assertSyncExecutionClaimV2,
   type SyncExecutionCompleteRequestV2,
-} from '../syncExecutionClaimV2Protocol';
-import type { SyncRandomUuidV1 } from '../syncDeviceProvisioning';
+} from '../misc/execution/syncExecutionClaimV2Protocol';
+import type { SyncRandomUuidV1 } from '../misc/device/syncDeviceProvisioning';
 import {
   parseResearchMaterialsBackendClaimResponse,
   parseResearchMaterialsBackendObjectChunk,
   parseResearchMaterialsBackendObjectClaimResponse,
-} from '../syncResearchMaterialsBackendOutbox';
+} from '../misc/research/syncResearchMaterialsBackendOutbox';
 import {
   assertSyncCurrentBaselineCommitV1,
   assertSyncCurrentBaselineV1,
   type SyncCurrentBaselineCommitV1,
   type SyncCurrentBaselineV1,
-} from '../syncCurrentBaseline';
+} from '../misc/current/syncCurrentBaseline';
 import {
   assertCurrentStateRefreshStatusV1,
   assertFiniteDeletionCompactionStatusV1,
@@ -74,7 +74,7 @@ import {
   type FiniteDeletionCompactionV1,
   type FiniteDeletionTargetV1,
   type SyncDeviceFreshnessV2,
-} from '../syncFiniteHistory';
+} from '../misc/finite/syncFiniteHistory';
 
 const MAX_DEVICE_RESPONSE_BYTES = 256 * 1024;
 const MAX_CHANGE_BATCH_ITEMS = 16;

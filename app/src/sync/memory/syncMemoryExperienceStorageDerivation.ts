@@ -6,15 +6,15 @@ import {
 } from './syncMemoryExperience';
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import type {
   SyncMutationEntityRef,
-} from '../syncMutationEnvelope';
+} from '../misc/mutation/syncMutationEnvelope';
 import {
   assertJsonValue,
   type JsonValue,
   type PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const MEMORY_EXPERIENCE_KEYS = Object.freeze({
   dreamState: 'junluo.life.dreamEngine.state',

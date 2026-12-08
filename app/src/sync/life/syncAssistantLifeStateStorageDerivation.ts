@@ -16,12 +16,12 @@ import {
 } from './syncAssistantLifeState';
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   assertJsonValue,
   type JsonValue,
   type PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const ASSISTANT_LIFE_STATE_KEYS = Object.freeze({
   assistantState: 'junluo.assistant.currentState',

@@ -11,7 +11,7 @@ import {
 } from './syncMemoryExperienceStorageDerivation';
 import type {
   JsonValue,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 type JsonRecord = { [key: string]: JsonValue };
 

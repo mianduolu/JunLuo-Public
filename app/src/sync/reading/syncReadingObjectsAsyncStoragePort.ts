@@ -9,7 +9,7 @@ import type {
 } from './syncReadingObjectsApply';
 import {
   loadCurrentSyncDevice,
-} from '../syncCurrentDevice';
+} from '../misc/current/syncCurrentDevice';
 import {
   loadSyncObjectJob,
   scheduleSyncObjectDownload,

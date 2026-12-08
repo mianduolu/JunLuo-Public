@@ -4,20 +4,20 @@ import * as FileSystem from 'expo-file-system/legacy';
 import {
   base64UrlToBytes,
   deriveSyncVaultKeysV1,
-} from '../syncCrypto';
+} from '../misc/crypto/syncCrypto';
 import {
   expoSyncRandomUuidV1,
-} from '../syncCryptoExpo';
+} from '../misc/crypto/syncCryptoExpo';
 import type {
   SyncDevicePublicIdentityV1,
   SyncDeviceSecretsV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   ensureAndroidContentObjectUpload,
-} from '../syncAndroidContentObjectUpload';
+} from '../misc/android/syncAndroidContentObjectUpload';
 import {
   captureSyncContentObject,
-} from '../syncContentObjectCapture';
+} from '../misc/core/syncContentObjectCapture';
 import {
   scheduleSyncObjectUpload,
 } from '../objects/syncObjectJobStore';

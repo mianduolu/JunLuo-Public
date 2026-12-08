@@ -7,7 +7,7 @@ for(const id of ['life/lifeEngine','life/lifeTickExecutionOnceCore','ai/aiCallBu
 function lifePorts(h) {
  Object.assign(h.stubs,{
   'posts/baiyunPostGeneration':{maybePublishBaiyunPost:async()=>false,resumeSleepingBaiyunPostReply:async()=>true},
-  'sync/syncExecutionOperationId':{createSyncExecutionOperationId:()=> 'synthetic-life-operation'},
+  'sync/misc/execution/syncExecutionOperationId':{createSyncExecutionOperationId:()=> 'synthetic-life-operation'},
   'ai/types':{defaultAiProfile:{}}, 'letters/letterDelivery':{maybeCreateContextualAiLetter:async()=>0},
   'life/autonomySettings':{defaultAutonomySettings:{},loadAutonomySettings:async()=>({}),isAutonomyFeatureEnabled:()=>false},
   'life/junluoDesireMetabolism':{JUNLUO_DESIRE_VISIBLE_THRESHOLD:100},
@@ -36,7 +36,7 @@ function actualScheduler(h,withBudget=false) {
  if(withBudget) {
   delete h.stubs['ai/aiCallBudget'];
   h.stubs['expo-crypto']={randomUUID:()=>require('node:crypto').randomUUID()};
-  h.stubs['sync/syncRemoteBudgetStorageBridge']={remoteBudgetStorageBridge:h.stubs['@react-native-async-storage/async-storage'].default,
+  h.stubs['sync/misc/remote/syncRemoteBudgetStorageBridge']={remoteBudgetStorageBridge:h.stubs['@react-native-async-storage/async-storage'].default,
    discardUnstartedCameraVisionBudgetCaptures:async()=>{},discardUnstartedReadingBudgetCaptures:async()=>{},discardUnstartedProactiveBudgetCaptures:async()=>{}};
  }
  return h.load('ai/aiRuntimeScheduler');

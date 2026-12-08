@@ -7,7 +7,7 @@ import {
   type ScheduleSemanticPayloadV1,
   type ScheduleSemanticRecordKind,
 } from './syncScheduleSemantic';
-import type { JsonValue, PlainMutationV1 } from '../syncProtocol';
+import type { JsonValue, PlainMutationV1 } from '../misc/core/syncProtocol';
 
 export type ScheduleSemanticRevisionValue = {
   revisionId: string;

@@ -20,7 +20,7 @@ const storage = {
   removeItem: async key => values.delete(key),
 };
 const notebook = load('src/chat/notebookStore.ts', {
-  '../sync/syncChatRelationshipStorageBridge': { chatRelationshipStorageBridge: storage },
+  '../sync/misc/chat/syncChatRelationshipStorageBridge': { chatRelationshipStorageBridge: storage },
   './keywordCounterStore': { loadKeywordCounterSnapshot: async () => ({ tasks: [] }) },
 });
 const { getNotebookMarkedMessageIds: marked } = load('src/chat/useChatNotebookMarkers.ts', {

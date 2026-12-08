@@ -10,7 +10,7 @@ const resume = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.t
 function fixture(config = {}) {
   const settings = { schemaVersion: 2, masterEnabled: true, dailyPlanningEnabled: true, ...config.settings };
   const state = { settingsReads: 0, saveCalls: 0, writes: 0, records: [], epoch: 1 };
-  const autonomy = evaluate(read('life/autonomySettings'), { '../sync/syncRelationshipAuthorizationStorageBridge': {
+  const autonomy = evaluate(read('life/autonomySettings'), { '../sync/misc/relationship/syncRelationshipAuthorizationStorageBridge': {
     relationshipAuthorizationStorageBridge: { getItem: async () => {
       state.settingsReads++; if (config.readFailure) throw Error('synthetic read failure');
       if (config.offAtRead === state.settingsReads) settings.dailyPlanningEnabled = false;

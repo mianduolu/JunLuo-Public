@@ -17,7 +17,7 @@ const modules = new Map(), mocks = new Map();
 const mock = (name, value) => mocks.set(path.join(app, name + '.ts'), value);
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 mock('memory/memoryAtomicity', { stableMemoryHash: hash });
-mock('sync/syncBaiyunPostConfirmations', { retainSavedPostConfirmations: async () => undefined });
+mock('sync/misc/baiyun/syncBaiyunPostConfirmations', { retainSavedPostConfirmations: async () => undefined });
 mock('memory/memoryCandidateReview', { memoryCandidateEditableHash: value => hash(JSON.stringify(value)) });
 const allowed = new Set([relative, 'memory/memoryIngestionLedger.ts',
   'shiying/shiyingMemoryOrganizationProtocol.ts', 'reading/readingMemoryOrganizationProtocol.ts']);

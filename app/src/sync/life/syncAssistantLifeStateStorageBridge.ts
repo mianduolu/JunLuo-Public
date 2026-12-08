@@ -12,17 +12,17 @@ import {
 } from './syncAssistantLifeStateStorageDerivation';
 import {
   loadCurrentSyncDevice,
-} from '../syncCurrentDevice';
+} from '../misc/current/syncCurrentDevice';
 import {
   captureSyncMutationBatch,
-} from '../syncMutationBatchCapture';
+} from '../misc/mutation/syncMutationBatchCapture';
 import {
   createSyncMutationEnvelope,
-} from '../syncMutationEnvelope';
+} from '../misc/mutation/syncMutationEnvelope';
 import {
   enqueueSyncMutationAndAdvanceHeads,
   syncMutationStatePort,
-} from '../syncMutationStateStore';
+} from '../misc/mutation/syncMutationStateStore';
 import {
   advanceSyncDurableIntent,
   prepareSyncDurableIntent,
@@ -42,7 +42,7 @@ async function performCapturedAssistantLifeStateChangeUnqueued<T>(
   if (!currentDevice) return performBusinessWrite();
   const {
     expoSyncRandomUuidV1,
-  } = await import('../syncCryptoExpo');
+  } = await import('../misc/crypto/syncCryptoExpo');
   const now = Date.now();
   const mutations = await deriveAssistantLifeStateMutationsForStorageChanges({
     changes,

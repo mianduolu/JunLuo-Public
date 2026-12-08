@@ -35,9 +35,9 @@ const operationIdMock = { createSyncExecutionOperationId: value => JSON.stringif
 const sharedCache = new Map();
 const backup = load('app/src/backup/backupRestoreCoordinator.ts', {}, sharedCache);
 const { createPhonePrimaryInternalExecutor } = load('app/src/runtime/phonePrimaryInternalExecution.ts', {}, sharedCache);
-const life = load('app/src/life/lifeTickExecutionOnceCore.ts', { '../sync/syncExecutionOperationId': operationIdMock });
-const schedule = load('app/src/schedule/scheduleCompletionOnceCore.ts', { '../sync/syncExecutionOperationId': operationIdMock });
-const todo = load('app/src/schedule/todoCompletionOnceCore.ts', { '../sync/syncExecutionOperationId': operationIdMock });
+const life = load('app/src/life/lifeTickExecutionOnceCore.ts', { '../sync/misc/execution/syncExecutionOperationId': operationIdMock });
+const schedule = load('app/src/schedule/scheduleCompletionOnceCore.ts', { '../sync/misc/execution/syncExecutionOperationId': operationIdMock });
+const todo = load('app/src/schedule/todoCompletionOnceCore.ts', { '../sync/misc/execution/syncExecutionOperationId': operationIdMock });
 const activation = 1_000;
 const counters = () => ({ relay: 0, backend: 0, fences: 0, execute: 0, apply: 0 });
 function fixture(mode = 'new-life', fence = null) {
@@ -153,11 +153,11 @@ async function main() {
       const mocks = {
         '../runtime/phonePrimaryRuntime': { ensurePhonePrimaryActivation: async () => { activated++; return { activatedAt: activation }; },
           loadPhonePrimaryActivation: async () => ({ activatedAt: activation }) },
-        '../sync/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class { async load() { fenceReads++; return null; } } },
+        '../sync/misc/execution/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class { async load() { fenceReads++; return null; } } },
         '../sync/relay/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => ({ publicIdentity: { vaultId: 'v', keyId: 'k', deviceId: 'd' } }) },
-        '../sync/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => { throw Error('must not create relay'); } },
+        '../sync/misc/execution/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => { throw Error('must not create relay'); } },
         '../backend/backendClient': { loadBackendSettings: async () => { throw Error('must not read backend'); } },
-        '../sync/syncExecutionOperationId': operationIdMock,
+        '../sync/misc/execution/syncExecutionOperationId': operationIdMock,
         './scheduleStore': { loadScheduleItemById: async () => ({ createdAt: 1 }), loadScheduleOccurrence: async () => ({ ...record }),
           completeOccurrenceOnce: async (_id, _time, round) => { assert.equal(round, 0); executed++; record.status = 'completed'; return { changed: true, notificationIds: [] }; },
           applyOccurrenceCompletionReceipt: async () => { throw Error('unused synthetic receipt'); } },
@@ -227,11 +227,11 @@ async function main() {
       let runs = 0;
       const mocks = {
         '../runtime/phonePrimaryRuntime': { ensurePhonePrimaryActivation: async () => undefined, loadPhonePrimaryActivation: async () => undefined },
-        '../sync/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class { async load() { throw Error('no fence read without activation'); } } },
+        '../sync/misc/execution/syncExecutionFenceSqlitePort': { AndroidSyncExecutionFenceV2SqlitePort: class { async load() { throw Error('no fence read without activation'); } } },
         '../sync/relay/syncRelayClientExpo': { loadCurrentSyncRelayEnrollment: async () => ({ publicIdentity: { vaultId: 'v', keyId: 'k', deviceId: 'd' } }) },
-        '../sync/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => { throw Error('must not fallback to relay'); } },
+        '../sync/misc/execution/syncExecutionOnceExpo': { createAndroidSyncExecutionOnceController: async () => { throw Error('must not fallback to relay'); } },
         '../backend/backendClient': { loadBackendSettings: async () => { throw Error('must not load backend'); } },
-        '../sync/syncExecutionOperationId': operationIdMock,
+        '../sync/misc/execution/syncExecutionOperationId': operationIdMock,
         './scheduleStore': { loadScheduleItemById: async () => ({ createdAt: 1 }),
           loadScheduleOccurrence: async () => ({ id: kind, itemId: 'item', status: 'pending', completionRound: 0 }),
           completeOccurrenceOnce: async () => { runs++; throw Error('unused'); }, applyOccurrenceCompletionReceipt: async () => { throw Error('unused'); } },

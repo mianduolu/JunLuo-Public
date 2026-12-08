@@ -1,6 +1,6 @@
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   deriveReadingWorkspaceAnnotationRecords,
   deriveReadingWorkspaceNoteRecords,
@@ -31,7 +31,7 @@ import {
 import type {
   JsonValue,
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const READING_WORKSPACE_LIBRARY_KEY =
   'junluo.reading.library.v1' as const;

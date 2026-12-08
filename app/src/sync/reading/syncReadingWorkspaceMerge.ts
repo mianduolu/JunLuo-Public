@@ -9,7 +9,7 @@ import {
 import type {
   JsonValue,
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export type ReadingWorkspaceRevisionValue = {
   revisionId: string;

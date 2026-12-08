@@ -24,7 +24,7 @@ import {
 } from './syncAssistantLifeStateStorageDerivation';
 import type {
   JsonValue,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 let assistantLifeStateApplyQueue = Promise.resolve();
 

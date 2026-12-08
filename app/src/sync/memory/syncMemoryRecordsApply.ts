@@ -1,7 +1,7 @@
 import type {
   SyncApplyResult,
   SyncDomainAdapter,
-} from '../syncAdapterRegistry';
+} from '../misc/core/syncAdapterRegistry';
 import {
   assertMemoryRecordsMutationV1,
   isRetiredStayMemoryRecordsMutation,
@@ -17,7 +17,7 @@ import {
 import type {
   PlainMutationV1,
   JsonValue,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 import { planCurrentMemoryProjection } from './syncMemoryCurrentProjection';
 
 export type MemoryRecordsEntityRef = {
@@ -158,10 +158,10 @@ export class MemoryRecordsBusinessApplier {
     let resolvedCentralMerge = false;
     if (selectedCentralPostHead && selectedCurrent
       && ['post', 'post-comment', 'post-tag', 'memory'].includes(entity.entityType)) {
-      const { loadSyncEntityHeadMutations, loadSyncRevisionMutation } = await import('../syncMutationStateStore');
+      const { loadSyncEntityHeadMutations, loadSyncRevisionMutation } = await import('../misc/mutation/syncMutationStateStore');
       const heads = await loadSyncEntityHeadMutations(mutation.entity);
       if (heads.length === 1 && heads[0].revision.id === mutation.revision.id) {
-        const { sameBaiyunPostPayloads } = await import('../syncBaiyunPostHeadReconciliation');
+        const { sameBaiyunPostPayloads } = await import('../misc/baiyun/syncBaiyunPostHeadReconciliation');
         resolvedCentralMerge = selectedCurrent.operation === incoming.operation
           && sameBaiyunPostPayloads(selectedCurrent.payload, incoming.payload);
         const pending = [...mutation.revision.parents], visited = new Set<string>();

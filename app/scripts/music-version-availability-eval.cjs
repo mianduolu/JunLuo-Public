@@ -22,8 +22,8 @@ function fixture(config = {}) {
   const mocks = {
     '@react-native-async-storage/async-storage': { default: { getItem: async () => null, removeItem: async () => {} } },
     '../storage/secretStore': { getSecretItem: async () => null },
-    '../sync/syncVaultExportableSessionRegistry': { NETEASE_MUSIC_U_SECRET_KEY: 'synthetic' },
-    '../sync/syncVaultExportableSessionsStorageBridge': { setVaultExportableSessionSecret: async () => {}, deleteVaultExportableSessionSecret: async () => {} },
+    '../sync/misc/vault/syncVaultExportableSessionRegistry': { NETEASE_MUSIC_U_SECRET_KEY: 'synthetic' },
+    '../sync/misc/vault/syncVaultExportableSessionsStorageBridge': { setVaultExportableSessionSecret: async () => {}, deleteVaultExportableSessionSecret: async () => {} },
   };
   const mod = { exports: {} };
   new Function('require', 'module', 'exports', 'fetch', 'setTimeout', 'clearTimeout', ts.transpileModule(fs.readFileSync('src/music/neteaseMusic.ts', 'utf8'),

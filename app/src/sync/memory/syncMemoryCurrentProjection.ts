@@ -1,5 +1,5 @@
 import { mergeMemoryStatsPayload, sameMemoryRecordPayload, type MemoryRecordRevisionValue } from './syncMemoryRecordsMerge';
-import type { JsonValue } from '../syncProtocol';
+import type { JsonValue } from '../misc/core/syncProtocol';
 
 function comparable(payload: JsonValue, bodyOnly = false, keepUpdatedAt = false) {
   const normalized = mergeMemoryStatsPayload(payload, 'memory') as { record: Record<string, JsonValue> };

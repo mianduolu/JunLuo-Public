@@ -18,7 +18,7 @@ import {
 import type {
   JsonValue,
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 const PROBE_MEMORY_ID = '__junluo_sync_memory_records_probe__';
 const PROBE_SOURCE_SEQUENCE = 9_700_000_001;

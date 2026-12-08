@@ -1,7 +1,7 @@
-import { assertOwnDayPlanNight } from '../syncOwnDayPlanState';
+import { assertOwnDayPlanNight } from '../misc/core/syncOwnDayPlanState';
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   isJunluoAffectStateV1,
   isJunluoAffectStateLegacyV1,
@@ -17,7 +17,7 @@ import {
   assertPlainMutationV1,
   type JsonValue,
   type PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const ASSISTANT_LIFE_STATE_ADAPTER_ID = 'assistant.life-state' as const;
 export const ASSISTANT_LIFE_STATE_SCHEMA_VERSION = 1 as const;

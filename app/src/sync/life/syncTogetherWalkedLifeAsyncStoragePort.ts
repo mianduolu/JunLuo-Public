@@ -17,7 +17,7 @@ import type {
 } from './syncTogetherWalkedLifeApply';
 import {
   loadCurrentSyncDevice,
-} from '../syncCurrentDevice';
+} from '../misc/current/syncCurrentDevice';
 import {
   loadSyncObjectJob,
   scheduleSyncObjectDownload,

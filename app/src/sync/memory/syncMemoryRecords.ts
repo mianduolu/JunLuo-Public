@@ -1,16 +1,16 @@
 import { normalizeMemoryChatSummaryCorrection } from '../../chat/chatSummaryCorrection';
 import { isRetiredContinuityCard } from '../../ai/behavior/continuityMatterRecord';
-import { assertPostConfirmationRecord } from '../syncBaiyunPostConfirmations';
-import { assertPostReviewRecord, assertPostReviewActionRecord, POST_REVIEW_RECORDS_SCHEMA_VERSION } from '../syncBaiyunPostReviews';
+import { assertPostConfirmationRecord } from '../misc/baiyun/syncBaiyunPostConfirmations';
+import { assertPostReviewRecord, assertPostReviewActionRecord, POST_REVIEW_RECORDS_SCHEMA_VERSION } from '../misc/baiyun/syncBaiyunPostReviews';
 import {
   assertContinuityCandidateRecord,
   assertContinuityEventRecord,
   assertContinuityLinkRecord,
   assertContinuityTransitionRecord,
-} from '../syncContinuityLedger';
+} from '../misc/continuity/syncContinuityLedger';
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   assertBase64Url,
   assertJsonValue,
@@ -18,7 +18,7 @@ import {
   type JsonValue,
   type PlainMutationV1,
   type SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const MEMORY_RECORDS_SCHEMA_VERSION = 5 as const;
 export const POST_IMAGE_RECORDS_SCHEMA_VERSION = 6 as const;

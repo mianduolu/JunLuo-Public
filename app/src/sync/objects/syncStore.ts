@@ -9,31 +9,31 @@ import {
   parseSealedChangeV1,
   type PlainMutationV1,
   type SealedChangeV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 import {
   openInitializedSyncDatabase,
-} from '../syncDatabaseOpen';
+} from '../misc/database/syncDatabaseOpen';
 import {
   assertSyncDurableIntent,
   assertSyncDurableIntentTransition,
   type SyncDurableIntent,
   type SyncDurableIntentState,
-} from '../syncRecoveryIntent';
+} from '../misc/recovery/syncRecoveryIntent';
 import type {
   SyncStartupRecoveryReport,
-} from '../syncRecoveryDispatcher';
+} from '../misc/recovery/syncRecoveryDispatcher';
 import type {
   SyncBootstrapCoordinatorReport,
-} from '../syncBootstrapCoordinator';
+} from '../misc/bootstrap/syncBootstrapCoordinator';
 import {
   assertSyncDevicePublicIdentityV1,
   type SyncDevicePublicIdentityV1,
-} from '../syncDeviceIdentity';
-import { assertSyncUuidV4 } from '../syncDeviceContract';
+} from '../misc/device/syncDeviceIdentity';
+import { assertSyncUuidV4 } from '../misc/device/syncDeviceContract';
 import {
   enqueueSyncDatabaseOperation,
   runSyncDatabaseTransaction,
-} from '../syncDatabaseOperationQueue';
+} from '../misc/database/syncDatabaseOperationQueue';
 import {
   DELETE_EXPIRED_ACKED_SYNC_OUTBOX_SQL,
   DELETE_EXPIRED_APPLIED_SYNC_INBOX_SQL,
@@ -175,7 +175,7 @@ export async function initializeSyncStore(
   });
   const incompleteDurableIntents = await loadIncompleteSyncDurableIntents();
   const durableIntentRecovery: SyncStartupRecoveryReport = incompleteDurableIntents.length
-    ? await import('../syncStartupRecovery').then(({ recoverKnownSyncDurableIntents }) => (
+    ? await import('../misc/core/syncStartupRecovery').then(({ recoverKnownSyncDurableIntents }) => (
         recoverKnownSyncDurableIntents(incompleteDurableIntents)
       ))
     : {
@@ -184,9 +184,9 @@ export async function initializeSyncStore(
       };
   // A completed current-world snapshot already owns the initial data. Resume
   // its original writers instead of capturing every current row a second time.
-  const currentWorldReady = await import('../syncAndroidNewWorldLiveCapture')
+  const currentWorldReady = await import('../misc/android/syncAndroidNewWorldLiveCapture')
     .then(({ restoreAndroidNewWorldLiveCapture }) => restoreAndroidNewWorldLiveCapture());
-  const bootstrapMigration = currentWorldReady ? null : await import('../syncBootstrapCoordinator')
+  const bootstrapMigration = currentWorldReady ? null : await import('../misc/bootstrap/syncBootstrapCoordinator')
     .then(({ runAvailableSyncBootstraps }) => runAvailableSyncBootstraps());
   return {
     releasedOutboxLeaseCount,

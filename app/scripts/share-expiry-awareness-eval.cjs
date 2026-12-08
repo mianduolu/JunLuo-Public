@@ -56,7 +56,7 @@ const storage = {
   setItem: async () => { storageWrites += 1; throw Error('Read path attempted write'); },
 };
 const store = load(storeFile, {
-  '../../sync/syncProactiveLedgerStorageBridge': { proactiveLedgerStorageBridge: storage },
+  '../../sync/misc/proactive/syncProactiveLedgerStorageBridge': { proactiveLedgerStorageBridge: storage },
   './actionShareResponse': core, './actionShareResponsePresentation': presentation,
   '../../chat/chatAfterglowProbe': { formatChatAfterglowMessageTime: value => 'T' + value },
   '../../letters/letterStore': { loadLetters: async () => {

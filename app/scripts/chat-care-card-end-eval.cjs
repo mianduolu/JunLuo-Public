@@ -184,7 +184,7 @@ const end = quote => ({ item: 1, from: null, quote, state: '结束' });
       const operation = f.journalWrites.at(-1).logicalMutation;
       assert.equal(operation.sessionId, 'synthetic-origin-session'); assert.equal(operation.update.sourceMessageId, 'old-you');
       assert.equal(operation.update.occurredAt, 10); assert.equal('sourceSessionId' in operation.update, false);
-      const journal = f.load('app/src/sync/syncContinuityPendingOperation.ts');
+      const journal = f.load('app/src/sync/misc/continuity/syncContinuityPendingOperation.ts');
       assert.doesNotThrow(() => journal.parseContinuityPendingOperationJournal(JSON.stringify(f.journalWrites.at(-1))));
       assert.equal(await f.ledger.getBaiyunContinuityEvent(event.id), null);
     } finally { f.close(); }

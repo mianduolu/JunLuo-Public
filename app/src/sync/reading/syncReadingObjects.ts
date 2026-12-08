@@ -3,13 +3,13 @@ import { Buffer } from 'buffer';
 
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   assertJsonValue,
   assertPlainMutationV1,
   type JsonValue,
   type PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const READING_OBJECTS_ADAPTER_ID = 'reading.objects' as const;
 export const READING_OBJECTS_SCHEMA_VERSION = 1 as const;

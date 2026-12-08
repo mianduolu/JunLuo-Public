@@ -1,6 +1,6 @@
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import {
   makeReadingWorkspaceEntityId,
 } from './syncReadingWorkspaceIdentity';
@@ -9,7 +9,7 @@ import {
   assertPlainMutationV1,
   type JsonValue,
   type PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const READING_WORKSPACE_ADAPTER_ID =
   'reading.workspace' as const;

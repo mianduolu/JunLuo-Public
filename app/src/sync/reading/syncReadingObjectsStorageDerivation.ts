@@ -9,10 +9,10 @@ import {
 } from './syncReadingObjects';
 import type {
   ChatCoreMutationEnvelope,
-} from '../syncChatCore';
+} from '../misc/chat/syncChatCore';
 import type {
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const READING_OBJECTS_INDEX_KEY =
   'junluo.sync.reading.objects.v1' as const;

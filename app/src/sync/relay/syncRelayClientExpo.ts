@@ -1,5 +1,5 @@
-import { loadCurrentSyncDevice } from '../syncCurrentDevice';
-import { expoSyncRandomUuidV1 } from '../syncCryptoExpo';
+import { loadCurrentSyncDevice } from '../misc/current/syncCurrentDevice';
+import { expoSyncRandomUuidV1 } from '../misc/crypto/syncCryptoExpo';
 import {
   SyncRelayClient,
   type SyncRelayActiveEnrollmentV1,

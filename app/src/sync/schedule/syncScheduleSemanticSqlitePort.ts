@@ -4,7 +4,7 @@ import { getScheduleDatabase } from '../../schedule/scheduleDatabase';
 import {
   assertSyncDevicePublicIdentityV1,
   type SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   assertScheduleSemanticDomainOutboxEntry,
   type ClaimedScheduleSemanticOutboxEntry,
@@ -18,7 +18,7 @@ import {
   SCHEDULE_SEMANTIC_EXPECTED_CAPTURE_TRIGGER_COUNT,
   SCHEDULE_SEMANTIC_STORAGE_SCHEMA_VERSION,
 } from './syncScheduleSemanticSql';
-import type { JsonValue, SyncOperation } from '../syncProtocol';
+import type { JsonValue, SyncOperation } from '../misc/core/syncProtocol';
 
 type ScheduleSemanticOutboxRow = {
   local_sequence: number;

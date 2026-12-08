@@ -5,9 +5,9 @@ import {
   type MemoryRecordCaptureAction,
   type MemoryRecordEntitySpec,
 } from './syncMemoryRecords';
-import { POST_SYNC_BASE_SCHEMA_SQL } from '../syncBaiyunPostRecordsSql';
-import { POST_CONFIRMATIONS_SCHEMA_SQL } from '../syncBaiyunPostConfirmations';
-import { POST_REVIEW_SCHEMA_SQL, buildPostReviewCaptureIdentitySql, buildPostReviewCapturePredicate } from '../syncBaiyunPostReviews';
+import { POST_SYNC_BASE_SCHEMA_SQL } from '../misc/baiyun/syncBaiyunPostRecordsSql';
+import { POST_CONFIRMATIONS_SCHEMA_SQL } from '../misc/baiyun/syncBaiyunPostConfirmations';
+import { POST_REVIEW_SCHEMA_SQL, buildPostReviewCaptureIdentitySql, buildPostReviewCapturePredicate } from '../misc/baiyun/syncBaiyunPostReviews';
 
 export const MEMORY_RECORDS_DATABASE_NAME = 'junluo-memory.db' as const;
 export const MEMORY_RECORDS_CAPTURE_SCHEMA_VERSION = 15 as const;

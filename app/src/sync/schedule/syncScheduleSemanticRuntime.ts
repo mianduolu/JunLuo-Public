@@ -1,9 +1,9 @@
 import type * as SQLite from 'expo-sqlite';
 
-import { loadCurrentSyncDevice } from '../syncCurrentDevice';
+import { loadCurrentSyncDevice } from '../misc/current/syncCurrentDevice';
 import type {
   SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   assertScheduleSemanticRecord,
   scheduleSemanticEntityId,
@@ -32,8 +32,8 @@ import {
 import {
   enqueueCapturedScheduleSemanticMutation,
   syncMutationStatePort,
-} from '../syncMutationStateStore';
-import type { JsonValue } from '../syncProtocol';
+} from '../misc/mutation/syncMutationStateStore';
+import type { JsonValue } from '../misc/core/syncProtocol';
 
 export const SCHEDULE_SEMANTIC_SQLITE_BOOTSTRAP_VERSION = 1 as const;
 
@@ -568,7 +568,7 @@ export async function runScheduleSemanticOutboxPromotionRuntime(input: {
       report: emptyPromotionReport(),
     };
   }
-  const { expoSyncRandomUuidV1 } = await import('../syncCryptoExpo');
+  const { expoSyncRandomUuidV1 } = await import('../misc/crypto/syncCryptoExpo');
   const report = await promoteScheduleSemanticDomainOutbox({
     identity: currentDevice.identity,
     leaseId: `schedule-semantic:${expoSyncRandomUuidV1()}`,

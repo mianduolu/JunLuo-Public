@@ -2,8 +2,8 @@ import type * as SQLite from 'expo-sqlite';
 import { canonicalizeContinuityMatterRecord, isRetiredContinuityCard, legacyContinuityMatterNeedsEvidence, CONTINUITY_MATTER_REAL_EVIDENCE } from '../../ai/behavior/continuityMatterRecord';
 import { isBaiyunPostMemory } from '../../posts/baiyunPostContract';
 import { notifyMemoryProcessingWorkAvailable } from '../../memory/memoryProcessingSignals';
-import { buildBaiyunPostBusinessStatements } from '../syncBaiyunPostRecordsSql';
-import { normalizePostConfirmationRecord } from '../syncBaiyunPostConfirmations';
+import { buildBaiyunPostBusinessStatements } from '../misc/baiyun/syncBaiyunPostRecordsSql';
+import { normalizePostConfirmationRecord } from '../misc/baiyun/syncBaiyunPostConfirmations';
 
 import {
   assertMemoryRecordsMutationV1,
@@ -26,14 +26,14 @@ import {
   ensureMemoryRecordsCaptureSchema,
   runWithMemoryRecordsCaptureSuppressed,
 } from './syncMemoryRecordsSqlitePort';
-import { loadSyncRevisionMutation, loadSyncEntityHeadMutations } from '../syncMutationStateStore';
+import { loadSyncRevisionMutation, loadSyncEntityHeadMutations } from '../misc/mutation/syncMutationStateStore';
 import { planCurrentMemoryProjection } from './syncMemoryCurrentProjection';
 import {
   assertPlainMutationV1,
   type JsonValue,
   type PlainMutationV1,
   type SyncOperation,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 type AppliedRow = {
   mutation_id: string;
@@ -293,7 +293,7 @@ async function applyBusinessView(input: {
   if (!spec) throw new Error('memory.records apply entityType 无效。');
   if (input.entityType === 'post-review' || input.entityType === 'post-review-action') {
     if (input.operation === 'delete') throw new Error('共享审核不支持删除。');
-    const review = await import('../syncBaiyunPostReviews');
+    const review = await import('../misc/baiyun/syncBaiyunPostReviews');
     const record = payloadRecord(input.payload);
     if (input.entityType === 'post-review') await review.applySharedPostReview(input.transaction, record);
     else await review.applySharedPostReviewAction(input.transaction, record);
@@ -1009,7 +1009,7 @@ export const memoryRecordsSqliteApplyPort: MemoryRecordsApplyPort = {
         ? { postId: input.mutation.entity.id, commentSource: null }
         : (() => { const [postId, commentSource] = JSON.parse(input.mutation.entity.id); return { postId, commentSource }; })();
       try {
-        await (await import('../syncBaiyunPostImagesMaterialization')).materializeCurrentBaiyunPostImages(owner);
+        await (await import('../misc/baiyun/syncBaiyunPostImagesMaterialization')).materializeCurrentBaiyunPostImages(owner);
       } catch (error) {
         console.warn('memory.records post image binding deferred', error);
       }

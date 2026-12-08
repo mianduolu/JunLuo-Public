@@ -81,7 +81,7 @@ async function fixture() {
   const storage = load('chat/chatStorage', {
     '@react-native-async-storage/async-storage': { default: raw },
     '../runtime/runtimeWorkloadDiagnostics': { observeRuntimeWorkload: (_, work) => work() },
-    '../sync/syncChatStorageBridge': { chatStorageSyncBridge: raw, chatStorageSyncReplayBridge: raw },
+    '../sync/misc/chat/syncChatStorageBridge': { chatStorageSyncBridge: raw, chatStorageSyncReplayBridge: raw },
     '../ai/subjectiveMessages': subjective, '../reading/readingReference': reading,
     './chatExpensePlan': {}, './chatReminderPlan': {}, '../voiceCall/voiceCallRecord': {}, './chatTextFileReference': {},
     '../ai/retiredAssistantFeatureData': retired,

@@ -1,4 +1,4 @@
-import type { ChatCoreMutationEnvelope } from '../syncChatCore';
+import type { ChatCoreMutationEnvelope } from '../misc/chat/syncChatCore';
 import {
   buildScheduleSemanticMutation,
   assertScheduleSemanticRecord,
@@ -11,7 +11,7 @@ import {
   type ScheduleSemanticEntityType,
   type ScheduleSemanticRecordKind,
 } from './syncScheduleSemantic';
-import type { JsonValue, PlainMutationV1 } from '../syncProtocol';
+import type { JsonValue, PlainMutationV1 } from '../misc/core/syncProtocol';
 
 export const SCHEDULE_DAY_TEMPLATE_STORAGE_KEY =
   'junluo.schedule.day-template.v1' as const;

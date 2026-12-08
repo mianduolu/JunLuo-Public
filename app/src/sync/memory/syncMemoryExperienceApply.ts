@@ -6,11 +6,11 @@ import {
 import type {
   SyncMutationBatchCapturePolicy,
   SyncMutationBusinessApplier,
-} from '../syncMutationBatchCapture';
+} from '../misc/mutation/syncMutationBatchCapture';
 import type {
   JsonValue,
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export type MemoryExperienceRevisionContext = {
   revisionId: string;

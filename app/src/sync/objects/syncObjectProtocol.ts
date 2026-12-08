@@ -13,12 +13,12 @@ import {
   sha256BytesV1,
   signEd25519V1,
   verifyEd25519V1,
-} from '../syncCrypto';
+} from '../misc/crypto/syncCrypto';
 import {
   assertBase64Url,
   SYNC_CIPHER_SUITE,
   SYNC_PROTOCOL_VERSION,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const SYNC_OBJECT_PLAINTEXT_CHUNK_BYTES = 4 * 1024 * 1024;
 export const SYNC_OBJECT_MAX_CHUNKS = 100_000;

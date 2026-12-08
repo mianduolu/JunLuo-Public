@@ -6,10 +6,10 @@ import {
   SCHEDULE_SEMANTIC_GLOBAL_STORAGE_KEYS,
   type ScheduleSemanticEnvelopeFactory,
 } from './syncScheduleSemanticStorageDerivation';
-import { syncBootstrapOperationId } from '../syncBootstrapContract';
-import type { SyncDevicePublicIdentityV1 } from '../syncDeviceContract';
-import type { SyncDurableIntentState } from '../syncRecoveryIntent';
-import type { PlainMutationV1 } from '../syncProtocol';
+import { syncBootstrapOperationId } from '../misc/bootstrap/syncBootstrapContract';
+import type { SyncDevicePublicIdentityV1 } from '../misc/device/syncDeviceContract';
+import type { SyncDurableIntentState } from '../misc/recovery/syncRecoveryIntent';
+import type { PlainMutationV1 } from '../misc/core/syncProtocol';
 
 export const SCHEDULE_SEMANTIC_STORAGE_BOOTSTRAP_VERSION = 1 as const;
 

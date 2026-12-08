@@ -1,6 +1,6 @@
 import type {
   SyncDevicePublicIdentityV1,
-} from '../syncDeviceContract';
+} from '../misc/device/syncDeviceContract';
 import {
   MEMORY_EXPERIENCE_ADAPTER_ID,
 } from './syncMemoryExperience';
@@ -12,13 +12,13 @@ import {
 } from './syncMemoryExperienceStorageDerivation';
 import {
   syncBootstrapOperationId,
-} from '../syncBootstrapContract';
+} from '../misc/bootstrap/syncBootstrapContract';
 import type {
   SyncDurableIntentState,
-} from '../syncRecoveryIntent';
+} from '../misc/recovery/syncRecoveryIntent';
 import type {
   PlainMutationV1,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export const MEMORY_EXPERIENCE_BOOTSTRAP_VERSION = 2 as const;
 

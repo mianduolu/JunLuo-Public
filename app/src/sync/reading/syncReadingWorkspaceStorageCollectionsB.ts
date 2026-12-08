@@ -19,7 +19,7 @@ import {
 } from './syncReadingWorkspaceIdentity';
 import type {
   JsonValue,
-} from '../syncProtocol';
+} from '../misc/core/syncProtocol';
 
 export function deriveReadingWorkspaceSessionRecords(raw: string) {
   const parsed = parseReadingWorkspaceJson(raw, 'reading sessions');

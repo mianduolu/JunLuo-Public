@@ -98,9 +98,9 @@ import type {
   ResumeChatVoiceAudioAfterCall,
 } from './src/chat/useChatVoiceRecorder';
 import { useAppRuntimeScheduler } from './src/runtime/useAppRuntimeScheduler';
-import { useAutomaticDataSyncScheduler } from './src/sync/useAutomaticDataSyncScheduler';
-import { restoreAndroidNewWorldLiveCapture } from './src/sync/syncAndroidNewWorldLiveCapture';
-import { AutomaticDataSyncCapsule } from './src/sync/AutomaticDataSyncCapsule';
+import { useAutomaticDataSyncScheduler } from './src/sync/misc/automatic/useAutomaticDataSyncScheduler';
+import { restoreAndroidNewWorldLiveCapture } from './src/sync/misc/android/syncAndroidNewWorldLiveCapture';
+import { AutomaticDataSyncCapsule } from './src/sync/misc/automatic/AutomaticDataSyncCapsule';
 import {
   emergencySyncWorldRebuildSnapshot,
   loadEmergencySyncWorldRebuildSnapshot,
