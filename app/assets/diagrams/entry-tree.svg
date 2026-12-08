@@ -1,0 +1,577 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="6090" viewBox="0 0 2560 6090" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif">
+<rect width="2560" height="6090" fill="#F7FBFA"/>
+<text x="56" y="64" font-size="34" font-weight="700" fill="#384052">君落 · 交互入口到功能</text>
+<text x="56" y="98" font-size="17" fill="#697184">四区（白云 / 生活 / 此刻 / 我的）→ 入口 → 路由 → 页内功能；40 个路由全量覆盖。</text>
+<g transform="translate(2000,52)">
+<rect x="0" y="0" width="520" height="64" rx="12" fill="#FFFFFF" opacity="0.75" stroke="#C9CFDA"/>
+<circle cx="26" cy="22" r="4" fill="#FF9A8B"/><text x="40" y="27" font-size="14" fill="#697184">入口</text>
+<text x="110" y="27" font-size="14" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">route</text><text x="168" y="27" font-size="14" fill="#697184">路由</text>
+<circle cx="226" cy="22" r="2.6" fill="#697184"/><text x="238" y="27" font-size="14" fill="#697184">页内功能</text>
+<text x="26" y="50" font-size="13" fill="#697184">色块 = 信息架构区；线 = 可达关系（含过渡入口）</text>
+</g>
+<rect x="36" y="142" width="2488" height="160" rx="20" fill="#F3F4F7" opacity="0.6"/>
+<rect x="36" y="142" width="6" height="160" rx="3" fill="#8C94A6"/>
+<text x="56" y="170" font-size="27" font-weight="700" fill="#384052">根</text>
+<text x="56" y="196" font-size="15" fill="#697184">启动</text>
+<rect x="36" y="320" width="2488" height="1048" rx="20" fill="#FFF1EC" opacity="0.6"/>
+<rect x="36" y="320" width="6" height="1048" rx="3" fill="#FF9A8B"/>
+<text x="56" y="348" font-size="27" font-weight="700" fill="#384052">白云</text>
+<text x="56" y="374" font-size="15" fill="#697184">陪伴</text>
+<rect x="36" y="1386" width="2488" height="2590" rx="20" fill="#EAF4FF" opacity="0.6"/>
+<rect x="36" y="1386" width="6" height="2590" rx="3" fill="#8FB3D9"/>
+<text x="56" y="1414" font-size="27" font-weight="700" fill="#384052">生活</text>
+<text x="56" y="1440" font-size="15" fill="#697184">记录</text>
+<rect x="36" y="3994" width="2488" height="292" rx="20" fill="#E8F6EB" opacity="0.6"/>
+<rect x="36" y="3994" width="6" height="292" rx="3" fill="#7FB89A"/>
+<text x="56" y="4022" font-size="27" font-weight="700" fill="#384052">此刻</text>
+<text x="56" y="4048" font-size="15" fill="#697184">当下模式</text>
+<rect x="36" y="4304" width="2488" height="1686" rx="20" fill="#F1EFF8" opacity="0.6"/>
+<rect x="36" y="4304" width="6" height="1686" rx="3" fill="#8C94A6"/>
+<text x="56" y="4332" font-size="27" font-weight="700" fill="#384052">我的</text>
+<text x="56" y="4358" font-size="15" fill="#697184">配置与维护（设置是唯一入口，下挂 13 个路由）</text>
+<text x="350" y="140" font-size="13" letter-spacing="1.5" fill="#697184">入口</text>
+<text x="676" y="140" font-size="13" letter-spacing="1.5" fill="#697184">路由</text>
+<text x="1000" y="140" font-size="13" letter-spacing="1.5" fill="#697184">页内功能</text>
+<circle cx="336" cy="217" r="4" fill="#FF9A8B"/>
+<text x="350" y="224" font-size="19" font-weight="600" fill="#384052">首页</text>
+<path d="M338,217 C330,217 330,217 322,217" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,217 C502,217 502,217 666,217" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="223" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">home</text>
+<path d="M724.8,217 C857.4,217 857.4,179 990,179" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="179" r="2.4" fill="#697184"/>
+<text x="1000" y="184" font-size="15" fill="#697184">四区入口</text>
+<path d="M724.8,217 C857.4,217 857.4,217 990,217" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="217" r="2.4" fill="#697184"/>
+<text x="1000" y="222" font-size="15" fill="#697184">白云问候卡</text>
+<path d="M724.8,217 C857.4,217 857.4,255 990,255" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="255" r="2.4" fill="#697184"/>
+<text x="1000" y="260" font-size="15" fill="#697184">来说说话吧</text>
+<circle cx="336" cy="471" r="4" fill="#FF9A8B"/>
+<text x="350" y="478" font-size="19" font-weight="600" fill="#384052">聊天</text>
+<path d="M338,471 C330,471 330,471 322,471" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,471 C502,471 502,471 666,471" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="477" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">chat</text>
+<path d="M724.8,471 C857.4,471 857.4,357 990,357" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="357" r="2.4" fill="#697184"/>
+<text x="1000" y="362" font-size="15" fill="#697184">消息收发</text>
+<path d="M724.8,471 C857.4,471 857.4,395 990,395" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="395" r="2.4" fill="#697184"/>
+<text x="1000" y="400" font-size="15" fill="#697184">聊天抽屉</text>
+<path d="M724.8,471 C857.4,471 857.4,433 990,433" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="433" r="2.4" fill="#697184"/>
+<text x="1000" y="438" font-size="15" fill="#697184">爱心语料</text>
+<path d="M724.8,471 C857.4,471 857.4,471 990,471" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="471" r="2.4" fill="#697184"/>
+<text x="1000" y="476" font-size="15" fill="#697184">搜索记录</text>
+<path d="M724.8,471 C857.4,471 857.4,509 990,509" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="509" r="2.4" fill="#697184"/>
+<text x="1000" y="514" font-size="15" fill="#697184">整理回忆</text>
+<path d="M724.8,471 C857.4,471 857.4,547 990,547" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="547" r="2.4" fill="#697184"/>
+<text x="1000" y="552" font-size="15" fill="#697184">工具回执</text>
+<path d="M724.8,471 C857.4,471 857.4,585 990,585" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="585" r="2.4" fill="#697184"/>
+<text x="1000" y="590" font-size="15" fill="#697184">语音通话</text>
+<circle cx="336" cy="717" r="4" fill="#FF9A8B"/>
+<text x="350" y="724" font-size="19" font-weight="600" fill="#384052">问候卡</text>
+<path d="M338,717 C330,717 330,717 322,717" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,717 C502,717 502,717 666,717" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="723" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">assistant-diary</text>
+<path d="M815,717 C902.5,717 902.5,641 990,641" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="641" r="2.4" fill="#697184"/>
+<text x="1000" y="646" font-size="15" fill="#697184">今日作息</text>
+<path d="M815,717 C902.5,717 902.5,679 990,679" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="679" r="2.4" fill="#697184"/>
+<text x="1000" y="684" font-size="15" fill="#697184">睡前记录</text>
+<path d="M815,717 C902.5,717 902.5,717 990,717" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="717" r="2.4" fill="#697184"/>
+<text x="1000" y="722" font-size="15" fill="#697184">此刻心情</text>
+<path d="M815,717 C902.5,717 902.5,755 990,755" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="755" r="2.4" fill="#697184"/>
+<text x="1000" y="760" font-size="15" fill="#697184">和你的关系</text>
+<path d="M815,717 C902.5,717 902.5,793 990,793" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="793" r="2.4" fill="#697184"/>
+<text x="1000" y="798" font-size="15" fill="#697184">此刻想要</text>
+<circle cx="336" cy="868" r="4" fill="#FF9A8B"/>
+<text x="350" y="875" font-size="19" font-weight="600" fill="#384052">爱心语料</text>
+<path d="M338,868 C330,868 330,868 322,868" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,868 C502,868 502,868 666,868" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="874" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">favorites</text>
+<path d="M765.8,868 C877.9,868 877.9,849 990,849" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="849" r="2.4" fill="#697184"/>
+<text x="1000" y="854" font-size="15" fill="#697184">按轮收藏</text>
+<path d="M765.8,868 C877.9,868 877.9,887 990,887" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="887" r="2.4" fill="#697184"/>
+<text x="1000" y="892" font-size="15" fill="#697184">打包导出</text>
+<circle cx="336" cy="981" r="4" fill="#FF9A8B"/>
+<text x="350" y="988" font-size="19" font-weight="600" fill="#384052">草稿箱</text>
+<path d="M338,981 C330,981 330,981 322,981" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,981 C502,981 502,981 666,981" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="987" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">social-drafts</text>
+<path d="M798.6,981 C894.3,981 894.3,943 990,943" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="943" r="2.4" fill="#697184"/>
+<text x="1000" y="948" font-size="15" fill="#697184">待看看</text>
+<path d="M798.6,981 C894.3,981 894.3,981 990,981" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="981" r="2.4" fill="#697184"/>
+<text x="1000" y="986" font-size="15" fill="#697184">归档</text>
+<path d="M798.6,981 C894.3,981 894.3,1019 990,1019" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1019" r="2.4" fill="#697184"/>
+<text x="1000" y="1024" font-size="15" fill="#697184">发布</text>
+<circle cx="336" cy="1113" r="4" fill="#FF9A8B"/>
+<text x="350" y="1120" font-size="19" font-weight="600" fill="#384052">主动联系</text>
+<path d="M338,1113 C330,1113 330,1113 322,1113" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,1113 C502,1113 502,1113 666,1113" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1119" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">proactive-settings</text>
+<path d="M839.6,1113 C914.8,1113 914.8,1075 990,1075" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1075" r="2.4" fill="#697184"/>
+<text x="1000" y="1080" font-size="15" fill="#697184">聊天通知</text>
+<path d="M839.6,1113 C914.8,1113 914.8,1113 990,1113" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1113" r="2.4" fill="#697184"/>
+<text x="1000" y="1118" font-size="15" fill="#697184">后台模型</text>
+<path d="M839.6,1113 C914.8,1113 914.8,1151 990,1151" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1151" r="2.4" fill="#697184"/>
+<text x="1000" y="1156" font-size="15" fill="#697184">省钱时段</text>
+<circle cx="336" cy="1264" r="4" fill="#FF9A8B"/>
+<text x="350" y="1271" font-size="19" font-weight="600" fill="#384052">相处与表情</text>
+<path d="M338,1264 C330,1264 330,1264 322,1264" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,1264 C502,1264 502,1264 666,1264" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1270" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">relationship-settings</text>
+<path d="M864.1999999999999,1264 C927.0999999999999,1264 927.0999999999999,1207 990,1207" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1207" r="2.4" fill="#697184"/>
+<text x="1000" y="1212" font-size="15" fill="#697184">角色设定</text>
+<path d="M864.1999999999999,1264 C927.0999999999999,1264 927.0999999999999,1245 990,1245" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1245" r="2.4" fill="#697184"/>
+<text x="1000" y="1250" font-size="15" fill="#697184">补充设定</text>
+<path d="M864.1999999999999,1264 C927.0999999999999,1264 927.0999999999999,1283 990,1283" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1283" r="2.4" fill="#697184"/>
+<text x="1000" y="1288" font-size="15" fill="#697184">关于我</text>
+<path d="M864.1999999999999,1264 C927.0999999999999,1264 927.0999999999999,1321 990,1321" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1321" r="2.4" fill="#697184"/>
+<text x="1000" y="1326" font-size="15" fill="#697184">表情包</text>
+<circle cx="336" cy="1499" r="4" fill="#FF9A8B"/>
+<text x="350" y="1506" font-size="19" font-weight="600" fill="#384052">往来</text>
+<path d="M338,1499 C330,1499 330,1499 322,1499" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,1499 C502,1499 502,1499 666,1499" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1505" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">letter</text>
+<path d="M741.2,1499 C865.6,1499 865.6,1423 990,1423" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1423" r="2.4" fill="#697184"/>
+<text x="1000" y="1428" font-size="15" fill="#697184">全部动态</text>
+<path d="M741.2,1499 C865.6,1499 865.6,1461 990,1461" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1461" r="2.4" fill="#697184"/>
+<text x="1000" y="1466" font-size="15" fill="#697184">筛选</text>
+<path d="M741.2,1499 C865.6,1499 865.6,1499 990,1499" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1499" r="2.4" fill="#697184"/>
+<text x="1000" y="1504" font-size="15" fill="#697184">标签</text>
+<path d="M741.2,1499 C865.6,1499 865.6,1537 990,1537" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1537" r="2.4" fill="#697184"/>
+<text x="1000" y="1542" font-size="15" fill="#697184">发布</text>
+<path d="M741.2,1499 C865.6,1499 865.6,1575 990,1575" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1575" r="2.4" fill="#697184"/>
+<text x="1000" y="1580" font-size="15" fill="#697184">待确认记忆</text>
+<circle cx="336" cy="1722" r="4" fill="#FF9A8B"/>
+<text x="350" y="1729" font-size="19" font-weight="600" fill="#384052">记忆</text>
+<path d="M338,1722 C330,1722 330,1722 322,1722" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M316,1722 L316,1631 M316,1722 L316,1813" stroke="#C9CFDA" stroke-width="1.6" opacity="0.7"/>
+<path d="M316,1650 C491,1650 491,1650 666,1650" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1656" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">memory</text>
+<path d="M741.2,1650 C865.6,1650 865.6,1631 990,1631" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1631" r="2.4" fill="#697184"/>
+<text x="1000" y="1636" font-size="15" fill="#697184">日历 · 钉住 · 活跃 · 全部 · 时间轴</text>
+<path d="M741.2,1650 C865.6,1650 865.6,1669 990,1669" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1669" r="2.4" fill="#697184"/>
+<text x="1000" y="1674" font-size="15" fill="#697184">语义搜索</text>
+<path d="M316,1717 C491,1717 491,1717 666,1717" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1723" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">memory-current-states</text>
+<path d="M864.1999999999999,1717 C927.0999999999999,1717 927.0999999999999,1717 990,1717" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1717" r="2.4" fill="#697184"/>
+<text x="1000" y="1722" font-size="15" fill="#697184">近况</text>
+<path d="M316,1765 C491,1765 491,1765 666,1765" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1771" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">memory-understandings</text>
+<path d="M864.1999999999999,1765 C927.0999999999999,1765 927.0999999999999,1765 990,1765" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1765" r="2.4" fill="#697184"/>
+<text x="1000" y="1770" font-size="15" fill="#697184">认识 · 小仓鼠 / 自己</text>
+<path d="M316,1813 C491,1813 491,1813 666,1813" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1819" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">memory-pending</text>
+<path d="M806.8000000000001,1813 C898.4000000000001,1813 898.4000000000001,1813 990,1813" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1813" r="2.4" fill="#697184"/>
+<text x="1000" y="1818" font-size="15" fill="#697184">待确认</text>
+<circle cx="336" cy="1945" r="4" fill="#FF9A8B"/>
+<text x="350" y="1952" font-size="19" font-weight="600" fill="#384052">记账</text>
+<path d="M338,1945 C330,1945 330,1945 322,1945" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,1945 C502,1945 502,1945 666,1945" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="1951" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">expense</text>
+<path d="M749.4,1945 C869.7,1945 869.7,1869 990,1869" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1869" r="2.4" fill="#697184"/>
+<text x="1000" y="1874" font-size="15" fill="#697184">账本</text>
+<path d="M749.4,1945 C869.7,1945 869.7,1907 990,1907" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1907" r="2.4" fill="#697184"/>
+<text x="1000" y="1912" font-size="15" fill="#697184">小金库</text>
+<path d="M749.4,1945 C869.7,1945 869.7,1945 990,1945" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1945" r="2.4" fill="#697184"/>
+<text x="1000" y="1950" font-size="15" fill="#697184">本月 / 上月 / 近30天</text>
+<path d="M749.4,1945 C869.7,1945 869.7,1983 990,1983" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="1983" r="2.4" fill="#697184"/>
+<text x="1000" y="1988" font-size="15" fill="#697184">分类占比</text>
+<path d="M749.4,1945 C869.7,1945 869.7,2021 990,2021" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2021" r="2.4" fill="#697184"/>
+<text x="1000" y="2026" font-size="15" fill="#697184">手动记一笔</text>
+<circle cx="336" cy="2172" r="4" fill="#FF9A8B"/>
+<text x="350" y="2179" font-size="19" font-weight="600" fill="#384052">日程</text>
+<path d="M338,2172 C330,2172 330,2172 322,2172" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,2172 C502,2172 502,2172 666,2172" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="2178" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">schedule</text>
+<path d="M757.6,2172 C873.8,2172 873.8,2077 990,2077" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2077" r="2.4" fill="#697184"/>
+<text x="1000" y="2082" font-size="15" fill="#697184">四象限</text>
+<path d="M757.6,2172 C873.8,2172 873.8,2115 990,2115" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2115" r="2.4" fill="#697184"/>
+<text x="1000" y="2120" font-size="15" fill="#697184">清单</text>
+<path d="M757.6,2172 C873.8,2172 873.8,2153 990,2153" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2153" r="2.4" fill="#697184"/>
+<text x="1000" y="2158" font-size="15" fill="#697184">模板</text>
+<path d="M757.6,2172 C873.8,2172 873.8,2191 990,2191" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2191" r="2.4" fill="#697184"/>
+<text x="1000" y="2196" font-size="15" fill="#697184">习惯</text>
+<path d="M757.6,2172 C873.8,2172 873.8,2229 990,2229" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2229" r="2.4" fill="#697184"/>
+<text x="1000" y="2234" font-size="15" fill="#697184">任务编辑</text>
+<path d="M757.6,2172 C873.8,2172 873.8,2267 990,2267" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2267" r="2.4" fill="#697184"/>
+<text x="1000" y="2272" font-size="15" fill="#697184">提醒</text>
+<circle cx="336" cy="2399" r="4" fill="#FF9A8B"/>
+<text x="350" y="2406" font-size="19" font-weight="600" fill="#384052">共读</text>
+<path d="M338,2399 C330,2399 330,2399 322,2399" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,2399 C502,2399 502,2399 666,2399" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="2405" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">co-reading</text>
+<path d="M774,2399 C882,2399 882,2323 990,2323" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2323" r="2.4" fill="#697184"/>
+<text x="1000" y="2328" font-size="15" fill="#697184">书架</text>
+<path d="M774,2399 C882,2399 882,2361 990,2361" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2361" r="2.4" fill="#697184"/>
+<text x="1000" y="2366" font-size="15" fill="#697184">节目单</text>
+<path d="M774,2399 C882,2399 882,2399 990,2399" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2399" r="2.4" fill="#697184"/>
+<text x="1000" y="2404" font-size="15" fill="#697184">阅读器</text>
+<path d="M774,2399 C882,2399 882,2437 990,2437" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2437" r="2.4" fill="#697184"/>
+<text x="1000" y="2442" font-size="15" fill="#697184">共读</text>
+<path d="M774,2399 C882,2399 882,2475 990,2475" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2475" r="2.4" fill="#697184"/>
+<text x="1000" y="2480" font-size="15" fill="#697184">导出</text>
+<circle cx="336" cy="2826" r="4" fill="#FF9A8B"/>
+<text x="350" y="2833" font-size="19" font-weight="600" fill="#384052">与你</text>
+<path d="M338,2826 C330,2826 330,2826 322,2826" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M316,2826 L316,2531 M316,2826 L316,3121" stroke="#C9CFDA" stroke-width="1.6" opacity="0.7"/>
+<path d="M316,2569 C491,2569 491,2569 666,2569" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="2575" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">period</text>
+<path d="M741.2,2569 C865.6,2569 865.6,2531 990,2531" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2531" r="2.4" fill="#697184"/>
+<text x="1000" y="2536" font-size="15" fill="#697184">身体日记</text>
+<path d="M741.2,2569 C865.6,2569 865.6,2569 990,2569" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2569" r="2.4" fill="#697184"/>
+<text x="1000" y="2574" font-size="15" fill="#697184">纪念日</text>
+<path d="M741.2,2569 C865.6,2569 865.6,2607 990,2607" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2607" r="2.4" fill="#697184"/>
+<text x="1000" y="2612" font-size="15" fill="#697184">交出手机</text>
+<path d="M316,2807 C491,2807 491,2807 666,2807" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="2813" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">theater</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2655 990,2655" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2655" r="2.4" fill="#697184"/>
+<text x="1000" y="2660" font-size="15" fill="#697184">设定</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2693 990,2693" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2693" r="2.4" fill="#697184"/>
+<text x="1000" y="2698" font-size="15" fill="#697184">后台</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2731 990,2731" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2731" r="2.4" fill="#697184"/>
+<text x="1000" y="2736" font-size="15" fill="#697184">对话</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2769 990,2769" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2769" r="2.4" fill="#697184"/>
+<text x="1000" y="2774" font-size="15" fill="#697184">生成</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2807 990,2807" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2807" r="2.4" fill="#697184"/>
+<text x="1000" y="2812" font-size="15" fill="#697184">历史</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2845 990,2845" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2845" r="2.4" fill="#697184"/>
+<text x="1000" y="2850" font-size="15" fill="#697184">搜索</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2883 990,2883" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2883" r="2.4" fill="#697184"/>
+<text x="1000" y="2888" font-size="15" fill="#697184">锚点</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2921 990,2921" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2921" r="2.4" fill="#697184"/>
+<text x="1000" y="2926" font-size="15" fill="#697184">总结</text>
+<path d="M749.4,2807 C869.7,2807 869.7,2959 990,2959" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="2959" r="2.4" fill="#697184"/>
+<text x="1000" y="2964" font-size="15" fill="#697184">共创选择</text>
+<path d="M316,3064 C491,3064 491,3064 666,3064" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3070" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">shiying</text>
+<path d="M749.4,3064 C869.7,3064 869.7,3007 990,3007" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3007" r="2.4" fill="#697184"/>
+<text x="1000" y="3012" font-size="15" fill="#697184">拾影</text>
+<path d="M749.4,3064 C869.7,3064 869.7,3045 990,3045" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3045" r="2.4" fill="#697184"/>
+<text x="1000" y="3050" font-size="15" fill="#697184">记录</text>
+<path d="M749.4,3064 C869.7,3064 869.7,3083 990,3083" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3083" r="2.4" fill="#697184"/>
+<text x="1000" y="3088" font-size="15" fill="#697184">回顾</text>
+<path d="M749.4,3064 C869.7,3064 869.7,3121 990,3121" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3121" r="2.4" fill="#697184"/>
+<text x="1000" y="3126" font-size="15" fill="#697184">回填</text>
+<circle cx="336" cy="3401" r="4" fill="#FF9A8B"/>
+<text x="350" y="3408" font-size="19" font-weight="600" fill="#384052">身体</text>
+<path d="M338,3401 C330,3401 330,3401 322,3401" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M316,3401 L316,3177 M316,3401 L316,3625" stroke="#C9CFDA" stroke-width="1.6" opacity="0.7"/>
+<path d="M316,3253 C491,3253 491,3253 666,3253" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3259" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">body</text>
+<path d="M724.8,3253 C857.4,3253 857.4,3177 990,3177" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3177" r="2.4" fill="#697184"/>
+<text x="1000" y="3182" font-size="15" fill="#697184">心率</text>
+<path d="M724.8,3253 C857.4,3253 857.4,3215 990,3215" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3215" r="2.4" fill="#697184"/>
+<text x="1000" y="3220" font-size="15" fill="#697184">活动</text>
+<path d="M724.8,3253 C857.4,3253 857.4,3253 990,3253" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3253" r="2.4" fill="#697184"/>
+<text x="1000" y="3258" font-size="15" fill="#697184">睡眠</text>
+<path d="M724.8,3253 C857.4,3253 857.4,3291 990,3291" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3291" r="2.4" fill="#697184"/>
+<text x="1000" y="3296" font-size="15" fill="#697184">身体信号</text>
+<path d="M724.8,3253 C857.4,3253 857.4,3329 990,3329" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3329" r="2.4" fill="#697184"/>
+<text x="1000" y="3334" font-size="15" fill="#697184">穿戴设备</text>
+<path d="M316,3415 C491,3415 491,3415 666,3415" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3421" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">body-signal</text>
+<path d="M782.2,3415 C886.1,3415 886.1,3377 990,3377" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3377" r="2.4" fill="#697184"/>
+<text x="1000" y="3382" font-size="15" fill="#697184">扫描设备</text>
+<path d="M782.2,3415 C886.1,3415 886.1,3415 990,3415" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3415" r="2.4" fill="#697184"/>
+<text x="1000" y="3420" font-size="15" fill="#697184">连接状态</text>
+<path d="M782.2,3415 C886.1,3415 886.1,3453 990,3453" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3453" r="2.4" fill="#697184"/>
+<text x="1000" y="3458" font-size="15" fill="#697184">后台找回</text>
+<path d="M316,3520 C491,3520 491,3520 666,3520" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3526" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">body-signal-activity</text>
+<path d="M856,3520 C923,3520 923,3501 990,3501" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3501" r="2.4" fill="#697184"/>
+<text x="1000" y="3506" font-size="15" fill="#697184">七天趋势</text>
+<path d="M856,3520 C923,3520 923,3539 990,3539" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3539" r="2.4" fill="#697184"/>
+<text x="1000" y="3544" font-size="15" fill="#697184">24 小时记录</text>
+<path d="M316,3606 C491,3606 491,3606 666,3606" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3612" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">body-signal-sleep</text>
+<path d="M831.4,3606 C910.7,3606 910.7,3587 990,3587" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3587" r="2.4" fill="#697184"/>
+<text x="1000" y="3592" font-size="15" fill="#697184">睡眠趋势</text>
+<path d="M831.4,3606 C910.7,3606 910.7,3625 990,3625" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3625" r="2.4" fill="#697184"/>
+<text x="1000" y="3630" font-size="15" fill="#697184">心率参考</text>
+<circle cx="336" cy="3805" r="4" fill="#FF9A8B"/>
+<text x="350" y="3812" font-size="19" font-weight="600" fill="#384052">感知</text>
+<path d="M338,3805 C330,3805 330,3805 322,3805" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M316,3805 L316,3681 M316,3805 L316,3929" stroke="#C9CFDA" stroke-width="1.6" opacity="0.7"/>
+<path d="M316,3719 C491,3719 491,3719 666,3719" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3725" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">camera-perception</text>
+<path d="M831.4,3719 C910.7,3719 910.7,3681 990,3681" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3681" r="2.4" fill="#697184"/>
+<text x="1000" y="3686" font-size="15" fill="#697184">待命观察</text>
+<path d="M831.4,3719 C910.7,3719 910.7,3719 990,3719" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3719" r="2.4" fill="#697184"/>
+<text x="1000" y="3724" font-size="15" fill="#697184">开启预览</text>
+<path d="M831.4,3719 C910.7,3719 910.7,3757 990,3757" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3757" r="2.4" fill="#697184"/>
+<text x="1000" y="3762" font-size="15" fill="#697184">单次动作</text>
+<path d="M316,3805 C491,3805 491,3805 666,3805" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3811" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">camera-observation-history</text>
+<path d="M905.1999999999999,3805 C947.5999999999999,3805 947.5999999999999,3805 990,3805" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3805" r="2.4" fill="#697184"/>
+<text x="1000" y="3810" font-size="15" fill="#697184">观察记录</text>
+<path d="M316,3891 C491,3891 491,3891 666,3891" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="3897" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">nearby-world</text>
+<path d="M790.4,3891 C890.2,3891 890.2,3853 990,3853" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3853" r="2.4" fill="#697184"/>
+<text x="1000" y="3858" font-size="15" fill="#697184">附近世界</text>
+<path d="M790.4,3891 C890.2,3891 890.2,3891 990,3891" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3891" r="2.4" fill="#697184"/>
+<text x="1000" y="3896" font-size="15" fill="#697184">一起状态</text>
+<path d="M790.4,3891 C890.2,3891 890.2,3929 990,3929" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="3929" r="2.4" fill="#697184"/>
+<text x="1000" y="3934" font-size="15" fill="#697184">后台心跳</text>
+<circle cx="336" cy="4088" r="4" fill="#FF9A8B"/>
+<text x="350" y="4095" font-size="19" font-weight="600" fill="#384052">一起专注</text>
+<path d="M338,4088 C330,4088 330,4088 322,4088" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,4088 C502,4088 502,4088 666,4088" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="4094" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">focus</text>
+<path d="M733,4088 C861.5,4088 861.5,4031 990,4031" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4031" r="2.4" fill="#697184"/>
+<text x="1000" y="4036" font-size="15" fill="#697184">番茄钟 / 倒计时 / 正计时</text>
+<path d="M733,4088 C861.5,4088 861.5,4069 990,4069" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4069" r="2.4" fill="#697184"/>
+<text x="1000" y="4074" font-size="15" fill="#697184">标签</text>
+<path d="M733,4088 C861.5,4088 861.5,4107 990,4107" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4107" r="2.4" fill="#697184"/>
+<text x="1000" y="4112" font-size="15" fill="#697184">专注历史</text>
+<path d="M733,4088 C861.5,4088 861.5,4145 990,4145" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4145" r="2.4" fill="#697184"/>
+<text x="1000" y="4150" font-size="15" fill="#697184">本次总结</text>
+<circle cx="336" cy="4220" r="4" fill="#FF9A8B"/>
+<text x="350" y="4227" font-size="19" font-weight="600" fill="#384052">现在该做</text>
+<path d="M338,4220 C330,4220 330,4220 322,4220" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M338,4220 C502,4220 502,4220 666,4220" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="4226" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">today-timeline</text>
+<path d="M806.8000000000001,4220 C898.4000000000001,4220 898.4000000000001,4201 990,4201" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4201" r="2.4" fill="#697184"/>
+<text x="1000" y="4206" font-size="15" fill="#697184">今日时间轴</text>
+<path d="M806.8000000000001,4220 C898.4000000000001,4220 898.4000000000001,4239 990,4239" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4239" r="2.4" fill="#697184"/>
+<text x="1000" y="4244" font-size="15" fill="#697184">日期切换</text>
+<circle cx="336" cy="5142" r="4" fill="#FF9A8B"/>
+<text x="350" y="5149" font-size="19" font-weight="600" fill="#384052">设置</text>
+<path d="M338,5142 C330,5142 330,5142 322,5142" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<path d="M316,5142 L316,4341 M316,5142 L316,5943" stroke="#C9CFDA" stroke-width="1.6" opacity="0.7"/>
+<path d="M316,4417 C491,4417 491,4417 666,4417" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="4423" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">settings</text>
+<path d="M757.6,4417 C873.8,4417 873.8,4341 990,4341" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4341" r="2.4" fill="#697184"/>
+<text x="1000" y="4346" font-size="15" fill="#697184">连接</text>
+<path d="M757.6,4417 C873.8,4417 873.8,4379 990,4379" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4379" r="2.4" fill="#697184"/>
+<text x="1000" y="4384" font-size="15" fill="#697184">外观与工具</text>
+<path d="M757.6,4417 C873.8,4417 873.8,4417 990,4417" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4417" r="2.4" fill="#697184"/>
+<text x="1000" y="4422" font-size="15" fill="#697184">数据与安全</text>
+<path d="M757.6,4417 C873.8,4417 873.8,4455 990,4455" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4455" r="2.4" fill="#697184"/>
+<text x="1000" y="4460" font-size="15" fill="#697184">陪伴与生活</text>
+<path d="M757.6,4417 C873.8,4417 873.8,4493 990,4493" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4493" r="2.4" fill="#697184"/>
+<text x="1000" y="4498" font-size="15" fill="#697184">诊断</text>
+<path d="M316,4598 C491,4598 491,4598 666,4598" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="4604" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">ai-settings</text>
+<path d="M782.2,4598 C886.1,4598 886.1,4541 990,4541" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4541" r="2.4" fill="#697184"/>
+<text x="1000" y="4546" font-size="15" fill="#697184">账号余额</text>
+<path d="M782.2,4598 C886.1,4598 886.1,4579 990,4579" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4579" r="2.4" fill="#697184"/>
+<text x="1000" y="4584" font-size="15" fill="#697184">连接抽屉</text>
+<path d="M782.2,4598 C886.1,4598 886.1,4617 990,4617" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4617" r="2.4" fill="#697184"/>
+<text x="1000" y="4622" font-size="15" fill="#697184">用途分工</text>
+<path d="M782.2,4598 C886.1,4598 886.1,4655 990,4655" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4655" r="2.4" fill="#697184"/>
+<text x="1000" y="4660" font-size="15" fill="#697184">本地模型</text>
+<path d="M316,4741 C491,4741 491,4741 666,4741" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="4747" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">voice-call-settings</text>
+<path d="M847.8,4741 C918.9,4741 918.9,4703 990,4703" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4703" r="2.4" fill="#697184"/>
+<text x="1000" y="4708" font-size="15" fill="#697184">总开关</text>
+<path d="M847.8,4741 C918.9,4741 918.9,4741 990,4741" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4741" r="2.4" fill="#697184"/>
+<text x="1000" y="4746" font-size="15" fill="#697184">来电能力</text>
+<path d="M847.8,4741 C918.9,4741 918.9,4779 990,4779" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4779" r="2.4" fill="#697184"/>
+<text x="1000" y="4784" font-size="15" fill="#697184">音色与预算</text>
+<path d="M316,4865 C491,4865 491,4865 666,4865" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="4871" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">device-sync</text>
+<path d="M782.2,4865 C886.1,4865 886.1,4827 990,4827" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4827" r="2.4" fill="#697184"/>
+<text x="1000" y="4832" font-size="15" fill="#697184">双端同步</text>
+<path d="M782.2,4865 C886.1,4865 886.1,4865 990,4865" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4865" r="2.4" fill="#697184"/>
+<text x="1000" y="4870" font-size="15" fill="#697184">后端地址</text>
+<path d="M782.2,4865 C886.1,4865 886.1,4903 990,4903" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4903" r="2.4" fill="#697184"/>
+<text x="1000" y="4908" font-size="15" fill="#697184">同步身份</text>
+<path d="M316,5008 C491,5008 491,5008 666,5008" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5014" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">appearance</text>
+<path d="M774,5008 C882,5008 882,4951 990,4951" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4951" r="2.4" fill="#697184"/>
+<text x="1000" y="4956" font-size="15" fill="#697184">字体</text>
+<path d="M774,5008 C882,5008 882,4989 990,4989" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="4989" r="2.4" fill="#697184"/>
+<text x="1000" y="4994" font-size="15" fill="#697184">背景模式</text>
+<path d="M774,5008 C882,5008 882,5027 990,5027" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5027" r="2.4" fill="#697184"/>
+<text x="1000" y="5032" font-size="15" fill="#697184">时间文字</text>
+<path d="M774,5008 C882,5008 882,5065 990,5065" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5065" r="2.4" fill="#697184"/>
+<text x="1000" y="5070" font-size="15" fill="#697184">标签文字</text>
+<path d="M316,5151 C491,5151 491,5151 666,5151" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5157" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">tool-settings</text>
+<path d="M798.6,5151 C894.3,5151 894.3,5113 990,5113" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5113" r="2.4" fill="#697184"/>
+<text x="1000" y="5118" font-size="15" fill="#697184">37 个工具包</text>
+<path d="M798.6,5151 C894.3,5151 894.3,5151 990,5151" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5151" r="2.4" fill="#697184"/>
+<text x="1000" y="5156" font-size="15" fill="#697184">筛选</text>
+<path d="M798.6,5151 C894.3,5151 894.3,5189 990,5189" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5189" r="2.4" fill="#697184"/>
+<text x="1000" y="5194" font-size="15" fill="#697184">网页搜索测试</text>
+<path d="M316,5275 C491,5275 491,5275 666,5275" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5281" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">phone-manager</text>
+<path d="M798.6,5275 C894.3,5275 894.3,5237 990,5237" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5237" r="2.4" fill="#697184"/>
+<text x="1000" y="5242" font-size="15" fill="#697184">读取权限</text>
+<path d="M798.6,5275 C894.3,5275 894.3,5275 990,5275" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5275" r="2.4" fill="#697184"/>
+<text x="1000" y="5280" font-size="15" fill="#697184">小管家运行</text>
+<path d="M798.6,5275 C894.3,5275 894.3,5313 990,5313" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5313" r="2.4" fill="#697184"/>
+<text x="1000" y="5318" font-size="15" fill="#697184">暂停</text>
+<path d="M316,5399 C491,5399 491,5399 666,5399" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5405" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">backup</text>
+<path d="M741.2,5399 C865.6,5399 865.6,5361 990,5361" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5361" r="2.4" fill="#697184"/>
+<text x="1000" y="5366" font-size="15" fill="#697184">备份体检</text>
+<path d="M741.2,5399 C865.6,5399 865.6,5399 990,5399" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5399" r="2.4" fill="#697184"/>
+<text x="1000" y="5404" font-size="15" fill="#697184">导出</text>
+<path d="M741.2,5399 C865.6,5399 865.6,5437 990,5437" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5437" r="2.4" fill="#697184"/>
+<text x="1000" y="5442" font-size="15" fill="#697184">恢复</text>
+<path d="M316,5504 C491,5504 491,5504 666,5504" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5510" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">secret-package</text>
+<path d="M806.8000000000001,5504 C898.4000000000001,5504 898.4000000000001,5485 990,5485" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5485" r="2.4" fill="#697184"/>
+<text x="1000" y="5490" font-size="15" fill="#697184">导出加密包</text>
+<path d="M806.8000000000001,5504 C898.4000000000001,5504 898.4000000000001,5523 990,5523" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5523" r="2.4" fill="#697184"/>
+<text x="1000" y="5528" font-size="15" fill="#697184">导入</text>
+<path d="M316,5590 C491,5590 491,5590 666,5590" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5596" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">ai-diagnostics</text>
+<path d="M806.8000000000001,5590 C898.4000000000001,5590 898.4000000000001,5571 990,5571" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5571" r="2.4" fill="#697184"/>
+<text x="1000" y="5576" font-size="15" fill="#697184">聊天答卷</text>
+<path d="M806.8000000000001,5590 C898.4000000000001,5590 898.4000000000001,5609 990,5609" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5609" r="2.4" fill="#697184"/>
+<text x="1000" y="5614" font-size="15" fill="#697184">历史坏卷</text>
+<path d="M316,5695 C491,5695 491,5695 666,5695" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5701" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">prompt-diagnostics</text>
+<path d="M839.6,5695 C914.8,5695 914.8,5657 990,5657" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5657" r="2.4" fill="#697184"/>
+<text x="1000" y="5662" font-size="15" fill="#697184">统一主动联系</text>
+<path d="M839.6,5695 C914.8,5695 914.8,5695 990,5695" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5695" r="2.4" fill="#697184"/>
+<text x="1000" y="5700" font-size="15" fill="#697184">临时取证</text>
+<path d="M839.6,5695 C914.8,5695 914.8,5733 990,5733" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5733" r="2.4" fill="#697184"/>
+<text x="1000" y="5738" font-size="15" fill="#697184">内在状态</text>
+<path d="M316,5819 C491,5819 491,5819 666,5819" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5825" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">memory-settings</text>
+<path d="M815,5819 C902.5,5819 902.5,5781 990,5781" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5781" r="2.4" fill="#697184"/>
+<text x="1000" y="5786" font-size="15" fill="#697184">向量检索</text>
+<path d="M815,5819 C902.5,5819 902.5,5819 990,5819" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5819" r="2.4" fill="#697184"/>
+<text x="1000" y="5824" font-size="15" fill="#697184">语义索引</text>
+<path d="M815,5819 C902.5,5819 902.5,5857 990,5857" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5857" r="2.4" fill="#697184"/>
+<text x="1000" y="5862" font-size="15" fill="#697184">重排</text>
+<path d="M316,5924 C491,5924 491,5924 666,5924" fill="none" stroke="#C9CFDA" stroke-width="1.8" opacity="0.7"/>
+<text x="676" y="5930" font-size="15.5" font-family="ui-monospace,Consolas,monospace" fill="#AE4437">memory-maintenance</text>
+<path d="M839.6,5924 C914.8,5924 914.8,5905 990,5905" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5905" r="2.4" fill="#697184"/>
+<text x="1000" y="5910" font-size="15" fill="#697184">重复候选</text>
+<path d="M839.6,5924 C914.8,5924 914.8,5943 990,5943" fill="none" stroke="#C9CFDA" stroke-width="1.1" opacity="0.7"/>
+<circle cx="990" cy="5943" r="2.4" fill="#697184"/>
+<text x="1000" y="5948" font-size="15" fill="#697184">合并</text>
+<text x="56" y="6066" font-size="13" fill="#697184">依据 src/navigation/entries.ts、types/navigation.ts（40 路由）、N4 拆分与页内组件清单生成；页内功能为端到端可见操作，不等同于文件数。</text>
+</svg>
