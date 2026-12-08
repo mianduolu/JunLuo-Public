@@ -32,6 +32,10 @@ const syncDirs = syncEntries.filter((e) => e.isDirectory());
 const syncLines = syncFiles.reduce((a, e) => a + fs.readFileSync(path.join(syncDir, e.name), 'utf8').split('\n').length, 0);
 
 const storage = files.filter((f) => /expo-sqlite|openDatabase|RKStorage|AsyncStorage/.test(text.get(f)));
+const storageOutsideData = storage.filter((f) => {
+  const r = rel(f);
+  return !r.startsWith('src/data/') && !r.startsWith('src/sync/');
+});
 const big = files.filter((f) => text.get(f).split('\n').length > 1000);
 
 console.log(JSON.stringify({
@@ -50,5 +54,6 @@ console.log(JSON.stringify({
   syncSubdirs: syncDirs.map((d) => d.name),
   syncFlatLines: syncLines,
   storageTouchingFiles: storage.length,
+  storageOutsideDataAndSync: storageOutsideData.length,
   filesOver1000Lines: big.length,
 }, null, 2));
