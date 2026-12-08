@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Animated as RNAnimated,
@@ -6,8 +6,10 @@ import {
   StyleSheet,
   View,
   useWindowDimensions,
+  type TextStyle,
 } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { type SharedValue } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -46,7 +48,7 @@ import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
 import { JunLuoPortraitSurface } from '../components/JunLuoPortraitSurface';
 import { Breathing } from '../components/motion/Breathing';
-import { useMorph, useMorphExit, useMorphRect } from '../components/motion/MorphTransition';
+import { useMorph, useMorphAnchor, useMorphExit, useMorphRect, useMorphVeil, useZoneMotion, morphWithAlpha } from '../components/motion/MorphTransition';
 import { CrossFade } from '../components/motion/RefreshFade';
 import { IdleMotif } from '../components/motion/IdleMotif';
 import { SparkleField } from '../components/motion/SparkleField';
@@ -62,6 +64,7 @@ import {
 import {
   HOME_ZONES,
   type HomeIconName,
+  type HomeZone,
   type HomeZoneKey,
 } from '../navigation/entries';
 import { useWeather } from '../hooks/useWeather';
@@ -223,6 +226,149 @@ function PaperScrap({ size, soft = false, tilt }: { size: number; soft?: boolean
 
 /** 每片纸的倾斜角略有差异，避免九个图标像同一张模板印出来的。 */
 const paperTilt = (index: number) => [1.8, -1.6, 1.2, -2.1, 0.9][index % 5];
+
+type ZoneSubIconProps = {
+  clock: SharedValue<number>;
+  index: number;
+  name: HomeIconName;
+  size: number;
+  subIndex: number;
+  zoneKey: HomeZoneKey;
+};
+
+/**
+ * 子图标单独成组件：`useZoneMotion(zoneKey, subIndex)` 是 hook，不能在
+ * `.map` 里按条件调用。扇出由同一个 progress 派生，不新起计时器。
+ */
+function ZoneSubIcon({ clock, index, name, size, subIndex, zoneKey }: ZoneSubIconProps) {
+  const motion = useZoneMotion(zoneKey, subIndex);
+  const SubIcon = HOME_ZONE_ICONS[name];
+  return (
+    <IdleMotif
+      clock={clock}
+      index={index + 2 + subIndex}
+      period={idle.floatPeriod}
+      style={[styles.zoneSubCell, { height: size, width: size }]}
+      translateY={idle.toolLift}
+    >
+      <Animated.View style={[styles.zoneSubMotion, { height: size, width: size }, motion.motionStyle]}>
+        <PaperScrap size={size} soft tilt={paperTilt(index + subIndex + 1)} />
+        <SubIcon height={size} width={size} />
+      </Animated.View>
+    </IdleMotif>
+  );
+}
+
+type ZoneClusterProps = {
+  zone: HomeZone;
+  index: number;
+  idleClock: SharedValue<number>;
+  iconSize: number;
+  subIconSize: number;
+  subGridSize: number;
+  compactHeight: boolean;
+  skyLabelStyle: TextStyle;
+  onPress: () => void;
+};
+
+/**
+ * 一整个区作为一个动画对象：主图标是页面锚点，整簇负责淡出/退后。
+ * 主图标 1→1.32 + 弧线上浮只挂在 motion 内层；文字不参与缩放。
+ */
+function ZoneCluster({
+  zone,
+  index,
+  idleClock,
+  iconSize,
+  subIconSize,
+  subGridSize,
+  compactHeight,
+  skyLabelStyle,
+  onPress,
+}: ZoneClusterProps) {
+  const anchor = useMorphAnchor(zone.key);
+  const zoneMotion = useZoneMotion(zone.key);
+  const MainIcon = HOME_ZONE_ICONS[zone.icon];
+  const hasSubIcons = zone.subIcons.length > 0;
+  const subGridWidth = zone.subIcons.length > 1 ? subGridSize : subIconSize;
+  const clusterWidth = hasSubIcons
+    ? iconSize + HOME_ICON_CLUSTER_GAP + subGridWidth
+    : iconSize;
+  return (
+    <IdleMotif
+      clock={idleClock}
+      index={index}
+      period={idle.floatPeriod}
+      style={[styles.zoneCluster, { width: clusterWidth }]}
+      translateY={idle.iconAreaLift}
+    >
+      <Animated.View style={[styles.zoneFade, zoneMotion.fadeStyle]}>
+        <Squash
+          accessibilityLabel={`${zone.label}，${zone.hint}`}
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={onPress}
+          style={styles.zonePress}
+        >
+          <View style={[styles.zoneArtRow, { gap: HOME_ICON_CLUSTER_GAP }]}>
+            <IdleMotif
+              clock={idleClock}
+              index={index + 1}
+              period={idle.floatPeriod}
+              rotateDeg={idle.wobbleDegrees}
+              style={[styles.zoneArt, { height: iconSize, width: iconSize }]}
+            >
+              <Animated.View
+                style={[
+                  styles.zoneMainMotion,
+                  { height: iconSize, width: iconSize },
+                  zoneMotion.motionStyle,
+                ]}
+              >
+                <View
+                  onLayout={anchor.onLayout}
+                  ref={anchor.ref}
+                  style={[styles.zoneAnchor, { height: iconSize, width: iconSize }]}
+                >
+                  <PaperScrap size={iconSize} tilt={paperTilt(index)} />
+                  <MainIcon height={iconSize} width={iconSize} />
+                </View>
+              </Animated.View>
+            </IdleMotif>
+            {hasSubIcons ? (
+              <View
+                style={[
+                  styles.zoneSubGrid,
+                  { gap: HOME_SUB_ICON_GAP, width: subGridWidth },
+                ]}
+              >
+                {zone.subIcons.map((name, subIndex) => (
+                  <ZoneSubIcon
+                    key={name}
+                    clock={idleClock}
+                    index={index}
+                    name={name}
+                    size={subIconSize}
+                    subIndex={subIndex}
+                    zoneKey={zone.key}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
+          <Text numberOfLines={1} style={[styles.featureLabel, skyLabelStyle]}>
+            {zone.label}
+          </Text>
+          {compactHeight ? null : (
+            <Text numberOfLines={1} style={[styles.featureHint, skyLabelStyle]}>
+              {zone.hint}
+            </Text>
+          )}
+        </Squash>
+      </Animated.View>
+    </IdleMotif>
+  );
+}
 
 function HomeClock({
   active,
@@ -470,6 +616,23 @@ export function HomeScreen({
   const zonesExit = useMorphExit({ start: 0.1, end: 0.6, rise: -morphTiming.rise * 0.8 });
   const chatExit = useMorphExit({ start: 0, end: 0.055, rise: -morphTiming.rise * 0.3 });
   const chatSource = useMorphRect('source');
+  // Hub expansion (MOTION_DESIGN.md §2.10): the zones stop using one whole-block
+  // exit and switch to per-zone motion so the selected icon can grow while the
+  // other three recede. Chat keeps the original `zonesExit` untouched.
+  const morphState = useMorph();
+  const hubMorphing = morphState.kind === 'hub';
+  const zonesExitStyle = hubMorphing ? undefined : zonesExit;
+  const veilColor = sky.colors[sky.colors.length - 1];
+  const veilColors = useMemo(
+    () => [
+      morphWithAlpha(veilColor, 0),
+      morphWithAlpha(veilColor, 0.38),
+      morphWithAlpha(veilColor, 0.38),
+      morphWithAlpha(veilColor, 0),
+    ] as const,
+    [veilColor],
+  );
+  const veilStyle = useMorphVeil(veilColor);
   const weatherText = weather.isLoading
     ? '天气读取中'
     : formatChineseWeatherLine({
@@ -768,9 +931,18 @@ export function HomeScreen({
           style={[
             styles.zonesSection,
             styles.sectionColumn,
-            zonesExit,
+            zonesExitStyle,
           ]}
         >
+          <Animated.View pointerEvents="none" style={[styles.zoneVeil, veilStyle]}>
+            <LinearGradient
+              colors={veilColors}
+              end={{ x: 1, y: 0.5 }}
+              locations={[0, 0.18, 0.82, 1]}
+              start={{ x: 0, y: 0.5 }}
+              style={StyleSheet.absoluteFill}
+            />
+          </Animated.View>
           {zoneRows.map((rowZones, rowIndex) => (
             <View
               key={`zone-row-${rowIndex}`}
@@ -778,84 +950,19 @@ export function HomeScreen({
             >
               {rowZones.map((zone, columnIndex) => {
                 const index = rowIndex * columns + columnIndex;
-                const MainIcon = HOME_ZONE_ICONS[zone.icon];
-                const hasSubIcons = zone.subIcons.length > 0;
-                const subGridWidth = zone.subIcons.length > 1
-                  ? zoneSubGridSize
-                  : zoneSubIconSize;
-                const clusterWidth = hasSubIcons
-                  ? zoneIconSize + HOME_ICON_CLUSTER_GAP + subGridWidth
-                  : zoneIconSize;
                 return (
-                  <IdleMotif
+                  <ZoneCluster
                     key={zone.key}
-                    clock={idleClock}
+                    zone={zone}
                     index={index}
-                    period={idle.floatPeriod}
-                    style={[styles.zoneCluster, { width: clusterWidth }]}
-                    translateY={idle.iconAreaLift}
-                  >
-                    <Squash
-                      accessibilityLabel={`${zone.label}，${zone.hint}`}
-                      accessibilityRole="button"
-                      hitSlop={8}
-                      onPress={zoneActions[zone.key]}
-                      style={styles.zonePress}
-                    >
-                      <View style={[styles.zoneArtRow, { gap: HOME_ICON_CLUSTER_GAP }]}>
-                        <IdleMotif
-                          clock={idleClock}
-                          index={index + 1}
-                          period={idle.floatPeriod}
-                          rotateDeg={idle.wobbleDegrees}
-                          style={[styles.zoneArt, { height: zoneIconSize, width: zoneIconSize }]}
-                        >
-                          <PaperScrap size={zoneIconSize} tilt={paperTilt(index)} />
-                          <MainIcon height={zoneIconSize} width={zoneIconSize} />
-                        </IdleMotif>
-                        {hasSubIcons ? (
-                          <View
-                            style={[
-                              styles.zoneSubGrid,
-                              { gap: HOME_SUB_ICON_GAP, width: subGridWidth },
-                            ]}
-                          >
-                            {zone.subIcons.map((name, subIndex) => {
-                              const SubIcon = HOME_ZONE_ICONS[name];
-                              return (
-                                <IdleMotif
-                                  key={name}
-                                  clock={idleClock}
-                                  index={index + 2 + subIndex}
-                                  period={idle.floatPeriod}
-                                  style={[
-                                    styles.zoneSubCell,
-                                    { height: zoneSubIconSize, width: zoneSubIconSize },
-                                  ]}
-                                  translateY={idle.toolLift}
-                                >
-                                  <PaperScrap
-                                    size={zoneSubIconSize}
-                                    soft
-                                    tilt={paperTilt(index + subIndex + 1)}
-                                  />
-                                  <SubIcon height={zoneSubIconSize} width={zoneSubIconSize} />
-                                </IdleMotif>
-                              );
-                            })}
-                          </View>
-                        ) : null}
-                      </View>
-                      <Text numberOfLines={1} style={[styles.featureLabel, skyLabelStyle]}>
-                        {zone.label}
-                      </Text>
-                      {compactHeight ? null : (
-                        <Text numberOfLines={1} style={[styles.featureHint, skyLabelStyle]}>
-                          {zone.hint}
-                        </Text>
-                      )}
-                    </Squash>
-                  </IdleMotif>
+                    idleClock={idleClock}
+                    iconSize={zoneIconSize}
+                    subIconSize={zoneSubIconSize}
+                    subGridSize={zoneSubGridSize}
+                    compactHeight={compactHeight}
+                    skyLabelStyle={skyLabelStyle}
+                    onPress={zoneActions[zone.key]}
+                  />
                 );
               })}
             </View>
@@ -994,6 +1101,29 @@ const styles = StyleSheet.create({
   zoneCluster: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  zoneFade: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  zoneMainMotion: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  zoneAnchor: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  zoneSubMotion: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  zoneVeil: {
+    bottom: 0,
+    left: -HOME_HORIZONTAL_PADDING,
+    position: 'absolute',
+    right: -HOME_HORIZONTAL_PADDING,
+    top: 0,
   },
   zonePress: {
     alignItems: 'center',

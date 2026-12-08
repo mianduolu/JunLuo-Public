@@ -1,10 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import {
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
   interpolateColor,
   makeMutable,
+  runOnJS,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -16,11 +25,14 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { colors } from '../../theme/colors';
-import { curve, morph, springSpec, stagger } from '../../theme/motion';
+import { curve, hubMorph, morph, springSpec, stagger } from '../../theme/motion';
 
 /** Window-space rectangle (from `measureInWindow`). */
 export type MorphRect = { x: number; y: number; width: number; height: number };
 export type MorphPhase = 'idle' | 'forward' | 'back';
+/** Which destination the current morph belongs to; gates chat-only overlays. */
+export type MorphKind = 'chat' | 'hub';
+export type HubSection = 'life' | 'now';
 
 export type MorphController = {
   /** 0 = home resting state, 1 = destination resting state. */
@@ -36,10 +48,30 @@ export type MorphController = {
   /** Window origin of the overlay host, so measured rects can be made local. */
   hostX: SharedValue<number>;
   hostY: SharedValue<number>;
+  /** Hub anchors keyed by HOME_ZONES key (baiyun/life/now/profile). */
+  anchors: SharedValue<Record<string, MorphRect>>;
+  /**
+   * Last measured host box per hub zone. The host can unmount and remount
+   * mid-choreography (its local width resets to 0); the cache lets the page
+   * style keep real geometry across a remount instead of flashing invisible.
+   */
+  boxes: SharedValue<Record<string, { w: number; h: number }>>;
+  /** Which hand-off is running; chat overlays must check this. */
+  kind: MorphKind | null;
+  /** Shared mirrors of kind/hubScreen: worklets must not close over React state. */
+  kindSync: SharedValue<MorphKind | null>;
+  hubSync: SharedValue<HubSection | null>;
+  /** Synchronous mirror of active, for render-frame decisions (state is async). */
+  activeSync: React.MutableRefObject<boolean>;
+  /** Destination hub for a `hub` morph. */
+  hubScreen: HubSection | null;
   phase: MorphPhase;
   reducedMotion: boolean;
   forward: () => void;
-  backward: () => void;
+  /** Start a hub morph immediately; does not wait for a target rect. */
+  forwardHub: (screen: HubSection) => void;
+  /** Reverse a morph. Pass the hub section to shrink a hub page back into its icon. */
+  backward: (hubSection?: HubSection) => void;
   /** Destination screen calls this once its measured rect is published. */
   notifyReady: () => void;
 };
@@ -71,8 +103,15 @@ export function useMorphController(): MorphController {
   const dropB = useSharedValue(0);
   const dropC = useSharedValue(0);
   const drops = useMemo(() => [dropA, dropB, dropC], [dropA, dropB, dropC]);
+  const anchors = useSharedValue<Record<string, MorphRect>>({});
+  const boxes = useSharedValue<Record<string, { w: number; h: number }>>({});
+  const kindSync = useSharedValue<MorphKind | null>(null);
+  const hubSync = useSharedValue<HubSection | null>(null);
   const reducedMotion = useReducedMotion();
   const [phase, setPhase] = useState<MorphPhase>('idle');
+  const activeSync = useRef(false);
+  const [kind, setKind] = useState<MorphKind | null>(null);
+  const [hubScreen, setHubScreen] = useState<HubSection | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const readyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const waitingForTarget = useRef(false);
@@ -96,9 +135,14 @@ export function useMorphController(): MorphController {
 
   const finish = useCallback(() => {
     stopTimer();
+    activeSync.current = false;
     active.value = 0;
     setPhase('idle');
-  }, [active, stopTimer]);
+    setKind(null);
+    setHubScreen(null);
+    kindSync.value = null;
+    hubSync.value = null;
+  }, [active, kindSync, hubSync, stopTimer]);
 
   /**
    * Runs the staged timeline. It waits for the destination to publish its rect
@@ -111,7 +155,14 @@ export function useMorphController(): MorphController {
     progress.value = withSequence(
       withTiming(0.12, { duration: morph.lead, easing: splitEasing }),
       withTiming(0.6, { duration: morph.travel, easing: glideEasing }),
-      withTiming(1, { duration: morph.settle, easing: settleEasing }),
+      withTiming(1, { duration: morph.settle, easing: settleEasing }, (done) => {
+        // Finish on real completion, not a wall-clock timer: a blocked UI
+        // thread delays the whole sequence, and a fixed timer would cut the
+        // settle short (the page would unmount mid-shrink). This callback runs
+        // on the UI thread, so finish() must cross back through runOnJS —
+        // calling the captured JS closure directly crashes the process.
+        if (done) runOnJS(finish)();
+      }),
     );
     drops.forEach((drop, index) => {
       drop.value = 0;
@@ -120,7 +171,7 @@ export function useMorphController(): MorphController {
         withSpring(1, springSpec.bubble),
       );
     });
-    timer.current = setTimeout(finish, morph.lead + morph.travel + morph.settle);
+    timer.current = setTimeout(finish, morph.lead + morph.travel + morph.settle + 1000);
   }, [drops, finish, progress, stopReadyTimer]);
 
   const notifyReady = useCallback(() => {
@@ -129,10 +180,15 @@ export function useMorphController(): MorphController {
   }, [startTimeline]);
 
   const forward = useCallback(() => {
+    activeSync.current = true;
     stopTimer();
     stopReadyTimer();
     cancelAnimation(progress);
     setPhase('forward');
+    setKind('chat');
+    setHubScreen(null);
+    kindSync.value = 'chat';
+    hubSync.value = null;
     progress.value = 0;
     if (reducedMotion) {
       waitingForTarget.current = false;
@@ -140,6 +196,9 @@ export function useMorphController(): MorphController {
       drops.forEach((drop) => { drop.value = 1; });
       active.value = 0;
       setPhase('idle');
+      setKind(null);
+      kindSync.value = null;
+      hubSync.value = null;
       return;
     }
     active.value = 1;
@@ -152,34 +211,102 @@ export function useMorphController(): MorphController {
       waitingForTarget.current = true;
       readyTimer.current = setTimeout(startTimeline, morph.ready);
     }
-  }, [active, drops, progress, reducedMotion, startTimeline, stopReadyTimer, stopTimer]);
+  }, [active, drops, kindSync, hubSync, progress, reducedMotion, startTimeline, stopReadyTimer, stopTimer]);
 
-  const backward = useCallback(() => {
+  /**
+   * Hub expansion: the page anchor is already on screen (the main icon was
+   * measured on home layout), so there is nothing to wait for. Starting at once
+   * keeps the tap-to-growth causal. Missing anchors fall through to a hard cut
+   * rather than growing a page out of the window's top-left corner.
+   */
+  const forwardHub = useCallback((screen: HubSection) => {
+    if (!anchors.value[screen]) return;
+    activeSync.current = true;
+    stopTimer();
+    stopReadyTimer();
+    waitingForTarget.current = false;
+    cancelAnimation(progress);
+    setPhase('forward');
+    setKind('hub');
+    setHubScreen(screen);
+    kindSync.value = 'hub';
+    hubSync.value = screen;
+    progress.value = 0;
+    if (reducedMotion) {
+      progress.value = 1;
+      drops.forEach((drop) => { drop.value = 0; });
+      active.value = 0;
+      setPhase('idle');
+      setKind(null);
+      setHubScreen(null);
+      kindSync.value = null;
+      hubSync.value = null;
+      return;
+    }
+    active.value = 1;
+    drops.forEach((drop) => { drop.value = 0; });
+    progress.value = withSequence(
+      withTiming(0.12, { duration: morph.lead, easing: splitEasing }),
+      withTiming(0.6, { duration: morph.travel, easing: glideEasing }),
+      withTiming(1, { duration: morph.settle, easing: settleEasing }, (done) => {
+        if (done) runOnJS(finish)();
+      }),
+    );
+    timer.current = setTimeout(finish, morph.lead + morph.travel + morph.settle + 1000);
+  }, [active, anchors, drops, finish, kindSync, hubSync, progress, reducedMotion, stopReadyTimer, stopTimer]);
+
+  const backward = useCallback((hubSection?: HubSection) => {
+    activeSync.current = true;
     stopTimer();
     stopReadyTimer();
     waitingForTarget.current = false;
     cancelAnimation(progress);
     setPhase('back');
+    if (hubSection) {
+      // Hub return: keep the page host mounted and shrink it back into the icon.
+      // kind/hubScreen stay set until finish() so MorphHubHost does not unmount
+      // the frame `screen` flips to home; the page then reverses through the same
+      // progress-driven styles it grew with (CONTAINER_MORPH_PLAN §4.2 / §5.4).
+      setKind('hub');
+      setHubScreen(hubSection);
+      kindSync.value = 'hub';
+      hubSync.value = hubSection;
+    } else {
+      kindSync.value = null;
+      hubSync.value = null;
+    }
     if (reducedMotion) {
       progress.value = 0;
       drops.forEach((drop) => { drop.value = 0; });
       active.value = 0;
       setPhase('idle');
+      setKind(null);
+      setHubScreen(null);
+      kindSync.value = null;
+      hubSync.value = null;
       return;
     }
     active.value = 1;
-    drops.forEach((drop, index) => {
-      drop.value = withDelay(
-        (drops.length - 1 - index) * stagger.step,
-        withTiming(0, { duration: morph.retract, easing: reverseEasing }),
-      );
-    });
+    if (!hubSection) {
+      // Droplets only exist on the chat composer; a hub return has nothing to retract.
+      drops.forEach((drop, index) => {
+        drop.value = withDelay(
+          (drops.length - 1 - index) * stagger.step,
+          withTiming(0, { duration: morph.retract, easing: reverseEasing }),
+        );
+      });
+    }
     progress.value = withSequence(
       withTiming(0.45, { duration: morph.close, easing: reverseEasing }),
-      withTiming(0, { duration: morph.return, easing: reverseEasing }),
+      withTiming(0, { duration: morph.return, easing: reverseEasing }, (done) => {
+        // Same completion-driven finish as the forward timelines: the return
+        // leg starts whenever the UI thread gets to it, so the timer is only
+        // a safety net and must never cut the shrink short.
+        if (done) runOnJS(finish)();
+      }),
     );
-    timer.current = setTimeout(finish, morph.close + morph.return);
-  }, [active, drops, finish, progress, reducedMotion, stopReadyTimer, stopTimer]);
+    timer.current = setTimeout(finish, morph.close + morph.return + 1000);
+  }, [active, drops, finish, kindSync, hubSync, progress, reducedMotion, stopReadyTimer, stopTimer]);
 
   return useMemo(() => ({
     progress,
@@ -189,12 +316,20 @@ export function useMorphController(): MorphController {
     drops,
     hostX,
     hostY,
+    anchors,
+    boxes,
+    kind,
+    kindSync,
+    hubSync,
+    activeSync,
+    hubScreen,
     phase,
     reducedMotion,
     forward,
+    forwardHub,
     backward,
     notifyReady,
-  }), [active, backward, drops, forward, hostX, hostY, notifyReady, phase, progress, reducedMotion, source, target]);
+  }), [active, activeSync, anchors, boxes, backward, drops, forward, forwardHub, hostX, hostY, hubScreen, hubSync, kind, kindSync, notifyReady, phase, progress, reducedMotion, source, target]);
 }
 
 const noopController: MorphController = {
@@ -205,9 +340,17 @@ const noopController: MorphController = {
   drops: [makeMutable(0), makeMutable(0), makeMutable(0)],
   hostX: makeMutable(0),
   hostY: makeMutable(0),
+  anchors: makeMutable<Record<string, MorphRect>>({}),
+  boxes: makeMutable<Record<string, { w: number; h: number }>>({}),
+  kind: null,
+  kindSync: makeMutable<MorphKind | null>(null),
+  hubSync: makeMutable<HubSection | null>(null),
+  activeSync: { current: false },
+  hubScreen: null,
   phase: 'idle',
   reducedMotion: true,
   forward: () => undefined,
+  forwardHub: () => undefined,
   backward: () => undefined,
   notifyReady: () => undefined,
 };
@@ -245,6 +388,269 @@ export function useMorphRect(kind: 'source' | 'target') {
   }, [controller, kind]);
   return { ref, onLayout };
 }
+
+function clamp01(value: number) {
+  'worklet';
+  return value < 0 ? 0 : value > 1 ? 1 : value;
+}
+
+/** `withAlpha` twin used by the cloud veil; kept here so the morph owns its own colour. */
+export function morphWithAlpha(hex: string, alpha: number): string {
+  const normalized = hex.replace('#', '');
+  const channel = Math.round(Math.max(0, Math.min(1, alpha)) * 255)
+    .toString(16)
+    .padStart(2, '0');
+  return `#${normalized}${channel}`;
+}
+
+/**
+ * Publishes a main icon's window rect into the controller's anchor table.
+ * Home calls it for all four zones: life/now are page anchors, the other two
+ * only give `useZoneMotion` a direction to push away from the selected zone.
+ */
+export function useMorphAnchor(key: string) {
+  const { anchors } = useMorph();
+  const ref = useRef<View>(null);
+  const publish = useCallback(() => {
+    const node = ref.current;
+    if (!node) return;
+    node.measureInWindow((x, y, width, height) => {
+      if (width <= 0 || height <= 0) return;
+      const previous = anchors.value[key];
+      if (previous && previous.x === x && previous.y === y
+        && previous.width === width && previous.height === height) return;
+      anchors.value = { ...anchors.value, [key]: { x, y, width, height } };
+    });
+  }, [anchors, key]);
+  useEffect(() => {
+    publish();
+    const id = setInterval(publish, 600);
+    return () => clearInterval(id);
+  }, [publish]);
+  return { ref, onLayout: publish };
+}
+
+type ZoneMotion = {
+  /** Whole-cluster style: selected fades after the page covers it, others recede. */
+  fadeStyle: StyleProp<ViewStyle>;
+  /** Main icon arc (selected) or sub-icon fan (when `sub` is given). */
+  motionStyle: StyleProp<ViewStyle>;
+};
+
+/**
+ * Per-zone motion for the container-expansion morph.
+ *
+ * Cluster level (`sub` undefined): the selected zone only fades (0.44 → 0.58)
+ * while its main icon follows the sine arc; the other zones scale to 0.84, rise
+ * 20dp, fade to 0.12 and drift away from the selected zone.
+ *
+ * Sub level (`sub` number): the icon fans out along its quadrant direction,
+ * shrinks to 0.9 and disappears before the selected cluster starts fading.
+ *
+ * Chat morphs (and idle) return identity so the existing `useMorphExit` timing
+ * stays frame-identical; only `kind === 'hub'` drives these styles.
+ */
+export function useZoneMotion(zoneKey: string, sub?: number): ZoneMotion {
+  const { progress, active, kindSync, hubSync, anchors } = useMorph();
+  const { width } = useWindowDimensions();
+
+  const fadeStyle = useAnimatedStyle(() => {
+    if (!active.value || kindSync.value !== 'hub' || sub !== undefined) return {};
+    const p = clamp01(progress.value);
+    const selected = hubSync.value === zoneKey;
+    if (selected) {
+      const start = hubMorph.handoffStart;
+      const end = hubMorph.handoffEnd;
+      const opacity = p <= start ? 1 : p >= end ? 0 : 1 - (p - start) / (end - start);
+      return { opacity };
+    }
+    const r = clamp01((p - hubMorph.recedeStart) / hubMorph.recedeSpan);
+    const self = anchors.value[zoneKey];
+    const target = hubSync.value ? anchors.value[hubSync.value] : undefined;
+    let pushX = 0;
+    let pushY = 0;
+    if (self && target) {
+      const dx = (self.x + self.width / 2) - (target.x + target.width / 2);
+      const dy = (self.y + self.height / 2) - (target.y + target.height / 2);
+      const length = Math.sqrt(dx * dx + dy * dy);
+      if (length > 1) {
+        pushX = (hubMorph.recedePush * r * dx) / length;
+        pushY = (hubMorph.recedePush * r * dy) / length;
+      }
+    }
+    return {
+      opacity: 1 - (1 - hubMorph.recedeOpacity) * r,
+      transform: [
+        { translateX: pushX },
+        { translateY: -hubMorph.recedeRise * r + pushY },
+        { scale: 1 - (1 - hubMorph.recedeScale) * r },
+      ],
+    };
+  });
+
+  const motionStyle = useAnimatedStyle(() => {
+    const p = clamp01(progress.value);
+    const anchor = anchors.value[zoneKey];
+    if (!active.value || kindSync.value !== 'hub') return {};
+
+    if (sub !== undefined) {
+      if (hubSync.value !== zoneKey) return {};
+      const fan = clamp01(
+        (p - hubMorph.fanStart - sub * hubMorph.fanStep) / hubMorph.fanSpan,
+      );
+      // Life sub icons sit in a 2×2 grid, so index selects the quadrant; the
+      // single "now" timeline sits to the right of its main icon.
+      const single = zoneKey === 'now';
+      const dirX = single ? 1 : sub % 2 === 0 ? -1 : 1;
+      const dirY = single ? -0.15 : sub < 2 ? -1 : 1;
+      return {
+        opacity: 1 - fan,
+        transform: [
+          { translateX: dirX * hubMorph.fanTravel * fan },
+          { translateY: dirY * hubMorph.fanTravel * fan },
+          { scale: 1 - (1 - hubMorph.fanScale) * fan },
+        ],
+      };
+    }
+
+    if (hubSync.value !== zoneKey || !anchor) return {};
+    const t = clamp01(p / 0.42);
+    const half = (anchor.width * hubMorph.scale) / 2;
+    const cx = anchor.x + anchor.width / 2;
+    const cy = anchor.y + anchor.height / 2;
+    const min = hubMorph.margin + half;
+    const max = width - hubMorph.margin - half;
+    const wantCx = max < min ? width / 2 : Math.max(min, Math.min(max, cx));
+    const inward = wantCx >= cx ? 1 : -1;
+    return {
+      transform: [
+        {
+          translateX:
+            (wantCx - cx) * t + inward * hubMorph.bow * Math.sin(Math.PI * t),
+        },
+        { translateY: -hubMorph.lift * t },
+        { scale: 1 + (hubMorph.scale - 1) * t },
+      ],
+    };
+  });
+
+  return { fadeStyle, motionStyle };
+}
+
+/**
+ * Low-saturation cloud veil behind the four zones. It reads as depth-of-field
+ * without a blur dependency: colours come from the current sky bottom, the
+ * caller renders one full-width LinearGradient, and this hook only drives
+ * opacity/scale from the shared progress. Identity for chat morphs and at rest.
+ */
+export function useMorphVeil(_skyColor: string) {
+  const { progress, active, kindSync } = useMorph();
+  return useAnimatedStyle(() => {
+    if (!active.value || kindSync.value !== 'hub') return { opacity: 0, transform: [{ scale: 1 }] };
+    const p = clamp01(progress.value);
+    const r = clamp01((p - hubMorph.recedeStart) / hubMorph.recedeSpan);
+    return {
+      opacity: hubMorph.veil * r,
+      transform: [{ scale: 1 + (hubMorph.veilScale - 1) * r }],
+    };
+  });
+}
+
+/**
+ * Host for a hub page during the expansion morph. At rest it is a plain
+ * full-screen host. While `kind === 'hub'` and this zone is the destination it
+ * grows from the measured icon rect (scale s0, rounded paper edge) to the full
+ * screen, following the same progress as the icon arc.
+ */
+export function MorphHubHost({
+  zoneKey,
+  style,
+  children,
+  pointerEvents,
+}: {
+  zoneKey: HubSection;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+  pointerEvents?: ViewProps['pointerEvents'];
+}) {
+  const { active, progress, kindSync, hubSync, anchors, boxes, hostX, hostY } = useMorph();
+  const width = useSharedValue(0);
+  const height = useSharedValue(0);
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    const w = event.nativeEvent.layout.width;
+    const h = event.nativeEvent.layout.height;
+    width.value = w;
+    height.value = h;
+    // Cache the box on the controller so a remount (local width resets to 0)
+    // can recover real geometry until the next layout pass lands.
+    boxes.value = { ...boxes.value, [zoneKey]: { w, h } };
+  }, [boxes, height, width, zoneKey]);
+
+  const pageStyle = useAnimatedStyle(() => {
+    if (!active.value || kindSync.value !== 'hub' || hubSync.value !== zoneKey) return {};
+    const anchor = anchors.value[zoneKey];
+    // Prefer the live layout box; fall back to the cached box from a previous
+    // mount so a remount mid-choreography does not blank the page for a frame.
+    const cached = boxes.value[zoneKey];
+    const boxW = width.value > 0 ? width.value : (cached?.w ?? 0);
+    const boxH = height.value > 0 ? height.value : (cached?.h ?? 0);
+    // Before the first layout pass (and if the anchor never published) the host
+    // has no geometry yet; an identity style here would flash the full-size page
+    // for a frame before the grow transform lands. Stay invisible instead.
+    if (!anchor || boxW <= 0 || boxH <= 0) return { opacity: 0 };
+
+    const p = clamp01(progress.value);
+    const q = clamp01((p - hubMorph.growStart) / hubMorph.growSpan);
+    const s0 = Math.min(0.34, Math.max(0.18, anchor.width / boxW));
+
+    // The page must start where the icon *is* at growStart, not where it was
+    // measured; otherwise the already-risen icon and the page are 20–30dp apart.
+    const tAtGrow = clamp01(hubMorph.growStart / 0.42);
+    const half = (anchor.width * hubMorph.scale) / 2;
+    const cx = anchor.x + anchor.width / 2;
+    const cy = anchor.y + anchor.height / 2;
+    const min = hubMorph.margin + half;
+    const max = boxW - hubMorph.margin - half;
+    const wantCx = max < min ? boxW / 2 : Math.max(min, Math.min(max, cx));
+    const inward = wantCx >= cx ? 1 : -1;
+    const startCx = cx + (wantCx - cx) * tAtGrow
+      + inward * hubMorph.bow * Math.sin(Math.PI * tAtGrow);
+    const startCy = cy - hubMorph.lift * tAtGrow;
+    // Measured rects are window-space; the host is at the same origin as the
+    // overlay that publishes `hostX/hostY`.
+    const localCx = startCx - hostX.value;
+    const localCy = startCy - hostY.value;
+
+    return {
+      opacity: Math.min(1, q * 8),
+      transform: [
+        {
+          translateX:
+            (localCx - boxW / 2) * (1 - q)
+            + hubMorph.pageBow * Math.sin(Math.PI * q),
+        },
+        {
+          translateY:
+            (localCy - boxH / 2) * (1 - q)
+            - hubMorph.pageLift * Math.sin(Math.PI * q),
+        },
+        { scale: s0 + (1 - s0) * q },
+      ],
+      borderRadius: hubMorph.pageRadius * (1 - q),
+    };
+  });
+
+  return (
+    <Animated.View
+      onLayout={onLayout}
+      pointerEvents={pointerEvents}
+      style={[styles.hubHost, style, pageStyle]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 
 export type MorphExitOptions = {  /** Progress at which this layer starts leaving. Use for stagger between layers. */
   start?: number;
@@ -464,6 +870,11 @@ function dropletStyle(
 export const composerMorphMetrics = COMPOSER;
 
 const styles = StyleSheet.create({
+  hubHost: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'transparent',
+    overflow: 'hidden',
+  },
   overlay: {
     // Above the chat composer dock (zIndex/elevation 50) and the drawer layer.
     elevation: 100,

@@ -203,6 +203,12 @@ borderRadius = 22 * (1 - q);       // 起手是一张圆角纸片，落位归零
 | 1 归位 | 420–600ms | 0.45 → 0.30 | `curve.exit` | 页面继续缩到 `s0`，`opacity→0`；此时它已经落回图标位置，肉眼看到“页面缩回按钮” |
 | 2 回潮 | 600–940ms | 0.30 → 0 | `curve.exit` | 云纱 0.52→0；其他三区从 0.84/0.12 回到 1/1，上浮归零；选中簇回到 1.0；首页 greeting、聊天按钮按原 `useMorphExit` 时间表回来 |
 
+**返回实现的三个不变量**（小米 14 录屏抽帧取证，2026-12-09；违反任何一条都会复现「home 已出现、枢纽页瞬消」的硬切）：
+
+1. **morph 调用先于 `setHistory`**：`navigate('home')` / `goBack()` 先 `morph.backward(zone)` 再翻 history。顺序颠倒会产生 `screen='home' && phase='idle'` 中间帧，`MorphHubHost` 卸载重挂载、width 归零，页面瞬消一帧。
+2. **宿主尺寸缓存 `boxes`**：`MorphHubHost` 的 onLayout 把宽高写进控制器的 `boxes` SharedValue；`pageStyle` 在本地 width=0 时回退缓存值，重挂载不空几何。
+3. **`finish()` 由尾段 `withTiming` 的 onEnd 驱动**，固定定时器只作 +1000ms 安全网——UI 线程阻塞时固定定时器会截断动画（实测 p=0.405 截断）。worklet 回调内必须 `runOnJS(finish)()`：直接调 JS 闭包会进程崩溃（`CppException: Object is not a function`）。
+
 ### 4.3 与其他时长的关系
 
 - 前进 1000ms 与聊天 morph 相同，`audit-motion` 规则 5 的 900–1100ms 窗口不用改。

@@ -16,6 +16,9 @@
 //    must never use `withRepeat`, so the 2500ms ambient floor does not apply;
 //    instead the refresh durations are range-checked and every consumer must
 //    key the fade to the data identity (`contentKey` / `ready`).
+// 8. Hub expansion (life/now) keeps its measured anchor, immediate start, cloud
+//    veil, recede geometry and both return routes; the chat overlay stays gated
+//    to chat morphs so the composer bar cannot appear over a hub page.
 //
 // Rule 4 counts drivers, not animated elements: one `withRepeat` or one
 // `useIdleClock` call is a driver. Any number of `useAnimatedStyle` /
@@ -408,6 +411,119 @@ for (const [name, signal, detail] of [
   if (!existsSync(file) || !signal.test(readFileSync(file, 'utf8'))) {
     violations.push({ file: name, line: 0, rule: '7', detail });
   }
+}
+
+// Rule 8: hub expansion stays wired and keeps the owner-approved geometry.
+// The page grows out of a measured main icon; the chat overlay must not appear
+// on this path, and both hubs must keep their return route.
+const hubBlock = /export const hubMorph = \{([\s\S]*?)\} as const;/.exec(motionSource);
+const hubTokens = new Map();
+for (const match of (hubBlock?.[1] ?? '').matchAll(/([A-Za-z_$][\w$]*)\s*:\s*(\d+(?:\.\d+)?)/g)) {
+  hubTokens.set(match[1], Number(match[2]));
+}
+for (const key of [
+  'margin', 'lift', 'bow', 'scale', 'recedeScale', 'recedeRise', 'recedeOpacity',
+  'veil', 'growStart', 'growSpan', 'pageRadius', 'handoffStart', 'handoffEnd',
+  'fanStart', 'fanStep', 'fanSpan', 'fanTravel', 'fanScale', 'recedeStart', 'recedeSpan',
+]) {
+  if (!hubTokens.has(key)) {
+    violations.push({ file: 'app/src/theme/motion.ts', line: 0, rule: '8', detail: `hubMorph.${key} is missing` });
+  }
+}
+const hubRange = (key, min, max, expected) => {
+  const value = hubTokens.get(key);
+  if (value === undefined) return;
+  if (value < min || value > max) {
+    violations.push({
+      file: 'app/src/theme/motion.ts',
+      line: 0,
+      rule: '8',
+      detail: `hubMorph.${key} is ${value}; keep it near ${expected} (${min}-${max})`,
+    });
+  }
+};
+hubRange('margin', 16, 24, 20);
+hubRange('lift', 28, 32, 30);
+hubRange('scale', 1.28, 1.4, 1.32);
+hubRange('recedeScale', 0.8, 0.88, 0.84);
+hubRange('recedeRise', 18, 22, 20);
+hubRange('recedeOpacity', 0.08, 0.16, 0.12);
+hubRange('veil', 0.42, 0.62, 0.52);
+hubRange('growStart', 0.24, 0.36, 0.3);
+hubRange('growSpan', 0.55, 0.7, 0.62);
+
+if (!existsSync(morphPrimitivePath)) {
+  violations.push({
+    file: 'app/src/components/motion/MorphTransition.tsx',
+    line: 0,
+    rule: '8',
+    detail: 'hub morph primitive is missing',
+  });
+} else {
+  const hubText = stripComments(readFileSync(morphPrimitivePath, 'utf8'));
+  const hubRelative = relative(repoRoot, morphPrimitivePath).split('\\').join('/');
+  for (const [pattern, detail] of [
+    [/forwardHub/, 'forwardHub must exist for the immediate hub start'],
+    [/export function MorphHubHost/, 'MorphHubHost must exist for the page growth host'],
+    [/export function useMorphAnchor/, 'useMorphAnchor must publish the measured main icon'],
+    [/export function useZoneMotion/, 'useZoneMotion must drive selected/receding zones'],
+    [/export function useMorphVeil/, 'useMorphVeil must drive the cloud veil'],
+    [/kindSync\.value !== 'hub'/, 'zone styles must stay identity outside hub morphs (gate on the sharedValue, not a React state closure)'],
+    [/hubMorph\.growStart/, 'page growth must start from hubMorph.growStart'],
+    [/hubMorph\.recedeScale/, 'receding zones must use hubMorph.recedeScale'],
+  ]) {
+    if (!pattern.test(hubText)) {
+      violations.push({ file: hubRelative, line: 0, rule: '8', detail });
+    }
+  }
+}
+
+const appPath = resolve(repoRoot, 'app/App.tsx');
+const appText = existsSync(appPath) ? stripComments(readFileSync(appPath, 'utf8')) : '';
+for (const [pattern, detail] of [
+  [/forwardHub\s*\(\s*nextScreen\s*\)/, 'navigate() must call forwardHub for the hubs'],
+  [/nextScreen === 'life'\s*\|\|\s*nextScreen === 'now'/, 'both life and now must start a hub morph'],
+  [/morph\.hubScreen === 'life'/, 'life hub must stay mounted through its return morph'],
+  [/morph\.hubScreen === 'now'/, 'now hub must stay mounted through its return morph'],
+  [/morphing && morph\.kind === 'chat'/, 'the chat composer overlay must be gated to chat morphs'],
+]) {
+  if (!pattern.test(appText)) {
+    violations.push({ file: 'app/App.tsx', line: 0, rule: '8', detail });
+  }
+}
+if (!/<MorphHubHost[\s\S]*?zoneKey="life"/.test(appText) || !/<MorphHubHost[\s\S]*?zoneKey="now"/.test(appText)) {
+  violations.push({
+    file: 'app/App.tsx',
+    line: 0,
+    rule: '8',
+    detail: 'life and now must both render inside a MorphHubHost',
+  });
+}
+
+const hubTimeline = /export const morph = \{([\s\S]*?)\} as const;/.exec(motionSource);
+const hubTimingTokens = new Map();
+for (const match of (hubTimeline?.[1] ?? '').matchAll(/([A-Za-z_$][\w$]*)\s*:\s*(\d+(?:\.\d+)?)/g)) {
+  hubTimingTokens.set(match[1], Number(match[2]));
+}
+const hubForwardMs = (hubTimingTokens.get('lead') ?? 0)
+  + (hubTimingTokens.get('travel') ?? 0)
+  + (hubTimingTokens.get('settle') ?? 0);
+const hubReverseMs = (hubTimingTokens.get('close') ?? 0) + (hubTimingTokens.get('return') ?? 0);
+if (hubForwardMs < 900 || hubForwardMs > 1100) {
+  violations.push({
+    file: 'app/src/theme/motion.ts',
+    line: 0,
+    rule: '8',
+    detail: `hub forward leg is ${hubForwardMs}ms; keep it in 900-1100ms`,
+  });
+}
+if (hubReverseMs < 800) {
+  violations.push({
+    file: 'app/src/theme/motion.ts',
+    line: 0,
+    rule: '8',
+    detail: `hub reverse leg is ${hubReverseMs}ms; keep it readable (>=800ms)`,
+  });
 }
 
 console.log(

@@ -34,6 +34,9 @@ const HUB_ICONS: Record<string, VectorImage> = {
   'icon-timeline': vectorHomeIcons.timeline,
 };
 
+/** 40dp anchor: the same hand-drawn icon the home cluster grows out of. */
+const AnchorIcon = vectorHomeIcons.memory;
+
 function HubRow({ entry, onPress }: { entry: LifeHubEntry; onPress: () => void }) {
   const Icon = HUB_ICONS[entry.icon] ?? vectorHomeIcons.memory;
   return (
@@ -78,6 +81,11 @@ export function LifeHubScreen({ navigate }: Props) {
         subtitle="白云小姐在整理这些生活片段中"
         variant="back"
         onNavigateBack={() => navigate('home')}
+        actionSlot={(
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.anchorIcon}>
+            <AnchorIcon height={40} width={40} />
+          </View>
+        )}
       />
       {/* SKY-D1: first content block stays below the 72–160dp scrim fade band. */}
       <SkyPageBody topPadding={54}>
@@ -165,5 +173,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 24,
     lineHeight: 28,
+  },
+  anchorIcon: {
+    alignItems: 'center',
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
   },
 });

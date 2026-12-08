@@ -137,6 +137,7 @@ export function useNavigationProviderValue(value: NavigationValue) {
 export {
   ComposerMorphBar,
   MorphChatHost,
+  MorphHubHost,
   MorphProvider,
   useMorphController,
 } from '../components/motion/MorphTransition';

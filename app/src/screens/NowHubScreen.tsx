@@ -18,6 +18,9 @@ const HUB_ICONS: Record<string, VectorImage> = {
   'icon-timeline': vectorHomeIcons.timeline,
 };
 
+/** 40dp anchor: the same hand-drawn icon the home cluster grows out of. */
+const AnchorIcon = vectorHomeIcons.focus;
+
 function HubRow({ entry, onPress }: { entry: NowHubEntry; onPress: () => void }) {
   const Icon = HUB_ICONS[entry.icon] ?? vectorHomeIcons.focus;
   return (
@@ -54,6 +57,11 @@ export function NowHubScreen({ navigate }: Props) {
         subtitle="白云小姐在守着此刻的节奏中"
         variant="back"
         onNavigateBack={() => navigate('home')}
+        actionSlot={(
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.anchorIcon}>
+            <AnchorIcon height={40} width={40} />
+          </View>
+        )}
       />
       {/* SKY-D1: first content block stays below the 72–160dp scrim fade band. */}
       <SkyPageBody topPadding={54}>
@@ -152,5 +160,11 @@ const styles = StyleSheet.create({
   noteText: {
     ...typeTokens.body,
     color: colors.textSecondary,
+  },
+  anchorIcon: {
+    alignItems: 'center',
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
   },
 });

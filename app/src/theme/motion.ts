@@ -61,6 +61,59 @@ export const morph = {
   rise: 110,
 } as const;
 
+// Container-expansion morph (MOTION_DESIGN.md §2.10). The hub page grows out of
+// the measured main icon while the other three zones recede into a cloud veil.
+// Durations stay shared with `morph` (lead/travel/settle, close/return), so the
+// forward leg remains 1000ms and the reverse 940ms; only geometry lives here.
+export const hubMorph = {
+  /** Safest distance from a screen edge for the enlarged icon. */
+  margin: 20,
+  /** Selected main icon rises this far (dp) along the arc. */
+  lift: 30,
+  /** Extra sideways bow on the arc (dp); makes the path read as a curve. */
+  bow: 8,
+  /** Selected main icon scale at the top of the arc. */
+  scale: 1.32,
+  /** Other zones recede to this scale. */
+  recedeScale: 0.84,
+  /** Other zones rise this far while receding (dp). */
+  recedeRise: 20,
+  /** Other zones never fade to zero: 0 reads as "deleted", 0.12 as "far away". */
+  recedeOpacity: 0.12,
+  /** Extra outward push (dp) away from the selected zone for parallax. */
+  recedePush: 9,
+  /** Cloud veil peak opacity behind the receding zones. */
+  veil: 0.52,
+  /** The veil expands slightly while fading in. */
+  veilScale: 1.03,
+  /** Sideways bow of the growing page (dp). */
+  pageBow: 8,
+  /** Page lifts this far at the midpoint of its growth (dp). */
+  pageLift: 14,
+  /** progress where the page starts growing out of the icon. */
+  growStart: 0.3,
+  /** progress span of the page growth. */
+  growSpan: 0.62,
+  /** Page corner radius at its smallest; reaches 0 at full screen. */
+  pageRadius: 22,
+  /** Selected cluster starts fading only after the page has covered it. */
+  handoffStart: 0.44,
+  /** Selected cluster is fully gone here. */
+  handoffEnd: 0.58,
+  /** Sub icons start fanning out here. */
+  fanStart: 0.06,
+  /** Per-sub-icon delay before it starts fanning (progress units). */
+  fanStep: 0.025,
+  /** Sub icons finish fanning within this span (all gone by ~0.31). */
+  fanSpan: 0.18,
+  /** Fan travel (dp) and final scale for sub icons. */
+  fanTravel: 12,
+  fanScale: 0.9,
+  /** Other zones start receding here and finish within this span. */
+  recedeStart: 0.06,
+  recedeSpan: 0.4,
+} as const;
+
 // Content refresh / data replacement (REFRESH_CONTINUITY_PLAN.md L1).
 // These are one-shot hand-offs, not ambient loops: they never register
 // `withRepeat`, so the 2500ms ambient floor does not apply. Durations are long

@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Animated, AppState, BackHandler, DeviceEventE
 import {
   ComposerMorphBar,
   MorphChatHost,
+  MorphHubHost,
   MorphProvider,
   NavigationContext,
   createBackRegistry,
@@ -775,9 +776,14 @@ function AppContent({
         const nextDirection: TransitionDirection = nextScreen === 'home' ? 'root' : 'forward';
         setDirection(nextDirection);
         beginTransition(nextDirection);
-        setHistory(nextHistory);
+        // Start the morph BEFORE the history flips. backward()/forwardHub() set
+        // phase/kind/hubScreen synchronously; if setHistory landed first, an
+        // intermediate `screen==='home' && phase==='idle'` frame would unmount
+        // the hub host (it remounts with zero geometry and the page hard-cuts).
         if (top === 'home' && nextScreen === 'chat') morph.forward();
-        else if (top === 'chat' && nextScreen === 'home') morph.backward();
+        else if (top === 'home' && (nextScreen === 'life' || nextScreen === 'now')) morph.forwardHub(nextScreen);
+        else if (nextScreen === 'home' && (top === 'chat' || top === 'life' || top === 'now')) morph.backward(top === 'life' || top === 'now' ? top : undefined);
+        setHistory(nextHistory);
       }
       if (nextScreen === 'chat') mountChatAfterFrame();
       if (nextScreen === 'home') setHomeMounted(true);
@@ -786,7 +792,7 @@ function AppContent({
     if (screenRef.current === 'theater' && nextScreen !== 'theater' && !theaterLeaveConfirmedRef.current) {
       theater.requestLeave(proceed);
     } else proceed();
-  }, [beginTransition, morph.backward, morph.forward, mountChatAfterFrame, theater.requestLeave]);
+  }, [beginTransition, morph.backward, morph.forward, morph.forwardHub, mountChatAfterFrame, theater.requestLeave]);
 
   const goBack = useCallback(() => {
     const previous = historyRef.current;
@@ -796,9 +802,14 @@ function AppContent({
     const nextDirection: TransitionDirection = next[next.length - 1] === 'home' ? 'root' : 'back';
     setDirection(nextDirection);
     beginTransition(nextDirection);
+    const top = previous[previous.length - 1];
+    const nextTop = next[next.length - 1];
+    // Morph first, then flip history (same batching rationale as navigate):
+    // backward() must set phase/kind/hubScreen in the same batch as setHistory
+    // so the hub host never sees a `screen==='home' && phase==='idle'` frame.
+    if ((top === 'chat' || top === 'life' || top === 'now') && nextTop === 'home') morph.backward(top === 'life' || top === 'now' ? top : undefined);
     setHistory(next);
-    if (previous[previous.length - 1] === 'chat' && next[next.length - 1] === 'home') morph.backward();
-    if (next[next.length - 1] === 'chat') mountChatAfterFrame();
+    if (nextTop === 'chat') mountChatAfterFrame();
     return true;
   }, [beginTransition, morph.backward, mountChatAfterFrame]);
   theaterNavigateRef.current = () => navigate('chat');
@@ -1886,6 +1897,12 @@ function AppContent({
   }, []);
 
   const morphing = morph.phase !== 'idle';
+  // React state updates asynchronously: on the navigation frame `screen` is
+  // already 'life'/'now' but `morphing` is still false, which would hide the
+  // home host before the hub morph can show the icon arc / zone recede.
+  // activeSync is flipped synchronously by forwardHub/backward/navigate.
+  const morphActiveRef = morph.activeSync;
+  const hubMorphing = morphing && morph.kind === 'hub';
   const baseTransitionStyle = useScreenTransition(screen, direction, { skip: morphing });
   // Owner decision 6 (SKY_DECISIONS.md §二): the sky is no longer part of the
   // moving layer, so content only slides and fades. Drop the 0.94 scale the
@@ -1927,7 +1944,7 @@ function AppContent({
       {homeMounted ? (
         <View
           pointerEvents={screen === 'home' ? 'auto' : 'none'}
-          style={[styles.homeHost, screen !== 'home' && !morphing && styles.dormantHome]}
+          style={[styles.homeHost, screen !== 'home' && !morphing && !morphActiveRef.current && styles.dormantHome]}
         >
           <HomeScreen
             active={screen === 'home' && !splashVisible}
@@ -1949,7 +1966,10 @@ function AppContent({
       {chatMounted ? (
         <MorphChatHost
           pointerEvents={screen === 'chat' ? 'auto' : 'none'}
-          style={[styles.chatHost, screen !== 'chat' && !morphing && styles.hiddenScreen]}
+          style={[
+            styles.chatHost,
+            screen !== 'chat' && !(morphing && morph.kind === 'chat') && styles.hiddenScreen,
+          ]}
         >
           <ChatScreen
             theaterBackstage={theater.runtime?.backstageOwner.port}
@@ -2079,15 +2099,27 @@ function AppContent({
           <SettingsScreen navigate={navigate} />
         </InsetsSafeAreaView>
       ) : null}
-      {screen === 'life' ? (
-        <InsetsSafeAreaView style={styles.safeArea}>
-          <LifeHubScreen navigate={navigate} />
-        </InsetsSafeAreaView>
+      {screen === 'life' || (hubMorphing && morph.hubScreen === 'life') ? (
+        <MorphHubHost
+          pointerEvents={screen === 'life' && !morphing ? 'auto' : 'none'}
+          zoneKey="life"
+          style={hubMorphing && morph.phase === 'forward' ? styles.morphHidden : undefined}
+        >
+          <InsetsSafeAreaView style={styles.safeArea}>
+            <LifeHubScreen navigate={navigate} />
+          </InsetsSafeAreaView>
+        </MorphHubHost>
       ) : null}
-      {screen === 'now' ? (
-        <InsetsSafeAreaView style={styles.safeArea}>
-          <NowHubScreen navigate={navigate} />
-        </InsetsSafeAreaView>
+      {screen === 'now' || (hubMorphing && morph.hubScreen === 'now') ? (
+        <MorphHubHost
+          pointerEvents={screen === 'now' && !morphing ? 'auto' : 'none'}
+          zoneKey="now"
+          style={hubMorphing && morph.phase === 'forward' ? styles.morphHidden : undefined}
+        >
+          <InsetsSafeAreaView style={styles.safeArea}>
+            <NowHubScreen navigate={navigate} />
+          </InsetsSafeAreaView>
+        </MorphHubHost>
       ) : null}
       {screen === 'device-sync' ? (
         <SafeAreaView style={styles.safeArea}>
@@ -2197,7 +2229,7 @@ function AppContent({
         ref={transitionHostRef}
         style={StyleSheet.absoluteFill}
       >
-        {morphing ? <ComposerMorphBar controller={morph} /> : null}
+        {morphing && morph.kind === 'chat' ? <ComposerMorphBar controller={morph} /> : null}
       </View>
     </Animated.View>
     </View>
@@ -2263,6 +2295,10 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   dormantHome: {
+    opacity: 0,
+  },
+  /** Hub page during a forward morph: invisible until the grow transform lands. */
+  morphHidden: {
     opacity: 0,
   },
   chatLoadingShell: {

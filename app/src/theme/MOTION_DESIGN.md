@@ -257,6 +257,55 @@ const exit = useMorphExit({ end: 0.5, rise: -90 });
 
 真机复测点（本次未连设备）：首页标题/状态行/后台状态行在 15fps 抽帧下应看到旧字上移淡出、新字从下方落位；减弱动效下直接切换；卡片与天空的叠化不变。
 
+## §2.10 容器图标展开（hub morph）
+
+适用“生活 / 此刻”这类**多图标按钮打开子页面**：主图标原地放大上浮，其他三区退后渐隐，页面从图标矩形长成整屏。与 §2.8 共用控制器和 1000/940ms 时序，但枢纽页不做聊天胶囊。方案与所有者决定见 `CONTAINER_MORPH_PLAN.md`。
+
+### 1. 两级形态
+
+| 阶段 | 进度 | 动作 |
+|---|---|---|
+| 点击确认 | 0–0.12 | 选中区主图标整簇不动；页面宿主已挂载但 opacity 0、scale s0 |
+| 上浮 / 退后 | 0.08–0.45 | 主图标沿 `sin(πt)` 弧线上浮 30dp、放大到 1.32；子图标按象限散开 12dp、缩到 0.9 并在 p≈0.31 前淡完；其他三区 scale→0.84、上浮 20dp、opacity→0.12，背后出现天空底色云纱 |
+| 页面生长 | 0.30–0.95 | `q=(p-0.30)/0.62`；页面从主图标矩形 `s0=clamp(宽/屏宽,0.18,0.34)` 长大，圆角 22→0，路径带 8dp 横弧与 14dp 中段抬升 |
+| 交接 | 0.44–0.58 | 选中簇淡完；页面已盖住图标位置，图标成为视觉锚点而不是残影 |
+| 落位 | 0.6–1 | 页面全屏；1000ms 后 `finish()` 清 `kind/hubScreen` |
+
+返回用 `curve.exit` 的反向序列（940ms）：页面先缩回图标，选中簇在 0.58→0.44 淡回，其他三区从 0.84/0.12 回到 1/1，云纱归零。life/now 在 `phase==='back'` 期间保持挂载，直到 `finish()`；否则没有可缩回的对象。
+
+### 2. 几何与层级
+
+- **主图标是锚点，整簇是动画对象。** `useMorphAnchor(zone)` 把主图标的 `measureInWindow` 写进 `anchors`；页面和弧线都按主图标算，不用整簇 200dp+ 的宽度，否则页面一出现就接近半屏。
+- **生活区内移。** 393dp 屏上主图标放大后左缘会越界，`wantCx` 把它夹到屏幕内（约 +41dp），既不出界也形成“向画面中心靠”的位移；此刻区基本不动。
+- **文字不缩放。** 选中区只对整簇做 opacity，主图标单独做 translate+scale；子图标各自扇出，父级 opacity 自然叠加。
+- **天气层不动。** `AppSkyLayer` 始终在根层、morph 之外；枢纽页不新增 `BackgroundSurface`，页面内的 `SkyScrim` 跟着页面缩放，读作纸片长成页面而不是第二片天空。
+- **景深近似。** 本仓库 Paper + RN 0.81 没有可用的真模糊（`filter` 只在 Fabric 生效、无 blur 依赖、SVG 滤镜 Android 无实现），v1 用缩退 + 上浮 + 渐隐 + 云纱。云纱是 `expo-linear-gradient` 的一条全宽横带，颜色取当前天空最底色，4 个 stop：透明 → 0.38 → 0.38 → 透明，整体 opacity 0→0.52，scale 1→1.03。
+- **不加 `renderToHardwareTextureAndroid`。** 整页纹理会按缩小后的尺寸缓存，放大到 1 时全页发虚。
+
+### 3. 复用
+
+`src/components/motion/MorphTransition.tsx` 新增：
+
+| API | 作用 |
+|---|---|
+| `kind / hubScreen / anchors / forwardHub(screen)` | 控制器扩展；`forwardHub` 不等 target，立即起跑；`finish` 清意图，`backward` 保留到结束 |
+| `useMorphAnchor(zoneKey)` | 主图标锚点（life/now 作页面源，baiyun/profile 只提供退后方向） |
+| `useZoneMotion(zoneKey, sub?)` | 簇级 fade / 退后；主图标弧线；子图标扇出；非 hub morph 恒等 |
+| `useMorphVeil(skyColor)` | 云纱 opacity/scale，只由同一个 progress 派生 |
+| `MorphHubHost({ zoneKey })` | 页面宿主：从锚点矩形长到全屏；静止时恒等 |
+
+`theme/motion.ts` 的 `hubMorph` 只放几何 token，时长继续用 `morph.lead/travel/settle` 与 `morph.close/return`，因此规则 5 的 900–1100ms 窗口不变。
+
+### 4. 减弱动效
+
+`forwardHub` 与 `forward` 共用“直接 `progress=1`、`active=0`”分支：页面直接全屏，图标/云纱/退后都不注册中间帧；返回同理直接落终态。
+
+### 5. 验收
+
+- `scripts/audit-motion.mjs` **rule 8**：hub 原语、`forwardHub`、两条返回挂载、聊天覆盖层门控、`hubMorph` 几何范围一起检查。
+- 真机 15fps 抽帧：选中图标有弧线、其他三区包围盒缩小且渐隐、页面首帧中心与图标误差 ≤12dp、页面至少 6 帧中间态、返回是逆过程、天气跨 morph 连续。
+- `dumpsys gfxinfo` 掉帧 <5%；不达标按计划 §8.2 先去掉光晕、再缩短生长段。
+
 ## 三、活起来的插画（向量素材与持续动效）
 
 界面此前以静态为主：全项目只有 `StartupSplash` 与 `ChatEntrance` 用到循环动画。本节定义“插画会呼吸”的一套持续动效，让页面在没人操作时也是活的。
