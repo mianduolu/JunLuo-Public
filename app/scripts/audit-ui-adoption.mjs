@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * audit-ui-adoption.mjs — 自定义 chip / segment 样式闸门（DESIGN_LANGUAGE.md §4.3）
+ * audit-ui-adoption.mjs — 自定义 chip / segment 样式与原生 Switch 闸门
  *
- * 目的：选中态的胶囊与分段控件必须走 src/ui 的 Chip / Segment，
- * 页面里不再各自定义 `chip*` / `segment*` 样式。本脚本统计 `src/ui` 之外的
- * 这类样式定义，并与基线快照比较：数量不得增加，增加即失败。
+ * 目的：
+ *   1. 选中态的胶囊与分段控件必须走 src/ui 的 Chip / Segment，
+ *      页面里不再各自定义 `chip*` / `segment*` 样式（DESIGN_LANGUAGE.md §4.3）；
+ *   2. 开关必须走 src/ui 的 Toggle，页面里不再直接渲染原生 `<Switch>`（§4.6）。
+ * 本脚本统计 `src/ui` 之外的这类实现，并与基线快照比较：数量不得增加，增加即失败。
  *
  * 用法：
  *   node scripts/audit-ui-adoption.mjs           检查（默认，只读）
@@ -13,20 +15,20 @@
  * 扫描范围：app/src/**\/*.{ts,tsx}
  *   - 跳过 node_modules 与以 . 开头的目录；
  *   - 跳过测试文件（*.test.ts[x] / *.spec.ts[x]、__tests__、__mocks__）；
- *   - 跳过 app/src/ui/（原语自身就是这些样式的唯一合法来源）。
+ *   - 跳过 app/src/ui/（Chip / Segment / Toggle 原语自身就是唯一合法来源）。
  *
- * 匹配规则（与 tools/arch-progress.cjs 的 chipStylesOutsideUi /
- * segmentStylesOutsideUi 口径一致）：行首缩进不超过 6 个空格、
- * 键名以 chip / segment 开头的 StyleSheet 样式定义，例如 `chip: {`、
- * `chipSelected: {`、`segmentButton: {`。
- * 只做文本匹配，不解析 AST；同一行里跟在其它键后面的定义不计入。
+ * 匹配规则：
+ *   - chip / segment：行首缩进不超过 6 个空格、键名以 chip / segment 开头的
+ *     StyleSheet 样式定义（与 tools/arch-progress.cjs 口径一致）；
+ *   - switch：任意 `<Switch` 开标签。只做文本匹配，不解析 AST。
  *
  * 基线快照结构：
  *   {
  *     "generatedAt": ISO 时间,
  *     "commit": HEAD,
  *     "chip": { "files": [...], "total": n },
- *     "segment": { "files": [...], "total": n }
+ *     "segment": { "files": [...], "total": n },
+ *     "switch": { "files": [...], "total": n }
  *   }
  *
  * 退出码：0 通过；1 数量增加或出现新文件；2 基线缺失或损坏。
@@ -45,8 +47,9 @@ const baselinePath = join(scriptDir, 'ui-adoption-baseline.json');
 const writeMode = process.argv.includes('--write');
 
 const KINDS = [
-  { key: 'chip', label: 'chip（Chip）', pattern: /^\s{0,6}(chip\w*)\s*:\s*\{/ },
-  { key: 'segment', label: 'segment（Segment）', pattern: /^\s{0,6}(segment\w*)\s*:\s*\{/ },
+  { key: 'chip', label: 'chip（Chip）', primitive: 'Chip', pattern: /^\s{0,6}(chip\w*)\s*:\s*\{/ },
+  { key: 'segment', label: 'segment（Segment）', primitive: 'Segment', pattern: /^\s{0,6}(segment\w*)\s*:\s*\{/ },
+  { key: 'switch', label: 'switch（Toggle）', primitive: 'Toggle', pattern: /<Switch\b/ },
 ];
 
 const SKIP_DIRS = new Set(['node_modules', '__tests__', '__mocks__', 'assets']);
@@ -88,7 +91,7 @@ function collect() {
         const entry = result[kind.key];
         entry.total += 1;
         if (!entry.files.has(repoPath)) entry.files.set(repoPath, []);
-        entry.files.get(repoPath).push(match[1]);
+        entry.files.get(repoPath).push(match[1] ?? 'Switch');
       }
     }
   }
@@ -139,9 +142,9 @@ try {
   process.exit(2);
 }
 
-console.log('自定义 chip / segment 样式审计（DESIGN_LANGUAGE.md §4.3）');
+console.log('自定义 chip / segment 样式与原生 Switch 审计（DESIGN_LANGUAGE.md §4.3、§4.6）');
 console.log('范围：app/src/**/*.{ts,tsx}（排除测试、src/ui、node_modules）');
-console.log('口径：行首 ≤6 空格的 chip* / segment* 样式定义');
+console.log('口径：行首 ≤6 空格的 chip* / segment* 样式定义，以及任意 <Switch 开标签');
 
 let failed = false;
 for (const kind of KINDS) {
@@ -168,7 +171,7 @@ for (const kind of KINDS) {
   }
   if (grew) {
     failed = true;
-    console.log(`  → 数量比基线多 ${entry.total - base.total} 处：请改用 src/ui 的 ${kind.key === 'chip' ? 'Chip' : 'Segment'}，不要新增自定义样式。`);
+    console.log(`  → 数量比基线多 ${entry.total - base.total} 处：请改用 src/ui 的 ${kind.primitive}，不要新增自定义实现。`);
   }
   if (newFiles.length) {
     failed = true;
@@ -180,7 +183,7 @@ for (const kind of KINDS) {
 }
 
 if (failed) {
-  console.log('\n结论：未通过。选中态胶囊 / 分段控件必须使用 src/ui 原语（Chip / Segment）。');
+  console.log('\n结论：未通过。选中态胶囊 / 分段控件 / 开关必须使用 src/ui 原语（Chip / Segment / Toggle）。');
   process.exit(1);
 }
-console.log('\n✓ 通过：src/ui 之外没有新增 chip / segment 样式定义。');
+console.log('\n✓ 通过：src/ui 之外没有新增 chip / segment 样式或原生 Switch。');
