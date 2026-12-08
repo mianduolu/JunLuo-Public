@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T07:09:47.803Z",
+  "generatedAt": "2026-12-08T07:24:43.452Z",
   "rule": "Direct storage access per file. Counts include AsyncStorage calls, AsyncStorage/*StorageBridge imports, expo-sqlite imports + openDatabase + SQL statement calls, and RKStorage. See STORAGE_MAP.md and scripts/audit-storage-access.mjs.",
-  "totalFiles": 399,
-  "totalAccess": 3168,
+  "totalFiles": 398,
+  "totalAccess": 3146,
   "byKind": {
-    "async-storage": 1194,
+    "async-storage": 1172,
     "sqlite": 1974,
     "rk-storage": 0
   },
@@ -68,6 +68,7 @@
     "app/src/chat/sleepInteraction.ts": 3,
     "app/src/chat/useChatComposerDraft.ts": 4,
     "app/src/data/expenseRepo.ts": 55,
+    "app/src/data/readingRepo.ts": 2,
     "app/src/data/settingsRepo.ts": 4,
     "app/src/focus/focusDatabase.ts": 6,
     "app/src/focus/focusStore.ts": 22,
@@ -175,8 +176,6 @@
     "app/src/reading/readingMemoryOrganizationReview.ts": 2,
     "app/src/reading/readingMemoryOrganizationSource.ts": 1,
     "app/src/reading/readingMemoryReview.ts": 4,
-    "app/src/reading/readingResultActions.ts": 3,
-    "app/src/reading/readingStore.ts": 21,
     "app/src/runtime/automaticRemoteAiPolicy.ts": 4,
     "app/src/runtime/phonePrimaryRuntime.ts": 4,
     "app/src/schedule/alarmExecutionOnce.ts": 1,
