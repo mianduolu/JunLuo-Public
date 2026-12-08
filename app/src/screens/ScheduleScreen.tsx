@@ -2357,6 +2357,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
         tasks={selectedGoalTasks}
       />
       <DateTimePickerSheet
+        allowRange={dateTimePickerTarget?.kind !== 'goal'}
         dateOnly={dateTimePickerTarget?.kind === 'goal'}
         onClose={closeDateTimePicker}
         onConfirm={confirmDateTimePicker}

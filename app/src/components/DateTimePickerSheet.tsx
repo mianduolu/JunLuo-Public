@@ -7,7 +7,7 @@ import { AppText as Text, AppTextInput as TextInput } from './AppText';
 import { homeImages } from '../assets/homeImages';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
-import { Segment } from '../ui';
+import { DatePicker, Segment, type DatePickerValue } from '../ui';
 import { dateKey, formatLunarDate, formatRecurrenceLabel, buildRecurrenceRule } from '../schedule/calendarRules';
 import {
   addMinutesToClock,
@@ -30,6 +30,8 @@ type Props = {
   timeOnly?: boolean;
   timeOnlyDates?: ReadonlyArray<{ date: string; label: string }>;
   timeOnlyTarget?: 'start' | 'end';
+  /** Set false for a single-date field that never needs a range. Defaults to true. */
+  allowRange?: boolean;
   onClose: () => void;
   onConfirm: (selection: DateTimeSelection | null) => void;
   title?: string;
@@ -70,7 +72,35 @@ function rangeDays(start?: string, end?: string) {
   return Math.round((endAt - startAt) / (24 * 60 * 60 * 1000)) + 1;
 }
 
-export function DateTimePickerSheet({ dateOnly = false, timeOnly = false, timeOnlyDates, timeOnlyTarget = 'start', onClose, onConfirm, title = '日期和时间', value, visible }: Props) {
+/**
+ * Public entry point. A single-date field that opts out of range mode goes
+ * straight to the shared DatePicker primitive; range, reminder and recurrence
+ * screens keep the richer sheet below (lunar calendar, duration/reminder wheels).
+ */
+export function DateTimePickerSheet(props: Props) {
+  const { allowRange = true, dateOnly = false, onClose, onConfirm, title, value, visible } = props;
+  const simpleDate = allowRange === false && dateOnly
+    && value.endDate === undefined
+    && value.time === undefined
+    && value.estimateMinutes === undefined
+    && value.recurrence === 'none'
+    && value.reminderChoice === 'none';
+  if (!simpleDate) return <RichDateTimePickerSheet {...props} />;
+  const pickerValue: DatePickerValue = { mode: 'date', date: new Date(`${value.date}T12:00:00`) };
+  return (
+    <DatePicker
+      onClose={onClose}
+      onConfirm={(next) => {
+        if (next.mode === 'date') onConfirm({ ...value, date: dateKey(next.date) });
+      }}
+      title={title}
+      value={pickerValue}
+      visible={visible}
+    />
+  );
+}
+
+function RichDateTimePickerSheet({ dateOnly = false, timeOnly = false, timeOnlyDates, timeOnlyTarget = 'start', onClose, onConfirm, title = '日期和时间', value, visible }: Props) {
   const insets = useSafeAreaInsets();
   const [selection, setSelection] = useState<DateTimeSelection>(value);
   const [mode, setMode] = useState<SheetMode>(value.endDate ? 'range' : 'date');
