@@ -33,8 +33,8 @@
  * - `theater-fullscreen`：剧场全屏阅读 / 编辑（`TheaterFullScreen` 自带天空）。
  * - `night-page`：整屏 `pageNight` 的夜空页（今日时间轴、身体数据）。
  *
- * 路由口径：`src/types/navigation.ts` 的 `ScreenName`（N4-a 拆分后共 40 条：
- * 37 条原有路由 + `body` / `theater` / `shiying`）。
+ * 路由口径：`src/types/navigation.ts` 的 `ScreenName`（首页四区后共 42 条：
+ * N4-a 的 40 条 + `life` / `now` 两个枢纽页）。
  */
 import { colors } from './colors';
 import type { ScreenName } from '../types/navigation';
@@ -118,6 +118,8 @@ export const SKY_PAGES = [
   { screen: 'assistant-diary', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '白云日记。pageLight 根。' },
   { screen: 'social-drafts', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '社交草稿。pageLight 根。' },
   { screen: 'settings', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '设置。pageLight 根；18 个设置子页的中转站。' },
+  { screen: 'life', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '生活枢纽。往来/记忆/记账/日程/共读/与你/身体/感知的入口页，允许纵向滚动。' },
+  { screen: 'now', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '此刻枢纽。一起专注与今天的时间轴入口页，允许纵向滚动。' },
   { screen: 'device-sync', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '设备与同步。pageLight 根。' },
   { screen: 'tool-settings', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '工具包与权限。pageWarm 根。' },
   { screen: 'appearance', skyRegion: 'top-fade', scrim: SKY_CONTENT_SCRIM_OPACITY, note: '外观衣柜。pageWarm 根；背景模式选项（图片背景）见 SKY_MODE_EXEMPTIONS。' },

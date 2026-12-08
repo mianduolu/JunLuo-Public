@@ -1,49 +1,71 @@
 import type { ScreenName } from '../types/navigation';
 
 /**
- * 九个首页入口的单一数据源（W1-b）。
+ * 导航入口的单一数据源。
  *
- * - `label` / `target` / `icon` 就是首页今天渲染的值；`icon` 是
- *   `assets/vector/images/` 下的文件名（不含扩展名）。
- * - `group` 对应首页的三块布局：`grid`（六个功能卡片）、`tool`（专注与
- *   现在该做）、`primary`（聊天）。
+ * 四区（HOME_REDESIGN.md）：首页只保留四个入口，旧九宫格落在
+ * `life` / `now` 两个枢纽页里。
+ *
+ * - `HOME_ZONES` 是首页四区：白云 `chat`、生活 `life`、此刻 `now`、我的 `settings`。
+ *   每项带 `hint`（首页卡片的第二行）与 `icon`（`assets/vector/images/` 下的
+ *   文件名，不含扩展名）。
+ * - `HOME_ENTRIES` 仍是 `nav-graph.cjs` 读取的首页入口数组；N2 完成前保持旧
+ *   九项，首页替换为四区后与 `HOME_ZONES` 同源。
+ * - `LIFE_HUB_ENTRIES` / `NOW_HUB_ENTRIES` 是两个枢纽页的行数据。枢纽页用
+ *   文字行承载旧入口，不再复制首页插画卡片。
  * - `SUB_PAGES` 是每个路由的**直接下游**（深度 1），由
  *   `node app/tools/nav-graph.cjs` 生成。导航变化后重新运行该工具，把
  *   “paste into entries.ts” 一段贴回；工具会打印与本文件的漂移。
  *
- * 统计（2026-12-08，N4-a 拆出 body/theater/shiying 之后）：
- *   路由 40 个，全部映射到页面组件；直接跳转边 116 条。
- *   九个入口：
- *     往来 letter      icon-correspondence  grid     直达 2   可达 36  深度 5
- *     记忆 memory      icon-memory          grid     直达 5   可达 36  深度 4
- *     与你 period      icon-with-you        grid     直达 6   可达 36  深度 4
- *     记账 expense     icon-wallet          grid     直达 2   可达 36  深度 5
- *     日程 schedule    icon-schedule        grid     直达 3   可达 36  深度 5
- *     共读 co-reading  icon-gift            grid     直达 2   可达 36  深度 5
- *     专注 focus       icon-focus           tool     直达 1   可达 1   深度 1
- *     现在该做 today-timeline icon-timeline tool     直达 1   可达 1   深度 1
- *     聊天 chat        icon-chat-bubble     primary  直达 10  可达 36  深度 4
- *   共享：有下游的 37 个路由全部被至少两个入口共享（单个入口可达 36 个，
- *   不含自身），没有只属于一个入口的路由。
- *   两个中转站是聊天抽屉（五个目标：近况、认识、爱心语料、记忆本、返回主页）
- *   与设置页（18 个目标）。N1-a 已把抽屉里的往来/与你/日程/模型连接移除；
- *   它们仍可从首页到达（三项是首页网格入口，模型连接经首页 → 设置）。
- *   聊天页自身仍直达 expense/letter/schedule/assistant-diary（会话内动作，
- *   不是抽屉入口），因此 chat 行的直达数高于抽屉目标数。
- *   不属于任何入口下游：focus、today-timeline（本身是入口，只从主页进入）、
- *   body-signal-sleep（全仓库没有 navigate('body-signal-sleep')）。
- *   N4-a 后，“与你”抽屉里的身体数据 / 小剧场 / 拾荧改为跳转独立路由
- *   （period 直达 3 个新路由；body 直达 period / body-signal*）。
- *   统计规则：home 只作为返回根，不作为中转继续展开，否则九个入口互相可达。
+ * 统计（2026-12-08，加入 `life` / `now` 两个枢纽后）：
+ *   路由 42 个，全部映射到页面组件。
+ *   首页四区：
+ *     白云 chat      icon-chat-bubble   直接下游 10
+ *     生活 life      icon-memory        直接下游 10
+ *     此刻 now       icon-focus         直接下游 2
+ *     我的 settings  icon-settings      直接下游 18
+ *   生活枢纽：往来 letter、记忆 memory、记账 expense、日程 schedule、共读
+ *   co-reading、与你 period、身体 body、感知（白云的视线 camera-perception、
+ *   观测历史 camera-observation-history、附近世界 nearby-world）。
+ *   此刻枢纽：一起专注 focus、现在该做 / 今天的时间轴 today-timeline。
  */
+
+export type HomeIconName =
+  | 'icon-chat-bubble'
+  | 'icon-memory'
+  | 'icon-focus'
+  | 'icon-settings';
+
 export type HomeEntry = {
   key: string;
   label: string;
   target: ScreenName;
   icon: string;
-  group: 'grid' | 'tool' | 'primary';
+  group: 'zone' | 'grid' | 'tool' | 'primary';
 };
 
+export type HomeZoneKey = 'baiyun' | 'life' | 'now' | 'profile';
+
+export type HomeZone = HomeEntry & {
+  key: HomeZoneKey;
+  icon: HomeIconName;
+  group: 'zone';
+  /** 首页卡片第二行；极矮屏会隐藏。 */
+  hint: string;
+};
+
+/** 首页四区，顺序就是屏幕上的顺序（2×2 阅读顺序 / 1×4 横排）。 */
+export const HOME_ZONES: readonly HomeZone[] = [
+  { key: 'baiyun', label: '白云', target: 'chat', icon: 'icon-chat-bubble', group: 'zone', hint: '说说话' },
+  { key: 'life', label: '生活', target: 'life', icon: 'icon-memory', group: 'zone', hint: '记录与身体' },
+  { key: 'now', label: '此刻', target: 'now', icon: 'icon-focus', group: 'zone', hint: '专注与时间' },
+  { key: 'profile', label: '我的', target: 'settings', icon: 'icon-settings', group: 'zone', hint: '设置与外观' },
+];
+
+/**
+ * `nav-graph.cjs` 的首页入口数组。N2 替换首页之前，旧九宫格仍是实际渲染值，
+ * 所以这里保持旧九项；HOME-2 把本数组换成 `HOME_ZONES`。
+ */
 export const HOME_ENTRIES: readonly HomeEntry[] = [
   { key: 'letter', label: '往来', target: 'letter', icon: 'icon-correspondence', group: 'grid' },
   { key: 'memory', label: '记忆', target: 'memory', icon: 'icon-memory', group: 'grid' },
@@ -56,8 +78,164 @@ export const HOME_ENTRIES: readonly HomeEntry[] = [
   { key: 'chat', label: '聊天', target: 'chat', icon: 'icon-chat-bubble', group: 'primary' },
 ];
 
+// ---------------------------------------------------------------- 生活枢纽
+
+export const LIFE_HUB_SECTIONS = [
+  { key: 'records', label: '生活中留下的' },
+  { key: 'together', label: '和你一起的' },
+  { key: 'perception', label: '白云看到的' },
+] as const;
+
+export type LifeHubSection = (typeof LIFE_HUB_SECTIONS)[number]['key'];
+
+export type LifeHubKey =
+  | 'letter'
+  | 'memory'
+  | 'expense'
+  | 'schedule'
+  | 'co-reading'
+  | 'period'
+  | 'body'
+  | 'camera-perception'
+  | 'camera-observation-history'
+  | 'nearby-world';
+
+export type LifeHubEntry = {
+  key: LifeHubKey;
+  label: string;
+  description: string;
+  target: ScreenName;
+  icon: string;
+  section: LifeHubSection;
+};
+
+/**
+ * 生活枢纽的直接入口。图标复用现有矢量图：往来/记忆/记账/日程/共读/与你
+ * 各有原图标；身体沿用“与你”，感知沿用专注（视线）/ 时间轴（观测历史）/
+ * 记忆（附近世界），不新增第三方图标。
+ */
+export const LIFE_HUB_ENTRIES: readonly LifeHubEntry[] = [
+  {
+    key: 'letter',
+    label: '往来',
+    description: '收到的信、写出去的话',
+    target: 'letter',
+    icon: 'icon-correspondence',
+    section: 'records',
+  },
+  {
+    key: 'memory',
+    label: '记忆',
+    description: '近况、认识与待确认',
+    target: 'memory',
+    icon: 'icon-memory',
+    section: 'records',
+  },
+  {
+    key: 'expense',
+    label: '记账',
+    description: '小账本和日常花销',
+    target: 'expense',
+    icon: 'icon-wallet',
+    section: 'records',
+  },
+  {
+    key: 'schedule',
+    label: '日程',
+    description: '安排、提醒和今天的事',
+    target: 'schedule',
+    icon: 'icon-schedule',
+    section: 'records',
+  },
+  {
+    key: 'co-reading',
+    label: '共读',
+    description: '一起读过的书和书架',
+    target: 'co-reading',
+    icon: 'icon-gift',
+    section: 'records',
+  },
+  {
+    key: 'period',
+    label: '与你',
+    description: '相处、身体日记和小剧场',
+    target: 'period',
+    icon: 'icon-with-you',
+    section: 'together',
+  },
+  {
+    key: 'body',
+    label: '身体',
+    description: '手环传来的身体数据',
+    target: 'body',
+    icon: 'icon-with-you',
+    section: 'together',
+  },
+  {
+    key: 'camera-perception',
+    label: '白云的视线',
+    description: '镜头感知与观察权限',
+    target: 'camera-perception',
+    icon: 'icon-focus',
+    section: 'perception',
+  },
+  {
+    key: 'camera-observation-history',
+    label: '观测历史',
+    description: '白云看过并留下的观察',
+    target: 'camera-observation-history',
+    icon: 'icon-timeline',
+    section: 'perception',
+  },
+  {
+    key: 'nearby-world',
+    label: '附近世界',
+    description: '附近的地点与天气',
+    target: 'nearby-world',
+    icon: 'icon-memory',
+    section: 'perception',
+  },
+];
+
+// ---------------------------------------------------------------- 此刻枢纽
+
+export type NowHubKey = 'focus' | 'today-timeline';
+
+export type NowHubEntry = {
+  key: NowHubKey;
+  label: string;
+  description: string;
+  target: ScreenName;
+  icon: string;
+  section: 'now';
+};
+
+/**
+ * 此刻枢纽：一起专注，以及“现在该做 / 今天的时间轴”同一个页面。
+ */
+export const NOW_HUB_ENTRIES: readonly NowHubEntry[] = [
+  {
+    key: 'focus',
+    label: '一起专注',
+    description: '和白云小姐一起安静做一件事',
+    target: 'focus',
+    icon: 'icon-focus',
+    section: 'now',
+  },
+  {
+    key: 'today-timeline',
+    label: '现在该做',
+    description: '今天已经发生和还没发生的时间轴',
+    target: 'today-timeline',
+    icon: 'icon-timeline',
+    section: 'now',
+  },
+];
+
 export const SUB_PAGES: Record<ScreenName, ScreenName[]> = {
   home: ['chat', 'memory', 'expense', 'period', 'focus', 'letter', 'co-reading', 'schedule', 'assistant-diary', 'today-timeline', 'settings'],
+  life: ['home', 'letter', 'memory', 'expense', 'period', 'body', 'schedule', 'co-reading', 'camera-perception', 'camera-observation-history', 'nearby-world'],
+  now: ['home', 'focus', 'today-timeline'],
   chat: ['home', 'favorites', 'memory', 'memory-current-states', 'memory-understandings', 'expense', 'letter', 'schedule', 'assistant-diary', 'ai-settings'],
   favorites: ['chat'],
   memory: ['home', 'chat', 'memory-maintenance', 'memory-current-states', 'memory-understandings', 'memory-pending', 'letter', 'ai-settings'],

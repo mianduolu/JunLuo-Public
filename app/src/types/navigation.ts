@@ -1,5 +1,7 @@
 export type ScreenName =
   | 'home'
+  | 'life'
+  | 'now'
   | 'chat'
   | 'favorites'
   | 'memory'

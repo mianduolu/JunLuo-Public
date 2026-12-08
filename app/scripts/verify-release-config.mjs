@@ -164,8 +164,8 @@ check('barrel-and-app-import-budget', () => {
   const app = read('app/App.tsx');
   const imports = (app.match(/^import /gm) || []).length;
   if (exports > 427) throw new Error(`sync barrel grew to ${exports} exports (budget 427)`);
-  if (imports > 95) throw new Error(`App.tsx grew to ${imports} imports (budget 95; +3 for root sky layer, weather fact, sky registry; +1 for the sky readability context)`);
-  return `sync exports=${exports}/427, App imports=${imports}/95`;
+  if (imports > 97) throw new Error(`App.tsx grew to ${imports} imports (budget 97; +3 for root sky layer, weather fact, sky registry; +1 for the sky readability context; +2 for the life/now hub screens)`);
+  return `sync exports=${exports}/427, App imports=${imports}/97`;
 });
 
 check('runtime-single-foreground-clock', () => {

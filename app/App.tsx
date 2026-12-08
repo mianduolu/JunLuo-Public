@@ -55,10 +55,12 @@ import { FocusScreen } from './src/screens/FocusScreen';
 import { FavoritesScreen } from './src/screens/FavoritesScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { LetterScreen } from './src/screens/LetterScreen';
+import { LifeHubScreen } from './src/screens/LifeHubScreen';
 import { MemoryDuplicateCleanupScreen } from './src/screens/MemoryDuplicateCleanupScreen';
 import { MemoryScreen } from './src/screens/MemoryScreen';
 import { MemoryBrowserScreen } from './src/screens/MemoryBrowserScreen';
 import { NearbyWorldSettingsScreen } from './src/screens/NearbyWorldSettingsScreen';
+import { NowHubScreen } from './src/screens/NowHubScreen';
 import { PeriodScreen } from './src/screens/PeriodScreen';
 import { BodyScreen, type BodyDataDestination } from './src/screens/BodyScreen';
 import { TheaterScreen, useTheaterFeature } from './src/screens/TheaterScreen';
@@ -2051,6 +2053,16 @@ function AppContent({
       {screen === 'settings' ? (
         <InsetsSafeAreaView style={styles.safeArea}>
           <SettingsScreen navigate={navigate} />
+        </InsetsSafeAreaView>
+      ) : null}
+      {screen === 'life' ? (
+        <InsetsSafeAreaView style={styles.safeArea}>
+          <LifeHubScreen navigate={navigate} />
+        </InsetsSafeAreaView>
+      ) : null}
+      {screen === 'now' ? (
+        <InsetsSafeAreaView style={styles.safeArea}>
+          <NowHubScreen navigate={navigate} />
         </InsetsSafeAreaView>
       ) : null}
       {screen === 'device-sync' ? (

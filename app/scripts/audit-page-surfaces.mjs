@@ -46,6 +46,7 @@ const SKY_TRANSPARENT_ROOTS = new Set([
   'NearbyWorldSettingsScreen.tsx', 'BodySignalScreen.tsx', 'BodySignalActivityScreen.tsx',
   'BodySignalSleepScreen.tsx', 'BackupScreen.tsx', 'SecretPackageScreen.tsx',
   'PeriodScreen.tsx', 'TheaterScreen.tsx', 'ShiyingScreen.tsx',
+  'LifeHubScreen.tsx', 'NowHubScreen.tsx',
 ]);
 
 const TRANSPARENT_ROOT = /backgroundColor\s*:\s*['"]transparent['"]/;
