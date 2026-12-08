@@ -106,7 +106,7 @@ async function loadWishSources() {
   // The general loader may migrate or return an empty default on a read error.
   // Evidence reads must be strict and must not write while merely browsing.
   const [{ assistantLifeStateStorageBridge }, { JUNLUO_INNER_STATE_KEYS }, { upgradeJunluoThoughtState }] = await Promise.all([
-    import('../sync/syncAssistantLifeStateStorageBridge'), import('./junluoInnerState'), import('./junluoInnerStatePersistence'),
+    import('../sync/life/syncAssistantLifeStateStorageBridge'), import('./junluoInnerState'), import('./junluoInnerStatePersistence'),
   ]);
   const raw = await assistantLifeStateStorageBridge.getItem(JUNLUO_INNER_STATE_KEYS.thought);
   if (raw === null) return [];

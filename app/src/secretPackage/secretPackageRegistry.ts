@@ -3,13 +3,13 @@ import {
   findVaultSharedSecretByStorageKey,
   VAULT_SHARED_SECRET_STATIC_DEFINITIONS,
   type VaultSharedSecretDefinition,
-} from '../sync/syncVaultSharedSecretRegistry';
+} from '../sync/misc/vault/syncVaultSharedSecretRegistry';
 import {
   findVaultExportableSessionBySecretId,
   findVaultExportableSessionByStorageKey,
   VAULT_EXPORTABLE_SESSION_DEFINITIONS,
   type VaultExportableSessionDefinition,
-} from '../sync/syncVaultExportableSessionRegistry';
+} from '../sync/misc/vault/syncVaultExportableSessionRegistry';
 
 export type SecretPackageEntryKindV1 =
   | 'service-credential'

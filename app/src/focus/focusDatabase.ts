@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 
-import { FOCUS_SEMANTIC_FULL_CAPTURE_SCHEMA_SQL } from '../sync/syncFocusSemanticSql';
+import { FOCUS_SEMANTIC_FULL_CAPTURE_SCHEMA_SQL } from '../sync/misc/focus/syncFocusSemanticSql';
 
 export const FOCUS_DATABASE_NAME = 'junluo-focus.db' as const;
 

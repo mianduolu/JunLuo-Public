@@ -64,7 +64,7 @@ function writeBaiyunPostRuntime(change: (state: BaiyunPostRuntime) => BaiyunPost
       const changed = await change(current), next = JSON.stringify(changed);
       if (next !== before) {
         const readingChanged = JSON.stringify(current.replies?.reading) !== JSON.stringify(changed.replies?.reading);
-        const writer = capture && readingChanged ? (await import('../sync/syncMemoryExperienceStorageBridge')).memoryExperienceStorageBridge : AsyncStorage;
+        const writer = capture && readingChanged ? (await import('../sync/memory/syncMemoryExperienceStorageBridge')).memoryExperienceStorageBridge : AsyncStorage;
         await writer.setItem(BAIYUN_POST_RUNTIME_KEY, next);
         if (readingChanged) {
           const versions = (state: BaiyunPostRuntime, postId: string) => JSON.stringify([...new Set(
@@ -87,8 +87,8 @@ export function updateBaiyunPostRuntime(change: (state: BaiyunPostRuntime) => Ba
 }
 
 /** The existing writer owns both paths. Incoming facts never recapture a packet. */
-export async function mergeSyncedBaiyunPostReading(value: import('../sync/syncMemoryExperience').PostReadingSyncValueV1 | null) {
-  const sync = await import('../sync/syncMemoryExperience');
+export async function mergeSyncedBaiyunPostReading(value: import('../sync/memory/syncMemoryExperience').PostReadingSyncValueV1 | null) {
+  const sync = await import('../sync/memory/syncMemoryExperience');
   await writeBaiyunPostRuntime(async current => {
     const replies = current.replies ?? { posts: {}, papers: {} };
     if (value === null) { const { reading: _reading, ...kept } = replies; return { ...current, replies: kept }; }

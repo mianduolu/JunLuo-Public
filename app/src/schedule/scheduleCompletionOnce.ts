@@ -1,10 +1,10 @@
 import { captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { ensurePhonePrimaryActivation, loadPhonePrimaryActivation } from '../runtime/phonePrimaryRuntime';
 import { createPhonePrimaryInternalExecutor, phonePrimaryExecutionScope } from '../runtime/phonePrimaryInternalExecution';
-import { AndroidSyncExecutionFenceV2SqlitePort } from '../sync/syncExecutionFenceSqlitePort';
+import { AndroidSyncExecutionFenceV2SqlitePort } from '../sync/misc/execution/syncExecutionFenceSqlitePort';
 import { loadBackendSettings } from '../backend/backendClient';
-import { createAndroidSyncExecutionOnceController } from '../sync/syncExecutionOnceExpo';
-import { loadCurrentSyncRelayEnrollment } from '../sync/syncRelayClientExpo';
+import { createAndroidSyncExecutionOnceController } from '../sync/misc/execution/syncExecutionOnceExpo';
+import { loadCurrentSyncRelayEnrollment } from '../sync/relay/syncRelayClientExpo';
 
 import { runScheduleOccurrenceCompletionOnce } from './scheduleCompletionOnceCore';
 import {

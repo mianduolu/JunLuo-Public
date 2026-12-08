@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { CONTINUITY_PENDING_OPERATION_STORAGE_KEY } from '../../sync/syncContinuityPendingOperation';
+import { CONTINUITY_PENDING_OPERATION_STORAGE_KEY } from '../../sync/misc/continuity/syncContinuityPendingOperation';
 import { HEART_CARE_RECORD_PREDICATE, isHeartCareMatter } from './heartCareMatter';
 
 export const CHAT_CARE_CLEANUP_KEY = 'junluo.chatCare.v3.cleaned';

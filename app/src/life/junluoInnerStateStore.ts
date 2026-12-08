@@ -1,6 +1,6 @@
 import {
   assistantLifeStateStorageBridge as AsyncStorage,
-} from '../sync/syncAssistantLifeStateStorageBridge';
+} from '../sync/life/syncAssistantLifeStateStorageBridge';
 import {
   captureBackupRestoreDataEpoch,
   canCommitBackupRestoreDataEpoch,

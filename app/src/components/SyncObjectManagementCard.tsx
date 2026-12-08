@@ -6,11 +6,11 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { createAndroidSyncObjectManagementController } from '../sync/syncAndroidObjectManagementExpo';
+import { createAndroidSyncObjectManagementController } from '../sync/misc/android/syncAndroidObjectManagementExpo';
 import type {
   AndroidManagedObjectItem,
   AndroidObjectManagementSnapshot,
-} from '../sync/syncAndroidObjectManagementCore';
+} from '../sync/misc/android/syncAndroidObjectManagementCore';
 import { AppText as Text } from './AppText';
 import { colors } from '../theme/colors';
 

@@ -3,7 +3,7 @@ import {
   listAssistantLifeDays, type AssistantLifeDay,
 } from '../ai/assistantLifeTimeline';
 import { loadAssistantState } from '../ai/assistantState';
-import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/syncAssistantLifeStateStorageBridge';
+import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/life/syncAssistantLifeStateStorageBridge';
 import RawAsyncStorage from '@react-native-async-storage/async-storage';
 import { SLEEP_REPLY_DRAFT_KEY, readSleepReplyDraft, type SleepReplyDraft } from './sleepPlanPolicy';
 import { canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';

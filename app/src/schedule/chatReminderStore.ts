@@ -1,5 +1,5 @@
 import type { MusicSong } from '../ai/subjectiveMessages';
-import { assertChatReminderMetadata } from '../sync/syncScheduleSemantic';
+import { assertChatReminderMetadata } from '../sync/schedule/syncScheduleSemantic';
 import { loadAlarmRecords, loadStoredAlarmRecords, mutateAlarmRecords, type JunLuoAlarmRecord } from './alarmStore';
 import { chatReminderAttemptId, chatReminderOccurrenceId, nextChatReminderAt, validateChatReminderRepeat } from './chatReminderPolicy';
 import type { ChatReminderMode, ChatReminderOccurrence, ChatReminderRepeat, ChatReminderScope, ChatReminderSeries } from './chatReminderTypes';

@@ -1,5 +1,5 @@
 import type * as SQLite from 'expo-sqlite';
-import { PERIOD_HEALTH_CAPTURE_TABLE_SCHEMA_SQL, PERIOD_HEALTH_FULL_CAPTURE_SCHEMA_SQL } from '../sync/syncPeriodHealthSql';
+import { PERIOD_HEALTH_CAPTURE_TABLE_SCHEMA_SQL, PERIOD_HEALTH_FULL_CAPTURE_SCHEMA_SQL } from '../sync/misc/period/syncPeriodHealthSql';
 
 export async function initializePeriodDatabase(database: SQLite.SQLiteDatabase) {
       await database.execAsync(`

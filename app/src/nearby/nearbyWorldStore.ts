@@ -5,14 +5,14 @@ import {
   setSecretItem,
 } from '../storage/secretStore';
 import { nearbyWorldHealthStorageBridge as AsyncStorage } from
-  '../sync/syncNearbyWorldHealthStorageBridge';
+  '../sync/misc/nearby/syncNearbyWorldHealthStorageBridge';
 import {
   VAULT_SHARED_SECRET_AMAP_KEY,
-} from '../sync/syncVaultSharedSecretRegistry';
+} from '../sync/misc/vault/syncVaultSharedSecretRegistry';
 import {
   deleteVaultSharedSecret,
   setVaultSharedSecret,
-} from '../sync/syncVaultSharedSecretsStorageBridge';
+} from '../sync/misc/vault/syncVaultSharedSecretsStorageBridge';
 
 export type NearbyWorldPoiCategory = 'food' | 'scenery' | 'leisure' | 'shopping';
 export type NearbyWorldPresence = 'unknown' | 'at_home' | 'outside';

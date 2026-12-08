@@ -1,6 +1,6 @@
 import {
   scheduleSemanticStorageBridge as AsyncStorage,
-} from '../sync/syncScheduleSemanticStorageBridge';
+} from '../sync/schedule/syncScheduleSemanticStorageBridge';
 
 import { dateKey } from './scheduleStore';
 import { updateGoal, type Goal, type LifeAreaType } from './goalStore';

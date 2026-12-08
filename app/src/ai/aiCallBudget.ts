@@ -6,7 +6,7 @@ import {
   discardUnstartedReadingBudgetCaptures,
   discardUnstartedProactiveBudgetCaptures,
   remoteBudgetStorageBridge as AsyncStorage,
-} from '../sync/syncRemoteBudgetStorageBridge';
+} from '../sync/misc/remote/syncRemoteBudgetStorageBridge';
 import { runScheduledAiCall, type AiRuntimePriority } from './aiRuntimeScheduler';
 import {
   AI_CALL_BUDGET_KEY,
@@ -88,7 +88,7 @@ function createRequestAdmission(record: AiCallBudgetRecord, options: {
           try {
             if (options.dataEpoch !== undefined && !canCommitBackupRestoreDataEpoch(options.dataEpoch)) throw new Error('ai-budget-restore');
             const latest = await loadBudgetState(now);
-            const bridge = await import('../sync/syncRemoteBudgetStorageBridge');
+            const bridge = await import('../sync/misc/remote/syncRemoteBudgetStorageBridge');
             await bridge.saveAutomaticBudgetBeforeTransport(serializeAiCallBudgetState({ ...latest,
               records: [...latest.records.filter(item => item.id !== next.id), next] }), async () => {
               await beforeStart?.();
@@ -100,7 +100,7 @@ function createRequestAdmission(record: AiCallBudgetRecord, options: {
             // No permission to enter transport was returned. Only this request's
             // unstarted local/capture entry can be withdrawn; network errors cannot.
             if (next.scope === 'remote-account') {
-              const bridge = await import('../sync/syncRemoteBudgetStorageBridge');
+              const bridge = await import('../sync/misc/remote/syncRemoteBudgetStorageBridge');
               await bridge.discardUnstartedAutomaticBudgetCaptures(next.id, next.remoteAccountId!, next.kind);
             }
             const latest = await loadBudgetState(now);

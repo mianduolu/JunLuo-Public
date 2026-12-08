@@ -1,4 +1,4 @@
-import { relationshipAuthorizationStorageBridge as AsyncStorage } from '../sync/syncRelationshipAuthorizationStorageBridge';
+import { relationshipAuthorizationStorageBridge as AsyncStorage } from '../sync/misc/relationship/syncRelationshipAuthorizationStorageBridge';
 
 export const AUTONOMY_SETTINGS_KEY = 'junluo.autonomy.settings.v1';
 const AUTONOMY_SETTINGS_SCHEMA_VERSION = 2;

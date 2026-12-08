@@ -1,6 +1,6 @@
 import {
   proactiveLedgerStorageBridge as AsyncStorage,
-} from '../sync/syncProactiveLedgerStorageBridge';
+} from '../sync/misc/proactive/syncProactiveLedgerStorageBridge';
 
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import { isAiCostDeferred } from '../ai/aiCallBudget';

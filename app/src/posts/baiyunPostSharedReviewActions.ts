@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { memoryCandidateEditableFields, memoryCandidateEditableHash, type MemoryCandidateReview } from '../memory/memoryCandidateReview';
-import type { PostReviewActionRecord } from '../sync/syncBaiyunPostReviews';
+import type { PostReviewActionRecord } from '../sync/misc/baiyun/syncBaiyunPostReviews';
 
 type ReviewRow = { status: string; candidate_json: string | null; post_review_owner_device_id: string | null };
 export type PostReviewOwnerPort = {

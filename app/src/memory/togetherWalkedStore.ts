@@ -1,7 +1,7 @@
 import {
   togetherWalkedStorageBridge as AsyncStorage,
   runTogetherWalkedStorageMutation,
-} from '../sync/syncTogetherWalkedLifeStorageBridge';
+} from '../sync/life/syncTogetherWalkedLifeStorageBridge';
 import * as FileSystem from 'expo-file-system/legacy';
 
 import {
@@ -15,7 +15,7 @@ import {
   assertTogetherWalkedMemoryLink, togetherWalkedMaterialVersion,
   type TogetherWalkedMemoryBinding, type TogetherWalkedMemoryLink,
 } from './togetherWalkedMemory';
-import { parseTogetherWalkedEntriesStorage, parseTogetherWalkedJourneysStorage } from '../sync/syncTogetherWalkedLifeStorageDerivation';
+import { parseTogetherWalkedEntriesStorage, parseTogetherWalkedJourneysStorage } from '../sync/life/syncTogetherWalkedLifeStorageDerivation';
 import {
   assignTogetherWalkedEntriesModel,
   deleteTogetherWalkedJourneyModel,

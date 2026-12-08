@@ -1,5 +1,5 @@
 import type * as SQLite from 'expo-sqlite';
-import { TODO_SEMANTIC_FULL_CAPTURE_SCHEMA_SQL } from '../sync/syncTodoSemanticSql';
+import { TODO_SEMANTIC_FULL_CAPTURE_SCHEMA_SQL } from '../sync/misc/todo/syncTodoSemanticSql';
 
 const TODO_BUSINESS_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS todo_items (

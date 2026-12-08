@@ -1,9 +1,9 @@
 import type * as SQLite from 'expo-sqlite';
-import { retainSavedPostConfirmations } from '../sync/syncBaiyunPostConfirmations';
-import { buildBaiyunPostTagUpgradeSql } from '../sync/syncBaiyunPostRecordsSql';
+import { retainSavedPostConfirmations } from '../sync/misc/baiyun/syncBaiyunPostConfirmations';
+import { buildBaiyunPostTagUpgradeSql } from '../sync/misc/baiyun/syncBaiyunPostRecordsSql';
 import { MEMORY_BASE_SCHEMA_SQL, MEMORY_FTS_SCHEMA_SQL } from './memoryBaseSchema';
 import { POST_METADATA_SCHEMA_SQL } from '../posts/baiyunPostMetadata';
-import { MEMORY_RECORDS_CAPTURE_TABLE_SCHEMA_SQL, buildMemoryRecordsStorageSchemaSql, buildMemoryCurrentStateUpgradeSql, buildMemoryRecordsOutboxIdUpgradeSql } from '../sync/syncMemoryRecordsSql';
+import { MEMORY_RECORDS_CAPTURE_TABLE_SCHEMA_SQL, buildMemoryRecordsStorageSchemaSql, buildMemoryCurrentStateUpgradeSql, buildMemoryRecordsOutboxIdUpgradeSql } from '../sync/memory/syncMemoryRecordsSql';
 import { buildContinuityMatterUpgradeSql } from '../ai/behavior/continuityMatterSchema';
 import { ensureMemoryIngestionSchema } from './memoryIngestionLedger';
 import { ensureMemoryProcessingSchema } from './memoryProcessingQueue';
@@ -201,7 +201,7 @@ export async function initializeMemoryDatabase(
     await transaction.execAsync(outboxUpgrade);
   });
   await database.execAsync(MEMORY_RECORDS_CAPTURE_TABLE_SCHEMA_SQL);
-  const { ensurePostReviewColumns, POST_REVIEW_SCHEMA_SQL } = await import('../sync/syncBaiyunPostReviews');
+  const { ensurePostReviewColumns, POST_REVIEW_SCHEMA_SQL } = await import('../sync/misc/baiyun/syncBaiyunPostReviews');
   await ensurePostReviewColumns(database);
   await database.execAsync(POST_REVIEW_SCHEMA_SQL);
   const continuityColumns = await database.getAllAsync<{ name: string }>('PRAGMA table_info(continuity_events)');

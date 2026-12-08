@@ -1,6 +1,6 @@
 import {
   scheduleSemanticStorageBridge as AsyncStorage,
-} from '../sync/syncScheduleSemanticStorageBridge';
+} from '../sync/schedule/syncScheduleSemanticStorageBridge';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -8,10 +8,10 @@ import type { MusicSong } from '../ai/subjectiveMessages';
 import { createAlarmNotificationId } from './localNotificationIdentity';
 import type { StrongAlarmNativeRecord, StrongAlarmRingStatus, StrongAlarmRingtone } from '../backend/strongAlarmNative';
 import { cancelNotifications, requestNotificationPermission } from './scheduleNotifications';
-import type { SyncExecutionOutcomeV2 } from '../sync/syncExecutionClaimV2Protocol';
-import { assertChatReminderMetadata } from '../sync/syncScheduleSemantic';
+import type { SyncExecutionOutcomeV2 } from '../sync/misc/execution/syncExecutionClaimV2Protocol';
+import { assertChatReminderMetadata } from '../sync/schedule/syncScheduleSemantic';
 import type { ChatReminderMetadata } from './chatReminderTypes';
-import { runAlarmStoreMutation as runAlarmMutation } from '../sync/syncScheduleSemanticCaptureQueue';
+import { runAlarmStoreMutation as runAlarmMutation } from '../sync/schedule/syncScheduleSemanticCaptureQueue';
 
 export type JunLuoAlarmStatus = 'pending' | 'delivered' | 'cancelled';
 export type JunLuoAlarmSoundMode = 'notification' | 'music' | 'strong';

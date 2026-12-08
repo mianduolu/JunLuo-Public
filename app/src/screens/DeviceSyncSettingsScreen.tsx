@@ -28,50 +28,50 @@ import { DrawOn } from '../components/motion/DrawOn';
 import { SyncObjectManagementCard } from '../components/SyncObjectManagementCard';
 import {
   createAndroidDeviceManagementController,
-} from '../sync/syncAndroidDeviceManagementExpo';
+} from '../sync/misc/android/syncAndroidDeviceManagementExpo';
 import type {
   AndroidDeviceDirectorySnapshotV1,
-} from '../sync/syncAndroidDeviceManagement';
+} from '../sync/misc/android/syncAndroidDeviceManagement';
 import {
   createAndroidNewWorldPairingInvitationController,
   createAndroidNewWorldRelayProvisioningController,
   loadAndroidNewWorldRelaySnapshot,
-} from '../sync/syncNewWorldRelayExpo';
+} from '../sync/misc/newWorld/syncNewWorldRelayExpo';
 import type {
   NewWorldRelayProvisioningSnapshot,
-} from '../sync/syncNewWorldRelayProvisioning';
+} from '../sync/misc/newWorld/syncNewWorldRelayProvisioning';
 import {
   continueEmergencySyncWorldRebuild,
   startEmergencySyncWorldRebuild,
-} from '../sync/syncEmergencyWorldRebuildExpo';
+} from '../sync/misc/emergency/syncEmergencyWorldRebuildExpo';
 import {
   loadEmergencySyncWorldRebuildSnapshot,
   subscribeEmergencySyncWorldRebuild,
-} from '../sync/syncEmergencyWorldRebuildStore';
+} from '../sync/misc/emergency/syncEmergencyWorldRebuildStore';
 import {
   emergencySyncWorldRebuildSnapshot,
   type EmergencySyncWorldRebuildSnapshot,
-} from '../sync/syncEmergencyWorldRebuild';
+} from '../sync/misc/emergency/syncEmergencyWorldRebuild';
 import {
   loadAndroidNewWorldLocalSnapshot,
-} from '../sync/syncAndroidNewWorldController';
+} from '../sync/misc/android/syncAndroidNewWorldController';
 import {
   inspectAndroidNewWorldBaselinePublishState,
   publishNextAndroidNewWorldBaselineBatch,
-} from '../sync/syncAndroidNewWorldBaselinePublisher';
-import { loadCurrentSyncDevice } from '../sync/syncCurrentDevice';
+} from '../sync/misc/android/syncAndroidNewWorldBaselinePublisher';
+import { loadCurrentSyncDevice } from '../sync/misc/current/syncCurrentDevice';
 import {
   normalizeSyncDeviceDisplayName,
   syncDevicePlatformPresentation,
   type SyncDevicePublicIdentityV1,
-} from '../sync/syncDeviceContract';
+} from '../sync/misc/device/syncDeviceContract';
 import {
   listPendingAndroidCurrentStateRefreshRequests,
   prepareAndroidCurrentStateRefresh,
-} from '../sync/syncCurrentStateRefreshAndroid';
-import type { CurrentStateRefreshStatusV1 } from '../sync/syncFiniteHistory';
-import { normalizeSyncRelayBaseUrl } from '../sync/syncRelayClient';
-import type { AndroidManualSyncResult } from '../sync/syncAndroidManualSync';
+} from '../sync/misc/current/syncCurrentStateRefreshAndroid';
+import type { CurrentStateRefreshStatusV1 } from '../sync/misc/finite/syncFiniteHistory';
+import { normalizeSyncRelayBaseUrl } from '../sync/relay/syncRelayClient';
+import type { AndroidManualSyncResult } from '../sync/relay/syncAndroidManualSync';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -81,21 +81,21 @@ import {
   subscribeAutomaticDataSyncSnapshot,
   type AutomaticDataSyncPolicyV1,
   type AutomaticDataSyncRuntimeStatusV1,
-} from '../sync/automaticDataSyncPolicy';
+} from '../sync/misc/automatic/automaticDataSyncPolicy';
 import {
   registerAutomaticDataSyncBackgroundTask,
   unregisterAutomaticDataSyncBackgroundTask,
-} from '../sync/automaticDataSyncBackgroundTask';
-import { notifyAutomaticDataSyncWorkAvailable } from '../sync/automaticDataSyncEvents';
+} from '../sync/misc/automatic/automaticDataSyncBackgroundTask';
+import { notifyAutomaticDataSyncWorkAvailable } from '../sync/misc/automatic/automaticDataSyncEvents';
 import {
   loadAutomaticDataSyncProgress,
   subscribeAutomaticDataSyncProgress,
-} from '../sync/automaticDataSyncProgress';
-import type { AutomaticDataSyncProgressV1 } from '../sync/automaticDataSyncProgressCore';
-import { recordAndroidManualSyncProgress } from '../sync/automaticDataSyncRuntime';
+} from '../sync/misc/automatic/automaticDataSyncProgress';
+import type { AutomaticDataSyncProgressV1 } from '../sync/misc/automatic/automaticDataSyncProgressCore';
+import { recordAndroidManualSyncProgress } from '../sync/misc/automatic/automaticDataSyncRuntime';
 import {
   activateAndroidNewWorldLiveCapture,
-} from '../sync/syncAndroidNewWorldLiveCapture';
+} from '../sync/misc/android/syncAndroidNewWorldLiveCapture';
 
 type Props = {
   navigate: Navigate;
@@ -770,7 +770,7 @@ export function DeviceSyncSettingsScreen({
     let localReady = false;
     let releaseBaselineSources: (() => void) | undefined;
     try {
-      const controller = await import('../sync/syncAndroidNewWorldController');
+      const controller = await import('../sync/misc/android/syncAndroidNewWorldController');
       releaseBaselineSources = controller.releaseAndroidNewWorldBaselineSources;
       let local = await controller.loadAndroidNewWorldLocalSnapshot();
       if (!local.stagingReady) {
@@ -913,7 +913,7 @@ export function DeviceSyncSettingsScreen({
     setError(null);
     try {
       const { createAndroidManualSyncController } = await import(
-        '../sync/syncAndroidManualSync'
+        '../sync/relay/syncAndroidManualSync'
       );
       const result = await createAndroidManualSyncController({
         baseUrl: requireRelay(),
@@ -1080,7 +1080,7 @@ export function DeviceSyncSettingsScreen({
         initializeAndroidNewWorldV2Database,
         releaseAndroidNewWorldBaselineSources,
         runNextAndroidNewWorldBaselineBatch,
-      } = await import('../sync/syncAndroidNewWorldController');
+      } = await import('../sync/misc/android/syncAndroidNewWorldController');
       releaseBaselineSources = releaseAndroidNewWorldBaselineSources;
       let local = await loadAndroidNewWorldLocalSnapshot();
       if (!local.stagingReady) {

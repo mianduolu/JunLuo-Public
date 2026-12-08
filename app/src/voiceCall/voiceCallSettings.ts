@@ -1,12 +1,12 @@
 import {
   aiLogicalConfigStorageBridge as AsyncStorage,
-} from '../sync/syncAiLogicalConfigStorageBridge';
+} from '../sync/misc/ai/syncAiLogicalConfigStorageBridge';
 
 import { getSecretItem } from '../storage/secretStore';
 import {
   deleteVaultSharedSecret,
   setVaultSharedSecret,
-} from '../sync/syncVaultSharedSecretsStorageBridge';
+} from '../sync/misc/vault/syncVaultSharedSecretsStorageBridge';
 import { voiceCallSecretKeys } from './voiceCallSecretKeys';
 
 export { voiceCallSecretKeys, voiceCallSecretStorageKeys } from './voiceCallSecretKeys';

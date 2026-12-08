@@ -425,7 +425,7 @@ export async function consumePendingPhoneActivityFocusTrigger() {
       ?? parsed.createdAt
       ?? Date.now();
     const { captureActivityFocusTriggerFact } =
-      await import('../sync/syncActivityObservationsCapture');
+      await import('../sync/misc/activity/syncActivityObservationsCapture');
     await captureActivityFocusTriggerFact({
       trigger: {
         triggerId: parsed.triggerId,

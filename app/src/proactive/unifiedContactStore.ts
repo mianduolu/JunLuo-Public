@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { assistantLifeStateStorageBridge } from '../sync/syncAssistantLifeStateStorageBridge';
-import { relationshipAuthorizationStorageBridge } from '../sync/syncRelationshipAuthorizationStorageBridge';
+import { assistantLifeStateStorageBridge } from '../sync/life/syncAssistantLifeStateStorageBridge';
+import { relationshipAuthorizationStorageBridge } from '../sync/misc/relationship/syncRelationshipAuthorizationStorageBridge';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import { recoverUnifiedContactSavedMessages, phoneLocalContactId } from './unifiedContactRuntime';
 import { recordContactScheduleRecoveryProvided } from './unifiedContactScheduleRecovery';

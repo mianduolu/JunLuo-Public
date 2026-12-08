@@ -1,7 +1,7 @@
 import {
   captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit,
 } from '../backup/backupRestoreCoordinator';
-import { runScheduleSemanticCaptureExclusive } from '../sync/syncScheduleSemanticCaptureQueue';
+import { runScheduleSemanticCaptureExclusive } from '../sync/schedule/syncScheduleSemanticCaptureQueue';
 import { chatHabitCandidateTimes, chatHabitFixedEndAt, chatHabitIntervalStart, chatHabitWeekdayStart, validateChatHabitPlan, type ChatHabitPlanInput } from './chatHabitSchedulePolicy';
 import { loadHabitById, loadHabitLogForDate, recordYouHabitOccurrenceCompletion, type Habit } from './habitStore';
 import { getTodoDatabase } from './todoDatabase';

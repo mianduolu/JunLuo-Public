@@ -9,7 +9,7 @@ import { parseOwnDayPlanTime } from './ownDayPlanPolicy';
 import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import type { JunLuoToolCall } from '../tools/toolTypes';
 import { userRoutineIdentity } from './userRoutineSaveState';
-import { runScheduleSemanticCaptureExclusive } from '../sync/syncScheduleSemanticCaptureQueue';
+import { runScheduleSemanticCaptureExclusive } from '../sync/schedule/syncScheduleSemanticCaptureQueue';
 export type { RoutineItem, UserRoutinePatch, UserRoutineRead } from './userRoutinePolicy';
 
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;

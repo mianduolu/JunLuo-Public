@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   togetherWalkedStorageBridge as AsyncStorage,
-} from '../sync/syncTogetherWalkedLifeStorageBridge';
+} from '../sync/life/syncTogetherWalkedLifeStorageBridge';
 import {
   ActivityIndicator,
   Alert,

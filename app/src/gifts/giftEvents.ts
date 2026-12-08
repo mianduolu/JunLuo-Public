@@ -1,4 +1,4 @@
-import { notifyAutomaticDataSyncWorkAvailable } from '../sync/automaticDataSyncEvents';
+import { notifyAutomaticDataSyncWorkAvailable } from '../sync/misc/automatic/automaticDataSyncEvents';
 
 const listeners = new Set<() => void>();
 

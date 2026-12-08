@@ -1,8 +1,8 @@
 import { insertMemoryLifecycleEventWithDatabase } from './memoryLifecycle';
 import { runMemoryDuplicateCleanupBusinessWrite } from './memoryDuplicateCleanupState';
 import { getMemoryDatabase } from './memoryStore';
-import { loadCurrentSyncDevice } from '../sync/syncCurrentDevice';
-import { activateMemoryRecordsCapture } from '../sync/syncMemoryRecordsSqlitePort';
+import { loadCurrentSyncDevice } from '../sync/misc/current/syncCurrentDevice';
+import { activateMemoryRecordsCapture } from '../sync/memory/syncMemoryRecordsSqlitePort';
 
 export const MEMORY_DUPLICATE_CLEANUP_MARKER_REASON_CODE =
   'memory_duplicate_cleanup_complete_v1' as const;

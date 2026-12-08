@@ -1,6 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
-import { toolsWorkspaceStorageBridge as AsyncStorage, runToolsWorkspaceFileRecordsExclusive } from '../sync/syncToolsWorkspaceStorageBridge';
+import { toolsWorkspaceStorageBridge as AsyncStorage, runToolsWorkspaceFileRecordsExclusive } from '../sync/misc/tools/syncToolsWorkspaceStorageBridge';
 import { copyFileSafely, writeStringFileSafely } from '../storage/safeFileWrite';
 
 export type JunLuoFileImportRecord = {

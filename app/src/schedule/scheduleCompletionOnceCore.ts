@@ -1,10 +1,10 @@
 import type { PhonePrimaryInternalExecutor } from '../runtime/phonePrimaryInternalExecution';
 import {
   createSyncExecutionOperationId,
-} from '../sync/syncExecutionOperationId';
+} from '../sync/misc/execution/syncExecutionOperationId';
 import type {
   SyncExecutionOnceCoordinatorV2,
-} from '../sync/syncExecutionOnceV2Controller';
+} from '../sync/misc/execution/syncExecutionOnceV2Controller';
 
 export type ScheduleOccurrenceCompletionResult = {
   changed: boolean;

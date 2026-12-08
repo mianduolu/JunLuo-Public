@@ -1,4 +1,4 @@
-import { assertReadingDailyState, assertReadingProgramme, retainReadingDailyState, retainReadingRequest } from '../sync/syncReadingWorkspace';
+import { assertReadingDailyState, assertReadingProgramme, retainReadingDailyState, retainReadingRequest } from '../sync/reading/syncReadingWorkspace';
 import { normalizeDailyReadingProgress, normalizeReadingSegmentRequest } from './readingDailyValidation';
 import type { DailyReadingProgress, ReadingChapter, ReadingSegmentRequest } from './readingTypes';
 

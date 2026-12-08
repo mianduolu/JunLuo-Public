@@ -4,7 +4,7 @@ import {
   captureBackupRestoreDataEpoch,
   runBackupRestoreDataEpochCommit,
 } from '../backup/backupRestoreCoordinator';
-import { chatRelationshipStorageBridge } from '../sync/syncChatRelationshipStorageBridge';
+import { chatRelationshipStorageBridge } from '../sync/misc/chat/syncChatRelationshipStorageBridge';
 import {
   findChatSessionContainingMessage,
   loadChatSessionMessageOrder,

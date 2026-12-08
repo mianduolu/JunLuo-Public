@@ -1,4 +1,4 @@
-import { memoryExperienceStorageBridge as AsyncStorage } from '../sync/syncMemoryExperienceStorageBridge';
+import { memoryExperienceStorageBridge as AsyncStorage } from '../sync/memory/syncMemoryExperienceStorageBridge';
 import { isBaiyunPostMemory } from '../posts/baiyunPostContract';
 import { loadMemories } from './memoryStore';
 

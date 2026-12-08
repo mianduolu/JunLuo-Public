@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { assertTheaterStoryRecord, type TheaterStoryRecordKind } from '../sync/syncTheaterStoryRecord';
-import { THEATER_STORY_RECORD_SELECT_SQL } from '../sync/syncTheaterStorySql';
+import { assertTheaterStoryRecord, type TheaterStoryRecordKind } from '../sync/misc/theater/syncTheaterStoryRecord';
+import { THEATER_STORY_RECORD_SELECT_SQL } from '../sync/misc/theater/syncTheaterStorySql';
 
 type Row = { kind: TheaterStoryRecordKind; entity_id: string; record_json: string };
 type Adoption = { positionId: string; versionId: string };

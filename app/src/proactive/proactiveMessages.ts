@@ -1,4 +1,4 @@
-import { relationshipAuthorizationStorageBridge as AsyncStorage } from '../sync/syncRelationshipAuthorizationStorageBridge';
+import { relationshipAuthorizationStorageBridge as AsyncStorage } from '../sync/misc/relationship/syncRelationshipAuthorizationStorageBridge';
 import { saveLegacyProactiveFields, saveProactiveSettingsFields } from './unifiedContactStore';
 import { runUnifiedContact } from './unifiedContactDispatch';
 import * as Notifications from 'expo-notifications';

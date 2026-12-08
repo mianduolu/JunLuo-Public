@@ -3,7 +3,7 @@ import {
   captureBackupRestoreDataEpoch,
   runBackupRestoreDataEpochCommit,
 } from '../backup/backupRestoreCoordinator';
-import { lettersLifeStorageBridge as AsyncStorage } from '../sync/syncLettersLifeStorageBridge';
+import { lettersLifeStorageBridge as AsyncStorage } from '../sync/misc/letters/syncLettersLifeStorageBridge';
 import {
   formatLocalDateKey,
   getLunarFieldsForDateKey,

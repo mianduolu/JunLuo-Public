@@ -2,7 +2,7 @@ import RawAsyncStorage from '@react-native-async-storage/async-storage';
 import { SLEEP_REPLY_DRAFT_KEY, readSleepReplyDraft } from '../life/sleepPlanPolicy';
 
 import { observeRuntimeWorkload } from '../runtime/runtimeWorkloadDiagnostics';
-import { chatStorageSyncBridge as AsyncStorage, chatStorageSyncReplayBridge } from '../sync/syncChatStorageBridge';
+import { chatStorageSyncBridge as AsyncStorage, chatStorageSyncReplayBridge } from '../sync/misc/chat/syncChatStorageBridge';
 
 import type { MessageImage, SubjectiveMessage, TheaterBackstageMessageSource } from '../ai/subjectiveMessages';
 import { isTheaterBackstageMessageSource } from '../ai/subjectiveMessages';

@@ -13,7 +13,7 @@ import {
   VAULT_SHARED_SECRET_AI_SETTINGS_KEY,
   VAULT_SHARED_SECRET_MCP_SETTINGS_KEY,
   vaultSharedSecretDefinitionsFromStorage,
-} from '../sync/syncVaultSharedSecretDiscovery';
+} from '../sync/misc/vault/syncVaultSharedSecretDiscovery';
 import {
   collectLocalSecretPackageValuesV1,
   readSecretPackageIndexV1,

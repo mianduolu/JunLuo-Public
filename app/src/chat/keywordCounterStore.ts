@@ -1,4 +1,4 @@
-import { chatRelationshipStorageBridge as AsyncStorage } from '../sync/syncChatRelationshipStorageBridge';
+import { chatRelationshipStorageBridge as AsyncStorage } from '../sync/misc/chat/syncChatRelationshipStorageBridge';
 
 import type { SubjectiveMessage } from '../ai/subjectiveMessages';
 import type { AfterglowCounterIdea } from '../life/junluoInnerStateGeneration';

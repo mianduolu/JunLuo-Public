@@ -2,7 +2,7 @@ import type { MusicSong } from '../ai/subjectiveMessages';
 import type { JunLuoAlarmRecord } from '../schedule/alarmStore';
 import type { ChatReminderMode, ChatReminderRepeat, ChatReminderScope } from '../schedule/chatReminderTypes';
 import { validateChatReminderRepeat } from '../schedule/chatReminderPolicy';
-import { assertChatReminderMetadata } from '../sync/syncScheduleSemantic';
+import { assertChatReminderMetadata } from '../sync/schedule/syncScheduleSemantic';
 
 export type ReminderDraft = { title: string; note: string; triggerAt: number; mode: ChatReminderMode;
   repeat: ChatReminderRepeat; songRequest?: { title: string; artist: string }; musicSong?: MusicSong };

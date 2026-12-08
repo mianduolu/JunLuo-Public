@@ -3,7 +3,7 @@ import { preparationMatches, SCHEDULE_SEND_GRACE_MS, type ScheduleReminderPrepar
 import { getScheduleDatabase } from './scheduleDatabase';
 import { requestScheduleNotificationRefresh } from './scheduleNotificationRefresh';
 import { initializeScheduleReminderRecovery } from './scheduleReminderRecovery';
-import { notifyAutomaticDataSyncWorkAvailable } from '../sync/automaticDataSyncEvents';
+import { notifyAutomaticDataSyncWorkAvailable } from '../sync/misc/automatic/automaticDataSyncEvents';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import {
   getCompanionResponseKinds,
@@ -258,7 +258,7 @@ export async function saveScheduleReminderBody(event: ScheduleReminderEvent, bod
   if (result.changes) {
     notifyAutomaticDataSyncWorkAvailable();
     // Headless wakes have no mounted React sync listener. Use the existing automatic route too.
-    void import('../sync/automaticDataSyncRuntime').then(({ runAndroidAutomaticDataSyncCheck }) =>
+    void import('../sync/misc/automatic/automaticDataSyncRuntime').then(({ runAndroidAutomaticDataSyncCheck }) =>
       runAndroidAutomaticDataSyncCheck({ source: 'local-change', allowFullSync: true }),
     ).catch(() => undefined);
   }

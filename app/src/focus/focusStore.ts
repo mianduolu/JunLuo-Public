@@ -1,6 +1,6 @@
 import { openDatabaseImportSource, type DatabaseImportSource } from '../backup/sqliteBackupFiles';
 import { Platform } from 'react-native';
-import { focusSemanticStorageBridge as AsyncStorage } from '../sync/syncFocusSemanticStorageBridge';
+import { focusSemanticStorageBridge as AsyncStorage } from '../sync/misc/focus/syncFocusSemanticStorageBridge';
 import {
   closeFocusDatabase,
   getFocusDatabase as getDatabase,

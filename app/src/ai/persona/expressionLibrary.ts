@@ -1,4 +1,4 @@
-import { personaExpressionObjectsStorageBridge as AsyncStorage } from '../../sync/syncPersonaExpressionObjectsStorageBridge';
+import { personaExpressionObjectsStorageBridge as AsyncStorage } from '../../sync/misc/persona/syncPersonaExpressionObjectsStorageBridge';
 
 export type ExpressionMoodId =
   | 'happy'

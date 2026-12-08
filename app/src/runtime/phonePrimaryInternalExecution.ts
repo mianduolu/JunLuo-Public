@@ -1,10 +1,10 @@
-import type { SyncExecutionOutcomeV2 } from '../sync/syncExecutionClaimV2Protocol';
+import type { SyncExecutionOutcomeV2 } from '../sync/misc/execution/syncExecutionClaimV2Protocol';
 import { canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import type {
   SyncExecutionFenceRecordV2,
   SyncExecutionLegacyFenceMarker,
   SyncExecutionOnceInputV2,
-} from '../sync/syncExecutionOnceV2Controller';
+} from '../sync/misc/execution/syncExecutionOnceV2Controller';
 
 type Result =
   | { state: 'completed'; outcome: SyncExecutionOutcomeV2; completedAt: number }

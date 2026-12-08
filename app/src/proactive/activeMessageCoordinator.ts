@@ -1,6 +1,6 @@
 import {
   proactiveLedgerStorageBridge as AsyncStorage,
-} from '../sync/syncProactiveLedgerStorageBridge';
+} from '../sync/misc/proactive/syncProactiveLedgerStorageBridge';
 
 import { isChatReplyInFlight } from '../ai/aiRuntimeScheduler';
 import type { SubjectiveMessage } from '../ai/subjectiveMessages';

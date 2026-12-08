@@ -11,7 +11,7 @@ import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { fontOptions } from '../fonts/fontCatalog';
 import { useFontPreferences } from '../fonts/FontPreferences';
 import { loadNearbyWorldSnapshot } from '../nearby/nearbyWorldStore';
-import { loadCurrentSyncDevice } from '../sync/syncCurrentDevice';
+import { loadCurrentSyncDevice } from '../sync/misc/current/syncCurrentDevice';
 import { colors } from '../theme/colors';
 import { type as typeTokens, contentColumn } from '../theme/tokens';
 import { listToolPackages, registerBuiltinTools } from '../tools';

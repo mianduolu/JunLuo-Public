@@ -65,7 +65,7 @@ async function loadLegacyBodySignalRuntimeSettings(): Promise<BodySignalRuntimeS
 
 export async function ensureBodySignalCollectionPolicyRecord() {
   const { BODY_SIGNAL_DEFAULT_RAW_RETENTION_DAYS } =
-    await import('../sync/syncBodySignalHealth');
+    await import('../sync/misc/body/syncBodySignalHealth');
   const {
     loadBodySignalCollectionPolicyRecord,
     saveBodySignalCollectionPolicyRecord,

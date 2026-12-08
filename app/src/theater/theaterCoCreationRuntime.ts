@@ -22,7 +22,7 @@ export function clearTheaterCapacitySelection(positionId: string) {
 
 export async function loadTheaterCoCreationSources(storyId?: string): Promise<TheaterCoCreationSource[]> {
   const db = await (await import('./theaterStore')).getTheaterDatabase();
-  if (!await (await import('../sync/syncTheaterStorySqlite')).hasTheaterStorySchema(db)) return [];
+  if (!await (await import('../sync/misc/theater/syncTheaterStorySqlite')).hasTheaterStorySchema(db)) return [];
   const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(theater_text_versions)');
   if (!columns.some(column => column.name === 'co_creation_json')) return [];
   const stories = (await loadTheaterStories(db)).filter(story => !storyId || story.id === storyId);

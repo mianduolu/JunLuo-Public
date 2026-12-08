@@ -11,7 +11,7 @@ import {
 } from './scheduleDatabase';
 import { createScheduleOccurrenceNotificationId } from './localNotificationIdentity';
 import { requestScheduleNotificationRefresh } from './scheduleNotificationRefresh';
-import { runScheduleSemanticCaptureExclusive, runScheduleSemanticOperation } from '../sync/syncScheduleSemanticCaptureQueue';
+import { runScheduleSemanticCaptureExclusive, runScheduleSemanticOperation } from '../sync/schedule/syncScheduleSemanticCaptureQueue';
 
 export type ScheduleRecurrence = 'none' | 'daily' | 'weekdays' | 'legalWorkday' | 'weekly' | 'monthly' | 'yearly' | 'lunarYearly';
 export type ScheduleReminderIntensity = 'gentle' | 'strong' | 'blast';

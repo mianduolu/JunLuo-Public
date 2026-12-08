@@ -1,10 +1,10 @@
-import { toolsWorkspaceStorageBridge as AsyncStorage } from '../sync/syncToolsWorkspaceStorageBridge';
+import { toolsWorkspaceStorageBridge as AsyncStorage } from '../sync/misc/tools/syncToolsWorkspaceStorageBridge';
 
 import { getSecretItem } from '../storage/secretStore';
 import {
   deleteVaultSharedSecret,
   setVaultSharedSecret,
-} from '../sync/syncVaultSharedSecretsStorageBridge';
+} from '../sync/misc/vault/syncVaultSharedSecretsStorageBridge';
 
 const MCP_SERVER_STORE_KEY = 'junluo.tool.mcp.servers.v1';
 const MCP_SECRET_PREFIX = 'mcp.server.';

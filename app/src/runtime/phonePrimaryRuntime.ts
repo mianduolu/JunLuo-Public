@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import { isBackupRestoreSyncGateActive } from '../backup/backupRestoreSyncGate';
-import { loadCurrentSyncRelayEnrollment, createAndroidSyncRelayClient } from '../sync/syncRelayClientExpo';
+import { loadCurrentSyncRelayEnrollment, createAndroidSyncRelayClient } from '../sync/relay/syncRelayClientExpo';
 import { loadGiftExecutionRelayBaseUrl } from '../gifts/giftExecutionRelay';
 import { createProactiveDeviceControl, type ProactiveControlState } from '../proactive/proactiveDeviceControl';
 import { readUnifiedContactState, changeUnifiedContactState } from '../proactive/unifiedContactStore';

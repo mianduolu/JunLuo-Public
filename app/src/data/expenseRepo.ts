@@ -3,12 +3,12 @@ import { openDatabaseImportSource, type DatabaseImportSource } from '../backup/s
 import {
   EXPENSE_LEDGER_FULL_CAPTURE_SCHEMA_SQL,
   EXPENSE_LEDGER_RESET_TECHNICAL_STATE_SQL,
-} from '../sync/syncExpenseLedgerSql';
+} from '../sync/misc/expense/syncExpenseLedgerSql';
 import {
   WALLET_LEDGER_FULL_CAPTURE_SCHEMA_SQL,
   WALLET_LEDGER_RESET_TECHNICAL_STATE_SQL,
-} from '../sync/syncWalletLedgerSql';
-import { applyExpenseLedgerRecordToSqlite } from '../sync/syncExpenseLedgerSqliteApply';
+} from '../sync/misc/wallet/syncWalletLedgerSql';
+import { applyExpenseLedgerRecordToSqlite } from '../sync/misc/expense/syncExpenseLedgerSqliteApply';
 import { EXPENSE_DATABASE_NAME } from './storageKeys';
 
 // Expense + wallet repository.
@@ -454,7 +454,7 @@ export async function applyExpenseMutation(input: ExpenseMutationInput): Promise
 // Relationship evidence stays in the existing conflict ledger; it is not a
 // model-visible expense record and does not rewrite any incoming record.
 async function missingRefundOriginalKind(originalId: string, hasDeletedEvidence: boolean) {
-  const { loadSyncEntityHeadOperations } = await import('../sync/syncMutationStateStore');
+  const { loadSyncEntityHeadOperations } = await import('../sync/misc/mutation/syncMutationStateStore');
   const operations = await loadSyncEntityHeadOperations({
     domain: 'expense', type: 'expense-entry', id: `expense-entry:${originalId}`,
   });

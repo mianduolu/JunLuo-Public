@@ -2,7 +2,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 
 import { runBackupProtectedTask } from '../backup/backupService';
-import { loadEmergencySyncWorldRebuildSnapshot } from '../sync/syncEmergencyWorldRebuildStore';
+import { loadEmergencySyncWorldRebuildSnapshot } from '../sync/misc/emergency/syncEmergencyWorldRebuildStore';
 import { runLifeTickFromStoredConfig } from './lifeEngine';
 
 export const JUNLUO_LIFE_TASK_NAME = 'junluo-life-tick';

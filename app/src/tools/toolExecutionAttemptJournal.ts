@@ -1,5 +1,5 @@
-import { bytesToBase64Url } from '../sync/syncBase64Url';
-import { sha256BytesV1 } from '../sync/syncCrypto';
+import { bytesToBase64Url } from '../sync/misc/core/syncBase64Url';
+import { sha256BytesV1 } from '../sync/misc/crypto/syncCrypto';
 import type { JunLuoToolResult } from './toolTypes';
 
 export const TOOL_EXECUTION_ATTEMPT_STORAGE_KEY =

@@ -5,10 +5,10 @@ import {
   BODY_SIGNAL_DEFAULT_RAW_RETENTION_DAYS,
   type BodySignalHealthCollectionPolicyRecord,
   type BodySignalSamplingMethod,
-} from '../sync/syncBodySignalHealth';
+} from '../sync/misc/body/syncBodySignalHealth';
 import {
   BODY_SIGNAL_HEALTH_RESET_TECHNICAL_STATE_SQL,
-} from '../sync/syncBodySignalHealthSql';
+} from '../sync/misc/body/syncBodySignalHealthSql';
 import { initializeBodySignalDatabase } from './bodySignalDatabaseSchema';
 import type {
   BodySignalConfidence,

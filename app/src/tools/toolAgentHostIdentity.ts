@@ -2,7 +2,7 @@ import {
   bytesToBase64Url,
   canonicalizeJsonBytesV1,
   sha256BytesV1,
-} from '../sync/syncCrypto';
+} from '../sync/misc/crypto/syncCrypto';
 
 function digest(label: string, parts: readonly string[]) {
   return bytesToBase64Url(sha256BytesV1(new TextEncoder().encode(

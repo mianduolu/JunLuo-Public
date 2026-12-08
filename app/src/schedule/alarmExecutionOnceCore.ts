@@ -1,12 +1,12 @@
 import {
   createSyncExecutionOperationId,
-} from '../sync/syncExecutionOperationId';
+} from '../sync/misc/execution/syncExecutionOperationId';
 import type {
   SyncExecutionOutcomeV2,
-} from '../sync/syncExecutionClaimV2Protocol';
+} from '../sync/misc/execution/syncExecutionClaimV2Protocol';
 import type {
   SyncExecutionOnceCoordinatorV2,
-} from '../sync/syncExecutionOnceV2Controller';
+} from '../sync/misc/execution/syncExecutionOnceV2Controller';
 import type { PhonePrimaryInternalExecutor } from '../runtime/phonePrimaryInternalExecution';
 
 export type AlarmExecutionState = {

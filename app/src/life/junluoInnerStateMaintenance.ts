@@ -2,8 +2,8 @@ import {
   captureBackupRestoreDataEpoch,
   runBackupRestoreDataEpochCommit,
 } from '../backup/backupRestoreCoordinator';
-import { loadCurrentSyncDevice } from '../sync/syncCurrentDevice';
-import { assistantLifeStateStorageBridge } from '../sync/syncAssistantLifeStateStorageBridge';
+import { loadCurrentSyncDevice } from '../sync/misc/current/syncCurrentDevice';
+import { assistantLifeStateStorageBridge } from '../sync/life/syncAssistantLifeStateStorageBridge';
 import {
   JUNLUO_DESIRE_IDS,
   JUNLUO_INNER_STATE_KEYS,

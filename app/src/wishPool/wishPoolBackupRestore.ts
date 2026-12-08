@@ -1,4 +1,4 @@
-import { WISH_POOL_LIFE_STORAGE_KEY, parseWishPoolLifeSnapshotStorage } from '../sync/syncWishPoolLifeStorageDerivation';
+import { WISH_POOL_LIFE_STORAGE_KEY, parseWishPoolLifeSnapshotStorage } from '../sync/misc/wish/syncWishPoolLifeStorageDerivation';
 
 // Restore replaces the conversation's data generation. Preserve facts, not old clickable consent.
 export function prepareWishPoolBackupStorage(storage: Record<string, string>) {

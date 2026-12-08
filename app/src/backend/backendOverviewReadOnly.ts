@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getSecretItem } from '../storage/secretStore';
 import { voiceCallSecretKeys } from '../voiceCall/voiceCallSecretKeys';
 import { getLastMemoryRerankerStatus } from '../memory/memoryReranker';
-import { AUTOMATIC_DATA_SYNC_RUNTIME_STATUS_KEY } from '../sync/automaticDataSyncPolicyCore';
+import { AUTOMATIC_DATA_SYNC_RUNTIME_STATUS_KEY } from '../sync/misc/automatic/automaticDataSyncPolicyCore';
 import { parseBackendOverviewConnection, type BackendOverviewLocalInfo } from './backendOverview';
 
 const settingsKey = 'junluo.backend.settings';

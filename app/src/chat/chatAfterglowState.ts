@@ -1,5 +1,5 @@
-import { assistantLifeStateStorageBridge as storage } from '../sync/syncAssistantLifeStateStorageBridge';
-import { assertAssistantLifeStateRecord, upgradeLegacyConversationAfterglowState } from '../sync/syncAssistantLifeState';
+import { assistantLifeStateStorageBridge as storage } from '../sync/life/syncAssistantLifeStateStorageBridge';
+import { assertAssistantLifeStateRecord, upgradeLegacyConversationAfterglowState } from '../sync/life/syncAssistantLifeState';
 import {
   canCommitBackupRestoreDataEpoch,
   runBackupRestoreDataEpochCommit,

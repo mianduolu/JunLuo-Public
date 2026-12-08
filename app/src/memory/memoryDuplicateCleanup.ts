@@ -28,7 +28,7 @@ import {
   saveMemoryDuplicateCleanupJournal,
   type MemoryDuplicateCleanupJournalV1,
 } from './memoryDuplicateCleanupState';
-import { runMemoryRecordsBootstrapRuntime } from '../sync/syncMemoryRecordsRuntime';
+import { runMemoryRecordsBootstrapRuntime } from '../sync/memory/syncMemoryRecordsRuntime';
 import {
   closeMemoryDatabaseForMaintenance,
   compactMemoryDatabaseForMaintenance,

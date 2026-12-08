@@ -1,6 +1,6 @@
 import { loadDayTemplate, runUserRoutineWrite, type DayTemplate } from './dayTemplate';
 import { getScheduleDatabase } from './scheduleDatabase';
-import { runScheduleSemanticCaptureExclusive } from '../sync/syncScheduleSemanticCaptureQueue';
+import { runScheduleSemanticCaptureExclusive } from '../sync/schedule/syncScheduleSemanticCaptureQueue';
 import { USER_ROUTINE_KINDS, USER_ROUTINE_TITLES, routineTimeAt, usualRoutineItems, type UserRoutineKind } from './userRoutinePolicy';
 
 export type DayTemplateInstanceKind = UserRoutineKind;

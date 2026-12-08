@@ -5,10 +5,10 @@ import { validateLegacyBackgroundAssetName } from './legacyBackupValidation';
 import { assertPrimaryChatBackupStorage } from '../chat/primaryChat';
 import {
   VAULT_EXPORTABLE_SESSION_SECRET_KEYS,
-} from '../sync/syncVaultExportableSessionRegistry';
+} from '../sync/misc/vault/syncVaultExportableSessionRegistry';
 import {
   vaultSharedSecretDefinitionsFromStorage,
-} from '../sync/syncVaultSharedSecretDiscovery';
+} from '../sync/misc/vault/syncVaultSharedSecretDiscovery';
 import { voiceCallSecretKeyList } from '../voiceCall/voiceCallSecretKeys';
 import {
   isSyncTechnicalStorageKey,

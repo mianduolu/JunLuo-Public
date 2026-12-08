@@ -1,5 +1,5 @@
 import { cameraPreferencesStorageBridge as AsyncStorage } from
-  '../sync/syncCameraPreferencesStorageBridge';
+  '../sync/misc/camera/syncCameraPreferencesStorageBridge';
 
 export const CAMERA_PERCEPTION_SETTINGS_SCHEMA_VERSION = 4 as const;
 export const CAMERA_PERCEPTION_SETTINGS_KEY = 'junluo.cameraPerception.settings.v1';

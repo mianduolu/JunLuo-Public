@@ -1,6 +1,6 @@
 import {
   toolsAuditStorageBridge as AsyncStorage,
-} from '../sync/syncToolsAuditStorageBridge';
+} from '../sync/misc/tools/syncToolsAuditStorageBridge';
 import {
   observeRuntimeWorkload,
   type RuntimeWorkloadCounts,

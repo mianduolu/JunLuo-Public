@@ -4,7 +4,7 @@ import { isChatReplyInFlight } from '../ai/aiRuntimeScheduler';
 import { loadAiConfigPreferencesSnapshot } from '../ai/AiConfigPreferences';
 import { isJunluoWantsAwake, isWantsClockOwner } from '../life/junluoDesireRuntime';
 import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
-import { loadAndroidSyncNetworkClass } from '../sync/syncAndroidNetworkClass';
+import { loadAndroidSyncNetworkClass } from '../sync/misc/android/syncAndroidNetworkClass';
 import { captureGiftWork, deliverDueGift, listGiftViews, loadGift, loadGiftView, recordGiftReceptionDecision } from './giftStore';
 import { currentGiftUnderstandingSource } from './giftOriginalMedia';
 import { prepareGiftReceptionDecision } from './giftReceptionDecision';

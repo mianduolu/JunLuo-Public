@@ -1,13 +1,13 @@
 import * as SQLite from 'expo-sqlite';
 import { prepareTheaterStoryRestore } from './theaterStoryBackup';
-import { hasTheaterStorySchema } from '../sync/syncTheaterStorySqlite';
-import { THEATER_STORY_CAPTURE_SQL } from '../sync/syncTheaterStorySql';
+import { hasTheaterStorySchema } from '../sync/misc/theater/syncTheaterStorySqlite';
+import { THEATER_STORY_CAPTURE_SQL } from '../sync/misc/theater/syncTheaterStorySql';
 import { ensureTheaterStorySyncColumns } from './theaterStoryMigration';
 import { openDatabaseImportSource, type DatabaseImportSource } from '../backup/sqliteBackupFiles';
 import {
   THEATER_ISOLATED_FULL_CAPTURE_SCHEMA_SQL,
   THEATER_ISOLATED_RESET_TECHNICAL_STATE_SQL,
-} from '../sync/syncTheaterIsolatedSql';
+} from '../sync/misc/theater/syncTheaterIsolatedSql';
 
 export type TheaterMessageRole = 'you' | 'I' | 'system';
 

@@ -1,12 +1,12 @@
 import { loadGiftExecutionRelayBaseUrl } from './giftExecutionRelay';
-import { loadCurrentSyncRelayEnrollment } from '../sync/syncRelayClientExpo';
-import { createAndroidSyncExecutionOnceController } from '../sync/syncExecutionOnceExpo';
-import { createSyncExecutionOperationId } from '../sync/syncExecutionOperationId';
-import { bytesToBase64Url, sha256BytesV1 } from '../sync/syncCrypto';
+import { loadCurrentSyncRelayEnrollment } from '../sync/relay/syncRelayClientExpo';
+import { createAndroidSyncExecutionOnceController } from '../sync/misc/execution/syncExecutionOnceExpo';
+import { createSyncExecutionOperationId } from '../sync/misc/execution/syncExecutionOperationId';
+import { bytesToBase64Url, sha256BytesV1 } from '../sync/misc/crypto/syncCrypto';
 import { Platform } from 'react-native';
 import { canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { ensurePhonePrimaryActivation, loadPhonePrimaryActivation } from '../runtime/phonePrimaryRuntime';
-import { AndroidSyncExecutionFenceV2SqlitePort } from '../sync/syncExecutionFenceSqlitePort';
+import { AndroidSyncExecutionFenceV2SqlitePort } from '../sync/misc/execution/syncExecutionFenceSqlitePort';
 import { isGiftLocalWorkStarted, startGiftLocalWork } from './giftProcessingStore';
 
 type GiftWorkOutcome = 'completed' | 'failed';

@@ -1,4 +1,4 @@
-import { chatRelationshipStorageBridge as AsyncStorage } from '../sync/syncChatRelationshipStorageBridge';
+import { chatRelationshipStorageBridge as AsyncStorage } from '../sync/misc/chat/syncChatRelationshipStorageBridge';
 import { isPokeInteraction, type PokeInteraction, type PendingPokeExperience } from './chatPokeExperience';
 
 const SLEEP_INTERACTION_KEY = 'junluo.chat.sleepInteraction.v1';

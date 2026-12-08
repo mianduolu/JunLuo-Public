@@ -7,7 +7,7 @@ import { AppText as Text } from '../components/AppText';
 import { LIFE_RHYTHM_STATE_KEY } from '../life/lifeRhythm';
 import { readRelevantSleepNight } from '../life/sleepPlanStore';
 import { presentTodaySleep, sleepBriefTime, type TodaySleepPresentation } from '../life/sleepSchedulePresentation';
-import { assistantLifeStateStorageBridge } from '../sync/syncAssistantLifeStateStorageBridge';
+import { assistantLifeStateStorageBridge } from '../sync/life/syncAssistantLifeStateStorageBridge';
 import { colors } from '../theme/colors';
 
 async function readTodaySleep() {

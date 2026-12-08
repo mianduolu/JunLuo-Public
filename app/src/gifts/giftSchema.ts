@@ -1,4 +1,4 @@
-import { GIFT_SYNC_SCHEMA_SQL } from '../sync/syncGiftsSql';
+import { GIFT_SYNC_SCHEMA_SQL } from '../sync/misc/gifts/syncGiftsSql';
 
 /** Installed alongside the existing memory database; does not change its user_version. */
 export const GIFT_SCHEMA_SQL = `

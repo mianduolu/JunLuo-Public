@@ -1,6 +1,6 @@
 import {
   aiLogicalConfigStorageBridge as AsyncStorage,
-} from '../sync/syncAiLogicalConfigStorageBridge';
+} from '../sync/misc/ai/syncAiLogicalConfigStorageBridge';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { notifyMemoryProcessingWorkAvailable } from '../memory/memoryProcessingSignals';
 
@@ -18,7 +18,7 @@ import { getSecretItem, setSecretItem } from '../storage/secretStore';
 import {
   deleteVaultSharedSecret,
   setVaultSharedSecret,
-} from '../sync/syncVaultSharedSecretsStorageBridge';
+} from '../sync/misc/vault/syncVaultSharedSecretsStorageBridge';
 
 const PROFILE_KEY = 'junluo.aiProfile';
 const LEGACY_API_KEY_KEY = 'junluo.aiApiKey';

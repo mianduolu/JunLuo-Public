@@ -1,6 +1,6 @@
 import { Buffer } from 'buffer';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToBase64Url } from '../sync/syncBase64Url';
+import { bytesToBase64Url } from '../sync/misc/core/syncBase64Url';
 
 export type TodoNaturalIdentityKind =
   | 'generated-todo'

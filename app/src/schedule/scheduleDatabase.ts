@@ -3,7 +3,7 @@ import { initializeScheduleDatabase } from './scheduleDatabaseSchema';
 
 import {
   SCHEDULE_SEMANTIC_DATABASE_NAME,
-} from '../sync/syncScheduleSemanticSql';
+} from '../sync/schedule/syncScheduleSemanticSql';
 
 let scheduleDatabasePromise: Promise<SQLite.SQLiteDatabase> | undefined;
 

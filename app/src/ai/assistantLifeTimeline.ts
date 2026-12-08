@@ -1,4 +1,4 @@
-import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/syncAssistantLifeStateStorageBridge';
+import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/life/syncAssistantLifeStateStorageBridge';
 
 import {
   EARLY_MORNING_STATE_DRAFT,

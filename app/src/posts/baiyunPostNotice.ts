@@ -28,7 +28,7 @@ async function readState(now: number): Promise<ReadState> {
   }
   const previous = await AsyncStorage.getItem('junluo.memory.baiyunHeartViewedThroughId');
   const state = { since: now - 24 * 60 * 60 * 1000, seen: previous ? [postNoticeKey(previous)] : [] };
-  await (await import('../sync/syncMemoryExperienceStorageBridge')).memoryExperienceStorageBridge.setItem(READ_KEY, JSON.stringify(state));
+  await (await import('../sync/memory/syncMemoryExperienceStorageBridge')).memoryExperienceStorageBridge.setItem(READ_KEY, JSON.stringify(state));
   return state;
 }
 
@@ -47,11 +47,11 @@ function withReadState<T>(work: (state: ReadState) => Promise<T>, now = Date.now
 }
 
 /** Receipt union shares the existing writer, and keeps notification execution local. */
-export function mergeSyncedPostNoticeRead(value: import('../sync/syncMemoryExperience').PostNoticeReadSyncValueV1 | null) {
+export function mergeSyncedPostNoticeRead(value: import('../sync/memory/syncMemoryExperience').PostNoticeReadSyncValueV1 | null) {
   return withPostNoticeWrite(async () => {
     const raw = await AsyncStorage.getItem(READ_KEY);
     if (value === null) { if (raw !== null) { await AsyncStorage.removeItem(READ_KEY); DeviceEventEmitter.emit(READ_CHANGED); } return; }
-    const sync = await import('../sync/syncMemoryExperience');
+    const sync = await import('../sync/memory/syncMemoryExperience');
     const previous = raw === null ? null : JSON.parse(raw) as ReadState;
     const merged = sync.mergePostNoticeReadSyncValuesV1(previous, value);
     const next = JSON.stringify(merged);
@@ -87,7 +87,7 @@ export function markPostNoticesSeen(keys: readonly string[]) {
   return withReadState(async state => {
     const seen = [...new Set([...state.seen, ...keys])];
     if (seen.length === state.seen.length) return;
-    await (await import('../sync/syncMemoryExperienceStorageBridge')).memoryExperienceStorageBridge.setItem(READ_KEY, JSON.stringify({ ...state, seen }));
+    await (await import('../sync/memory/syncMemoryExperienceStorageBridge')).memoryExperienceStorageBridge.setItem(READ_KEY, JSON.stringify({ ...state, seen }));
     // Read acknowledgements do not make the post page reload its database rows.
     DeviceEventEmitter.emit(READ_CHANGED);
   });

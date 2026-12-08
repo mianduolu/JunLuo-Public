@@ -19,8 +19,8 @@ import {
   parseContinuityPendingOperationJournal,
   serializeContinuityPendingOperationJournal,
   type ContinuityPendingOperationJournalV1,
-} from '../../sync/syncContinuityPendingOperation';
-import { runWithMemoryRecordsCaptureSuppressed } from '../../sync/syncMemoryRecordsSqlitePort';
+} from '../../sync/misc/continuity/syncContinuityPendingOperation';
+import { runWithMemoryRecordsCaptureSuppressed } from '../../sync/memory/syncMemoryRecordsSqlitePort';
 import { getMemoryDatabase as getMemoryDatabaseForSource } from '../../memory/memoryStore';
 import {
   BAIYUN_CONTINUITY_EVENT_KINDS,

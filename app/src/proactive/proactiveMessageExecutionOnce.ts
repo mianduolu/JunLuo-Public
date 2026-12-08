@@ -1,10 +1,10 @@
 import { loadBackendSettings } from '../backend/backendClient';
 import { loadChatState } from '../chat/chatStorage';
-import { createAndroidSyncExecutionOnceController } from '../sync/syncExecutionOnceExpo';
+import { createAndroidSyncExecutionOnceController } from '../sync/misc/execution/syncExecutionOnceExpo';
 import type {
   SyncExecutionOutcomeV2,
-} from '../sync/syncExecutionClaimV2Protocol';
-import { loadCurrentSyncRelayEnrollment } from '../sync/syncRelayClientExpo';
+} from '../sync/misc/execution/syncExecutionClaimV2Protocol';
+import { loadCurrentSyncRelayEnrollment } from '../sync/relay/syncRelayClientExpo';
 
 import {
   createProactiveAgentTaskMessageIdPrefix,

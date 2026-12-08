@@ -1,6 +1,6 @@
 import {
   scheduleSemanticStorageBridge as AsyncStorage,
-} from '../sync/syncScheduleSemanticStorageBridge';
+} from '../sync/schedule/syncScheduleSemanticStorageBridge';
 import { userRoutineIdentity } from './userRoutineSaveState';
 
 export type MealTemplate = {

@@ -4,7 +4,7 @@ import { initializePeriodDatabase } from './periodDatabaseSchema';
 import { openDatabaseImportSource, type DatabaseImportSource } from '../backup/sqliteBackupFiles';
 import {
   PERIOD_HEALTH_RESET_TECHNICAL_STATE_SQL,
-} from '../sync/syncPeriodHealthSql';
+} from '../sync/misc/period/syncPeriodHealthSql';
 
 export type PeriodFlow = 'none' | 'spotting' | 'light' | 'medium' | 'heavy';
 export type PeriodBodyState = 'normal' | 'uncertain' | 'period';

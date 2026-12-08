@@ -40,7 +40,7 @@ import {
   runNearbyWorldDataEpochCommit,
   runNearbyWorldExternalStep,
 } from './nearbyWorldEpochCoordinator';
-import { loadEmergencySyncWorldRebuildSnapshot } from '../sync/syncEmergencyWorldRebuildStore';
+import { loadEmergencySyncWorldRebuildSnapshot } from '../sync/misc/emergency/syncEmergencyWorldRebuildStore';
 
 export const NEARBY_WORLD_LOCATION_TASK = 'junluo-nearby-world-location';
 

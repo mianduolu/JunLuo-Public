@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { readAndroidRecentDeviceUse, getAndroidRecentDeviceUseMonotonicTime } from '../backend/recentDeviceUseNative';
 import { captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
-import { loadCurrentSyncRelayEnrollment, createAndroidSyncRelayClient } from '../sync/syncRelayClientExpo';
+import { loadCurrentSyncRelayEnrollment, createAndroidSyncRelayClient } from '../sync/relay/syncRelayClientExpo';
 import { loadGiftExecutionRelayBaseUrl } from '../gifts/giftExecutionRelay';
 import { loadAutomaticRemoteAiPolicy, isAutomaticRemoteAiAllowed } from '../runtime/automaticRemoteAiPolicy';
 import { cameraPerceptionNative } from '../camera/cameraPerceptionNative';
@@ -11,7 +11,7 @@ import { getCameraObservationHistorySummary } from '../camera/cameraObservationS
 import { readUnifiedContactState } from './unifiedContactStore';
 import { createProactiveDeviceUseReporter } from './proactiveDeviceUseReporter';
 import { proactiveMigrationUsed } from './proactiveDeviceControl';
-import { loadSyncEntityHeadMutations } from '../sync/syncMutationStateStore';
+import { loadSyncEntityHeadMutations } from '../sync/misc/mutation/syncMutationStateStore';
 import { ensurePhonePrimaryActivation } from '../runtime/phonePrimaryRuntime';
 
 let reporter: ReturnType<typeof createProactiveDeviceUseReporter> | undefined;

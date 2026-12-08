@@ -3,7 +3,7 @@ import { runBudgetedAiCall } from '../ai/aiCallBudget';
 import { isChatReplyInFlight } from '../ai/aiRuntimeScheduler';
 import { isWantsClockOwner, isJunluoWantsAwake } from '../life/junluoDesireRuntime';
 import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
-import { loadAndroidSyncNetworkClass } from '../sync/syncAndroidNetworkClass';
+import { loadAndroidSyncNetworkClass } from '../sync/misc/android/syncAndroidNetworkClass';
 import { captureGiftWork, listGiftViews } from './giftStore';
 import { adoptGiftUnderstandingEchoes, commitGiftEchoReply, listPendingGiftEchoVersions, loadGiftEchoThread } from './giftEchoStore';
 import { loadGiftEchoReadSelection, saveGiftEchoReadSelection } from './giftEchoReadStore';

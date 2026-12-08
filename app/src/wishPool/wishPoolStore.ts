@@ -1,7 +1,7 @@
 import {
   wishPoolLifeStorageBridge as AsyncStorage,
   runWishPoolLifeStorageMutation,
-} from '../sync/syncWishPoolLifeStorageBridge';
+} from '../sync/misc/wish/syncWishPoolLifeStorageBridge';
 
 import {
   captureBackupRestoreDataEpoch,

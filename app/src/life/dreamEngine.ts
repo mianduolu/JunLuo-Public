@@ -1,4 +1,4 @@
-import { memoryExperienceStorageBridge as AsyncStorage } from '../sync/syncMemoryExperienceStorageBridge';
+import { memoryExperienceStorageBridge as AsyncStorage } from '../sync/memory/syncMemoryExperienceStorageBridge';
 import { checkAutomaticRequestCost, isAiCostDeferred, type AiRequestAdmission } from '../ai/aiCallBudget';
 import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
 

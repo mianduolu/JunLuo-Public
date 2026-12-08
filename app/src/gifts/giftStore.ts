@@ -6,7 +6,7 @@ import {
 import { getMemoryDatabase } from '../memory/memoryStore';
 import { deleteGiftRelationsWithDatabase, type GiftDeletionMode } from './giftDeletion';
 import { emitGiftChanges } from './giftEvents';
-import { notifyAutomaticDataSyncWorkAvailable } from '../sync/automaticDataSyncEvents';
+import { notifyAutomaticDataSyncWorkAvailable } from '../sync/misc/automatic/automaticDataSyncEvents';
 import { collectGiftOriginalFiles, copyGiftOriginal, deletePreparedGiftOriginals, giftOriginals } from './giftFiles';
 import {
   giftViewFor, type GiftAttachment, type GiftDraftContents, type GiftOriginal, type GiftRecord,
@@ -371,7 +371,7 @@ export function deleteGift(version: GiftVersion, mode: GiftDeletionMode) {
   return write(epoch, async () => {
     if (!['keep-memory', 'delete-related-memory'].includes(mode)) throw Error('gift-invalid-deletion-mode');
     const { runMemoryDuplicateCleanupBusinessWrite } = await import('../memory/memoryDuplicateCleanupState');
-    const { setGiftSyncDeleteMode } = await import('../sync/syncGiftsSql');
+    const { setGiftSyncDeleteMode } = await import('../sync/misc/gifts/syncGiftsSql');
     const database = await getMemoryDatabase();
     const removed = await runMemoryDuplicateCleanupBusinessWrite(async () => {
       let result: Awaited<ReturnType<typeof deleteGiftRelationsWithDatabase>>;

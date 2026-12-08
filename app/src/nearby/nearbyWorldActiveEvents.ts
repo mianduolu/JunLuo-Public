@@ -1,5 +1,5 @@
 import { nearbyWorldHealthStorageBridge as AsyncStorage } from
-  '../sync/syncNearbyWorldHealthStorageBridge';
+  '../sync/misc/nearby/syncNearbyWorldHealthStorageBridge';
 
 import { captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { runNearbyWorldDataEpochCommit } from './nearbyWorldEpochCoordinator';

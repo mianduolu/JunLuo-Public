@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch,
   runBackupRestoreDataEpochCommit, subscribeBackupRestoreRuntimeState } from '../backup/backupRestoreCoordinator';
-import { THEATER_STORY_CAPTURE_SQL } from '../sync/syncTheaterStorySql';
+import { THEATER_STORY_CAPTURE_SQL } from '../sync/misc/theater/syncTheaterStorySql';
 import { getTheaterDatabase } from './theaterStore';
 import { migrateTheaterStoryDatabase } from './theaterStoryMigration';
 import { createTheaterFeatureRuntime, type TheaterFeatureRuntime } from './theaterFeatureRuntime';

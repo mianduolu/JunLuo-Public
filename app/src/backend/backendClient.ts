@@ -1,9 +1,9 @@
 import {
   aiLogicalConfigStorageBridge as AsyncStorage,
-} from '../sync/syncAiLogicalConfigStorageBridge';
+} from '../sync/misc/ai/syncAiLogicalConfigStorageBridge';
 import {
   researchMaterialsStorageBridge,
-} from '../sync/syncResearchMaterialsStorageBridge';
+} from '../sync/misc/research/syncResearchMaterialsStorageBridge';
 
 import {
   createMobileSearchDiagnostic,

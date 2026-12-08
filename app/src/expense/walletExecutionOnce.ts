@@ -1,10 +1,10 @@
 import { loadBackendSettings } from '../backend/backendClient';
 import {
   createAndroidSyncExecutionOnceController,
-} from '../sync/syncExecutionOnceExpo';
+} from '../sync/misc/execution/syncExecutionOnceExpo';
 import {
   loadCurrentSyncRelayEnrollment,
-} from '../sync/syncRelayClientExpo';
+} from '../sync/relay/syncRelayClientExpo';
 
 import {
   approveWalletBuyDecision as approveWalletBuyDecisionLocally,

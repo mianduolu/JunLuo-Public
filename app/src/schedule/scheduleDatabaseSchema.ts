@@ -2,7 +2,7 @@ import type * as SQLite from 'expo-sqlite';
 import {
   SCHEDULE_SEMANTIC_CAPTURE_TABLE_SCHEMA_SQL,
   SCHEDULE_SEMANTIC_CAPTURE_TRIGGER_SQL,
-} from '../sync/syncScheduleSemanticSql';
+} from '../sync/schedule/syncScheduleSemanticSql';
 
 const SCHEDULE_BUSINESS_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS schedule_items (

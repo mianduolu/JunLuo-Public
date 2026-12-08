@@ -31,11 +31,11 @@ import { resetAutomaticRemoteAiPolicyAfterRestore } from '../runtime/automaticRe
 import { AUTOMATIC_REMOTE_AI_POLICY_KEY } from '../runtime/automaticRemoteAiPolicyCore';
 import {
   resetAutomaticDataSyncPolicy,
-} from '../sync/automaticDataSyncPolicy';
+} from '../sync/misc/automatic/automaticDataSyncPolicy';
 import {
   AUTOMATIC_DATA_SYNC_POLICY_KEY,
   AUTOMATIC_DATA_SYNC_RUNTIME_STATUS_KEY,
-} from '../sync/automaticDataSyncPolicyCore';
+} from '../sync/misc/automatic/automaticDataSyncPolicyCore';
 import {
   TOGETHER_WALKED_DRAFT_STORAGE_KEY,
   TOGETHER_WALKED_IMAGE_FOLDER,

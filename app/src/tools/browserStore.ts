@@ -1,5 +1,5 @@
 import { settingsRepo, SETTINGS_STORAGE_KEYS } from '../data';
-import { TOOLS_WORKSPACE_VISIT_RETENTION_MS } from '../sync/syncToolsWorkspace';
+import { TOOLS_WORKSPACE_VISIT_RETENTION_MS } from '../sync/misc/tools/syncToolsWorkspace';
 
 /** Kept for callers that already import the key constant. */
 export const BROWSER_RECORDS_KEY = SETTINGS_STORAGE_KEYS.browserRecords;

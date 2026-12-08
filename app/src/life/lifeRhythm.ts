@@ -1,5 +1,5 @@
-import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/syncAssistantLifeStateStorageBridge';
-import type { SyncPersistenceMode } from '../sync/syncPersistenceMode';
+import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/life/syncAssistantLifeStateStorageBridge';
+import type { SyncPersistenceMode } from '../sync/misc/core/syncPersistenceMode';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch,
   runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import { actualSleepDurationMs, isNightWakeDecisionPending, nightSleepPhaseAt, pendingSleepDueAt, sleepPhaseBoundaries, sleepWakeTarget } from './sleepPlanPolicy';

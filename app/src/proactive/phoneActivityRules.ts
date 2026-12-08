@@ -415,7 +415,7 @@ export async function markPhoneActivityTrigger(trigger: PhoneActivityTrigger, no
     },
   });
   const { captureActivityFocusTriggerFact } =
-    await import('../sync/syncActivityObservationsCapture');
+    await import('../sync/misc/activity/syncActivityObservationsCapture');
   await captureActivityFocusTriggerFact({
     trigger: {
       triggerId: trigger.triggerId,

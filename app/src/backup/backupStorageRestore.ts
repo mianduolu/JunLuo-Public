@@ -1,6 +1,6 @@
 import { JUNLUO_INNER_STATE_KEYS } from '../life/junluoInnerState';
 import { upgradeJunluoDesireState } from '../life/junluoInnerStatePersistence';
-import { assertAssistantLifeStateRecord, upgradeLegacyConversationAfterglowState } from '../sync/syncAssistantLifeState';
+import { assertAssistantLifeStateRecord, upgradeLegacyConversationAfterglowState } from '../sync/life/syncAssistantLifeState';
 import { CONTACT_MOTIVES, contactLocalDay, initialContactState, type UnifiedContactState } from '../proactive/unifiedContact';
 import { assertPrimaryChatBackupStorage } from '../chat/primaryChat';
 import { emitChatDataChanged } from '../chat/chatDataChanges';
@@ -11,7 +11,7 @@ import { restorePublicExplorationQuota } from '../life/publicExplorationQuota';
 import { restoreDailyPlanningSettings } from '../life/autonomySettingsCompatibility';
 import { restoreOwnDayPlanProgress } from '../schedule/ownDayPlanPolicy';
 import { CHAT_CARE_CLEANUP_KEY, RETIRED_CARE_APPOINTMENTS_KEY, isChatCarePendingOperation } from '../ai/behavior/chatCareCleanup';
-import { CONTINUITY_PENDING_OPERATION_STORAGE_KEY } from '../sync/syncContinuityPendingOperation';
+import { CONTINUITY_PENDING_OPERATION_STORAGE_KEY } from '../sync/misc/continuity/syncContinuityPendingOperation';
 import { prepareWishPoolBackupStorage } from '../wishPool/wishPoolBackupRestore';
 import { AI_CALL_BUDGET_KEY, isRecentCostRecord, normalizeAiCallBudgetState, serializeAiCallBudgetState } from '../ai/aiCallBudgetStorage';
 import { normalizeNearbyOutingState, pruneNearbyOutingState } from '../nearby/nearbyOuting';

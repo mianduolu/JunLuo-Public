@@ -1,6 +1,6 @@
 import {
   scheduleSemanticStorageBridge as AsyncStorage,
-} from '../sync/syncScheduleSemanticStorageBridge';
+} from '../sync/schedule/syncScheduleSemanticStorageBridge';
 
 const PENDING_SCHEDULE_REQUEST_KEY = 'junluo.schedule.pendingRequest';
 

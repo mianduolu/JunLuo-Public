@@ -1,5 +1,5 @@
 import type * as SQLite from 'expo-sqlite';
-import { retainSavedPostConfirmations } from '../sync/syncBaiyunPostConfirmations';
+import { retainSavedPostConfirmations } from '../sync/misc/baiyun/syncBaiyunPostConfirmations';
 import { memoryCandidateEditableHash, type MemoryCandidateReview } from './memoryCandidateReview';
 import { stableMemoryHash } from './memoryAtomicity';
 

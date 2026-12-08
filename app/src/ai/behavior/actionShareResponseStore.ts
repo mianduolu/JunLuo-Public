@@ -1,4 +1,4 @@
-import { proactiveLedgerStorageBridge as AsyncStorage } from '../../sync/syncProactiveLedgerStorageBridge';
+import { proactiveLedgerStorageBridge as AsyncStorage } from '../../sync/misc/proactive/syncProactiveLedgerStorageBridge';
 import { formatChatAfterglowMessageTime } from '../../chat/chatAfterglowProbe';
 import { projectBaiyunShareResponsePresentation } from './actionShareResponsePresentation';
 import {

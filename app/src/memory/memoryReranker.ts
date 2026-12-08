@@ -1,6 +1,6 @@
 import {
   aiLogicalConfigStorageBridge as AsyncStorage,
-} from '../sync/syncAiLogicalConfigStorageBridge';
+} from '../sync/misc/ai/syncAiLogicalConfigStorageBridge';
 
 import { loadAiConfigPreferencesSnapshot } from '../ai/AiConfigPreferences';
 import { buildChatModelParameterPayload, buildOpenAiCompatibilityPayload } from '../ai/modelParameters';

@@ -1,4 +1,4 @@
-import { lettersLifeStorageBridge as AsyncStorage } from '../sync/syncLettersLifeStorageBridge';
+import { lettersLifeStorageBridge as AsyncStorage } from '../sync/misc/letters/syncLettersLifeStorageBridge';
 import type { LetterOpenWhen } from './letterGenerationContract';
 
 export type LetterKind = 'exchange' | 'future-self';

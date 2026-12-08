@@ -1,6 +1,6 @@
 import {
   readingWorkspaceStorageBridge as AsyncStorage,
-} from '../sync/syncReadingWorkspaceStorageBridge';
+} from '../sync/reading/syncReadingWorkspaceStorageBridge';
 
 import { getReadingResultActionsKey } from './readingStore';
 import type { ReadingResultActionMeta } from './readingTypes';

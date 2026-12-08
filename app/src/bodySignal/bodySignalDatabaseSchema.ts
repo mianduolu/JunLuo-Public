@@ -1,5 +1,5 @@
 import type * as SQLite from 'expo-sqlite';
-import { BODY_SIGNAL_HEALTH_FULL_CAPTURE_SCHEMA_SQL } from '../sync/syncBodySignalHealthSql';
+import { BODY_SIGNAL_HEALTH_FULL_CAPTURE_SCHEMA_SQL } from '../sync/misc/body/syncBodySignalHealthSql';
 import { migrateBodySignalBusinessSchema } from './bodySignalSchema';
 import type { BodySignalDeviceProfile } from './device/bodySignalDeviceTypes';
 

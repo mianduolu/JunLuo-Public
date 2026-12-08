@@ -16,7 +16,7 @@ import { organizeConversationMemories } from '../memory/memoryOrganizer';
 import { runMemoryOrganizerRequestWithDeadline } from '../memory/memoryOrganizerRequestLifecycle';
 import { getMemoryDatabase } from '../memory/memoryStore';
 import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
-import { loadAndroidSyncNetworkClass } from '../sync/syncAndroidNetworkClass';
+import { loadAndroidSyncNetworkClass } from '../sync/misc/android/syncAndroidNetworkClass';
 import { giftMemoryCandidateForPersistence, giftMemorySourceEnvelope, listGiftMemorySourceSessionIds, readGiftMemorySource, validateGiftMemoryBindings,
   type GiftMemoryBinding, type GiftMemorySource } from './giftMemorySource';
 

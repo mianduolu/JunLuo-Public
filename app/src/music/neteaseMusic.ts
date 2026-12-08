@@ -4,11 +4,11 @@ import type { MusicSong } from '../ai/subjectiveMessages';
 import { getSecretItem } from '../storage/secretStore';
 import {
   NETEASE_MUSIC_U_SECRET_KEY,
-} from '../sync/syncVaultExportableSessionRegistry';
+} from '../sync/misc/vault/syncVaultExportableSessionRegistry';
 import {
   deleteVaultExportableSessionSecret,
   setVaultExportableSessionSecret,
-} from '../sync/syncVaultExportableSessionsStorageBridge';
+} from '../sync/misc/vault/syncVaultExportableSessionsStorageBridge';
 
 const NETEASE_BASE_URL = 'https://music.163.com';
 const COMMON_HEADERS = {

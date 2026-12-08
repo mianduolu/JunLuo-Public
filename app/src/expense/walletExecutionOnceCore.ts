@@ -1,7 +1,7 @@
 import {
   createSyncExecutionOperationId,
-} from '../sync/syncExecutionOperationId';
-import type { SyncExecutionOnceCoordinatorV2 } from '../sync/syncExecutionOnceV2Controller';
+} from '../sync/misc/execution/syncExecutionOperationId';
+import type { SyncExecutionOnceCoordinatorV2 } from '../sync/misc/execution/syncExecutionOnceV2Controller';
 
 import type {
   WalletBuyExecution,

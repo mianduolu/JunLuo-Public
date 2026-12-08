@@ -4,7 +4,7 @@ import { isChatReplyInFlight } from '../ai/aiRuntimeScheduler';
 import { isWantsClockOwner, isJunluoWantsAwake } from '../life/junluoDesireRuntime';
 import { loadAutonomySettings } from '../life/autonomySettings';
 import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
-import { loadAndroidSyncNetworkClass } from '../sync/syncAndroidNetworkClass';
+import { loadAndroidSyncNetworkClass } from '../sync/misc/android/syncAndroidNetworkClass';
 import { executeToolCall } from '../tools/toolExecution';
 import { registerBuiltinTools } from '../tools/builtin/registerBuiltinTools';
 import { getToolDefinition } from '../tools/toolRegistry';

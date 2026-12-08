@@ -1,6 +1,6 @@
 import {
   readingStorageBridge as AsyncStorage,
-} from '../sync/syncReadingObjectsStorageBridge';
+} from '../sync/reading/syncReadingObjectsStorageBridge';
 import * as FileSystem from 'expo-file-system/legacy';
 import { normalizeReadingSourceAnchor } from './readingSourceAnchor';
 import { nextReadingMaterialRevision, readingMaterialSource, retainLocalReadingMaterialRevision } from './readingMaterialSource';

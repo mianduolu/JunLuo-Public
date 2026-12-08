@@ -3,7 +3,7 @@ import { openDatabaseImportSource, type DatabaseImportSource } from '../backup/s
 import {
   THEATER_ISOLATED_CAPTURE_TABLE_SCHEMA_SQL,
   THEATER_ISOLATED_RESET_TECHNICAL_STATE_SQL,
-} from '../sync/syncTheaterIsolatedSql';
+} from '../sync/misc/theater/syncTheaterIsolatedSql';
 import { migrateTheaterStoryDatabase } from './theaterStoryMigration';
 import { validateTheaterStoryDatabase } from './theaterStoryValidation';
 

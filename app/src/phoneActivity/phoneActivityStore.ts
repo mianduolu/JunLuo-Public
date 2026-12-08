@@ -4,12 +4,12 @@ import { openDatabaseImportSource, type DatabaseImportSource } from '../backup/s
 
 import {
   ACTIVITY_DEFAULT_RAW_RETENTION_DAYS,
-} from '../sync/syncActivityObservations';
+} from '../sync/misc/activity/syncActivityObservations';
 import {
   ACTIVITY_OBSERVATIONS_DATABASE_CONFIGURATION_SQL,
   ACTIVITY_OBSERVATIONS_FULL_CAPTURE_SCHEMA_SQL,
   ACTIVITY_OBSERVATIONS_RESET_TECHNICAL_STATE_SQL,
-} from '../sync/syncActivityObservationsSql';
+} from '../sync/misc/activity/syncActivityObservationsSql';
 import { isVisiblePhoneActivityLog } from './phoneActivityVisibility';
 import type {
   PhoneActivityJealousyCandidate,

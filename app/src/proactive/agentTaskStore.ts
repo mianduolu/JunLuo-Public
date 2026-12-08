@@ -1,11 +1,11 @@
 import {
   proactiveLedgerStorageBridge as AsyncStorage,
-} from '../sync/syncProactiveLedgerStorageBridge';
+} from '../sync/misc/proactive/syncProactiveLedgerStorageBridge';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { cancelNotifications, requestNotificationPermission } from '../schedule/scheduleNotifications';
-import type { SyncExecutionOutcomeV2 } from '../sync/syncExecutionClaimV2Protocol';
+import type { SyncExecutionOutcomeV2 } from '../sync/misc/execution/syncExecutionClaimV2Protocol';
 
 export type JunLuoAgentTaskStatus = 'pending' | 'delivered' | 'cancelled' | 'expired';
 

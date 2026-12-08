@@ -1,6 +1,6 @@
 import {
   aiLogicalConfigStorageBridge as AsyncStorage,
-} from '../sync/syncAiLogicalConfigStorageBridge';
+} from '../sync/misc/ai/syncAiLogicalConfigStorageBridge';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import type { ShiyingMemoryIndexSource } from '../shiying/shiyingMemorySource';
 import type { PostSourceIndexSource } from '../posts/baiyunPostRecallSource';
@@ -13,7 +13,7 @@ import { getWeeklyContextStatus, weeklyTargetHash } from './memoryWeeklyBasis';
 import { getUnderstandingStatus } from './memoryUnderstanding';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { getSecretItem } from '../storage/secretStore';
-import { setVaultSharedSecret } from '../sync/syncVaultSharedSecretsStorageBridge';
+import { setVaultSharedSecret } from '../sync/misc/vault/syncVaultSharedSecretsStorageBridge';
 import { notifyMemoryProcessingWorkAvailable } from './memoryProcessingSignals';
 import {
   runMemoryDuplicateCleanupBusinessWrite,

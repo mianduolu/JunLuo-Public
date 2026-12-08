@@ -1,4 +1,4 @@
-import { focusSemanticStorageBridge as AsyncStorage, runFocusSemanticStorageMutation } from '../sync/syncFocusSemanticStorageBridge';
+import { focusSemanticStorageBridge as AsyncStorage, runFocusSemanticStorageMutation } from '../sync/misc/focus/syncFocusSemanticStorageBridge';
 import { runBackupRestoreDataEpochCommit, captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { focusCategories, focusTagColors, nextFocusTagColor, type FocusTag } from './focusReviewData';
 

@@ -1,6 +1,6 @@
 import {
   relationshipAuthorizationOverProactiveLedgerStorageBridge as AsyncStorage,
-} from '../sync/syncRelationshipAuthorizationStorageBridge';
+} from '../sync/misc/relationship/syncRelationshipAuthorizationStorageBridge';
 
 import {
   clickPhoneAccessibilityText,

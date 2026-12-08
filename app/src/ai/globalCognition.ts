@@ -1,4 +1,4 @@
-import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/syncAssistantLifeStateStorageBridge';
+import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/life/syncAssistantLifeStateStorageBridge';
 
 import { loadActiveFocusSession, type ActiveFocusSession } from '../focus/focusStore';
 import {

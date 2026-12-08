@@ -11,7 +11,7 @@ import { estimateApiMessagesTokens } from '../chat/contextCompression';
 import { loadActiveFocusSession } from '../focus/focusStore';
 import { isJunluoWantsAwake, isWantsClockOwner } from '../life/junluoDesireRuntime';
 import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
-import { loadAndroidSyncNetworkClass } from '../sync/syncAndroidNetworkClass';
+import { loadAndroidSyncNetworkClass } from '../sync/misc/android/syncAndroidNetworkClass';
 import { buildBaiyunPostReplyMaterials, parseBaiyunPostContent } from './baiyunPostContract';
 import { capturePostReplySnapshot, isPostReplySnapshotCurrent, orderPostComments, type PostCommentData } from './baiyunPostData';
 import { loadPostImageUnderstanding, understandPostImageGroup } from './baiyunPostImageVision';

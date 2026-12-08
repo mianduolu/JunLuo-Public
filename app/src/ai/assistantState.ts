@@ -1,4 +1,4 @@
-import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/syncAssistantLifeStateStorageBridge';
+import { assistantLifeStateStorageBridge as AsyncStorage } from '../sync/life/syncAssistantLifeStateStorageBridge';
 import { DeviceEventEmitter } from 'react-native';
 
 import { baiyunStatusPortraits, blackCloudStatusPortraits } from '../assets/homeImages';

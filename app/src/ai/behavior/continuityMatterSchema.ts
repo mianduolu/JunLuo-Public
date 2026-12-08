@@ -1,4 +1,4 @@
-import { MEMORY_RECORDS_AUXILIARY_TABLE_SCHEMA_SQL } from '../../sync/syncMemoryRecordsSql';
+import { MEMORY_RECORDS_AUXILIARY_TABLE_SCHEMA_SQL } from '../../sync/memory/syncMemoryRecordsSql';
 import { CONTINUITY_MATTER_UPGRADE_FIELDS } from './continuityMatterRecord';
 import { SHARED_TASK_CONFIRMATION_COMPLETION_RULE } from './continuityEvent';
 
