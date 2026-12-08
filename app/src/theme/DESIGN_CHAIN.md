@@ -76,7 +76,7 @@ L8 证据        基线 1.0/2.0/3.0、逐屏对比、录屏抽帧、dumpsys gfxi
 | 原语 | `Chip` `Segment` `Toggle` `Sheet` `DatePicker` `EmptyState` `ListRow` | 页面不得再自定义同类样式 |
 | 头部 | `AppHeader`（back / menu / close / none） | 标题左对齐、48dp 圆底、右侧最多一个动作 |
 | 动效 | `useIdleClock` `IdleMotif` `SoftFloat` `Breathing` `Wobble` `Squash` `SparkleField` `DrawOn` | 单一时钟驱动多元素，每页驱动 ≤ 3 |
-| 天空 | `AppSkyLayer` `SkyScrim` | 根层唯一天空；顶部 72dp 透明、220dp 渐隐、以下满纱幕 |
+| 天空 | `AppSkyLayer` `SkyScrim` | 根层唯一天空；顶部 72dp 透明、160dp 满纱幕（0.98） |
 
 ### L5 页面装配
 
