@@ -77,17 +77,32 @@ export type MorphController = {
 };
 
 const splitEasing = Easing.bezier(curve.enter[0], curve.enter[1], curve.enter[2], curve.enter[3]);
-const settleEasing = Easing.bezier(curve.soft[0], curve.soft[1], curve.soft[2], curve.soft[3]);
 const glideEasing = Easing.bezier(curve.glide[0], curve.glide[1], curve.glide[2], curve.glide[3]);
 const reverseEasing = Easing.bezier(curve.exit[0], curve.exit[1], curve.exit[2], curve.exit[3]);
 
 /**
+ * Mirror a cubic-bezier easing by reflecting its control points through
+ * (0.5, 0.5): (x1, y1, x2, y2) -> (1 - x2, 1 - y2, 1 - x1, 1 - y1). Running a
+ * segment on its mirror is the exact time-reverse of running it forwards, so a
+ * mirrored chain retraces the forward velocity profile instead of inventing a
+ * second one: every internal boundary keeps the velocity it had going forwards
+ * (zero at the glide joins) instead of slamming into the next segment.
+ */
+function mirrorEasing(bezier: readonly number[]) {
+  return Easing.bezier(1 - bezier[2], 1 - bezier[3], 1 - bezier[0], 1 - bezier[1]);
+}
+const flowMirrorEasing = mirrorEasing(curve.glide);
+const leadMirrorEasing = mirrorEasing(curve.enter);
+
+/**
  * One progress value for a whole shape-morph hand-off.
  *
- * The forward leg is `withSequence(travel @ curve.enter, settle @ curve.soft)`;
- * the reverse leg is `withSequence(close, return)` both on `curve.exit`. Every
- * consumer derives its own stages from `progress`, so the home exit, the bar
- * travel and the action split stay frame-locked instead of racing separate timers.
+ * The forward leg is `withSequence(lead @ curve.enter, flow @ curve.glide)`;
+ * the reverse leg mirrors it — `flow @ mirror(glide), lead @ mirror(enter)` —
+ * so the shrink retraces the growth along the same path at the same velocity
+ * profile instead of running a separately-timed close/return. Every consumer
+ * derives its own stages from `progress`, so the home exit, the bar travel and
+ * the action split stay frame-locked instead of racing separate timers.
  *
  * Halting reduced motion jumps `progress` straight to the destination and never
  * registers the sequence, so the terminal layout is identical without motion.
@@ -154,11 +169,10 @@ export function useMorphController(): MorphController {
     waitingForTarget.current = false;
     progress.value = withSequence(
       withTiming(0.12, { duration: morph.lead, easing: splitEasing }),
-      withTiming(0.6, { duration: morph.travel, easing: glideEasing }),
-      withTiming(1, { duration: morph.settle, easing: settleEasing }, (done) => {
+      withTiming(1, { duration: morph.flow, easing: glideEasing }, (done) => {
         // Finish on real completion, not a wall-clock timer: a blocked UI
         // thread delays the whole sequence, and a fixed timer would cut the
-        // settle short (the page would unmount mid-shrink). This callback runs
+        // flow short (the page would unmount mid-shrink). This callback runs
         // on the UI thread, so finish() must cross back through runOnJS —
         // calling the captured JS closure directly crashes the process.
         if (done) runOnJS(finish)();
@@ -171,7 +185,7 @@ export function useMorphController(): MorphController {
         withSpring(1, springSpec.bubble),
       );
     });
-    timer.current = setTimeout(finish, morph.lead + morph.travel + morph.settle + 1000);
+    timer.current = setTimeout(finish, morph.lead + morph.flow + 1000);
   }, [drops, finish, progress, stopReadyTimer]);
 
   const notifyReady = useCallback(() => {
@@ -247,12 +261,11 @@ export function useMorphController(): MorphController {
     drops.forEach((drop) => { drop.value = 0; });
     progress.value = withSequence(
       withTiming(0.12, { duration: morph.lead, easing: splitEasing }),
-      withTiming(0.6, { duration: morph.travel, easing: glideEasing }),
-      withTiming(1, { duration: morph.settle, easing: settleEasing }, (done) => {
+      withTiming(1, { duration: morph.flow, easing: glideEasing }, (done) => {
         if (done) runOnJS(finish)();
       }),
     );
-    timer.current = setTimeout(finish, morph.lead + morph.travel + morph.settle + 1000);
+    timer.current = setTimeout(finish, morph.lead + morph.flow + 1000);
   }, [active, anchors, drops, finish, kindSync, hubSync, progress, reducedMotion, stopReadyTimer, stopTimer]);
 
   const backward = useCallback((hubSection?: HubSection) => {
@@ -261,6 +274,15 @@ export function useMorphController(): MorphController {
     stopReadyTimer();
     waitingForTarget.current = false;
     cancelAnimation(progress);
+    const from = progress.value;
+    if (from <= 0.02) {
+      // Barely started (or no morph was running): nothing to retrace. Land at
+      // rest and clear any morph state so the route flip is a clean cut home.
+      progress.value = 0;
+      drops.forEach((drop) => { drop.value = 0; });
+      finish();
+      return;
+    }
     setPhase('back');
     if (hubSection) {
       // Hub return: keep the page host mounted and shrink it back into the icon.
@@ -272,7 +294,14 @@ export function useMorphController(): MorphController {
       kindSync.value = 'hub';
       hubSync.value = hubSection;
     } else {
-      kindSync.value = null;
+      // Chat return: re-arm the chat hand-off for the reverse leg. The shell
+      // gate in App.tsx keeps the chat host mounted and the ComposerMorphBar
+      // overlay alive only while `kind === 'chat'`, so without this the settled
+      // page would hard-cut (chat hidden, no bar to shrink) instead of
+      // mirroring the open. finish() clears kind when the reverse lands.
+      setKind('chat');
+      setHubScreen(null);
+      kindSync.value = 'chat';
       hubSync.value = null;
     }
     if (reducedMotion) {
@@ -296,16 +325,32 @@ export function useMorphController(): MorphController {
         );
       });
     }
-    progress.value = withSequence(
-      withTiming(0.45, { duration: morph.close, easing: reverseEasing }),
-      withTiming(0, { duration: morph.return, easing: reverseEasing }, (done) => {
-        // Same completion-driven finish as the forward timelines: the return
-        // leg starts whenever the UI thread gets to it, so the timer is only
-        // a safety net and must never cut the shrink short.
+    // The reverse leg is the forward leg mirrored: the flow plays back on
+    // mirror(curve.glide) and the lead closes on mirror(curve.enter), so the
+    // shrink retraces the growth at the same velocity profile — no slam-to-stop
+    // mid-way and no second timeline to drift out of sync with the open.
+    if (from > 0.12) {
+      // Mid-flight reversal: scale the flow segment by the distance actually
+      // left so the rewind keeps speed instead of slow-motion.
+      const flowMs = Math.max(80, Math.round(morph.flow * ((from - 0.12) / (1 - 0.12))));
+      progress.value = withSequence(
+        withTiming(0.12, { duration: flowMs, easing: flowMirrorEasing }),
+        withTiming(0, { duration: morph.lead, easing: leadMirrorEasing }, (done) => {
+          // Same completion-driven finish as the forward timelines: the mirror
+          // starts whenever the UI thread gets to it, so the timer is only a
+          // safety net and must never cut the shrink short.
+          if (done) runOnJS(finish)();
+        }),
+      );
+      timer.current = setTimeout(finish, flowMs + morph.lead + 1000);
+    } else {
+      // Reversed inside the lead: only the acknowledgement plays back.
+      const leadMs = Math.max(40, Math.round(morph.lead * (from / 0.12)));
+      progress.value = withTiming(0, { duration: leadMs, easing: leadMirrorEasing }, (done) => {
         if (done) runOnJS(finish)();
-      }),
-    );
-    timer.current = setTimeout(finish, morph.close + morph.return + 1000);
+      });
+      timer.current = setTimeout(finish, leadMs + 1000);
+    }
   }, [active, drops, finish, kindSync, hubSync, progress, reducedMotion, stopReadyTimer, stopTimer]);
 
   return useMemo(() => ({

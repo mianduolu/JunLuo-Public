@@ -39,18 +39,19 @@ export const transition = {
 // Shape-morph transitions (MOTION_DESIGN.md §2.8). One progress value drives the
 // whole hand-off: the home content recedes, the pill becomes the composer bar and
 // the composer actions split out. Deliberately longer than a plain route change
-// so each stage is readable; the forward leg is 1000ms, the reverse 940ms.
+// so each stage is readable. Both legs span 1000ms; the reverse leg is the
+// forward mirrored (reversed curves), never a separately-timed timeline.
 export const morph = {
   /** Forward: the pill acknowledges the tap before any long travel. */
   lead: 120,
-  /** Forward: pill travels to the composer dock while home content recedes. */
-  travel: 480,
-  /** Forward: the bar settles into the input box and actions split out. */
-  settle: 400,
-  /** Reverse: chat chrome recedes and the split actions retract. */
-  close: 420,
-  /** Reverse: the bar returns to the home pill. */
-  return: 520,
+  /**
+   * Forward: one continuous flow — icon arc, page growth and landing share a
+   * single `curve.glide` segment. The old travel/settle split at p=0.6 put a
+   * 0 -> 4.5/s velocity break in the middle of the page growth; that snap read
+   * as a stutter. `curve.glide` starts and ends at zero slope, so the flow is
+   * velocity-continuous with the lead's zero-slope finish and with rest.
+   */
+  flow: 880,
   /** Actions begin splitting this far into the forward timeline. */
   split: 420,
   /** One action retracts in this time on the reverse leg. */
@@ -63,8 +64,8 @@ export const morph = {
 
 // Container-expansion morph (MOTION_DESIGN.md §2.10). The hub page grows out of
 // the measured main icon while the other three zones recede into a cloud veil.
-// Durations stay shared with `morph` (lead/travel/settle, close/return), so the
-// forward leg remains 1000ms and the reverse 940ms; only geometry lives here.
+// Durations stay shared with `morph` (lead/flow), so both legs remain 1000ms —
+// the reverse is the forward mirrored; only geometry lives here.
 export const hubMorph = {
   /** Safest distance from a screen edge for the enlarged icon. */
   margin: 20,

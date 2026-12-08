@@ -137,18 +137,18 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 
 适用于“同一件东西改换形态成为下一屏主角”的页面切换：首页 → 聊天是第一个实例（按钮变成输入条）。**不改变导航**：`navigate('chat')`、返回栈、返回键行为都与原来一致，morph 只接管表现层（`useScreenTransition` 传 `skip`，不播放路由位移）。
 
-### 1. 四段连续动作（前进 1000ms）
+### 1. 两段连续动作 + 镜像返回（双向 1000ms）
 
 | 段 | 时间 | 进度 | 动作 | 曲线 |
 |---|---|---|---|---|
 | 交接 | 0–120ms | 0 → 0.12 | 首页按钮 55ms 内让出位置；“来说说话吧”胶囊在按钮原位淡入 | `curve.enter` |
-| 显影 | 120–600ms | 0.12 → 0.6 | 问候卡与四区错相渐隐并上移 110/88dp（沉入云层）；胶囊边移动边把宽度、圆角、底色插值到输入条 | `curve.glide` |
-| 落位 | 600–1000ms | 0.6 → 1 | 输入条收进 dock，占位文案交叉淡入；`+ / 录 / 发送` 以 `springSpec.bubble` 错相（`stagger.step`）从输入条两侧“滴”出 | `curve.soft` |
-| 返回 | 940ms | 1 → 0.45 → 0 | 逆过程：按钮先收回，输入条退回胶囊，首页元素重新浮起 | `curve.exit` ×2 |
+| 流 | 120–1000ms | 0.12 → 1 | 问候卡与四区错相渐隐并上移 110/88dp（沉入云层）；胶囊边移动边把宽度、圆角、底色插值到输入条并收进 dock，占位文案交叉淡入；`+ / 录 / 发送` 以 `springSpec.bubble` 错相（`stagger.step`，420ms 起）从输入条两侧“滴”出 | `curve.glide`（单段） |
+| 返回 | 0–1000ms | 1 → 0.12 → 0 | **前进的镜像**：`flow` 以 `mirror(glide)` 回放、`交接` 以 `mirror(enter)` 收口；按钮先收回，输入条退回胶囊，首页元素重新浮起 | 镜像曲线 |
 
 - 全链路共用一个 `progress` 值（`useMorphController`），首页退场、聊天淡入、胶囊几何、水滴按钮都由它派生，不会各自计时漂移。
 - `progress` 用 `withSequence` 串起；单段内仍是 `withTiming` + 贝塞尔，**没有 linear**。
-- `curve.glide [0.42,0,0.22,1]` 是新增的对称缓入缓出：`enter/soft` 前段吃掉大部分位移，放在 1s 的形变上会看成硬切。
+- **流是单段**：图标弧线、页面生长与落位共用 `curve.glide` 一段。旧的 `travel/settle` 两段在 p=0.6 处造成 0 → 4.5/s 的速度断点，页面生长中段的“顿挫”正源于此；`curve.glide [0.42,0,0.22,1]` 两端零斜率，与 `交接` 的零斜率终点和终态静止速度连续。
+- **返回是镜像，不是第二条时间线**：贝塞尔控制点关于 (0.5,0.5) 反射——`(x1,y1,x2,y2) → (1-x2,1-y2,1-x1,1-y1)`——依次回放 `flow`、`lead`。返回是前进的严格时间反演，以相同速度原路回退；旧的 `close/return` 两段 `curve.exit` 设计以 ∞ 斜率撞上 0.45 再从 0 重启，返回段顿挫正源于此。
 - 胶囊宽度 / 圆角 / 底色用插值：`width`、`borderRadius`（角落半径 28→19）、`backgroundColor`（白 → 暖白）、`translateY`；按钮用 `scale 0.3→1 + translateX` 从条内滑出。
 
 ### 2. 分层与遮挡
@@ -189,7 +189,7 @@ const exit = useMorphExit({ end: 0.5, rise: -90 });
 
 `scripts/audit-motion.mjs` 增加两条护栏：
 
-- **rule 5**：morph 原语必须存在 `withSequence`、`curve.enter / soft / exit`、`springSpec.bubble`、`useReducedMotion`，且 `morph.lead + travel + settle` 落在 900–1100ms；
+- **rule 5**：morph 原语必须存在 `withSequence`、`curve.enter / glide / exit`、`springSpec.bubble`、`useReducedMotion`、`flowMirrorEasing / leadMirrorEasing`（返回必须是镜像），且 `morph.lead + flow` 落在 900–1100ms；禁止 `morph.close/return` token；
 - **rule 6**：`HomeScreen` 必须仍用 `useMorphExit` 与 `useMorphRect('source')`，`ChatScreenView` 必须仍 `useMorph()`；丢掉任何一处就退化成硬切。
 
 真机 1080×2400 / 440dpi、15fps 抽帧：起始、退场中、胶囊变形、输入条就位、水滴分出、稳定态、返回中、回到首页共 8 帧，见 `screenshots/after-unify/motion/morph/`。
@@ -259,7 +259,7 @@ const exit = useMorphExit({ end: 0.5, rise: -90 });
 
 ## §2.10 容器图标展开（hub morph）
 
-适用“生活 / 此刻”这类**多图标按钮打开子页面**：主图标原地放大上浮，其他三区退后渐隐，页面从图标矩形长成整屏。与 §2.8 共用控制器和 1000/940ms 时序，但枢纽页不做聊天胶囊。方案与所有者决定见 `CONTAINER_MORPH_PLAN.md`。
+适用“生活 / 此刻”这类**多图标按钮打开子页面**：主图标原地放大上浮，其他三区退后渐隐，页面从图标矩形长成整屏。与 §2.8 共用控制器和 1000ms 镜像时序，但枢纽页不做聊天胶囊。方案与所有者决定见 `CONTAINER_MORPH_PLAN.md`。
 
 ### 1. 两级形态
 
@@ -271,7 +271,7 @@ const exit = useMorphExit({ end: 0.5, rise: -90 });
 | 交接 | 0.44–0.58 | 选中簇淡完；页面已盖住图标位置，图标成为视觉锚点而不是残影 |
 | 落位 | 0.6–1 | 页面全屏；1000ms 后 `finish()` 清 `kind/hubScreen` |
 
-返回用 `curve.exit` 的反向序列（940ms）：页面先缩回图标，选中簇在 0.58→0.44 淡回，其他三区从 0.84/0.12 回到 1/1，云纱归零。life/now 在 `phase==='back'` 期间保持挂载，直到 `finish()`；否则没有可缩回的对象。
+返回是前进的镜像（1000ms）：`flow` 以 `mirror(curve.glide)` 回放、`交接` 以 `mirror(curve.enter)` 收口；页面先缩回图标，选中簇在 0.58→0.44 淡回，其他三区从 0.84/0.12 回到 1/1，云纱归零。life/now 在 `phase==='back'` 期间保持挂载，直到 `finish()`；否则没有可缩回的对象。
 
 ### 2. 几何与层级
 
@@ -294,7 +294,7 @@ const exit = useMorphExit({ end: 0.5, rise: -90 });
 | `useMorphVeil(skyColor)` | 云纱 opacity/scale，只由同一个 progress 派生 |
 | `MorphHubHost({ zoneKey })` | 页面宿主：从锚点矩形长到全屏；静止时恒等 |
 
-`theme/motion.ts` 的 `hubMorph` 只放几何 token，时长继续用 `morph.lead/travel/settle` 与 `morph.close/return`，因此规则 5 的 900–1100ms 窗口不变。
+`theme/motion.ts` 的 `hubMorph` 只放几何 token，时长继续用 `morph.lead/flow`（返回为同两段的镜像），因此规则 5 的 900–1100ms 窗口不变。
 
 ### 4. 减弱动效
 

@@ -253,14 +253,15 @@ if (!existsSync(morphPrimitivePath)) {
   const morphRelative = relative(repoRoot, morphPrimitivePath).split('\\').join('/');
   const morphContract = [
     [/withSequence\s*\(/, 'stage timeline must use withSequence'],
-    [/curve\.enter/, 'forward travel must ease with curve.enter'],
-    [/curve\.soft/, 'forward settle must ease with curve.soft'],
-    [/curve\.exit/, 'reverse legs must ease with curve.exit'],
+    [/curve\.enter/, 'the lead must ease with curve.enter'],
+    [/curve\.glide/, 'the flow must ease with curve.glide'],
+    [/curve\.exit/, 'retracting split actions must ease with curve.exit'],
     [/springSpec\.bubble/, 'split actions must spring with springSpec.bubble'],
     [/useReducedMotion\s*\(/, 'morph must read the reduced-motion setting'],
-    [/morph\.travel/, 'forward duration must come from morph.travel'],
-    [/morph\.settle/, 'forward settle must come from morph.settle'],
+    [/morph\.flow/, 'forward duration must come from morph.flow'],
     [/morph\.split/, 'action split delay must come from morph.split'],
+    [/flowMirrorEasing/, 'the reverse leg must mirror the flow, not re-time it'],
+    [/leadMirrorEasing/, 'the reverse leg must mirror the lead, not re-time it'],
   ];
   for (const [pattern, detail] of morphContract) {
     if (!pattern.test(morphText)) {
@@ -274,24 +275,23 @@ if (!existsSync(morphPrimitivePath)) {
   for (const match of (morphBlock?.[1] ?? '').matchAll(/([A-Za-z_$][\w$]*)\s*:\s*(\d+(?:\.\d+)?)/g)) {
     morphTokens.set(match[1], Number(match[2]));
   }
-  const forwardMs = (morphTokens.get('lead') ?? 0)
-    + (morphTokens.get('travel') ?? 0)
-    + (morphTokens.get('settle') ?? 0);
+  const forwardMs = (morphTokens.get('lead') ?? 0) + (morphTokens.get('flow') ?? 0);
   if (forwardMs < 900 || forwardMs > 1100) {
     violations.push({
       file: 'app/src/theme/motion.ts',
       line: 0,
       rule: '5',
-      detail: `morph lead+travel+settle is ${forwardMs}ms; keep the forward leg in 900-1100ms`,
+      detail: `morph lead+flow is ${forwardMs}ms; keep the leg in 900-1100ms`,
     });
   }
-  const reverseMs = (morphTokens.get('close') ?? 0) + (morphTokens.get('return') ?? 0);
-  if (reverseMs < 800) {
+  // The reverse leg is the forward mirrored: same tokens, reversed curves. A
+  // separate close/return timeline is the old slam-to-stop design — pin it out.
+  if (morphTokens.has('close') || morphTokens.has('return')) {
     violations.push({
       file: 'app/src/theme/motion.ts',
       line: 0,
       rule: '5',
-      detail: `morph.close + morph.return is ${reverseMs}ms; the reverse leg must stay readable`,
+      detail: 'morph.close/return are gone: the reverse leg mirrors lead+flow instead',
     });
   }
   for (const [name, signal] of [
@@ -500,15 +500,14 @@ if (!/<MorphHubHost[\s\S]*?zoneKey="life"/.test(appText) || !/<MorphHubHost[\s\S
   });
 }
 
+// The hub leg shares `morph`'s timeline: forward is lead+flow, and the reverse
+// is the same two segments mirrored, so both legs measure the same window.
 const hubTimeline = /export const morph = \{([\s\S]*?)\} as const;/.exec(motionSource);
 const hubTimingTokens = new Map();
 for (const match of (hubTimeline?.[1] ?? '').matchAll(/([A-Za-z_$][\w$]*)\s*:\s*(\d+(?:\.\d+)?)/g)) {
   hubTimingTokens.set(match[1], Number(match[2]));
 }
-const hubForwardMs = (hubTimingTokens.get('lead') ?? 0)
-  + (hubTimingTokens.get('travel') ?? 0)
-  + (hubTimingTokens.get('settle') ?? 0);
-const hubReverseMs = (hubTimingTokens.get('close') ?? 0) + (hubTimingTokens.get('return') ?? 0);
+const hubForwardMs = (hubTimingTokens.get('lead') ?? 0) + (hubTimingTokens.get('flow') ?? 0);
 if (hubForwardMs < 900 || hubForwardMs > 1100) {
   violations.push({
     file: 'app/src/theme/motion.ts',
@@ -517,12 +516,14 @@ if (hubForwardMs < 900 || hubForwardMs > 1100) {
     detail: `hub forward leg is ${hubForwardMs}ms; keep it in 900-1100ms`,
   });
 }
-if (hubReverseMs < 800) {
+// The mirrored reverse leg is wiring (flowMirrorEasing/leadMirrorEasing in the
+// controller, checked by rule 5), never its own close/return tokens.
+if (!hubTimingTokens.has('flow') || hubTimingTokens.has('close') || hubTimingTokens.has('return')) {
   violations.push({
     file: 'app/src/theme/motion.ts',
     line: 0,
     rule: '8',
-    detail: `hub reverse leg is ${hubReverseMs}ms; keep it readable (>=800ms)`,
+    detail: 'hub reverse leg must mirror lead+flow; close/return tokens are the old design',
   });
 }
 

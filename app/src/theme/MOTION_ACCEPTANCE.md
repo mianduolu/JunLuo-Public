@@ -73,3 +73,48 @@
 ## 四、工具链状态
 
 `npm run check` exit 0；全量 eval 42/42；`npm run test:public` 29/29；工作区干净。
+
+## 五、morph 顿挫修复与镜像返回（MORPH-2）
+
+时间：2026-12-09。设备：小米 14 `f37731a3`（arm64，root）。构建：release APK 4 变体，mtime 2026-12-09 02:51:47；设备 `base.apk` md5 **`5ABF01713966A55F86499EB080A504A4`** 与本地完全一致，lastUpdateTime `2026-12-09 02:52:03`，versionName 1.0.2。签名复用试用签名（junluo-test），`pm install -r` 兼容。
+
+### 顿挫根因与修复
+
+旧设计把 `morph.flow` 拆成 travel/settle 两段、p=0.6 处分界 → 分界点速度不连续 → 中段停顿（用户可感知）。修复为单段 `morph.flow = 880`（`curve.glide = [0.42, 0, 0.22, 1]`，两端零斜率）；前进 = lead(120, enter) + flow(880, glide) = 1000ms。`morph.travel/settle/close/return` 全部删除，`audit-motion.mjs` 规则 5/8 钉死镜像设计。
+
+### 镜像返回设计
+
+子页面返回首页 = 打开动画的严格逆动画：
+
+- `mirrorEasing(bezier) = Easing.bezier(1-b[2], 1-b[3], 1-b[0], 1-b[1])`；
+- backward = flow 镜像 1→0.12（880ms）+ lead 镜像 0.12→0（120ms）= 1000ms，与前进等长；
+- `from > 0.12` 按剩余距离缩放 flowMs；`0.02 < from ≤ 0.12` 单段 lead；安全网 = 段时长 + 1000ms；
+- 落定页返回走完整镜像（`finish()` 不归零 progress，backward 读 from=1）；
+- chat 返回补 kind 门控：`backward()` 非 hub 分支设 `kind='chat' + hubScreen=null + kindSync/hubSync`，`finish()` 落定时清除，reducedMotion 分支一致；
+- drops 回缩保留 `curve.exit`/`reverseEasing`；消费端全部由 progress 阈值派生，镜像时间线无需改消费端。
+
+### 判读证据（录屏抽帧，小米 14 screenrecord ~119fps VFR）
+
+判读脚本：`mirror-check.js`（page% 与参考帧中心色 tol 26 的像素占比、SLAM=|vel|>12、DIFF>60、PLATEAU=|vel|<0.4 连续≥3 帧、MIRROR=归一化曲线平均绝对误差）；30fps 降采样粗扫 + 60fps 紧贴窗复核。
+
+| 场景 | 触发 | 窗口（30fps） | MIRROR | 结论 |
+|---|---|---|---|---|
+| chat 前进/返回 | 胶囊 tap / 硬件返回 | fwd f020–f045 / bwd f019–f033（60fps 紧贴窗） | **4.5%** | 单调无 PLATEAU，无 DIFF≥60 |
+| hub-back | life 图标 tap / 硬件返回 | fwd f077–f108 / bwd f204–f234 | **2.7%** | 单调无 PLATEAU，无 DIFF≥60 |
+| hub-topback | life 图标 tap / 左上角返回 tap | fwd f077–f108 / bwd f207–f236 | 13.0%（窗口相位差） | 逐帧曲线与 hub-back 几乎一致 |
+
+- **hub 双返回同形**：前进条程 f079–f088 → 雾底 page%≈3 → 扫入落定 f106；返回 77→3 连续下降 → 三区从雾恢复 → 落定。同一 morph 经硬件返回与左上返回两种触发，逐帧曲线一致（返回下降段 hub-back f208–f217 vs topback f211–f221，相位差 ~3 帧属触发延迟）。
+- **恢复尾段微平定性**：hub-back f223–f225 / topback f227–f229 在 page%≈28% 处 3 帧微平（~100ms）。60fps 复核（bwdrec60）q75L 171→192 连续爬升、仅 50ms 微平；代码路径：glide 两端零斜率 → 镜像 easing `bezier(0.78, 0, 0.58, 1)` 尾端零斜率 → 恢复 ramp `r=(p-0.06)/0.4` 线性传导减速。**结构性慢相（滑行落定），非冻结**，低于 133ms 真停顿阈值，两向镜像对称要求尾端都零斜率，不改代码。
+- **伪旗定性**：chat 30fps f095–f097 page% 凸起 = 24px 网格采样伪影（60fps 中心色每帧在变 243→241）；SLAM 标志（chat f100 vel=-12.5 等）= 条在途/落定快变非硬切；hub-back PLATEAU f79–f87 = 珊瑚条过中心的条程段 page% 不敏感伪旗（真平仅 2 帧 67ms）。
+- **home 状态漂移**：天空/云随时间漂移（q35L 33→52、q75 215→189），centre 色不变——非 morph 缺陷，判读以 centre 色与曲线形状为准。
+- 旧 `transition_animation_scale=0` 录屏（morph 走瞬时分支）归档为 `*-scale0.mp4`，不作证据。
+
+### reduced-motion 机制链（录屏加固依据）
+
+`transition_animation_scale==0` → `NativeProxyCommon.getIsReducedMotion()=true` → JSI 上下文创建时注入 `_REANIMATED_IS_REDUCED_MOTION` → `useReducedMotion()` 模块常量 → morph 瞬时分支。**app 进程必须生于 scale=1**：录屏脚本两阶段——phase 1 scale=0 做 uiautomator dump 定位，phase 2 relaunch 前恢复 scale=1 再录制。
+
+### 判定
+
+**通过**。chat 与 hub（life/now 双区、硬件返回与左上返回双触发）的返回均为打开动画的严格镜像：等长 1000ms、镜像 easing、逐帧曲线误差 2.7–4.5%（紧贴窗）、无中段停顿、无硬切帧、无「home 已出现、枢纽页瞬间消失」帧。
+
+工具链：`npm run check` exit 0；`npm run test:public` 29/29。录屏/帧目录/日志在 `screenshots/after-unify/hub-morph/phone/`（git-ignored）。
