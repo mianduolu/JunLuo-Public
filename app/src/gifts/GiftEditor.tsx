@@ -4,8 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
-import { DateTimePickerSheet } from '../components/DateTimePickerSheet';
-import { dateKeyFromTimestamp, clockFromTimestamp, combineDateTime, type DateTimeSelection } from '../schedule/dateTimeSelection';
+import { DatePicker, type DatePickerValue } from '../ui';
+import { dateKeyFromTimestamp, clockFromTimestamp, combineDateTime } from '../schedule/dateTimeSelection';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { deleteGiftDraft, recordGiftDelivery, saveGiftDraft, scheduleGiftDelivery } from './giftStore';
 import { giftOriginalUri } from './giftFiles';
@@ -121,8 +121,11 @@ export function GiftEditor({ gift, newDraft, onClose, onSaved }: {
     finally { pendingSave.current = null; active.current = false; if (current()) setBusy(false); }
   }
   const at = form.deliveryPlan?.at ?? Date.now();
-  const selection: DateTimeSelection = { date: dateKeyFromTimestamp(at), time: clockFromTimestamp(at),
-    recurrence: 'none', reminderChoice: 'none', reminderClock: '09:00', reminderIntensity: 'gentle' };
+  const deliveryDate = dateKeyFromTimestamp(at);
+  const deliveryTime = clockFromTimestamp(at);
+  const pickerValue: DatePickerValue = picker === 'date'
+    ? { mode: 'date', date: new Date(`${deliveryDate}T12:00:00`) }
+    : { mode: 'time', hour: Number(deliveryTime.slice(0, 2)), minute: Number(deliveryTime.slice(3, 5)) };
   const cover = form.cover && ('file' in form.cover ? form.cover.file.uri
     : [...(version.current.cover ? [version.current.cover] : []),
       ...version.current.attachments.flatMap(item => item.kind === 'url' ? [] : [item.original])]
@@ -189,9 +192,13 @@ export function GiftEditor({ gift, newDraft, onClose, onSaved }: {
           <Text style={s.info}>错过计划时间会在后续运行机会补送；接收状态会在处理后更新。</Text>
         </ScrollView>
       </KeyboardAvoidingView>
-      {picker && <DateTimePickerSheet visible dateOnly={picker === 'date'} timeOnly={picker === 'time'} title={picker === 'date' ? '准备赠送的日期' : '准备赠送的时间'}
-        value={selection} onClose={() => setPicker(null)} onConfirm={value => {
-          if (value) update({ deliveryPlan: { at: combineDateTime(value.date, value.time ?? '09:00'), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } });
+      {picker && <DatePicker visible title={picker === 'date' ? '准备赠送的日期' : '准备赠送的时间'}
+        value={pickerValue} onClose={() => setPicker(null)} onConfirm={value => {
+          const clock = value.mode === 'time'
+            ? `${String(value.hour).padStart(2, '0')}:${String(value.minute).padStart(2, '0')}`
+            : deliveryTime;
+          const date = value.mode === 'date' ? dateKeyFromTimestamp(value.date.getTime()) : deliveryDate;
+          update({ deliveryPlan: { at: combineDateTime(date, clock), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } });
           setPicker(null);
         }} />}
     </SafeAreaView>

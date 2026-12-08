@@ -2,16 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DateTimePickerSheet } from '../../components/DateTimePickerSheet';
+import { DatePicker, type DatePickerValue } from '../../ui';
 import { AppText as Text } from '../../components/AppText';
 import { AppHeader } from '../../components/AppHeader';
-import { dateKey } from '../../schedule/scheduleStore';
 import { DEFAULT_DAY_TEMPLATE, loadDayTemplate, type DayTemplate, type MealTemplate } from '../../schedule/dayTemplate';
 import { saveUserRoutineTemplate } from '../../schedule/userRoutineStore';
 import { loadUserRoutineOverlaps } from '../../schedule/userRoutineContext';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../../backup/backupRestoreCoordinator';
 import { DayRoutineOverrides } from './DayRoutineOverrides';
-import type { DateTimeSelection } from '../../schedule/dateTimeSelection';
 import { colors } from '../../theme/colors';
 import { readableOn } from '../../theme/contrast';
 
@@ -34,15 +32,9 @@ function timeForTarget(template: DayTemplate, target: TimeTarget) {
   return template[target];
 }
 
-function pickerValue(time: string): DateTimeSelection {
-  return {
-    date: dateKey(new Date()),
-    time,
-    recurrence: 'none',
-    reminderChoice: 'none',
-    reminderClock: time,
-    reminderIntensity: 'gentle',
-  };
+function timePickerValue(time: string): DatePickerValue {
+  const [hour, minute] = time.split(':').map(Number);
+  return { mode: 'time', hour: Number.isFinite(hour) ? hour : 8, minute: Number.isFinite(minute) ? minute : 0 };
 }
 
 export function DayTemplateScreen({ onClose }: { onClose: () => void }) {
@@ -72,12 +64,12 @@ export function DayTemplateScreen({ onClose }: { onClose: () => void }) {
 
   const selectedTime = useMemo(() => timeTarget ? timeForTarget(template, timeTarget) : '08:00', [template, timeTarget]);
 
-  const applyTime = (selection: DateTimeSelection | null) => {
-    if (!timeTarget || !selection?.time) {
+  const applyTime = (value: DatePickerValue) => {
+    if (!timeTarget || value.mode !== 'time') {
       setTimeTarget(null);
       return;
     }
-    const time = selection.time;
+    const time = `${String(value.hour).padStart(2, '0')}:${String(value.minute).padStart(2, '0')}`;
     setTemplate((current) => {
       if (timeTarget === 'breakfast' || timeTarget === 'lunch' || timeTarget === 'dinner') {
         return { ...current, [timeTarget]: { ...current[timeTarget], startTime: time,
@@ -198,12 +190,11 @@ export function DayTemplateScreen({ onClose }: { onClose: () => void }) {
         )}
         </>}
       </ScrollView>
-      <DateTimePickerSheet
+      <DatePicker
         onClose={() => setTimeTarget(null)}
         onConfirm={applyTime}
-        timeOnly
         title={timeTarget ? timeTargetLabels[timeTarget] : '选择时间'}
-        value={pickerValue(selectedTime || '12:00')}
+        value={timePickerValue(selectedTime || '12:00')}
         visible={!!timeTarget}
       />
     </View>

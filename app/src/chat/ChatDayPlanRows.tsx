@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
-import { DateTimePickerSheet } from '../components/DateTimePickerSheet';
-import { clockFromTimestamp, combineDateTime, dateKeyFromTimestamp, type DateTimeSelection } from '../schedule/dateTimeSelection';
+import { DatePicker, Toggle, type DatePickerValue } from '../ui';
+import { addMinutesToClock, clockFromTimestamp, combineDateTime, dateKeyFromTimestamp } from '../schedule/dateTimeSelection';
 import { chatScheduleReminderAt } from '../schedule/chatSchedulePlanPolicy';
 import type { DayPlanChange, DayPlanEntry } from '../schedule/dayPlan';
 import { styles } from '../screens/ChatScreen.styles';
 import { formatChatDateTime } from './chatScheduleText';
-import { Toggle } from '../ui';
 
 type Props = {
   entries: DayPlanEntry[];
@@ -52,12 +51,16 @@ export function ChatDayPlanRows({ entries, editable, onEditEntry, onRemoveEntry,
   const editorEntry = editor && entries.find((entry) => entry.id === editor.entry.id);
   const editorValid = !!editor && editorEntry === editor.entry && editable && !editorEntry.saved && !editorEntry.scheduleSaved;
   const startAt = editor?.entry.startAt;
-  const selection: DateTimeSelection | null = startAt === undefined ? null : {
-    date: dateKeyFromTimestamp(editor?.field === 'end' ? editor.entry.endAt ?? startAt : startAt),
-    time: clockFromTimestamp(startAt),
-    endTime: editor?.entry.endAt === undefined ? undefined : clockFromTimestamp(editor.entry.endAt),
-    recurrence: 'none', reminderChoice: 'none', reminderClock: '09:00', reminderIntensity: 'gentle',
-  };
+  const pickerAt = editor?.field === 'end' ? editor.entry.endAt ?? startAt : startAt;
+  const pickerDate = pickerAt === undefined ? dateKeyFromTimestamp(Date.now()) : dateKeyFromTimestamp(pickerAt);
+  const pickerClock = editor?.field === 'end'
+    ? editor.entry.endAt === undefined
+      ? addMinutesToClock(pickerDate, startAt === undefined ? '09:00' : clockFromTimestamp(startAt), 60) ?? '10:00'
+      : clockFromTimestamp(editor.entry.endAt)
+    : startAt === undefined ? '09:00' : clockFromTimestamp(startAt);
+  const pickerValue: DatePickerValue = editor?.field === 'date'
+    ? { mode: 'date', date: new Date(`${pickerDate}T12:00:00`) }
+    : { mode: 'time', hour: Number(pickerClock.slice(0, 2)), minute: Number(pickerClock.slice(3, 5)) };
   return (
     <>
       {editable && onSetEndQuestions ? <View style={rowStyles.toggle}>
@@ -154,26 +157,21 @@ export function ChatDayPlanRows({ entries, editable, onEditEntry, onRemoveEntry,
           </View>
         );
       })}
-      {editorValid && selection ? (
-        <DateTimePickerSheet
+      {editorValid && startAt !== undefined ? (
+        <DatePicker
           visible
-          dateOnly={editor.field === 'date'}
-          timeOnly={editor.field !== 'date'}
-          timeOnlyTarget={editor.field === 'end' ? 'end' : 'start'}
           title={editor.field === 'date' ? '调整日期' : editor.field === 'end' ? '调整结束时间' : '调整开始时间'}
-          value={selection}
+          value={pickerValue}
           onClose={() => setEditor(null)}
           onConfirm={(value) => {
-            if (value && editorValid) {
-              if (editor.field === 'date' && value.time) {
-                const nextStart = combineDateTime(value.date, value.time);
-                onEditEntry?.(editor.entry.id, { startAt: nextStart });
-              } else if (editor.field === 'start' && value.time) {
-                onEditEntry?.(editor.entry.id, { startAt: combineDateTime(value.date, value.time) });
+            if (value.mode === 'date' && editor.field === 'date') {
+              onEditEntry?.(editor.entry.id, { startAt: combineDateTime(dateKeyFromTimestamp(value.date.getTime()), pickerClock) });
+            } else if (value.mode === 'time') {
+              const clock = `${String(value.hour).padStart(2, '0')}:${String(value.minute).padStart(2, '0')}`;
+              if (editor.field === 'start') {
+                onEditEntry?.(editor.entry.id, { startAt: combineDateTime(pickerDate, clock) });
               } else if (editor.field === 'end') {
-                onEditEntry?.(editor.entry.id, value.endTime
-                  ? { endAt: combineDateTime(value.date, value.endTime) }
-                  : { endAt: undefined, companionEnabled: false });
+                onEditEntry?.(editor.entry.id, { endAt: combineDateTime(pickerDate, clock) });
               }
             }
             setEditor(null);
