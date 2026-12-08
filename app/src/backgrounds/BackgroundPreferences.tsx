@@ -7,14 +7,10 @@ import {
   captureBackupRestoreDataEpoch,
   runBackupRestoreDataEpochCommit,
 } from '../backup/backupRestoreCoordinator';
-import {
-  appearanceBackgroundStorageBridge as AsyncStorage,
-} from '../sync/syncAppearanceBackgroundStorageBridge';
+import { settingsRepo } from '../data';
 import type { OverlayTextTone } from '../theme/homeReadability';
 import { copyFileSafely } from '../storage/safeFileWrite';
 import type { SkyPeriod } from '../utils/sky';
-
-const BACKGROUND_SETTINGS_KEY = 'junluo.backgroundSettings';
 
 export type BackgroundMode = 'sky' | 'fixed' | 'image';
 export type BackgroundImageFit = 'cover' | 'contain' | 'repeat';
@@ -73,13 +69,9 @@ export function BackgroundPreferencesProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     const startedAt = devNow();
-    AsyncStorage.getItem(BACKGROUND_SETTINGS_KEY).then((storedSettings) => {
+    settingsRepo.readJson<Partial<BackgroundSettings> | null>('backgroundSettings', null).then((storedSettings) => {
       if (storedSettings) {
-        try {
-          setSettings({ ...defaultSettings, ...(JSON.parse(storedSettings) as Partial<BackgroundSettings>) });
-        } catch {
-          // Keep defaults when a saved value cannot be read.
-        }
+        setSettings({ ...defaultSettings, ...storedSettings });
       }
 
       setIsReady(true);
@@ -97,7 +89,7 @@ export function BackgroundPreferencesProvider({ children }: PropsWithChildren) {
     const dataEpoch = captureBackupRestoreDataEpoch();
     if (dataEpoch === null) return;
     void runBackupRestoreDataEpochCommit(dataEpoch, () => (
-      AsyncStorage.setItem(BACKGROUND_SETTINGS_KEY, JSON.stringify(settings))
+      settingsRepo.writeJson('backgroundSettings', settings)
     )).catch(() => undefined);
   }, [isReady, settings]);
 
@@ -158,7 +150,7 @@ export function BackgroundPreferencesProvider({ children }: PropsWithChildren) {
             await copyFileSafely({ from: selectedImage.uri, to: persistentUri });
             copied = true;
             const next = { ...previous, imageUri: persistentUri, mode: 'image' as const };
-            await AsyncStorage.setItem(BACKGROUND_SETTINGS_KEY, JSON.stringify(next));
+            await settingsRepo.writeJson('backgroundSettings', next);
             if (previous.imageUri !== persistentUri && isManagedBackgroundImage(previous.imageUri)) {
               await FileSystem.deleteAsync(previous.imageUri!, { idempotent: true }).catch(() => undefined);
             }
@@ -181,7 +173,7 @@ export function BackgroundPreferencesProvider({ children }: PropsWithChildren) {
         const committed = await runBackupRestoreDataEpochCommit(dataEpoch, async () => {
           const previous = settingsRef.current;
           const next = { ...previous, imageUri: undefined, mode: 'sky' as const };
-          await AsyncStorage.setItem(BACKGROUND_SETTINGS_KEY, JSON.stringify(next));
+          await settingsRepo.writeJson('backgroundSettings', next);
           if (isManagedBackgroundImage(previous.imageUri)) {
             await FileSystem.deleteAsync(previous.imageUri!, { idempotent: true }).catch(() => undefined);
           }

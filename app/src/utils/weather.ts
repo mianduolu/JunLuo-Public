@@ -1,10 +1,8 @@
 import * as Location from 'expo-location';
 import { AppState } from 'react-native';
 
+import { settingsRepo } from '../data';
 import { loadNearbyWorldSnapshot } from '../nearby/nearbyWorldStore';
-import {
-  appearanceWeatherStorageBridge as AsyncStorage,
-} from '../sync/syncAppearanceWeatherStorageBridge';
 import type { WeatherKind, WeatherState } from '../types/weather';
 
 type WttrResponse = {
@@ -63,13 +61,7 @@ const initialWeather: WeatherState = {
 
 const WEATHER_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const WEATHER_FALLBACK_MAX_AGE_MS = 2 * 60 * 60 * 1000;
-const WEATHER_CACHE_KEY = 'junluo.weather.lastSuccessful';
 const WEATHER_CACHE_SCHEMA_VERSION = 6;
-const LEGACY_WEATHER_CACHE_KEYS = [
-  'junluo.weather.lastSuccessful.v2',
-  'junluo.weather.lastSuccessful.v3',
-  'junluo.weather.lastSuccessful.v4',
-];
 const LOCATION_FALLBACK_MAX_AGE_MS = 5 * 60 * 1000;
 const LOCATION_REQUIRED_ACCURACY_M = 10000;
 const LOCATION_FALLBACK_ACCURACY_M = 2000;
@@ -108,12 +100,15 @@ export async function loadStoredWeather(options?: WeatherCacheOptions): Promise<
   }
 
   try {
-    const stored = await AsyncStorage.getItem(WEATHER_CACHE_KEY);
-    if (stored === null || stored === undefined) return undefined;
+    const parsed = await settingsRepo.readJson<{
+      value?: WeatherState;
+      fetchedAt?: number;
+      schemaVersion?: number;
+    } | null>('weatherObservation', null, { strict: options?.strictCacheRead });
+    if (parsed === null) return undefined;
 
-    const parsed = JSON.parse(stored) as { value?: WeatherState; fetchedAt?: number; schemaVersion?: number };
     if (parsed.schemaVersion !== WEATHER_CACHE_SCHEMA_VERSION) {
-      await runCacheCommit(options, () => AsyncStorage.removeItem(WEATHER_CACHE_KEY));
+      await runCacheCommit(options, () => settingsRepo.remove('weatherObservation'));
       return undefined;
     }
 
@@ -124,7 +119,7 @@ export async function loadStoredWeather(options?: WeatherCacheOptions): Promise<
       (options?.strictCacheRead ? !isUsableWeatherCacheTime(parsed.fetchedAt, WEATHER_FALLBACK_MAX_AGE_MS)
         : Date.now() - parsed.fetchedAt >= WEATHER_FALLBACK_MAX_AGE_MS)
     ) {
-      await runCacheCommit(options, () => AsyncStorage.removeItem(WEATHER_CACHE_KEY));
+      await runCacheCommit(options, () => settingsRepo.remove('weatherObservation'));
       return undefined;
     }
 
@@ -160,10 +155,10 @@ export async function fetchCurrentWeather(options?: WeatherCacheOptions): Promis
       fetchedAt: Date.now(),
     };
     await runCacheCommit(options, async () => {
-      await AsyncStorage.setItem(
-        WEATHER_CACHE_KEY,
-        JSON.stringify({ ...nextCachedWeather, schemaVersion: WEATHER_CACHE_SCHEMA_VERSION }),
-      );
+      await settingsRepo.writeJson('weatherObservation', {
+        ...nextCachedWeather,
+        schemaVersion: WEATHER_CACHE_SCHEMA_VERSION,
+      });
       cachedWeather = nextCachedWeather;
     });
   }
@@ -198,10 +193,10 @@ export async function fetchAndStoreWeatherForCoordinates(
     fetchedAt: Date.now(),
   };
   await runCacheCommit(options, async () => {
-    await AsyncStorage.setItem(
-      WEATHER_CACHE_KEY,
-      JSON.stringify({ ...nextCachedWeather, schemaVersion: WEATHER_CACHE_SCHEMA_VERSION }),
-    );
+    await settingsRepo.writeJson('weatherObservation', {
+      ...nextCachedWeather,
+      schemaVersion: WEATHER_CACHE_SCHEMA_VERSION,
+    });
     cachedWeather = nextCachedWeather;
   });
   return weather;
@@ -211,7 +206,7 @@ async function clearLegacyWeatherCaches(options?: WeatherCacheOptions) {
   if (legacyWeatherCacheCleanupStarted) return;
   legacyWeatherCacheCleanupStarted = true;
   try {
-    await runCacheCommit(options, () => AsyncStorage.multiRemove(LEGACY_WEATHER_CACHE_KEYS));
+    await runCacheCommit(options, () => settingsRepo.clearLegacyWeatherCaches());
   } catch (error) {
     legacyWeatherCacheCleanupStarted = false;
     if (options?.strictCacheRead) throw error;

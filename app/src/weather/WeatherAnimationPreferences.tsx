@@ -1,9 +1,6 @@
 import { PropsWithChildren, createContext, useContext, useEffect, useMemo, useState } from 'react';
 
-import {
-  appearanceWeatherStorageBridge as AsyncStorage,
-} from '../sync/syncAppearanceWeatherStorageBridge';
-const WEATHER_ANIMATION_SETTINGS_KEY = 'junluo.weatherAnimationEnabled';
+import { settingsRepo } from '../data';
 
 type WeatherAnimationPreferencesValue = {
   enabled: boolean;
@@ -19,7 +16,7 @@ export function WeatherAnimationPreferencesProvider({ children }: PropsWithChild
 
   useEffect(() => {
     const startedAt = __DEV__ ? Date.now() : 0;
-    AsyncStorage.getItem(WEATHER_ANIMATION_SETTINGS_KEY).then((storedValue) => {
+    settingsRepo.readRaw('weatherAnimationEnabled').then((storedValue) => {
       if (storedValue !== null) {
         setEnabled(storedValue !== 'false');
       }
@@ -31,7 +28,7 @@ export function WeatherAnimationPreferencesProvider({ children }: PropsWithChild
 
   useEffect(() => {
     if (isReady) {
-      void AsyncStorage.setItem(WEATHER_ANIMATION_SETTINGS_KEY, String(enabled));
+      void settingsRepo.writeString('weatherAnimationEnabled', String(enabled));
     }
   }, [enabled, isReady]);
 

@@ -1,14 +1,10 @@
-import {
-  appearanceFontStorageBridge as AsyncStorage,
-} from '../sync/syncAppearanceFontsStorageBridge';
 import { useFonts } from 'expo-font';
 import { PropsWithChildren, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { settingsRepo } from '../data';
 import { beginRuntimeWorkload, type RuntimeWorkloadSpan } from '../runtime/runtimeWorkloadDiagnostics';
 import { customFontSources, isFontChoice, type FontChoice } from './fontCatalog';
 import { resolveFontRuntimePresentation, subscribeSyncedFontChoice } from './fontPreferenceRuntime';
-
-const FONT_CHOICE_KEY = 'junluo.fontChoice';
 
 type FontPreferencesValue = {
   choice: FontChoice;
@@ -58,7 +54,7 @@ export function FontPreferencesProvider({ children }: PropsWithChildren) {
       acceptInitialRead = false;
       setStoredChoice(nextChoice);
     });
-    AsyncStorage.getItem(FONT_CHOICE_KEY).then((storedChoice) => {
+    settingsRepo.readString('fontChoice').then((storedChoice) => {
       if (acceptInitialRead && isFontChoice(storedChoice)) {
         setStoredChoice(storedChoice);
       }
@@ -77,7 +73,7 @@ export function FontPreferencesProvider({ children }: PropsWithChildren) {
       ...presentation,
       setChoice(nextChoice) {
         setStoredChoice(nextChoice);
-        void AsyncStorage.setItem(FONT_CHOICE_KEY, nextChoice);
+        void settingsRepo.writeString('fontChoice', nextChoice);
       },
     };
   }, [choice, xiaolaiReady]);
