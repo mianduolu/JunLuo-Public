@@ -1490,8 +1490,11 @@ const styles = StyleSheet.create({
   },
   segmentRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 7,
     marginBottom: 10,
+    // 宽屏下 5 个 chip 均分会变成 ~124dp 的大块；整行限宽后左侧对齐。
+    maxWidth: 480,
   },
   segment: {
     alignItems: 'center',
@@ -1521,6 +1524,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
     marginBottom: 10,
+    // 宽屏下 3 列每格约 210dp，限宽避免“看起来像按钮的巨块”。
+    maxWidth: 480,
   },
   painChip: {
     alignItems: 'center',

@@ -2470,7 +2470,8 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
 
       {/* SKY-D1: the mode switcher is the first block; AppHeader ends at ~130dp, +30 clears 160dp. */}
       <SkyPageBody topPadding={30}>
-      <ScrollView horizontal contentContainerStyle={styles.modeBarContent} showsHorizontalScrollIndicator={false} style={styles.modeBar}>
+      {/* RESP-2: tabs wrap instead of scrolling off the right edge at 360dp. */}
+      <View style={styles.modeBar}>
         {([
           ['calendar', '日历'],
           ['pinned', '钉住'],
@@ -2484,7 +2485,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
             <Text style={[styles.modeText, mode === value && styles.modeTextActive]}>{label}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </View>
 
       <View style={styles.subEntryRow}>
         <Chip label="近况" onPress={() => navigate('memory-current-states')} />
@@ -2729,7 +2730,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                 ))}
               </View>
             ) : null}
-            {mode !== 'archived' ? <ScrollView horizontal contentContainerStyle={styles.domainRow} showsHorizontalScrollIndicator={false}>
+            {mode !== 'archived' ? <View style={styles.domainRow}>
               <Pressable onPress={() => setDomain(undefined)} style={[styles.filterPill, !domain && styles.filterPillActive]}>
                 <Text style={[styles.filterText, !domain && styles.filterTextActive]}>全部</Text>
               </Pressable>
@@ -2738,7 +2739,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
                   <Text style={[styles.filterText, domain === item && styles.filterTextActive]}>{item}</Text>
                 </Pressable>
               ))}
-            </ScrollView> : null}
+            </View> : null}
             <Text style={styles.listTitle}>{mode === 'pinned' ? '长期会想起的事' : mode === 'active' ? '最近参考过的记忆' : mode === 'archived' ? '已经归档的事' : '白云小姐记得的事'}</Text>
             {!loaded && !refreshNotice ? <Text style={styles.empty}>正在翻开记忆本...</Text> : null}
             {loaded && mode === 'all' && !query.trim() && !domain ? (
@@ -3022,13 +3023,13 @@ function MemoryEditor({
         textAlignVertical="top"
         value={draft.content}
       />
-      <ScrollView horizontal contentContainerStyle={styles.domainRow} showsHorizontalScrollIndicator={false}>
+      <View style={styles.domainRow}>
         {MEMORY_DOMAINS.map((item) => (
           <Pressable key={item} onPress={() => onChange({ ...draft, domain: item })} style={[styles.filterPill, draft.domain === item && styles.filterPillActive]}>
             <Text style={[styles.filterText, draft.domain === item && styles.filterTextActive]}>{item}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </View>
       <TextInput editable={!saving} onChangeText={onTagsChange} placeholder="标签，例如：称呼、睡眠、偏好" placeholderTextColor={colors.placeholder} style={styles.input} value={tagsText} />
       <TextInput editable={!saving} onChangeText={onRecallCuesChange} placeholder="想起词，例如：鼻塞、打喷嚏、过敏" placeholderTextColor={colors.placeholder} style={styles.input} value={recallCuesText} />
       <TextInput
@@ -3213,8 +3214,7 @@ const styles = StyleSheet.create({
   currentStateMeta: { color: '#6B8BAA', fontSize: 11, lineHeight: 16 },
   currentStateEndButton: { borderRadius: 11, backgroundColor: colors.actionDangerSoft, paddingHorizontal: 9, paddingVertical: 6 },
   currentStateEndText: { color: readableOn(colors.actionDangerSoft), fontSize: 11, fontWeight: '700' },
-  modeBar: { backgroundColor: '#FFF0EA', borderRadius: 16, padding: 4, marginBottom: 13, maxHeight: 46 },
-  modeBarContent: { gap: 4 },
+  modeBar: { backgroundColor: '#FFF0EA', borderRadius: 16, padding: 4, marginBottom: 13, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   subEntryRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, marginTop: -4 },
   modeButton: { minWidth: 64, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
   modeButtonActive: { backgroundColor: colors.actionSurface, borderWidth: 2, borderColor: colors.actionPrimary },
@@ -3228,7 +3228,7 @@ const styles = StyleSheet.create({
   searchInput: { backgroundColor: '#FFFFFF', marginBottom: 10 },
   contentInput: { minHeight: 83, lineHeight: 21 },
   reasonInput: { minHeight: 58, lineHeight: 20 },
-  domainRow: { gap: 7, paddingBottom: 11 },
+  domainRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, paddingBottom: 11 },
   filterPill: { height: 33, borderRadius: 16, paddingHorizontal: 13, backgroundColor: '#FFEFEA', justifyContent: 'center' },
   filterPillActive: { backgroundColor: colors.actionPrimary},
   filterText: { color: '#A76F67', fontSize: 12 },
@@ -3286,7 +3286,7 @@ const styles = StyleSheet.create({
   activeTag: { color: '#3F6F55', backgroundColor: colors.successSoft, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4, fontSize: 11, fontWeight: '700' },
   warmTag: { color: readableOn('#FFF0C9'), backgroundColor: '#FFF0C9', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4, fontSize: 11 },
   coolTag: { color: '#4C7199', backgroundColor: '#E6F3FF', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4, fontSize: 11 },
-  cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   archiveChip: { borderRadius: 11, backgroundColor: colors.actionDangerSoft, paddingHorizontal: 10, paddingVertical: 6 },
   archiveChipText: { color: readableOn(colors.actionDangerSoft), fontSize: 11, fontWeight: '700' },
   archiveReason: { color: readableOn('#FFF4F0'), backgroundColor: '#FFF4F0', borderRadius: 10, padding: 9, fontSize: 12, lineHeight: 18, marginTop: 7 },

@@ -80,7 +80,14 @@ export function AppHeader({
       <View style={styles.titles}>
         <Text style={[styles.title, { color: surface.title }]} numberOfLines={1}>{title}</Text>
         {subtitle ? (
-          <Text style={[styles.subtitle, { color: surface.subtitle }]} numberOfLines={1}>{subtitle}</Text>
+          <Text
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            numberOfLines={1}
+            style={[styles.subtitle, { color: surface.subtitle }]}
+          >
+            {subtitle}
+          </Text>
         ) : null}
       </View>
       {actionSlot ? actionSlot : actionLabel && onAction ? (
