@@ -1774,17 +1774,18 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
     return (
       <View style={styles.page}>
         <SkyScrim />
-        <View style={styles.header}>
-          <Pressable onPress={() => setThreadDetail(null)} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-          <View>
-            <Text style={styles.title}>时间轴</Text>
-            <Text style={styles.subtitle}>这件事后来怎样了</Text>
-          </View>
-          <Pressable onPress={() => setTimelineEditing((value) => !value)} style={styles.addButton}>
-            <Text style={styles.editAction}>{timelineEditing ? '好' : '改'}</Text>
-          </Pressable>
-        </View>
-        {/* SKY-D1: custom 57dp header ends at ~112dp; +48 clears the 160dp full-scrim edge. */}
+        <AppHeader
+          title="时间轴"
+          subtitle="这件事后来怎样了"
+          variant="back"
+          onNavigateBack={() => setThreadDetail(null)}
+          actionSlot={
+            <Pressable onPress={() => setTimelineEditing((value) => !value)} style={styles.addButton}>
+              <Text style={styles.editAction}>{timelineEditing ? '好' : '改'}</Text>
+            </Pressable>
+          }
+        />
+        {/* SKY-D1: AppHeader ends well past 112dp; +48 keeps the first block below the 160dp full-scrim edge. */}
         <SkyPageBody topPadding={48}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.threadHero}>
@@ -1875,15 +1876,18 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
     return (
       <View style={styles.page}>
         <SkyScrim />
-        <View style={styles.header}>
-          <Pressable onPress={() => setSelected(null)} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-          <View>
-            <Text style={styles.title}>记忆详情</Text>
-            <Text style={styles.subtitle}>这一页后来长出的年轮</Text>
-          </View>
-          <Pressable disabled={draftSaving} onPress={() => beginEdit(selected)} style={styles.addButton}><Text style={styles.editAction}>改</Text></Pressable>
-        </View>
-        {/* SKY-D1: custom 57dp header ends at ~112dp; +48 clears the 160dp full-scrim edge. */}
+        <AppHeader
+          title="记忆详情"
+          subtitle="这一页后来长出的年轮"
+          variant="back"
+          onNavigateBack={() => setSelected(null)}
+          actionSlot={
+            <Pressable disabled={draftSaving} onPress={() => beginEdit(selected)} style={styles.addButton}>
+              <Text style={styles.editAction}>改</Text>
+            </Pressable>
+          }
+        />
+        {/* SKY-D1: AppHeader ends well past 112dp; +48 keeps the first block below the 160dp full-scrim edge. */}
         <SkyPageBody topPadding={48}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {refreshNotice ? <Pressable disabled={refreshing} onPress={() => void retryRefresh()}><Text accessibilityRole="alert" style={styles.operationNotice}>{refreshing ? '正在刷新…' : refreshNotice}</Text></Pressable> : null}
@@ -3092,13 +3096,8 @@ const styles = StyleSheet.create({
   operationNotice: { color: '#B65F58', fontSize: 13, lineHeight: 19, paddingVertical: 6 },
   page: { flex: 1, backgroundColor: 'transparent', paddingTop: 42, paddingHorizontal: 18 },
   starMapPage: { flex: 1, backgroundColor: '#F5FAFF' },
-  header: { height: 57, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
   starMapHeader: { height: 57, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
-  backButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
-  backText: { color: colors.ink, fontSize: 29, lineHeight: 32 },
   menuText: { color: colors.ink, fontSize: 22, lineHeight: 25, fontWeight: '700' },
-  title: { color: colors.ink, fontSize: 25, fontWeight: '700', textAlign: 'center' },
-  subtitle: { color: colors.muted, fontSize: 11, textAlign: 'center', marginTop: 2 },
   addButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.actionDangerSoft, alignItems: 'center', justifyContent: 'center' },
   addText: { color: readableOn(colors.actionDangerSoft), fontSize: 25, lineHeight: 26 },
   editAction: { color: '#D87767', fontSize: 14, fontWeight: '700' },
