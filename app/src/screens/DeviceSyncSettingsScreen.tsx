@@ -23,6 +23,7 @@ import type {
 } from '../backup/backupRestoreSyncGateCore';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { DrawOn } from '../components/motion/DrawOn';
 import { SyncObjectManagementCard } from '../components/SyncObjectManagementCard';
 import {
@@ -1136,6 +1137,7 @@ export function DeviceSyncSettingsScreen({
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader title="设备与同步" subtitle="白云小姐在两台设备间对账中" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
@@ -1615,7 +1617,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 18,
     paddingHorizontal: 18,
-    backgroundColor: colors.pageLight,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
   },
   header: {
     height: 58,

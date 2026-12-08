@@ -9,6 +9,7 @@ import {
 } from '../backend/backendClient';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import {
@@ -408,6 +409,7 @@ export function ToolSettingsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="工具包与权限"
@@ -825,7 +827,8 @@ const styles = StyleSheet.create({
     marginBottom: 11,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    // Owner decision 3: the former warm page tone now lives on the card, not the page.
+    backgroundColor: colors.pageWarm,
     borderColor: '#F6DFD9',
     borderRadius: 18,
     borderWidth: 1,
@@ -957,7 +960,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   page: {
-    backgroundColor: colors.pageWarm,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
     flex: 1,
     paddingHorizontal: 18,
     paddingTop: 24,
@@ -1142,7 +1146,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
+    // Owner decision 3: identity tone moved from the page surface to the cards.
+    backgroundColor: colors.pageWarm,
     borderColor: '#F6DFD9',
     borderRadius: 16,
     borderWidth: 1,

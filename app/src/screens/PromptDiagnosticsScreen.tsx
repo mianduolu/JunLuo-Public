@@ -29,6 +29,7 @@ import {
 } from '../ai/promptContextProfile';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import {
   formatPromptCacheChannel,
   formatPromptCacheGroupMeta,
@@ -235,6 +236,7 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="Prompt 与缓存"
@@ -453,7 +455,8 @@ export function PromptDiagnosticsScreen({ navigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { backgroundColor: colors.pageWarm, flex: 1, paddingHorizontal: 18, paddingTop: 10 },
+  // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+  page: { backgroundColor: 'transparent', flex: 1, paddingHorizontal: 18, paddingTop: 10 },
   header: { alignItems: 'center', flexDirection: 'row', height: 52, justifyContent: 'space-between' },
   iconButton: { alignItems: 'center', backgroundColor: colors.actionSurface, borderColor: '#E9E2DE', borderRadius: 6, borderWidth: 1, height: 38, justifyContent: 'center', width: 38 },
   iconText: { color: colors.ink, fontSize: 30, lineHeight: 32 },

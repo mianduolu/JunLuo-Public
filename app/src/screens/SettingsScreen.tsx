@@ -7,6 +7,7 @@ import { checkCameraPermission } from '../camera/cameraPermission';
 import { useCameraPerceptionRuntime } from '../camera/cameraPerceptionRuntime';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { fontOptions } from '../fonts/fontCatalog';
 import { useFontPreferences } from '../fonts/FontPreferences';
 import { loadNearbyWorldSnapshot } from '../nearby/nearbyWorldStore';
@@ -152,6 +153,7 @@ export function SettingsScreen({ navigate }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <AppHeader title="设置" subtitle="白云小姐在整理这些开关中" variant="back" onNavigateBack={() => navigate('home')} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <SectionTitle>连接</SectionTitle>
@@ -265,7 +267,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 18,
     paddingHorizontal: 18,
-    backgroundColor: colors.pageLight,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
   },
   header: {
     height: 58,
@@ -316,7 +319,9 @@ const styles = StyleSheet.create({
     minHeight: 92,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    // Owner decision 3 (SKY_DECISIONS.md): the former pageLight identity now
+    // lives on the cards instead of the page background.
+    backgroundColor: colors.pageLight,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#DCEBE8',

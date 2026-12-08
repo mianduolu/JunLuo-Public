@@ -10,6 +10,7 @@ import {
 } from '../backgrounds/BackgroundPreferences';
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import {
   WeatherOverlay,
   type CloudSpriteRenderingMode,
@@ -99,6 +100,7 @@ export function AppearanceSettingsScreen({
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="外观衣柜"
@@ -742,14 +744,16 @@ export function AppearanceSettingsScreen({
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: colors.pageWarm },
+  // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2);
+  // the former warm identity tone lives on the cards below.
+  page: { flex: 1, paddingTop: 42, paddingHorizontal: 18, backgroundColor: 'transparent' },
   header: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   scroll: { flex: 1 },
   content: { paddingBottom: 24 },
   backButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
   backText: { color: colors.ink, fontWeight: '900' },
   title: { color: colors.ink, fontSize: 27, fontWeight: '900' },
-  card: { borderRadius: 22, backgroundColor: '#FFFFFF', padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#FFE0D7' },
+  card: { borderRadius: 22, backgroundColor: colors.pageWarm, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#FFE0D7' },
   cardTitle: { color: colors.ink, fontSize: 16, fontWeight: '900', marginBottom: 7 },
   cardText: { color: colors.muted, fontSize: 14, lineHeight: 21 },
   fontPreview: { color: colors.ink, fontSize: 19, lineHeight: 29, marginVertical: 14 },

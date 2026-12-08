@@ -7,6 +7,7 @@ import { loadChatReplyNotificationPreview, saveChatReplyNotificationPreview, typ
 
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { useGoBack, useNavigationBack } from '../navigation/navigation';
 import { ModelAccountBalanceCard } from './ModelAccountBalanceCard';
 import {
@@ -1224,6 +1225,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title={sectionInfo.title}
@@ -2492,7 +2494,11 @@ function PermissionPill({ available = true, enabled, label }: { available?: bool
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingTop: 8, paddingHorizontal: 18, backgroundColor: colors.pageWarm },
+  // Surface comes from the shared AppSkyLayer + SkyScrim; this file serves all six
+  // AI routes (ai-settings / ai-diagnostics / phone-manager / memory-settings /
+  // proactive-settings / relationship-settings), so the scrim and transparent
+  // root apply to every section.
+  page: { flex: 1, paddingTop: 8, paddingHorizontal: 18, backgroundColor: 'transparent' },
   header: { minHeight: 52, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   backButton: { width: 44, height: 44, flexShrink: 0, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardStrong },
   backText: { color: colors.ink, fontWeight: '700' },
