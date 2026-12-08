@@ -9,6 +9,7 @@ import {
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { springSpec } from '../theme/motion';
+import { layout } from '../theme/tokens';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { Navigate } from '../types/navigation';
 import { AppText as Text } from '../components/AppText';
@@ -93,6 +94,8 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
           {
             paddingBottom: Math.max(insets.bottom + 18, 32),
             paddingTop: Math.max(insets.top, 24),
+            // RATIO_AUDIT C 组：82% 在 800dp 下约 656dp；宽屏给抽屉一个上限。
+            maxWidth: layout.chatDrawerMaxWidth,
           },
         ]}
       >

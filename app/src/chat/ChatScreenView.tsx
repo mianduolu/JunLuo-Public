@@ -14,6 +14,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   type StyleProp,
   type TextStyle,
   View,
@@ -30,6 +31,7 @@ import { IdleEmptyScene } from '../components/motion/IdleEmptyScene';
 import { SoftFloat } from '../components/motion/SoftFloat';
 import { colors } from '../theme/colors';
 import { idle } from '../theme/motion';
+import { layout } from '../theme/tokens';
 import { styles } from '../screens/ChatScreen.styles';
 import { ChatAvatarBreath, ChatAvatarMotionProvider } from './ChatAvatarMotion';
 import { ChatHistorySearchScreen } from './ChatHistorySearchScreen';
@@ -397,23 +399,31 @@ export function ChatScreenView({
             </View>
           )}
 
-          {historySearch.browsing ? <ChatHistoryWindow controller={historySearch} renderMessage={messages.renderMessageBubble} /> : <ChatMessageList
-            contentEmpty={listEmpty}
-            data={listData}
-            emptyComponent={listEmptyComponent}
-            footerComponent={listFooterComponent}
-            headerComponent={listHeaderComponent}
-            hiddenHistoryCount={messages.hiddenHistoryCount}
-            liftStyle={composer.liftStyle}
-            listRef={messages.listRef}
-            messageRenderRevision={messages.messageRenderRevision}
-            nearBottomRef={messages.nearBottomRef}
-            onContentEdgeChange={onContentEdgeChange}
-            onRevealOlder={onRevealOlder}
-            onUserScrollBegin={onUserScrollBegin}
-            renderMessageBubbleRef={renderMessageBubbleRef}
-            visibleMessageStartIndex={messages.visibleMessageStartIndex}
-          />}
+          {historySearch.browsing ? (
+            <View style={localStyles.messageColumn}>
+              <ChatHistoryWindow controller={historySearch} renderMessage={messages.renderMessageBubble} />
+            </View>
+          ) : (
+            <View style={localStyles.messageColumn}>
+              <ChatMessageList
+                contentEmpty={listEmpty}
+                data={listData}
+                emptyComponent={listEmptyComponent}
+                footerComponent={listFooterComponent}
+                headerComponent={listHeaderComponent}
+                hiddenHistoryCount={messages.hiddenHistoryCount}
+                liftStyle={composer.liftStyle}
+                listRef={messages.listRef}
+                messageRenderRevision={messages.messageRenderRevision}
+                nearBottomRef={messages.nearBottomRef}
+                onContentEdgeChange={onContentEdgeChange}
+                onRevealOlder={onRevealOlder}
+                onUserScrollBegin={onUserScrollBegin}
+                renderMessageBubbleRef={renderMessageBubbleRef}
+                visibleMessageStartIndex={messages.visibleMessageStartIndex}
+              />
+            </View>
+          )}
           <ChatProfilerBoundary id="ChatPanels">
           {error.message ? (
             <View style={styles.errorBanner}>
@@ -631,6 +641,7 @@ export function ChatScreenView({
             onLayout={composer.onLayout}
             style={[
               styles.composerDock,
+              localStyles.composerDockCap,
               { paddingBottom: composer.bottomPadding },
               composer.dockKeyboardStyle,
             ]}
@@ -660,3 +671,20 @@ export function ChatScreenView({
     </ChatAvatarMotionProvider>
   );
 }
+
+// RATIO_AUDIT C 组：聊天输入条 ~595dp、气泡可占 94% 行宽（800dp 下约 718dp）。
+// 页面级样式集中在 ChatScreen.styles.ts（不在本包所有权内），这里用本地
+// 覆盖把消息列与输入区收敛到 560dp 并居中；气泡的 94%/86% 因此最多 ~526dp。
+const localStyles = StyleSheet.create({
+  messageColumn: {
+    flex: 1,
+    width: '100%',
+    maxWidth: layout.chatMaxWidth,
+    alignSelf: 'center',
+  },
+  composerDockCap: {
+    width: '100%',
+    maxWidth: layout.chatMaxWidth,
+    alignSelf: 'center',
+  },
+});
