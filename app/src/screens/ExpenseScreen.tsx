@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import {
@@ -12,9 +11,6 @@ import {
   type FundPoolCategory,
   type FundProfile,
   type FundSearchItem,
-  type FundSourceType,
-  type FundThoughtAnalysis,
-  type FundThoughtSignalType,
 } from '../backend/backendClient';
 import {
   canCommitBackupRestoreDataEpoch,
@@ -22,11 +18,10 @@ import {
   runBackupRestoreDataEpochCommit,
 } from '../backup/backupRestoreCoordinator';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
+import { buildWalletHealthReport } from '../expense/walletHealthCheck';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
-import { expenseCategories, incomeCategories } from '../expense/expenseParser';
-import { buildWalletHealthReport, type WalletHealthStatus } from '../expense/walletHealthCheck';
 import { walletProductName, walletSafetyBoundaries, walletSafetySummary } from '../expense/walletSafety';
 import {
   buildWalletFundDecisionFromPools,
@@ -77,593 +72,126 @@ import {
   type WalletSnapshot,
   type WalletTransaction,
 } from '../expense/walletStore';
-import {
-  applyExpenseMutation,
-  loadExpenseEntryById,
-  loadExpenseRefundOriginalState,
-  loadExpenseEntriesBetween,
-  type ExpenseDraft,
-  type ExpenseEntry,
-  type ExpenseEntryType,
-} from '../expense/expenseStore';
 import { colors } from '../theme/colors';
-import { readableOn } from '../theme/contrast';
-import { contentColumn } from '../theme/tokens';
 import type { Navigate } from '../types/navigation';
+import type { ExpenseEntryType } from '../expense/expenseStore';
+import { CategoryBreakdown } from './expense/CategoryBreakdown';
+import { styles } from './expense/expenseStyles';
+import {
+  buildCategoryTotals,
+  formatDate,
+  formatEditorDate,
+  formatFundDataWarning,
+  formatMaybeDateText,
+  formatMaybeMoney,
+  formatMaybeNav,
+  formatMaybeNumber,
+  formatMaybePercent,
+  formatMaybeText,
+  formatMoney,
+  formatNav,
+  formatPercent,
+  formatPlainPercent,
+  getRangeWindow,
+  parseEditorDate,
+  parseNavInput,
+  parseOptionalSignedInput,
+  parsePositiveInput,
+  summarizeEntries,
+  toggleArrayValue,
+} from './expense/formatters';
+import { LedgerList } from './expense/LedgerList';
+import { SummaryCard } from './expense/SummaryCard';
+import { RangeTabs } from './expense/tabs';
+import {
+  WALLET_HISTORY_PREVIEW_LIMIT,
+  categoryColors,
+  rangeOptions,
+  walletAvoidTypeOptions,
+  walletPreferredPoolOptions,
+  walletRiskProfileOptions,
+  type CategoryTotal,
+  type ExpenseRange,
+  type WalletDecisionNavMeta,
+  type WalletDecisionThoughtContext,
+  type WalletManualHoldingForm,
+  type WalletPreferenceForm,
+} from './expense/types';
+import {
+  buildWatchlistComparisonRows,
+  createEmptyManualHoldingForm,
+  createWalletPreferenceForm,
+  formatAllowedActions,
+  formatDecisionNavSource,
+  formatFeeTableStatus,
+  formatSourceTypeLabel,
+  formatWalletPreferenceSummary,
+  formatWalletRiskProfileLabel,
+  getAutoPickCandidateLabel,
+  getAutoPickRowBadge,
+  getAutoPickSummary,
+  getDecisionActionLabel,
+  getDecisionStatusLabel,
+  getFundPoolStatusLabel,
+  getThoughtSignalLabel,
+  getWalletHealthStatusLabel,
+  hasProfileDetail,
+  textFromCandidateExtra,
+  valueFromCandidateExtra,
+  watchlistCompany,
+  watchlistDetailMessage,
+  watchlistFeeRate,
+  watchlistLatestValue,
+  watchlistManager,
+  watchlistMinPurchase,
+  watchlistProfileCompleteness,
+  watchlistPurchaseStatus,
+  watchlistRatingOrScale,
+  watchlistReturn,
+} from './expense/walletFormatters';
+import { useExpenseLedger } from './expense/useExpenseLedger';
 
-type ExpenseRange = 'month' | 'lastMonth' | 'last30';
 type ExpenseTab = 'ledger' | 'wallet';
 
-type WalletDecisionThoughtContext = {
-  candidate: FundCandidate;
-  loadedAt: number;
-  riskAssessment: WalletRiskAssessment;
-  selectionTrace?: WalletFundSelectionTrace;
-  thoughtAnalysis: FundThoughtAnalysis;
-  warnings: string[];
-};
-
-type WalletDecisionNavMeta = {
-  manual: boolean;
-  message: string;
-  resolvedAt: number | null;
-  source: WalletDecisionNavSource | 'none';
-};
-
-type WalletManualHoldingForm = {
-  avgCostNav: string;
-  fundCode: string;
-  fundName: string;
-  fundType: string;
-  latestNav: string;
-  shares: string;
-  totalCost: string;
-  warnDownPct: string;
-  warnUpPct: string;
-};
-
-type WalletPreferenceForm = {
-  avoidTypes: WalletAvoidType[];
-  budget: string;
-  comfortSingleAmount: string;
-  enabled: boolean;
-  preferredPools: WalletPreferredPool[];
-  riskProfile: WalletRiskProfile;
-  tendency: string;
-};
-
-const walletRiskProfileOptions: Array<{ label: string; value: WalletRiskProfile }> = [
-  { label: '只看现金', value: 'cash_like' },
-  { label: '稳稳一点', value: 'low' },
-  { label: '可以看宽基', value: 'medium' },
-];
-
-const walletPreferredPoolOptions: Array<{ label: string; value: WalletPreferredPool }> = [
-  { label: '现金停泊', value: 'cash_parking' },
-  { label: '稳健', value: 'stable' },
-  { label: '宽基', value: 'broad_index' },
-];
-
-const walletAvoidTypeOptions: Array<{ label: string; value: WalletAvoidType }> = [
-  { label: '主题', value: 'watchlist' },
-  { label: 'ETF', value: 'etf' },
-  { label: 'QDII', value: 'qdii' },
-  { label: '商品', value: 'commodity' },
-  { label: '行业', value: 'industry' },
-];
-
-type CategoryTotal = {
-  amount: number;
-  category: string;
-  color: string;
-  percent: number;
-};
-
-const rangeOptions: Array<{ label: string; value: ExpenseRange }> = [
-  { label: '本月', value: 'month' },
-  { label: '上月', value: 'lastMonth' },
-  { label: '近30天', value: 'last30' },
-];
-
-const categoryColors = [
-  '#F5A89B',
-  '#A9D4F8',
-  '#FFD88D',
-  '#9FD3B1',
-  '#CDB8FF',
-  '#F6B6D0',
-  '#8FD4D1',
-  '#F0C38D',
-  '#B7C6F7',
-  '#BFD7A8',
-];
-
-const WALLET_HISTORY_PREVIEW_LIMIT = 6;
-
-function formatMoney(value: number) {
-  return `¥${value.toFixed(2)}`;
-}
-
-function formatNav(value: number) {
-  return value.toFixed(4);
-}
-
-function parseNavInput(value: string) {
-  const parsed = Number(value.replace(/[^\d.]/g, ''));
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
-
-function parsePositiveInput(value: string) {
-  const parsed = Number(value.replace(/[^\d.]/g, ''));
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
-
-function parseOptionalSignedInput(value: string) {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed.replace(/[^\d.-]/g, ''));
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function createEmptyManualHoldingForm(): WalletManualHoldingForm {
-  return {
-    avgCostNav: '',
-    fundCode: '',
-    fundName: '',
-    fundType: '',
-    latestNav: '',
-    shares: '',
-    totalCost: '',
-    warnDownPct: '-3',
-    warnUpPct: '15',
-  };
-}
-
-function createWalletPreferenceForm(wallet: AiWallet | null, preferences: WalletPreferenceConfig | null): WalletPreferenceForm {
-  return {
-    avoidTypes: preferences?.avoidTypes ?? [],
-    budget: wallet ? String(wallet.totalBudget) : '100',
-    comfortSingleAmount: preferences?.comfortSingleAmount ? String(preferences.comfortSingleAmount) : '',
-    enabled: preferences?.enabled ?? true,
-    preferredPools: preferences?.preferredPools ?? [],
-    riskProfile: wallet?.riskProfile ?? 'low',
-    tendency: preferences?.tendency ?? '',
-  };
-}
-
-function toggleArrayValue<T extends string>(values: T[], value: T) {
-  return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
-}
-
-function formatWalletRiskProfileLabel(profile: WalletRiskProfile | undefined) {
-  if (profile === 'cash_like') return '只看现金';
-  if (profile === 'medium') return '可以看宽基';
-  if (profile === 'high') return '高风险';
-  return '稳稳一点';
-}
-
-function formatWalletPreferenceSummary(preferences: WalletPreferenceConfig | null) {
-  if (!preferences) return '还没写计划，先按默认小额稳稳路线来。';
-  if (!preferences.enabled) return '这次先不让白云小姐自动挑基金，只看记录和观察。';
-  const poolLabels = preferences.preferredPools
-    .map((pool) => walletPreferredPoolOptions.find((option) => option.value === pool)?.label)
-    .filter(Boolean)
-    .join('、');
-  const avoidLabels = preferences.avoidTypes
-    .map((type) => walletAvoidTypeOptions.find((option) => option.value === type)?.label)
-    .filter(Boolean)
-    .join('、');
-  const parts = [
-    poolLabels ? `更想先看：${poolLabels}` : '先按现金、稳健、宽基顺序看',
-    avoidLabels ? `暂时避开：${avoidLabels}` : '',
-    preferences.comfortSingleAmount ? `舒服单笔：${formatMoney(preferences.comfortSingleAmount)}` : '舒服单笔：默认 10 元',
-    preferences.tendency.trim() ? `小计划：${preferences.tendency.trim()}` : '',
-  ].filter(Boolean);
-  return parts.join('。');
-}
-
-function formatDecisionNavSource(source: WalletDecisionNavSource | 'none' | null) {
-  if (source === 'nav_history') return '净值历史';
-  if (source === 'candidate_latest_value') return '候选最新值';
-  if (source === 'cash_like_unit_nav') return '现金类确认净值';
-  if (source === 'manual') return '手动净值';
-  return '还没拿到';
-}
-
-function formatPercent(value: number) {
-  const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toFixed(2)}%`;
-}
-
-function formatMaybePercent(value: number | null | undefined) {
-  return typeof value === 'number' && Number.isFinite(value) ? formatPercent(value) : '-';
-}
-
-function formatPlainPercent(value: number | null | undefined) {
-  return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(2)}%` : '-';
-}
-
-function formatMaybeMoney(value: number | null | undefined) {
-  return typeof value === 'number' && Number.isFinite(value) ? formatMoney(value) : '-';
-}
-
-function formatMaybeDateText(value: string | null | undefined) {
-  const trimmed = value?.trim();
-  return trimmed || '-';
-}
-
-function formatMaybeNumber(value: number | null | undefined, digits = 2) {
-  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '-';
-}
-
-function formatMaybeNav(value: number | null | undefined) {
-  return typeof value === 'number' && Number.isFinite(value) ? formatNav(value) : '-';
-}
-
-function formatMaybeText(value: string | null | undefined) {
-  const trimmed = value?.trim();
-  return trimmed || '-';
-}
-
-function formatFundDataWarning(value: string | null | undefined) {
-  const text = value?.trim();
-  if (!text) return '';
-  if (/HTTPSConnectionPool|SSLError|UNEXPECTED_EOF|Max retries|fund\.eastmoney|Read timed out|ConnectTimeout|ConnectionError/i.test(text)) {
-    return '基金资料源这次连得不稳，白云先只做观察，不拿它当买入依据。';
-  }
-  if (/AKShare|No module named|小管家没连上/i.test(text)) {
-    return 'AKShare 小管家这次没拿稳，白云先只做观察。';
-  }
-  return text.length > 90 ? `${text.slice(0, 90)}...` : text;
-}
-
-function formatDate(value: number) {
-  return new Date(value).toLocaleString('zh-CN', {
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-}
-
-function formatEditorDate(value: number) {
-  const date = new Date(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  return `${year}-${month}-${day} ${hour}:${minute}`;
-}
-
-function parseEditorDate(value: string) {
-  const match = value.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?$/);
-  if (!match) return null;
-  const [, year, month, day, hour = '0', minute = '0'] = match;
-  const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
-  if (Number.isNaN(date.getTime())) return null;
-  return date.getTime();
-}
-
-function getRangeWindow(range: ExpenseRange, now = new Date()) {
-  if (range === 'last30') {
-    const endAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-    return {
-      label: '近30天',
-      startAt: endAt - 30 * 24 * 60 * 60 * 1000,
-      endAt,
-    };
-  }
-
-  const offset = range === 'lastMonth' ? -1 : 0;
-  const start = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-  const end = new Date(now.getFullYear(), now.getMonth() + offset + 1, 1);
-  return {
-    label: range === 'lastMonth' ? '上月' : '本月',
-    startAt: start.getTime(),
-    endAt: end.getTime(),
-  };
-}
-
-function summarizeEntries(entries: ExpenseEntry[]) {
-  const cents = entries.reduce((summary, entry) => {
-    summary[entry.type] += Math.round(entry.amount * 100);
-    return summary;
-  }, { expense: 0, income: 0, refund: 0 });
-  return { expense: cents.expense / 100, income: cents.income / 100,
-    refund: cents.refund / 100, netExpense: (cents.expense - cents.refund) / 100 };
-}
-
-function buildCategoryTotals(entries: ExpenseEntry[], type: ExpenseEntryType): CategoryTotal[] {
-  const totals = new Map<string, number>();
-  entries
-    .filter((entry) => entry.type === type)
-    .forEach((entry) => totals.set(entry.category, (totals.get(entry.category) ?? 0) + entry.amount));
-
-  const totalAmount = Array.from(totals.values()).reduce((sum, amount) => sum + amount, 0);
-  if (!totalAmount) return [];
-
-  return Array.from(totals.entries())
-    .sort(([, left], [, right]) => right - left)
-    .map(([category, amount], index) => ({
-      amount,
-      category,
-      color: categoryColors[index % categoryColors.length],
-      percent: amount / totalAmount,
-    }));
-}
-
-function polarToCartesian(center: number, radius: number, angleInDegrees: number) {
-  const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180;
-  return {
-    x: center + radius * Math.cos(angleInRadians),
-    y: center + radius * Math.sin(angleInRadians),
-  };
-}
-
-function describeDonutSegment(center: number, outerRadius: number, innerRadius: number, startAngle: number, endAngle: number) {
-  const outerStart = polarToCartesian(center, outerRadius, endAngle);
-  const outerEnd = polarToCartesian(center, outerRadius, startAngle);
-  const innerStart = polarToCartesian(center, innerRadius, startAngle);
-  const innerEnd = polarToCartesian(center, innerRadius, endAngle);
-  const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
-
-  return [
-    `M ${outerStart.x} ${outerStart.y}`,
-    `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 0 ${outerEnd.x} ${outerEnd.y}`,
-    `L ${innerStart.x} ${innerStart.y}`,
-    `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 1 ${innerEnd.x} ${innerEnd.y}`,
-    'Z',
-  ].join(' ');
-}
-
-function DonutChart({ data }: { data: CategoryTotal[] }) {
-  const size = 132;
-  const center = size / 2;
-  const outerRadius = 58;
-  const innerRadius = 40;
-  let startAngle = 0;
-
-  if (!data.length) {
-    return (
-      <View style={styles.emptyChart}>
-        <View style={styles.emptyRing} />
-        <Text style={styles.emptyChartText}>还没有数据</Text>
-      </View>
-    );
-  }
-
-  return (
-    <Svg height={size} width={size}>
-      {data.map((item) => {
-        const sweep = Math.max(0.5, item.percent * 360);
-        const endAngle = Math.min(359.99, startAngle + sweep);
-        const path = describeDonutSegment(center, outerRadius, innerRadius, startAngle, endAngle);
-        startAngle = endAngle;
-        return (
-          <Path
-            key={item.category}
-            d={path}
-            fill={item.color}
-          />
-        );
-      })}
-    </Svg>
-  );
-}
-
-function getDecisionActionLabel(action: WalletDecisionAction) {
-  const labels: Record<WalletDecisionAction, string> = {
-    buy: '买入',
-    observe: '观察',
-    hold: '继续看',
-    pause: '暂停',
-  };
-  return labels[action];
-}
-
-function getDecisionStatusLabel(status: WalletDecisionStatus) {
-  const labels: Record<WalletDecisionStatus, string> = {
-    approved: '已同意',
-    blocked: '已拦住',
-    deferred: '以后再说',
-    executed: '已记录',
-    expired: '已过期',
-    proposed: '等小仓鼠决定',
-    rejected: '已拒绝',
-  };
-  return labels[status];
-}
-
-function getWalletHealthStatusLabel(status: WalletHealthStatus) {
-  const labels: Record<WalletHealthStatus, string> = {
-    blocked: '要先停一下',
-    ok: '已就绪',
-    warning: '要留意',
-  };
-  return labels[status];
-}
-
-function getFundPoolStatusLabel(status: FundCandidate['poolAssessment']['status']) {
-  const labels: Record<FundCandidate['poolAssessment']['status'], string> = {
-    blocked: '已拦住',
-    eligible: '可考虑',
-    observe_only: '只观察',
-  };
-  return labels[status];
-}
-
-function getAutoPickCandidateLabel(candidate: WalletFundSelectionTrace['poolSummaries'][number]['topCandidate']) {
-  if (!candidate) return '';
-  if (candidate.canBuy) return `能买一点，上限 ${formatMoney(candidate.suggestedMaxAmount)}`;
-  return '这次只能观察';
-}
-
-function getAutoPickRowBadge(trace: WalletFundSelectionTrace, summary: WalletFundSelectionTrace['poolSummaries'][number]) {
-  if (!summary.topCandidate) return '跳过';
-  if (summary.topCandidate.code === trace.selectedCode) return '最后选中';
-  return summary.topCandidate.canBuy ? '也能买' : '只观察';
-}
-
-function getAutoPickSummary(trace: WalletFundSelectionTrace) {
-  const selected = trace.poolSummaries
-    .map((summary) => summary.topCandidate)
-    .find((candidate) => candidate?.code === trace.selectedCode);
-  const preferenceNote = trace.preferenceNote ? `${trace.preferenceNote} ` : '';
-  if (!selected) return `${preferenceNote}这次还没挑出能写进小卡片的基金。`;
-  if (selected.canBuy) return `${preferenceNote}白云最后选它：不是只看规则分，而是因为这次能安全买一点。`;
-  return `${preferenceNote}白云最后只放观察卡：这只还没过买入刹车。`;
-}
-
-function getThoughtSignalLabel(signal: FundThoughtSignalType) {
-  const labels: Record<FundThoughtSignalType, string> = {
-    bearish: '偏谨慎',
-    blocked: '已刹车',
-    bullish: '偏积极',
-    neutral: '中性',
-  };
-  return labels[signal];
-}
-
-function formatAllowedActions(actions: WalletRiskAssessment['allowedActions']) {
-  const labels: Record<WalletRiskAssessment['allowedActions'][number], string> = {
-    buy: '买入',
-    hold: '保持',
-    observe: '观察',
-    pause: '暂停',
-  };
-  return actions.map((action) => labels[action]).join(' / ');
-}
-
-function formatSourceTypeLabel(sourceType: FundSourceType | undefined) {
-  const labels: Record<FundSourceType, string> = {
-    etf: 'ETF',
-    index_fund: '指数基金',
-    money_fund: '货币基金',
-    open_fund: '开放式基金',
-    unknown: '类型未知',
-  };
-  return sourceType ? labels[sourceType] : '类型未知';
-}
-
-function hasProfileDetail(profile: FundProfile | null) {
-  return Boolean(
-    profile && (
-      profile.manager ||
-      profile.company ||
-      profile.inceptionDate ||
-      profile.latestScale ||
-      profile.ratingInfo ||
-      profile.managerInfo ||
-      profile.companyInfo ||
-      profile.feeInfo ||
-      profile.scaleInfo
-    ),
-  );
-}
-
-function formatFeeTableStatus(items: Array<Record<string, unknown>> | undefined) {
-  return items?.length ? `${items.length}项` : '暂缺';
-}
-
-function valueFromCandidateExtra(candidate: FundCandidate, key: string) {
-  const value = candidate.extra[key];
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
-}
-
-function textFromCandidateExtra(candidate: FundCandidate, key: string) {
-  const value = candidate.extra[key];
-  return typeof value === 'string' ? value : '';
-}
-
-function watchlistReturn(candidate: FundCandidate, key: keyof Pick<FundCandidate['performance'], 'return1m' | 'return3m' | 'return1y'>) {
-  return candidate.performance[key] ?? candidate[key] ?? null;
-}
-
-function watchlistMinPurchase(candidate: FundCandidate, profile?: FundProfile | null) {
-  return profile?.minPurchaseAmount ?? valueFromCandidateExtra(candidate, 'minPurchaseAmount');
-}
-
-function watchlistLatestValue(candidate: FundCandidate, profile?: FundProfile | null) {
-  return profile?.latestValue ?? candidate.latestValue;
-}
-
-function watchlistFeeRate(candidate: FundCandidate, profile?: FundProfile | null) {
-  return profile?.feeRate ?? candidate.feeRate;
-}
-
-function watchlistPurchaseStatus(candidate: FundCandidate, profile?: FundProfile | null) {
-  return profile?.purchaseStatus || candidate.purchaseStatus || '暂缺';
-}
-
-function watchlistManager(candidate: FundCandidate, profile?: FundProfile | null) {
-  return profile?.manager ?? textFromCandidateExtra(candidate, 'manager');
-}
-
-function watchlistCompany(candidate: FundCandidate, profile?: FundProfile | null) {
-  return profile?.company ?? textFromCandidateExtra(candidate, 'company');
-}
-
-function watchlistProfileCompleteness(candidate: FundCandidate, profile?: FundProfile | null) {
-  const fields = [
-    Boolean(watchlistPurchaseStatus(candidate, profile) && watchlistPurchaseStatus(candidate, profile) !== '暂缺'),
-    watchlistMinPurchase(candidate, profile) !== null,
-    watchlistFeeRate(candidate, profile) !== null,
-    watchlistLatestValue(candidate, profile) !== null,
-    Boolean(watchlistManager(candidate, profile)),
-    Boolean(watchlistCompany(candidate, profile)),
-    Boolean(profile?.inceptionDate ?? textFromCandidateExtra(candidate, 'inceptionDate')),
-    Boolean(profile?.ratingInfo || profile?.rating || profile?.scaleInfo || profile?.latestScale),
-  ];
-  const filled = fields.filter(Boolean).length;
-  return `${filled}/${fields.length}`;
-}
-
-function watchlistRatingOrScale(profile?: FundProfile | null) {
-  if (profile?.ratingInfo?.ratingSummary) return profile.ratingInfo.ratingSummary;
-  if (profile?.rating) return profile.rating;
-  return formatMaybeMoney(profile?.latestScale);
-}
-
-function watchlistDetailMessage(candidate: FundCandidate, profile?: FundProfile | null) {
-  if (!profile) return '完整资料暂缺，先显示候选池里已经拿到的字段。';
-  if (!hasProfileDetail(profile)) return '完整资料拿到一部分，增强资料暂缺。';
-  return '完整资料已补进来。';
-}
-
-function buildWatchlistComparisonRows(items: WalletWatchlistItem[], profiles: Record<string, FundProfile | null>) {
-  return [
-    { label: '规则分', values: items.map((item) => ({ code: item.candidate.code, value: formatMaybeNumber(item.displayScore, 1) })) },
-    { label: '池子状态', values: items.map((item) => ({ code: item.candidate.code, value: getFundPoolStatusLabel(item.candidate.poolAssessment.status) })) },
-    { label: '近1月', values: items.map((item) => ({ code: item.candidate.code, value: formatMaybePercent(watchlistReturn(item.candidate, 'return1m')) })) },
-    { label: '近3月', values: items.map((item) => ({ code: item.candidate.code, value: formatMaybePercent(watchlistReturn(item.candidate, 'return3m')) })) },
-    { label: '近1年', values: items.map((item) => ({ code: item.candidate.code, value: formatMaybePercent(watchlistReturn(item.candidate, 'return1y')) })) },
-    { label: '最大回撤', values: items.map((item) => ({ code: item.candidate.code, value: formatMaybePercent(item.candidate.performance.maxDrawdown1y) })) },
-    { label: '波动率', values: items.map((item) => ({ code: item.candidate.code, value: formatPlainPercent(item.candidate.performance.volatility1y) })) },
-    { label: '手续费', values: items.map((item) => ({ code: item.candidate.code, value: formatPlainPercent(watchlistFeeRate(item.candidate, profiles[item.candidate.code])) })) },
-    { label: '申购状态', values: items.map((item) => ({ code: item.candidate.code, value: watchlistPurchaseStatus(item.candidate, profiles[item.candidate.code]) })) },
-    { label: '起购金额', values: items.map((item) => ({ code: item.candidate.code, value: formatMaybeMoney(watchlistMinPurchase(item.candidate, profiles[item.candidate.code])) })) },
-    { label: '风险标签', values: items.map((item) => ({ code: item.candidate.code, value: `${item.riskLabels.length} 个` })) },
-    { label: '资料完整度', values: items.map((item) => ({ code: item.candidate.code, value: watchlistProfileCompleteness(item.candidate, profiles[item.candidate.code]) })) },
-  ];
-}
+// 容器自己的布局骨架：注册过的天空透明根，加上标签组。
+// 暖色页面身份挂在标签组上，而不是页面根（SKY_DECISIONS.md 决定 3）。
+const shellStyles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: 'transparent' },
+  mainTabRow: {
+    backgroundColor: colors.pageWarm,
+    borderRadius: 18,
+    flexDirection: 'row',
+    gap: 6,
+    padding: 5,
+  },
+  mainTabButton: { alignItems: 'center', borderRadius: 14, flex: 1, paddingVertical: 9 },
+  mainTabButtonActive: { backgroundColor: colors.actionPrimary },
+  mainTabText: { color: colors.muted, fontSize: 14, fontWeight: '800' },
+  mainTabTextActive: { color: colors.text },
+});
 
 export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
-  const insets = useSafeAreaInsets();
+  const [activeExpenseTab, setActiveExpenseTab] = useState<ExpenseTab>('ledger');
   const { financeReasoningConnection, financeReasoningKey } = useAiConfigPreferences();
   const financeReasoningReady = Boolean(financeReasoningConnection && financeReasoningKey.trim());
-  const [entries, setEntries] = useState<ExpenseEntry[]>([]);
-  const [refundOriginalStates, setRefundOriginalStates] = useState<Record<string, string>>({});
-  const [range, setRange] = useState<ExpenseRange>('month');
-  const [chartType, setChartType] = useState<ExpenseEntryType>('expense');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('饮食');
-  const [note, setNote] = useState('');
-  const [occurredAtText, setOccurredAtText] = useState(formatEditorDate(Date.now()));
-  const [type, setType] = useState<ExpenseEntryType>('expense');
-  const [editingEntry, setEditingEntry] = useState<ExpenseEntry | null>(null);
-  const [activeExpenseTab, setActiveExpenseTab] = useState<ExpenseTab>('ledger');
+  const ledger = useExpenseLedger();
+  const {
+    amount,
+    setAmount,
+    note,
+    setNote,
+    occurredAtText,
+    setOccurredAtText,
+    type,
+    setType,
+    category,
+    setCategory,
+    categoryChoices,
+    editingEntry,
+    resetEditor,
+    saveEntry,
+  } = ledger;
+
   const [wallet, setWallet] = useState<AiWallet | null>(null);
   const [walletPreferences, setWalletPreferences] = useState<WalletPreferenceConfig | null>(null);
   const [walletPreferenceFormOpen, setWalletPreferenceFormOpen] = useState(false);
@@ -709,11 +237,6 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
   const [walletObservationMessage, setWalletObservationMessage] = useState('');
   const [lastWalletAutoRefreshAt, setLastWalletAutoRefreshAt] = useState<number | null>(null);
 
-  const rangeWindow = useMemo(() => getRangeWindow(range), [range]);
-  const summary = useMemo(() => summarizeEntries(entries), [entries]);
-  const categoryTotals = useMemo(() => buildCategoryTotals(entries, chartType), [entries, chartType]);
-  const categoryChoices = type === 'income' ? incomeCategories : expenseCategories;
-  const chartTotal = categoryTotals.reduce((sum, item) => sum + item.amount, 0);
   const pendingWalletDecisions = walletDecisions.filter((decision) => decision.status === 'proposed');
   const walletHistory = walletDecisions.filter((decision) => decision.status !== 'proposed');
   const visibleWalletHistory = walletHistory.slice(0, WALLET_HISTORY_PREVIEW_LIMIT);
@@ -769,24 +292,6 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
     () => buildWatchlistComparisonRows(watchlistCompareItems, watchlistProfileByCode),
     [watchlistCompareItems, watchlistProfileByCode],
   );
-
-  const refresh = async (
-    dataEpoch = captureBackupRestoreDataEpoch(),
-  ) => {
-    const loaded = await runBackupRestoreDataEpochCommit(
-      dataEpoch,
-      async () => {
-        const entries = await loadExpenseEntriesBetween(rangeWindow.startAt, rangeWindow.endAt);
-        const states = await Promise.all(entries.filter((entry) => entry.type === 'refund')
-          .map(async (entry) => [entry.id, await loadExpenseRefundOriginalState(entry)] as const));
-        return { entries, states: Object.fromEntries(states) };
-      },
-    );
-    if (!loaded.committed || !canCommitBackupRestoreDataEpoch(dataEpoch)) return null;
-    setEntries(loaded.value.entries);
-    setRefundOriginalStates(loaded.value.states);
-    return true;
-  };
 
   const refreshWalletState = async (
     dataEpoch = captureBackupRestoreDataEpoch(),
@@ -1579,10 +1084,6 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
   }, [watchlistItemsByCode]);
 
   useEffect(() => {
-    void refresh();
-  }, [rangeWindow.startAt, rangeWindow.endAt]);
-
-  useEffect(() => {
     const request = consumeWalletTabRequest();
     if (request) {
       void handleWalletOpenRequest(request);
@@ -1609,102 +1110,6 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
     });
   }, [walletDecisions, walletDecisionNavInputs]);
 
-  useEffect(() => {
-    if (!editingEntry && !categoryChoices.includes(category)) {
-      setCategory(categoryChoices[0]);
-    }
-  }, [category, categoryChoices, editingEntry]);
-
-  const resetEditor = () => {
-    setAmount('');
-    setCategory(type === 'income' ? '工资' : '饮食');
-    setNote('');
-    setOccurredAtText(formatEditorDate(Date.now()));
-    setType('expense');
-    setEditingEntry(null);
-  };
-
-  const beginEdit = (entry: ExpenseEntry) => {
-    setEditingEntry(entry);
-    setAmount(String(entry.amount));
-    setType(entry.type);
-    setCategory(entry.category);
-    setNote(entry.note);
-    setOccurredAtText(formatEditorDate(entry.occurredAt));
-  };
-
-  const saveEntry = async () => {
-    const parsedAmount = Number(amount.replace(/[^\d.]/g, ''));
-    const parsedOccurredAt = parseEditorDate(occurredAtText);
-    if (!Number.isFinite(parsedAmount) || (parsedAmount <= 0
-      && !(parsedAmount === 0 && editingEntry?.amount === 0))) {
-      Alert.alert('金额还不对', '小仓鼠先填一个有效金额。');
-      return;
-    }
-    if (!parsedOccurredAt) {
-      Alert.alert('时间还不对', '时间可以写成 2026-06-04 21:30 这样。');
-      return;
-    }
-
-    const draft: ExpenseDraft = {
-      amount: parsedAmount,
-      category: editingEntry && category === editingEntry.category ? editingEntry.category
-        : category.trim() || (type === 'income' ? '其他收入' : '其他'),
-      note: editingEntry && note === editingEntry.note ? editingEntry.note
-        : note.trim() || (type === 'income' ? '一笔收入' : type === 'refund' ? '一笔退款' : '一笔支出'),
-      occurredAt: editingEntry && occurredAtText === formatEditorDate(editingEntry.occurredAt)
-        ? editingEntry.occurredAt : parsedOccurredAt,
-      source: editingEntry?.source ?? 'manual',
-      type,
-      originalExpenseId: editingEntry?.originalExpenseId ?? null,
-    };
-    const dataEpoch = captureBackupRestoreDataEpoch();
-    const saved = await runBackupRestoreDataEpochCommit(
-      dataEpoch,
-      async () => {
-        const originalExpected = draft.originalExpenseId
-          ? await loadExpenseEntryById(draft.originalExpenseId) ?? undefined : undefined;
-        return applyExpenseMutation({
-          action: editingEntry ? 'update' : type === 'refund' ? 'refund' : 'create',
-          id: editingEntry?.id ?? `expense-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-          draft, expected: editingEntry ?? undefined, originalExpected, executionAt: Date.now(),
-        });
-      },
-    );
-    if (!saved.committed || !canCommitBackupRestoreDataEpoch(dataEpoch)) return;
-    if (saved.value.status !== 'saved') {
-      Alert.alert('账本未保存', saved.value.status === 'conflict'
-        ? '记录已变化，请重新打开核对。' : '保存结果尚未确认，请先核对账本。');
-      return;
-    }
-    const refreshed = await refresh(dataEpoch);
-    if (refreshed !== true || !canCommitBackupRestoreDataEpoch(dataEpoch)) return;
-    resetEditor();
-  };
-
-  const confirmDelete = (entry: ExpenseEntry) => {
-    const dataEpoch = captureBackupRestoreDataEpoch();
-    Alert.alert('删除这条账本记录？', `${entry.note} · ${formatMoney(entry.amount)}`, [
-      { text: '取消', style: 'cancel' },
-      {
-        text: '删除',
-        style: 'destructive',
-        onPress: () => {
-          void runBackupRestoreDataEpochCommit(
-            dataEpoch,
-            () => applyExpenseMutation({ action: 'delete', id: entry.id, expected: entry, executionAt: Date.now() }),
-          ).then(async (deleted) => {
-            if (!deleted.committed || !canCommitBackupRestoreDataEpoch(dataEpoch)) return;
-            if (deleted.value.status !== 'saved') {
-              Alert.alert('记录未删除', '请重新打开核对当前记录。');
-              return;
-            }
-            await refresh(dataEpoch);
-          });
-        },
-      },
-    ]);
-  };
 
   const createTestWalletDecision = async () => {
     const dataEpoch = captureBackupRestoreDataEpoch();
@@ -1937,7 +1342,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
   };
 
   return (
-    <View style={styles.root}>
+    <View style={shellStyles.root}>
       <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
@@ -1951,7 +1356,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
       {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
       <SkyPageBody topPadding={72}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} style={styles.contentScroll}>
-        <View style={styles.mainTabRow}>
+        <View style={shellStyles.mainTabRow}>
           {([
             { label: '账本', value: 'ledger' },
             { label: '小金库', value: 'wallet' },
@@ -1959,9 +1364,9 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
             <Pressable
               key={item.value}
               onPress={() => setActiveExpenseTab(item.value)}
-              style={[styles.mainTabButton, activeExpenseTab === item.value && styles.mainTabButtonActive]}
+              style={[shellStyles.mainTabButton, activeExpenseTab === item.value && shellStyles.mainTabButtonActive]}
             >
-              <Text style={[styles.mainTabText, activeExpenseTab === item.value && styles.mainTabTextActive]}>{item.label}</Text>
+              <Text style={[shellStyles.mainTabText, activeExpenseTab === item.value && shellStyles.mainTabTextActive]}>{item.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -1987,87 +1392,9 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
 
         {activeExpenseTab === 'ledger' ? (
           <>
-        <View style={styles.rangeRow}>
-          {rangeOptions.map((item) => (
-            <Pressable
-              key={item.value}
-              onPress={() => setRange(item.value)}
-              style={[styles.rangeButton, range === item.value && styles.rangeButtonActive]}
-            >
-              <Text style={[styles.rangeText, range === item.value && styles.rangeTextActive]}>{item.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryLabel}>{rangeWindow.label}</Text>
-          <View style={styles.summaryRow}>
-            <View>
-              <Text style={styles.summaryName}>支出</Text>
-              <Text style={styles.expenseAmount}>{formatMoney(summary.expense)}</Text>
-            </View>
-            <View>
-              <Text style={styles.summaryName}>收入</Text>
-              <Text style={styles.incomeAmount}>{formatMoney(summary.income)}</Text>
-            </View>
-          </View>
-          <View style={styles.summaryRow}>
-            <View><Text style={styles.summaryName}>退款</Text><Text style={styles.incomeAmount}>{formatMoney(summary.refund)}</Text></View>
-            <View><Text style={styles.summaryName}>净支出</Text><Text style={styles.expenseAmount}>{formatMoney(summary.netExpense)}</Text></View>
-          </View>
-          <Text style={styles.balanceText}>结余 {formatMoney(summary.income - summary.netExpense)}</Text>
-        </View>
-
-        <View style={styles.reportCard}>
-          <View style={styles.reportHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>分类占比</Text>
-              <Text style={styles.reportHint}>{chartType === 'expense' ? '看看钱花去了哪里' : '看看钱从哪里来'}</Text>
-            </View>
-            <View style={styles.chartTypeRow}>
-              {(['expense', 'income'] as ExpenseEntryType[]).map((item) => (
-                <Pressable
-                  key={item}
-                  onPress={() => setChartType(item)}
-                  style={[styles.chartTypeButton, chartType === item && styles.chartTypeButtonActive]}
-                >
-                  <Text style={[styles.chartTypeText, chartType === item && styles.chartTypeTextActive]}>
-                    {item === 'expense' ? '支出' : '收入'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.chartRow}>
-            <View style={styles.chartWrap}>
-              <DonutChart data={categoryTotals} />
-              {categoryTotals.length ? (
-                <View style={styles.chartCenter}>
-                  <Text style={styles.chartCenterLabel}>{chartType === 'expense' ? '支出' : '收入'}</Text>
-                  <Text style={styles.chartCenterAmount}>{formatMoney(chartTotal)}</Text>
-                </View>
-              ) : null}
-            </View>
-            <View style={styles.categoryList}>
-              {categoryTotals.length ? categoryTotals.map((item) => (
-                <View key={item.category} style={styles.categoryTotalRow}>
-                  <View style={[styles.categoryDot, { backgroundColor: item.color }]} />
-                  <View style={styles.categoryTotalCopy}>
-                    <Text style={styles.categoryTotalName}>{item.category}</Text>
-                    <Text style={styles.categoryPercent}>{Math.round(item.percent * 100)}%</Text>
-                  </View>
-                  <Text style={styles.categoryTotalAmount}>{formatMoney(item.amount)}</Text>
-                </View>
-              )) : (
-                <Text style={styles.emptyText}>
-                  {chartType === 'expense' ? '这个范围还没有支出记录。' : '这个范围还没有收入记录。'}
-                </Text>
-              )}
-            </View>
-          </View>
-        </View>
-
+            <RangeTabs range={ledger.range} setRange={ledger.setRange} />
+            <SummaryCard {...ledger} />
+            <CategoryBreakdown {...ledger} />
         <View style={styles.editor}>
           <View style={styles.editorHeading}>
             <Text style={styles.sectionTitle}>{editingEntry ? '修改这一笔' : '手动记一笔'}</Text>
@@ -2124,34 +1451,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
             <Text style={styles.saveText}>{editingEntry ? '保存修改' : '记下来'}</Text>
           </Pressable>
         </View>
-
-        <View style={styles.listCard}>
-          <Text style={styles.sectionTitle}>{rangeWindow.label}记录</Text>
-          {entries.length ? entries.map((entry) => (
-            <Pressable
-              key={entry.id}
-              onLongPress={() => confirmDelete(entry)}
-              onPress={() => beginEdit(entry)}
-              style={styles.entryRow}
-            >
-              <View style={styles.entryCopy}>
-                <Text style={styles.entryNote}>{entry.note}</Text>
-                <Text style={styles.entryMeta}>
-                  {entry.category} · {formatDate(entry.occurredAt)} · {entry.source === 'chat' ? '聊天记入' : '手动记入'}
-                  {entry.type === 'refund' ? ` · 退款 · ${refundOriginalStates[entry.id] === 'deleted'
-                    ? '原账已删除' : refundOriginalStates[entry.id] === 'missing'
-                      ? '原账暂缺' : refundOriginalStates[entry.id] === 'inconsistent'
-                        ? '关联需核对' : entry.originalExpenseId ? '已关联原账' : '独立退款'}` : ''}
-                </Text>
-              </View>
-              <Text style={entry.type !== 'expense' ? styles.entryIncome : styles.entryExpense}>
-                {entry.type !== 'expense' ? '+' : '-'}{formatMoney(entry.amount)}
-              </Text>
-            </Pressable>
-          )) : (
-            <Text style={styles.emptyText}>这个范围还没有账本记录。可以在这里手动记，也可以在聊天里说“我花了五块钱买冰淇淋”。</Text>
-          )}
-        </View>
+            <LedgerList {...ledger} />
           </>
         ) : (
           <>
@@ -3204,227 +2504,3 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: 'transparent' },
-  header: { alignItems: 'center', flexDirection: 'row', paddingHorizontal: 18, paddingBottom: 12 },
-  backButton: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
-  backText: { color: colors.ink, fontSize: 38, lineHeight: 40 },
-  headerCopy: { flex: 1 },
-  title: { color: colors.ink, fontSize: 25, fontWeight: '800', lineHeight: 31 },
-  subtitle: { color: colors.muted, fontSize: 13, fontWeight: '600', lineHeight: 18 },
-  content: { gap: 14, paddingHorizontal: 20, paddingBottom: 34 },
-  // RATIO_AUDIT C 组：金额卡/表单/主按钮原本拉满 764dp；收敛到 720 并居中。
-  contentScroll: { ...contentColumn },
-  mainTabRow: {
-    // Warm page identity now lives on the tab group instead of the page root
-    // (SKY_DECISIONS.md 决定 3).
-    backgroundColor: colors.pageWarm,
-    borderRadius: 18,
-    flexDirection: 'row',
-    gap: 6,
-    padding: 5,
-  },
-  mainTabButton: { alignItems: 'center', borderRadius: 14, flex: 1, paddingVertical: 9 },
-  mainTabButtonActive: { backgroundColor: colors.actionPrimary },
-  mainTabText: { color: colors.muted, fontSize: 14, fontWeight: '800' },
-  mainTabTextActive: { color: colors.text },
-  walletBoundaryCard: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F4D8CA',
-    borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
-    gap: 10,
-    padding: 16,
-  },
-  walletBoundaryHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  walletBoundaryEyebrow: { color: '#A97960', fontSize: 12, fontWeight: '700', lineHeight: 17 },
-  walletBoundaryBadge: {
-    backgroundColor: '#EAF5FF',
-    borderRadius: 999,
-    color: readableOn('#EAF5FF'),
-    fontSize: 11,
-    fontWeight: '700',
-    lineHeight: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  walletBoundaryTitle: { color: colors.ink, fontSize: 19, fontWeight: '700', lineHeight: 25 },
-  walletBoundarySummary: { color: '#7D6D65', fontSize: 14, fontWeight: '600', lineHeight: 21 },
-  walletBoundaryList: { gap: 8 },
-  walletBoundaryItem: { alignItems: 'flex-start', flexDirection: 'row', gap: 8 },
-  walletBoundaryDot: { backgroundColor: '#F1A58D', borderRadius: 4, height: 8, marginTop: 7, width: 8 },
-  walletBoundaryText: { color: colors.muted, flex: 1, fontSize: 13, fontWeight: '500', lineHeight: 20 },
-  walletAccountCard: { backgroundColor: '#FFFFFF', borderRadius: 26, gap: 12, padding: 18 },
-  walletCard: { backgroundColor: '#FFFFFF', borderRadius: 24, gap: 12, padding: 16 },
-  walletSectionHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  walletHint: { color: colors.muted, fontSize: 12, fontWeight: '500', lineHeight: 18, marginTop: 2 },
-  walletErrorText: { color: '#D97867', fontSize: 13, fontWeight: '600', lineHeight: 19 },
-  walletMetricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  walletMetricItem: { backgroundColor: '#FFF8F4', borderRadius: 16, flexBasis: '47%', flexGrow: 1, padding: 12 },
-  walletMetricLabel: { color: colors.muted, fontSize: 12, fontWeight: '600', lineHeight: 17 },
-  walletMetricValue: { color: colors.ink, fontSize: 17, fontWeight: '700', lineHeight: 23, marginTop: 4 },
-  walletProfitText: { fontSize: 14, fontWeight: '700', lineHeight: 20 },
-  walletProfitPositive: { color: '#D97867', fontSize: 13, fontWeight: '700', lineHeight: 19 },
-  walletProfitNegative: { color: '#609E74', fontSize: 13, fontWeight: '700', lineHeight: 19 },
-  walletDebugPanel: { borderTopColor: '#F0DDD5', borderTopWidth: StyleSheet.hairlineWidth, gap: 9, paddingTop: 12 },
-  walletPreferencePanel: { backgroundColor: '#FFF8F4', borderRadius: 18, gap: 12, padding: 12 },
-  walletPlanTextArea: { minHeight: 84, paddingTop: 10, textAlignVertical: 'top' },
-  walletGhostButton: { backgroundColor: colors.actionSurface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
-  walletGhostButtonText: { color: '#A97960', fontSize: 12, fontWeight: '700' },
-  walletInlineTitleRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  walletInlineButton: { backgroundColor: colors.actionSurface, borderRadius: 999, maxWidth: 96, paddingHorizontal: 12, paddingVertical: 6 },
-  walletInlineButtonText: { color: '#A97960', fontSize: 12, fontWeight: '700', lineHeight: 16 },
-  walletPrimaryButton: { backgroundColor: colors.actionPrimary, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8 },
-  walletPrimaryButtonText: { color: readableOn(colors.actionPrimary), fontSize: 12, fontWeight: '700' },
-  walletAutoPickPanel: { backgroundColor: '#FFF8F4', borderRadius: 18, gap: 9, padding: 12 },
-  walletAutoPickRow: { alignItems: 'flex-start', borderTopColor: '#F0DDD5', borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 10, paddingTop: 9 },
-  walletAutoPickReason: { color: colors.muted, fontSize: 12, fontWeight: '500', lineHeight: 18, marginTop: 4 },
-  walletAutoPickTag: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F4D8CA',
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    color: colors.muted,
-    flexShrink: 0,
-    fontSize: 11,
-    fontWeight: '600',
-    lineHeight: 16,
-    maxWidth: 68,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    textAlign: 'center',
-  },
-  walletNavPanel: { backgroundColor: '#FFFFFF', borderColor: '#F4D8CA', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, gap: 8, padding: 10 },
-  walletThoughtPanel: { backgroundColor: '#FFFFFF', borderColor: '#F4D8CA', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, gap: 10, padding: 12 },
-  walletThoughtBlock: { gap: 7 },
-  walletThoughtSignal: { backgroundColor: '#FFF8F4', borderRadius: 14, gap: 6, padding: 10 },
-  fundSearchResultList: { gap: 2 },
-  fundDetailSection: { gap: 8 },
-  fundDetailTitle: { color: '#A97960', fontSize: 13, fontWeight: '700', lineHeight: 18 },
-  fundDetailGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  fundDetailItem: { backgroundColor: '#FFFFFF', borderColor: '#F4D8CA', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, flexBasis: '47%', flexGrow: 1, padding: 10 },
-  fundDetailLabel: { color: colors.muted, fontSize: 11, fontWeight: '600', lineHeight: 16 },
-  fundDetailValue: { color: colors.ink, fontSize: 13, fontWeight: '600', lineHeight: 18, marginTop: 3 },
-  watchlistBadge: {
-    backgroundColor: '#EAF5FF',
-    borderRadius: 999,
-    color: readableOn('#EAF5FF'),
-    fontSize: 11,
-    fontWeight: '700',
-    lineHeight: 16,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  watchlistGroup: { gap: 8 },
-  watchlistGroupHeader: { alignItems: 'center', flexDirection: 'row', gap: 10, justifyContent: 'space-between' },
-  watchlistGroupTitle: { color: '#A97960', fontSize: 13, fontWeight: '700', lineHeight: 18 },
-  watchlistItem: { backgroundColor: '#FFF8F4', borderRadius: 16, padding: 12 },
-  watchlistItemHeader: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
-  watchlistActionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end', marginTop: 8 },
-  watchlistDetailPanel: { backgroundColor: '#FFFFFF', borderColor: '#F4D8CA', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, gap: 8, marginTop: 8, padding: 10 },
-  watchlistComparePanel: { backgroundColor: '#FFF8F4', borderColor: '#FFE0D7', borderRadius: 18, borderWidth: 1, gap: 10, padding: 12 },
-  watchlistCompareRows: { gap: 7 },
-  watchlistCompareRow: { borderTopColor: '#F0DDD5', borderTopWidth: StyleSheet.hairlineWidth, gap: 6, paddingTop: 7 },
-  watchlistCompareLabel: { color: '#A97960', fontSize: 12, fontWeight: '700', lineHeight: 17 },
-  watchlistCompareValues: { flexDirection: 'row', gap: 6 },
-  watchlistCompareValue: { backgroundColor: '#FFFFFF', borderRadius: 10, color: colors.ink, flex: 1, fontSize: 11, fontWeight: '600', lineHeight: 16, minHeight: 34, padding: 6, textAlign: 'center' },
-  watchlistTag: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F4D8CA',
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    color: colors.muted,
-    fontSize: 11,
-    fontWeight: '600',
-    lineHeight: 16,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  watchlistTagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
-  decisionCard: { backgroundColor: '#FFF8F4', borderColor: '#FFE0D7', borderRadius: 18, borderWidth: 1, gap: 9, padding: 13 },
-  decisionCardFocused: { borderColor: '#F79A88', borderWidth: 2 },
-  decisionHeader: { alignItems: 'flex-start', flexDirection: 'row', gap: 10, justifyContent: 'space-between' },
-  decisionTitle: { color: colors.ink, fontSize: 16, fontWeight: '700', lineHeight: 22 },
-  decisionAmount: { color: '#D97867', fontSize: 17, fontWeight: '700', lineHeight: 23 },
-  walletBodyText: { color: '#756A62', fontSize: 13, fontWeight: '500', lineHeight: 20 },
-  decisionActionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' },
-  walletNeutralButton: { backgroundColor: colors.actionPrimary, borderRadius: 13, paddingHorizontal: 11, paddingVertical: 8 },
-  walletNeutralButtonText: { color: colors.text, fontSize: 12, fontWeight: '700' },
-  walletDismissButton: { backgroundColor: colors.actionSurface, borderRadius: 13, paddingHorizontal: 11, paddingVertical: 8 },
-  walletDismissButtonText: { color: '#A97960', fontSize: 12, fontWeight: '700' },
-  walletSaveButton: { backgroundColor: colors.actionPrimary, borderRadius: 13, paddingHorizontal: 11, paddingVertical: 8 },
-  walletSaveButtonText: { color: readableOn(colors.actionPrimary), fontSize: 12, fontWeight: '700' },
-  walletListRow: { borderBottomColor: '#F0DDD5', borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 12, paddingVertical: 12 },
-  walletRowNumbers: { alignItems: 'flex-end', justifyContent: 'center' },
-  walletRowStrong: { color: colors.ink, fontSize: 14, fontWeight: '700', lineHeight: 20, textAlign: 'right' },
-  rangeRow: { backgroundColor: '#FFFFFF', borderRadius: 18, flexDirection: 'row', gap: 6, padding: 5 },
-  rangeButton: { alignItems: 'center', borderRadius: 14, flex: 1, paddingVertical: 8 },
-  rangeButtonActive: { backgroundColor: colors.actionPrimary },
-  rangeText: { color: colors.muted, fontSize: 13, fontWeight: '800' },
-  rangeTextActive: { color: colors.text },
-  summaryCard: { backgroundColor: '#FFFFFF', borderRadius: 26, padding: 20 },
-  summaryLabel: { color: colors.muted, fontSize: 13, fontWeight: '700' },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
-  summaryName: { color: colors.muted, fontSize: 13, fontWeight: '700', lineHeight: 18 },
-  expenseAmount: { color: '#D97867', fontSize: 25, fontWeight: '800', lineHeight: 32 },
-  incomeAmount: { color: '#609E74', fontSize: 25, fontWeight: '800', lineHeight: 32, textAlign: 'right' },
-  balanceText: { color: '#7D8A9A', fontSize: 12, fontWeight: '700', marginTop: 10, textAlign: 'right' },
-  reportCard: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 16 },
-  reportHeader: { alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginBottom: 10 },
-  sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '700', lineHeight: 24 },
-  reportHint: { color: colors.muted, fontSize: 12, fontWeight: '600', lineHeight: 17, marginTop: 2 },
-  chartTypeRow: { backgroundColor: '#FFF1EA', borderRadius: 14, flexDirection: 'row', padding: 3 },
-  chartTypeButton: { borderRadius: 11, paddingHorizontal: 10, paddingVertical: 6 },
-  chartTypeButtonActive: { backgroundColor: colors.actionPrimary },
-  chartTypeText: { color: colors.muted, fontSize: 12, fontWeight: '800' },
-  chartTypeTextActive: { color: colors.text },
-  chartRow: { flexDirection: 'row', gap: 12 },
-  chartWrap: { alignItems: 'center', justifyContent: 'center', width: 132 },
-  chartCenter: { alignItems: 'center', position: 'absolute' },
-  chartCenterLabel: { color: colors.muted, fontSize: 11, fontWeight: '800' },
-  chartCenterAmount: { color: colors.ink, fontSize: 13, fontWeight: '800', marginTop: 2 },
-  emptyChart: { alignItems: 'center', justifyContent: 'center' },
-  emptyRing: { borderColor: '#F3E4DD', borderRadius: 58, borderWidth: 18, height: 116, width: 116 },
-  emptyChartText: { color: colors.muted, fontSize: 12, fontWeight: '700', position: 'absolute' },
-  categoryList: { flex: 1, gap: 8, justifyContent: 'center' },
-  categoryTotalRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
-  categoryDot: { borderRadius: 5, height: 10, width: 10 },
-  categoryTotalCopy: { flex: 1 },
-  categoryTotalName: { color: colors.ink, fontSize: 13, fontWeight: '800', lineHeight: 18 },
-  categoryPercent: { color: colors.muted, fontSize: 11, fontWeight: '700', lineHeight: 15 },
-  categoryTotalAmount: { color: colors.ink, fontSize: 12, fontWeight: '800' },
-  editor: { backgroundColor: '#FFFFFF', borderRadius: 24, gap: 10, padding: 16 },
-  editorHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  cancelEditText: { color: '#D97867', fontSize: 12, fontWeight: '800' },
-  typeRow: { backgroundColor: '#FFF1EA', borderRadius: 17, flexDirection: 'row', padding: 4 },
-  typeButton: { alignItems: 'center', borderRadius: 14, flex: 1, paddingVertical: 8 },
-  typeButtonActive: { backgroundColor: colors.actionPrimary },
-  typeText: { color: colors.muted, fontSize: 14, fontWeight: '800' },
-  typeTextActive: { color: colors.text },
-  input: {
-    backgroundColor: '#FFF8F4',
-    borderColor: '#FFE0D7',
-    borderRadius: 14,
-    borderWidth: 1,
-    color: colors.ink,
-    fontSize: 15,
-    minHeight: 46,
-    paddingHorizontal: 12,
-  },
-  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  categoryChip: { backgroundColor: colors.actionSurface, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 7 },
-  categoryChipActive: { backgroundColor: colors.actionPrimary },
-  categoryText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
-  categoryTextActive: { color: colors.text },
-  saveButton: { alignItems: 'center', backgroundColor: colors.actionPrimary, borderRadius: 15, minHeight: 45, justifyContent: 'center' },
-  saveText: { color: readableOn(colors.actionPrimary), fontSize: 15, fontWeight: '800' },
-  listCard: { backgroundColor: 'rgba(255,255,255,0.78)', borderRadius: 24, padding: 16 },
-  entryRow: { borderBottomColor: '#F0DDD5', borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 10, paddingVertical: 12 },
-  entryCopy: { flex: 1 },
-  entryNote: { color: colors.ink, fontSize: 16, fontWeight: '700', lineHeight: 22 },
-  entryMeta: { color: colors.muted, fontSize: 12, fontWeight: '500', lineHeight: 18, marginTop: 3 },
-  entryExpense: { color: '#D97867', fontSize: 16, fontWeight: '800', lineHeight: 22 },
-  entryIncome: { color: '#609E74', fontSize: 16, fontWeight: '800', lineHeight: 22 },
-  emptyText: { color: colors.muted, fontSize: 14, fontWeight: '500', lineHeight: 22, paddingVertical: 16 },
-});
