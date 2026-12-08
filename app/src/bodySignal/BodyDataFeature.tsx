@@ -85,7 +85,7 @@ function SleepDetails({ snapshot, date, setDate, selectDevice, navigate }: {
   return <View style={styles.details}>
     {snapshot.data ? <SavedSleepRows data={snapshot.data} /> : null}
     <BodySignalSleepView {...snapshot} embedded devices={[]} selectedDate={date} onSelectDate={setDate} tone="dark"
-      selectDevice={selectDevice} goBack={() => navigate('period')}
+      selectDevice={selectDevice} goBack={() => navigate('body')}
       renderHeartRate={dateKey => <SleepHeartRateSection key={`${snapshot.data?.deviceProfileId}:${dateKey}`} dateKey={dateKey} snapshot={heartRate} tone="dark" />} />
   </View>;
 }
