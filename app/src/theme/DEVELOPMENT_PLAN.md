@@ -57,6 +57,8 @@ Wave 1 三个包互不重叠，可同时开工。
 
 - 不改人设、模型指令、角色兜底台词（AGENTS.md）。
 - 保留试用标识 `com.anonymous.junluo.trial`；复用 `release-test.keystore`；不替换签名。
+- **试用版 / 维护者版共存**：维护者版用 `-PjunluoApplicationId=com.anonymous.junluo.dev -PjunluoAppNameKey=dev` 构建（applicationId `com.anonymous.junluo.dev`、标签「君落」），与试用版（`com.anonymous.junluo.trial`、「君落试用」）同签名、不同包名，可并行安装。标签经 `android/app/junluo-labels.properties`（ASCII + Unicode 转义）由 `resValue` 生成，`strings.xml` 不再携带 `app_name`。own-usage 过滤器（`phoneActivityVisibility` / `phoneActivityRules` / `phoneLimitStatus`）经 `src/phoneActivity/junluoIdentity.ts` 认双包名，维护者版不会把自身用量当第三方。Java 命名空间恒为 `com.anonymous.junluo`，与 applicationId 解耦。
+- **共存验证（小米 14 `f37731a3`，2026-12-09）**：维护者版 APK md5 `8D3CDA00505F7F8E0AA31F8F44D484D5`、装机 lastUpdateTime `2026-12-09 03:14:57`、versionName 1.0.2；aapt badging `package: com.anonymous.junluo.dev` + `application-label:君落`；签名证书 SHA-256 `e07e2bd6bc98484fd17c3fa0f655630cc2989041f46b56828659b6e08c015d9e` 与试用版一致。`pm list packages` 仅剩 trial + dev（preview 已卸载）；两包先后启动均到前台（mCurrentFocus 各自命中，pid 8786 / 8788 并行）。试用版 APK 备份 md5 `5ABF01713966A55F86499EB080A504A4` 未变。
 - 不 push / force / reset / amend；截图目录不进 Git。
 - 改 app 代码前查阅 Expo SDK 54 与相关库文档。
 - 每批次结束重拍受影响屏幕并更新 `COMPARISON.md`；未复核的屏标"未复核"。

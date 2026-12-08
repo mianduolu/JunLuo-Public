@@ -1,3 +1,5 @@
+import { isJunluoOwnPackage, isJunluoOwnTitle } from './junluoIdentity';
+
 export type PhoneActivityVisibilityInput = {
   kind?: string | null;
   source?: string | null;
@@ -13,11 +15,7 @@ const HIDDEN_TECHNICAL_KINDS = new Set([
 export function isVisiblePhoneUsageApp(source?: string | null, title?: string | null) {
   const normalizedSource = source?.trim().toLowerCase() ?? '';
   const normalizedTitle = title?.trim().toLowerCase() ?? '';
-  if (
-    normalizedSource === 'com.anonymous.junluo.trial'
-    || normalizedTitle === '君落试用'
-    || normalizedTitle === 'junluo'
-  ) {
+  if (isJunluoOwnPackage(normalizedSource) || isJunluoOwnTitle(normalizedTitle)) {
     return false;
   }
   const hiddenPackage = /launcher|systemui|settings|packageinstaller|permissioncontroller|inputmethod|keyboard|android\.providers|com\.miui\.home|com\.miui\.aod|com\.huawei\.android\.launcher|com\.oppo\.launcher|com\.vivo\.launcher/.test(normalizedSource);

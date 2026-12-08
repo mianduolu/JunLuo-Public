@@ -122,6 +122,19 @@ tasks.configureEach {
     if (name == 'mergeDebugAssets') dependsOn syncDebugHomePortraitAssets
 }
 
+// App label is keyed by build identity and read from an ASCII-only properties
+// file (Unicode escapes) so Gradle reads it identically regardless of the
+// platform file encoding. Default key = trial (JunLuo trial edition); pass
+// -PjunluoAppNameKey=dev for the maintainer build. strings.xml no longer
+// carries app_name; resValue below generates it for every variant.
+def junluoLabels = new Properties()
+file('junluo-labels.properties').withInputStream { junluoLabels.load(it) }
+def junluoLabelKey = findProperty('junluoAppNameKey') ?: 'trial'
+def junluoAppLabel = junluoLabels.getProperty(junluoLabelKey)
+if (junluoAppLabel == null) {
+    throw new GradleException("junluo-labels.properties has no entry for key '${junluoLabelKey}'")
+}
+
 android {
     sourceSets.main.assets.srcDir phoneRestrictionAppearanceAssets
     sourceSets.debug.assets.srcDir debugHomePortraitAssets
@@ -140,6 +153,7 @@ android {
     namespace 'com.anonymous.junluo'
     defaultConfig {
         applicationId findProperty('junluoApplicationId') ?: 'com.anonymous.junluo.trial'
+        resValue "string", "app_name", junluoAppLabel
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 3

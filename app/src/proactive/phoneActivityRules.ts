@@ -10,6 +10,7 @@ import {
   saveActivityCarePolicySnapshot,
   type PhoneActivityLog,
 } from '../phoneActivity/phoneActivityStore';
+import { isJunluoOwnPackage, isJunluoOwnTitle } from '../phoneActivity/junluoIdentity';
 import { isVisiblePhoneActivityLog } from '../phoneActivity/phoneActivityVisibility';
 import type { PhoneRestrictionConfiguration } from '../backend/phoneRestrictionNative';
 import {
@@ -24,7 +25,6 @@ const BLACK_RETURN_WINDOW_MINUTES = 10;
 const BLACK_DAILY_LIMIT_MINUTES = 60;
 const WHITE_THRESHOLD_MINUTES = 30;
 const JEALOUSY_COOLDOWN_MINUTES = 2;
-const JUNLUO_PACKAGE_ID = 'com.anonymous.junluo.trial';
 
 export type PhoneActivityRuleKind = 'blacklist' | 'whitelist' | 'jealousy';
 export type PhoneActivityJealousyCandidateStatus = 'pending' | 'accepted' | 'dismissed';
@@ -229,9 +229,7 @@ function buildRuleId(kind: PhoneActivityRuleKind, source: string, title: string)
 }
 
 export function isJunLuoPhoneApp(source?: string, title?: string) {
-  const normalizedSource = source?.trim().toLowerCase();
-  const normalizedTitle = title?.trim().toLowerCase();
-  return normalizedSource === JUNLUO_PACKAGE_ID || normalizedTitle === '君落试用' || normalizedTitle === 'junluo';
+  return isJunluoOwnPackage(source) || isJunluoOwnTitle(title);
 }
 
 function isForegroundLog(log: PhoneActivityLog) {
