@@ -446,3 +446,15 @@ else if (top === 'home' && (nextScreen === 'life' || nextScreen === 'now')) {
 - 审计：`app/scripts/audit-motion.mjs:239-309`；`app/scripts/audit-home-no-scroll.mjs:74-100`、`:154-196`
 - 天空：`app/src/components/sky/AppSkyLayer.tsx:27-43`；`app/src/components/sky/SkyScrim.tsx:62-85`；`SKY_CONTINUITY_PLAN.md` §1.1、§2.1
 - 模糊能力：`app/package.json:39-85`（无 blur 依赖）；`app/app.json:9`（`newArchEnabled: false`）；`app/node_modules/react-native/ReactAndroid/src/main/java/com/facebook/react/uimanager/BaseViewManager.java:231-236`（`setFilter` 只在 `UIManagerType.FABRIC` 写 tag）、`:680-687`（只读 tag）；`.../uimanager/FilterHelper.kt:25,45,101,376`（Fabric 的 RenderEffect 实现）；`app/node_modules/react-native/React/Views/RCTViewManager.m:428`（iOS Paper 仅新渲染器）；`app/node_modules/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm:986-1013`（iOS Fabric 只做亮度）；`app/node_modules/react-native-svg/android/src/main/java`（无滤镜实现）；`app/node_modules/@shopify/react-native-skia/src/renderer/components/backdrop/`（`BackdropBlur` 存在，行为未验证）
+
+## 12. 所有者决定（2026-12-08）
+
+| # | 事项 | 决定 |
+|---|---|---|
+| 1 | 模糊口径 | **先用景深近似**：非选中区 scale 1→0.84 + 上浮 20dp + opacity 1→0.12，背后加云纱；零依赖。Skia spike 留作后续评估 |
+| 2 | 图标轨迹 | **原地弧线上浮**：沿 sin 弧线上浮约 30dp、放大 1.32×，从按钮原位置长出页面 |
+| 3 | 枢纽页锚点 | **加 40dp 锚点图标**，作为 morph 视觉落点，可独立回退 |
+| 4 | 聊天 morph | 保持现状，不统一改成逐区退场（避免重录聊天验收） |
+| 5 | 时长 | 先按 1000/940ms 实现，真机抽帧后按可见性调整 |
+| 6 | 预挂载 | 不预挂载；S4 用 gfxinfo 决定 |
+| 7 | iOS | 本次仅 Android；iOS 在 v1 只有云纱，不单独适配 |
