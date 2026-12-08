@@ -41,14 +41,14 @@ import {
   MEMORY_RECORD_ENTITY_SPECS,
   type MemoryRecordEntitySpec,
   readBaiyunPostImageAssets,
-} from './syncMemoryRecords';
+} from './memory/syncMemoryRecords';
 import {
   materializeMemoryRecordsMutation,
-} from './syncMemoryRecordsOutbox';
+} from './memory/syncMemoryRecordsOutbox';
 import {
   buildMemoryRecordCurrentSnapshotEntityId,
   buildMemoryRecordCurrentSnapshotRecord,
-} from './syncMemoryRecordsRuntime';
+} from './memory/syncMemoryRecordsRuntime';
 import { loadCurrentSyncDevice } from './syncCurrentDevice';
 import { prepareBaiyunPostImagesPayload } from './syncBaiyunPostImagesRuntime';
 import {

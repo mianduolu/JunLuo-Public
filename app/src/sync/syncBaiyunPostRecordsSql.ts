@@ -1,4 +1,4 @@
-import { getMemoryRecordEntitySpec } from './syncMemoryRecords';
+import { getMemoryRecordEntitySpec } from './memory/syncMemoryRecords';
 import { POST_IMAGE_SCHEMA_SQL } from '../posts/baiyunPostImageData';
 import type { SyncOperation } from './syncProtocol';
 

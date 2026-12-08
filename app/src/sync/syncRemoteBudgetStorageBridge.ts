@@ -7,7 +7,7 @@ import {
   RemoteBudgetBusinessApplier,
 } from './syncRemoteBudgetApply';
 import { appendRemoteBudgetEvent } from './syncRemoteBudgetAsyncStoragePort';
-import { ASSISTANT_LIFE_STATE_KEYS } from './syncAssistantLifeStateStorageDerivation';
+import { ASSISTANT_LIFE_STATE_KEYS } from './life/syncAssistantLifeStateStorageDerivation';
 import type { RemoteBudgetEventRecord } from './syncRemoteBudget';
 import type { SyncDurableIntent } from './syncRecoveryIntent';
 import {

@@ -6,7 +6,7 @@ import type { SyncDevicePublicIdentityV1, SyncDeviceSecretsV1 } from './syncDevi
 import { captureSyncContentObject } from './syncContentObjectCapture';
 import { ensureAndroidContentObjectUpload } from './syncAndroidContentObjectUpload';
 import { syncAndroidObjectExpoStore } from './syncAndroidObjectExpoStore';
-import { readBaiyunPostImageAssets } from './syncMemoryRecords';
+import { readBaiyunPostImageAssets } from './memory/syncMemoryRecords';
 import { scheduleSyncObjectUpload } from './syncObjectJobStore';
 import { loadSyncObjectExpoManifest, syncObjectExpoFilePort } from './syncObjectExpoFilePort';
 import type { JsonValue } from './syncProtocol';

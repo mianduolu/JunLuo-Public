@@ -1,4 +1,4 @@
-import { readBaiyunPostImageAssets } from './syncMemoryRecords';
+import { readBaiyunPostImageAssets } from './memory/syncMemoryRecords';
 import type { JsonValue, PlainMutationV1 } from './syncProtocol';
 
 // Preserve the existing full-string replacement for ordinary structured refs.

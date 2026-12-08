@@ -13,7 +13,7 @@ import {
 } from './syncFocusSemanticSql';
 import {
   MEMORY_RECORDS_RESET_TECHNICAL_STATE_SQL,
-} from './syncMemoryRecordsSql';
+} from './memory/syncMemoryRecordsSql';
 import {
   PERIOD_HEALTH_RESET_TECHNICAL_STATE_SQL,
 } from './syncPeriodHealthSql';

@@ -27,11 +27,11 @@ import {
 import {
   runReadingWorkspaceBootstrapRuntime,
   type ReadingWorkspaceBootstrapRuntimeResult,
-} from './syncReadingWorkspaceBootstrapRuntime';
+} from './reading/syncReadingWorkspaceBootstrapRuntime';
 import {
   runReadingObjectsBootstrapRuntime,
   type ReadingObjectsBootstrapRuntimeResult,
-} from './syncReadingObjectsBootstrapRuntime';
+} from './reading/syncReadingObjectsBootstrapRuntime';
 import {
   runLettersLifeBootstrapRuntime,
   type LettersLifeBootstrapRuntimeResult,
@@ -43,7 +43,7 @@ import {
 import {
   runTogetherWalkedLifeBootstrapRuntime,
   type TogetherWalkedLifeBootstrapRuntimeResult,
-} from './syncTogetherWalkedLifeBootstrapRuntime';
+} from './life/syncTogetherWalkedLifeBootstrapRuntime';
 import {
   runTheaterIsolatedBootstrapRuntime,
   runTheaterIsolatedOutboxPromotionRuntime,
@@ -135,7 +135,7 @@ import {
 import {
   runAssistantLifeStateBootstrapRuntime,
   type AssistantLifeStateBootstrapRuntimeResult,
-} from './syncAssistantLifeStateBootstrapRuntime';
+} from './life/syncAssistantLifeStateBootstrapRuntime';
 import {
   runChatCoreBootstrapRuntime,
   type ChatCoreBootstrapRuntimeResult,
@@ -151,13 +151,13 @@ import {
 import {
   runMemoryExperienceBootstrapRuntime,
   type MemoryExperienceBootstrapRuntimeResult,
-} from './syncMemoryExperienceBootstrapRuntime';
+} from './memory/syncMemoryExperienceBootstrapRuntime';
 import {
   runMemoryRecordsBootstrapRuntime,
   runMemoryRecordsOutboxPromotionRuntime,
   type MemoryRecordsBootstrapRuntimeResult,
   type MemoryRecordsPromotionRuntimeResult,
-} from './syncMemoryRecordsRuntime';
+} from './memory/syncMemoryRecordsRuntime';
 import {
   runPersonaExpressionObjectsBootstrapRuntime,
   type PersonaExpressionObjectsBootstrapRuntimeResult,

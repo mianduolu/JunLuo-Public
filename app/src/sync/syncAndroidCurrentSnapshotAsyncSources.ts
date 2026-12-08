@@ -41,7 +41,7 @@ import {
 } from './syncAppearanceWeatherStorageDerivation';
 import {
   runAssistantLifeStateBootstrap,
-} from './syncAssistantLifeStateBootstrap';
+} from './life/syncAssistantLifeStateBootstrap';
 import {
   runBehaviorRoutingBootstrap,
 } from './syncBehaviorRoutingBootstrap';
@@ -65,7 +65,7 @@ import {
 } from './syncLettersLifeBootstrap';
 import {
   runMemoryExperienceBootstrap,
-} from './syncMemoryExperienceBootstrap';
+} from './memory/syncMemoryExperienceBootstrap';
 import {
   runNearbyWorldHealthBootstrap,
 } from './syncNearbyWorldHealthBootstrap';
@@ -91,16 +91,16 @@ import type {
 } from './syncProtocol';
 import {
   runReadingObjectsBootstrap,
-} from './syncReadingObjectsBootstrap';
+} from './reading/syncReadingObjectsBootstrap';
 import {
   deriveReadingObjectsMutations,
   parseReadingObjectsLocalIndex,
   READING_OBJECTS_INDEX_KEY,
   READING_OBJECTS_INDEX_VERSION,
-} from './syncReadingObjectsStorageDerivation';
+} from './reading/syncReadingObjectsStorageDerivation';
 import {
   runReadingWorkspaceBootstrap,
-} from './syncReadingWorkspaceBootstrap';
+} from './reading/syncReadingWorkspaceBootstrap';
 import {
   runRelationshipAuthorizationBootstrap,
 } from './syncRelationshipAuthorizationBootstrap';
@@ -121,7 +121,7 @@ import {
 } from './syncSemanticReviewBudgetBootstrap';
 import {
   runTogetherWalkedLifeBootstrap,
-} from './syncTogetherWalkedLifeBootstrap';
+} from './life/syncTogetherWalkedLifeBootstrap';
 import {
   deriveTogetherWalkedLifeMutations,
   emptyTogetherWalkedLifeLocalIndex,
@@ -130,7 +130,7 @@ import {
   TOGETHER_WALKED_LIFE_GLOBAL_KEYS,
   TOGETHER_WALKED_LIFE_INDEX_KEY,
   type TogetherWalkedLifeRawSnapshot,
-} from './syncTogetherWalkedLifeStorageDerivation';
+} from './life/syncTogetherWalkedLifeStorageDerivation';
 import {
   runToolsAuditBootstrap,
 } from './syncToolsAuditBootstrap';

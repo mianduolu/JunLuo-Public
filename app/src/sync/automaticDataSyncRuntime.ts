@@ -34,8 +34,8 @@ import {
   updateAutomaticDataSyncProgress,
 } from './automaticDataSyncProgress';
 import { loadSyncObjectProgressSnapshot } from './syncObjectJobStore';
-import { runMemoryRecordsOutboxPromotionRuntime } from './syncMemoryRecordsRuntime';
-import { loadMemoryRecordsDomainDrainSnapshot } from './syncMemoryRecordsSqlitePort';
+import { runMemoryRecordsOutboxPromotionRuntime } from './memory/syncMemoryRecordsRuntime';
+import { loadMemoryRecordsDomainDrainSnapshot } from './memory/syncMemoryRecordsSqlitePort';
 import {
   createAndroidSyncRelayClient,
   loadCurrentSyncRelayEnrollment,

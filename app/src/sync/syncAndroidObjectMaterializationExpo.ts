@@ -27,13 +27,13 @@ import {
 } from './syncPersonaExpressionObjectsAsyncStoragePort';
 import {
   materializeReadingObject,
-} from './syncReadingObjectsAsyncStoragePort';
+} from './reading/syncReadingObjectsAsyncStoragePort';
 import {
   materializeResearchMaterialsObject,
 } from './syncResearchMaterialsObjectApply';
 import {
   materializeTogetherWalkedObject,
-} from './syncTogetherWalkedLifeAsyncStoragePort';
+} from './life/syncTogetherWalkedLifeAsyncStoragePort';
 import {
   materializeToolsWorkspaceFileObject,
 } from './syncToolsWorkspaceAsyncStoragePort';

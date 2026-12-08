@@ -35,23 +35,23 @@ async function validateForAdapter(
       );
     case 'memory.records':
     case 'continuity.ledger':
-      return import('./syncMemoryRecords').then(
+      return import('./memory/syncMemoryRecords').then(
         ({ assertMemoryRecordsMutationV1 }) =>
           assertMemoryRecordsMutationV1(mutation),
       );
     case 'memory.experience':
       if (mutation.entity.type === 'style-memory') {
-        return import('./syncMemoryRecords').then(
+        return import('./memory/syncMemoryRecords').then(
           ({ assertMemoryRecordsMutationV1 }) =>
             assertMemoryRecordsMutationV1(mutation),
         );
       }
-      return import('./syncMemoryExperience').then(
+      return import('./memory/syncMemoryExperience').then(
         ({ assertMemoryExperienceMutationV1 }) =>
           assertMemoryExperienceMutationV1(mutation),
       );
     case 'assistant.life-state':
-      return import('./syncAssistantLifeState').then(
+      return import('./life/syncAssistantLifeState').then(
         ({ assertAssistantLifeStateMutationV1 }) =>
           assertAssistantLifeStateMutationV1(mutation),
       );
@@ -101,12 +101,12 @@ async function validateForAdapter(
           assertFocusSemanticMutationV1(mutation),
       );
     case 'reading.workspace':
-      return import('./syncReadingWorkspace').then(
+      return import('./reading/syncReadingWorkspace').then(
         ({ assertReadingWorkspaceMutationV1 }) =>
           assertReadingWorkspaceMutationV1(mutation),
       );
     case 'reading.objects':
-      return import('./syncReadingObjects').then(
+      return import('./reading/syncReadingObjects').then(
         ({ assertReadingObjectsMutationV1 }) =>
           assertReadingObjectsMutationV1(mutation),
       );
@@ -123,7 +123,7 @@ async function validateForAdapter(
           assertWishPoolLifeMutationV1(mutation),
       );
     case 'together-walked.life':
-      return import('./syncTogetherWalkedLife').then(
+      return import('./life/syncTogetherWalkedLife').then(
         ({ assertTogetherWalkedLifeMutationV1 }) =>
           assertTogetherWalkedLifeMutationV1(mutation),
       );
@@ -257,8 +257,8 @@ async function materializeForAdapter(
         { MemoryRecordsBusinessApplier },
         { memoryRecordsSqliteApplyPort },
       ] = await Promise.all([
-        import('./syncMemoryRecordsApply'),
-        import('./syncMemoryRecordsSqliteApply'),
+        import('./memory/syncMemoryRecordsApply'),
+        import('./memory/syncMemoryRecordsSqliteApply'),
       ]);
       const applier = new MemoryRecordsBusinessApplier(memoryRecordsSqliteApplyPort);
       const projection = mutation.entity.type === 'memory'
@@ -277,8 +277,8 @@ async function materializeForAdapter(
           { MemoryRecordsBusinessApplier },
           { memoryRecordsSqliteApplyPort },
         ] = await Promise.all([
-          import('./syncMemoryRecordsApply'),
-          import('./syncMemoryRecordsSqliteApply'),
+          import('./memory/syncMemoryRecordsApply'),
+          import('./memory/syncMemoryRecordsSqliteApply'),
         ]);
         return new MemoryRecordsBusinessApplier(
           memoryRecordsSqliteApplyPort,
@@ -288,8 +288,8 @@ async function materializeForAdapter(
         { MemoryExperienceBusinessApplier },
         { memoryExperienceAsyncStorageBusinessPort },
       ] = await Promise.all([
-        import('./syncMemoryExperienceApply'),
-        import('./syncMemoryExperienceAsyncStoragePort'),
+        import('./memory/syncMemoryExperienceApply'),
+        import('./memory/syncMemoryExperienceAsyncStoragePort'),
       ]);
       return new MemoryExperienceBusinessApplier(
         memoryExperienceAsyncStorageBusinessPort,
@@ -300,8 +300,8 @@ async function materializeForAdapter(
         { AssistantLifeStateBusinessApplier },
         { assistantLifeStateAsyncStorageBusinessPort },
       ] = await Promise.all([
-        import('./syncAssistantLifeStateApply'),
-        import('./syncAssistantLifeStateAsyncStoragePort'),
+        import('./life/syncAssistantLifeStateApply'),
+        import('./life/syncAssistantLifeStateAsyncStoragePort'),
       ]);
       return new AssistantLifeStateBusinessApplier(
         assistantLifeStateAsyncStorageBusinessPort,
@@ -420,8 +420,8 @@ async function materializeForAdapter(
         { ReadingWorkspaceBusinessApplier },
         { readingWorkspaceAsyncStorageBusinessPort },
       ] = await Promise.all([
-        import('./syncReadingWorkspaceApply'),
-        import('./syncReadingWorkspaceAsyncStoragePort'),
+        import('./reading/syncReadingWorkspaceApply'),
+        import('./reading/syncReadingWorkspaceAsyncStoragePort'),
       ]);
       return new ReadingWorkspaceBusinessApplier(
         readingWorkspaceAsyncStorageBusinessPort,
@@ -432,8 +432,8 @@ async function materializeForAdapter(
         { ReadingObjectsBusinessApplier },
         { readingObjectsAsyncStorageBusinessPort },
       ] = await Promise.all([
-        import('./syncReadingObjectsApply'),
-        import('./syncReadingObjectsAsyncStoragePort'),
+        import('./reading/syncReadingObjectsApply'),
+        import('./reading/syncReadingObjectsAsyncStoragePort'),
       ]);
       return new ReadingObjectsBusinessApplier(
         readingObjectsAsyncStorageBusinessPort,
@@ -472,8 +472,8 @@ async function materializeForAdapter(
         { TogetherWalkedLifeBusinessApplier },
         { togetherWalkedLifeAsyncStorageBusinessPort },
       ] = await Promise.all([
-        import('./syncTogetherWalkedLifeApply'),
-        import('./syncTogetherWalkedLifeAsyncStoragePort'),
+        import('./life/syncTogetherWalkedLifeApply'),
+        import('./life/syncTogetherWalkedLifeAsyncStoragePort'),
       ]);
       return new TogetherWalkedLifeBusinessApplier(
         togetherWalkedLifeAsyncStorageBusinessPort,

@@ -3,7 +3,7 @@ import {
   expoSyncRandomUuidV1,
 } from './syncCryptoExpo';
 import { isSupportedTheaterForkBoundaryMutation } from './syncTheaterIsolated';
-import { isSupportedTheaterCoCreationProgressMutation } from './syncAssistantLifeState';
+import { isSupportedTheaterCoCreationProgressMutation } from './life/syncAssistantLifeState';
 import {
   AndroidProductionSyncDomainConsumer,
   type AndroidSyncDomainConsumer,
@@ -425,7 +425,7 @@ export class AndroidSyncReceiveRuntime {
     }
     if (!postIds.length) return [];
     const [{ getMemoryDatabase }, { memoryRecordsSqliteApplyPort }] = await Promise.all([
-      import('../memory/memoryStore'), import('./syncMemoryRecordsSqliteApply'),
+      import('../memory/memoryStore'), import('./memory/syncMemoryRecordsSqliteApply'),
     ]);
     const database = await getMemoryDatabase();
     const missing: string[] = [];
@@ -532,7 +532,7 @@ export class AndroidSyncReceiveRuntime {
     if (mutation.entity.domain === 'memory' && ['post', 'post-comment', 'post-tag'].includes(mutation.entity.type)) {
       // Local SQLite capture may still be waiting for promotion when mail
       // arrives. Let those original versions join the central heads first.
-      const { runMemoryRecordsOutboxPromotionRuntime } = await import('./syncMemoryRecordsRuntime');
+      const { runMemoryRecordsOutboxPromotionRuntime } = await import('./memory/syncMemoryRecordsRuntime');
       const promotion = await runMemoryRecordsOutboxPromotionRuntime({ now: this.now() });
       if (promotion.report.failed.length) {
         throw new Error(`relay cursor ${entry.relayCursor} 本机动态尚未完成接线，已保留 inbox 且未推进游标，可安全重试。`);

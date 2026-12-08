@@ -11,8 +11,8 @@ import {
   activateMemoryRecordsCapture,
   ensureMemoryRecordsCaptureSchema,
   loadMemoryRecordsCaptureRuntime,
-} from './syncMemoryRecordsSqlitePort';
-import { runMemoryRecordsOutboxPromotionRuntime } from './syncMemoryRecordsRuntime';
+} from './memory/syncMemoryRecordsSqlitePort';
+import { runMemoryRecordsOutboxPromotionRuntime } from './memory/syncMemoryRecordsRuntime';
 import {
   isScheduleSemanticEntityType,
 } from './syncScheduleSemantic';

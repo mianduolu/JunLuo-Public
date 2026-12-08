@@ -1,7 +1,7 @@
 import { projectBaiyunPostTagIds, type BaiyunPostMembershipRevision, type BaiyunPostSyncTag } from './syncBaiyunPostTagCoordination';
 import { loadSyncBaiyunPostTagHeadMutations, loadSyncRevisionMutation } from './syncMutationStateStore';
 import { getMemoryDatabase } from '../memory/memoryStore';
-import { runWithMemoryRecordsCaptureSuppressed } from './syncMemoryRecordsSqlitePort';
+import { runWithMemoryRecordsCaptureSuppressed } from './memory/syncMemoryRecordsSqlitePort';
 import { BaiyunPostHeadDependencyError } from './syncBaiyunPostHeadReconciliation';
 
 type RevisionRow = { entity_type: string; entity_id: string; revision_id: string;

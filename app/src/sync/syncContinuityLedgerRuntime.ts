@@ -7,14 +7,14 @@ import {
 } from './syncContinuityLedger';
 import {
   MEMORY_RECORD_ENTITY_SPECS,
-} from './syncMemoryRecords';
+} from './memory/syncMemoryRecords';
 import {
   bootstrapMemoryRecordSpecsForIdentity,
   type MemoryRecordsBootstrapRuntimeResult,
-} from './syncMemoryRecordsRuntime';
+} from './memory/syncMemoryRecordsRuntime';
 import {
   deactivateMemoryRecordsCapture,
-} from './syncMemoryRecordsSqlitePort';
+} from './memory/syncMemoryRecordsSqlitePort';
 
 export type ContinuityLedgerBootstrapRuntimeResult =
   MemoryRecordsBootstrapRuntimeResult;

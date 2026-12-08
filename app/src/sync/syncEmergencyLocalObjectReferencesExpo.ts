@@ -24,7 +24,7 @@ import {
   prepareTogetherWalkedLifeLocalIndex,
   TOGETHER_WALKED_LIFE_GLOBAL_KEYS,
   TOGETHER_WALKED_LIFE_INDEX_KEY,
-} from './syncTogetherWalkedLifeStorageDerivation';
+} from './life/syncTogetherWalkedLifeStorageDerivation';
 
 /** Rebind current local file references before retiring the old world's files. */
 export async function rebindEmergencyAndroidLocalObjectReferences(

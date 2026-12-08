@@ -29,17 +29,17 @@ import {
 import {
   ReadingWorkspaceBusinessApplier,
   READING_WORKSPACE_BATCH_CAPTURE_POLICY,
-} from './syncReadingWorkspaceApply';
+} from './reading/syncReadingWorkspaceApply';
 import {
   readingWorkspaceAsyncStorageBusinessPort,
-} from './syncReadingWorkspaceAsyncStoragePort';
+} from './reading/syncReadingWorkspaceAsyncStoragePort';
 import {
   ReadingObjectsBusinessApplier,
   READING_OBJECTS_BATCH_CAPTURE_POLICY,
-} from './syncReadingObjectsApply';
+} from './reading/syncReadingObjectsApply';
 import {
   readingObjectsAsyncStorageBusinessPort,
-} from './syncReadingObjectsAsyncStoragePort';
+} from './reading/syncReadingObjectsAsyncStoragePort';
 import {
   LettersLifeBusinessApplier,
   LETTERS_LIFE_BATCH_CAPTURE_POLICY,
@@ -57,10 +57,10 @@ import {
 import {
   TogetherWalkedLifeBusinessApplier,
   TOGETHER_WALKED_LIFE_BATCH_CAPTURE_POLICY,
-} from './syncTogetherWalkedLifeApply';
+} from './life/syncTogetherWalkedLifeApply';
 import {
   togetherWalkedLifeAsyncStorageBusinessPort,
-} from './syncTogetherWalkedLifeAsyncStoragePort';
+} from './life/syncTogetherWalkedLifeAsyncStoragePort';
 import {
   TheaterIsolatedBusinessApplier,
   THEATER_ISOLATED_BATCH_CAPTURE_POLICY,
@@ -180,10 +180,10 @@ import {
 import {
   AssistantLifeStateBusinessApplier,
   ASSISTANT_LIFE_STATE_BATCH_CAPTURE_POLICY,
-} from './syncAssistantLifeStateApply';
+} from './life/syncAssistantLifeStateApply';
 import {
   assistantLifeStateAsyncStorageBusinessPort,
-} from './syncAssistantLifeStateAsyncStoragePort';
+} from './life/syncAssistantLifeStateAsyncStoragePort';
 import {
   ChatCoreBusinessApplier,
   CHAT_CORE_BATCH_CAPTURE_POLICY,
@@ -201,10 +201,10 @@ import {
 import {
   MemoryExperienceBusinessApplier,
   MEMORY_EXPERIENCE_BATCH_CAPTURE_POLICY,
-} from './syncMemoryExperienceApply';
+} from './memory/syncMemoryExperienceApply';
 import {
   memoryExperienceAsyncStorageBusinessPort,
-} from './syncMemoryExperienceAsyncStoragePort';
+} from './memory/syncMemoryExperienceAsyncStoragePort';
 import {
   PersonaExpressionObjectsBusinessApplier,
   PERSONA_EXPRESSION_OBJECTS_BATCH_CAPTURE_POLICY,

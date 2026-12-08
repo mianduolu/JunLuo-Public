@@ -404,7 +404,7 @@ export async function enqueueCapturedMemoryRecordMutation(mutation: PlainMutatio
     if (mutation.revision.parents.length !== 1) {
       if (mutation.revision.parents.length < 2
         || !['upsert', 'delete'].includes(mutation.revision.operation)) throw error;
-      const { isPersistedCapturedMemoryMutation } = await import('./syncMemoryRecordsSqlitePort');
+      const { isPersistedCapturedMemoryMutation } = await import('./memory/syncMemoryRecordsSqlitePort');
       if (!await isPersistedCapturedMemoryMutation(mutation)) throw error;
     }
     const { applyVerifiedAndroidSyncMutation } = await import('./syncAndroidMutationLedger');

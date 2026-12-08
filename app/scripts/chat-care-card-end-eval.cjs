@@ -24,7 +24,7 @@ const sourcePaths = ['app/src/ai/behavior/chatCareUpdates.ts', 'app/src/ai/behav
 
 function fixture() {
   const db = new DatabaseSync(':memory:');
-  const sqlSource = fs.readFileSync(path.join(root, 'app/src/sync/syncMemoryRecordsSql.ts'), 'utf8');
+  const sqlSource = fs.readFileSync(path.join(root, 'app/src/sync/memory/syncMemoryRecordsSql.ts'), 'utf8');
   for (const table of ['continuity_events', 'continuity_event_transitions', 'continuity_event_links', 'continuity_event_candidates']) {
     const ddl = sqlSource.match(new RegExp('CREATE TABLE IF NOT EXISTS ' + table + ' \\([\\s\\S]*?\\n\\);'));
     assert.ok(ddl, table); db.exec(ddl[0]);
@@ -49,7 +49,7 @@ function fixture() {
       runBackupRestoreDataEpochCommit: async (epoch, work) => ({ committed: epoch === 1, value: epoch === 1 ? await work() : undefined }) },
     'app/src/chat/chatAuxiliaryDiagnostics.ts': { recordChatCareRejection: code => rejected.push(code),
       runChatAuxiliaryOperation: async (_meta, work) => ({ ok: true, value: await work() }) },
-    'app/src/sync/syncMemoryRecordsSqlitePort.ts': { runWithMemoryRecordsCaptureSuppressed: work => work(port) },
+    'app/src/sync/memory/syncMemoryRecordsSqlitePort.ts': { runWithMemoryRecordsCaptureSuppressed: work => work(port) },
     'app/src/bodySignal/bodySignalCareStore.ts': { loadBodySignalCareEvidence: async () => [] },
     'app/src/proactive/unifiedContactHandoff.ts': { prepareUnifiedContactChatHandoff: async () => null,
       commitUnifiedContactChatHandoff: async () => { throw new Error('unexpected handoff'); } },

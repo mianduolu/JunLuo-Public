@@ -1,7 +1,7 @@
-import { assertMemoryRecordsMutationV1, getMemoryRecordObjectRefs } from './syncMemoryRecords';
-import { mergeMemoryStatsPayload, memoryRecordCorrectionMarker } from './syncMemoryRecordsMerge';
+import { assertMemoryRecordsMutationV1, getMemoryRecordObjectRefs } from './memory/syncMemoryRecords';
+import { mergeMemoryStatsPayload, memoryRecordCorrectionMarker } from './memory/syncMemoryRecordsMerge';
 import { assertMemoryExperienceMutationV1, mergePostReadingSyncValuesV1, mergePostNoticeReadSyncValuesV1,
-  type PostReadingSyncValueV1, type PostNoticeReadSyncValueV1 } from './syncMemoryExperience';
+  type PostReadingSyncValueV1, type PostNoticeReadSyncValueV1 } from './memory/syncMemoryExperience';
 import type { JsonValue, PlainMutationV1 } from './syncProtocol';
 
 type Entity = PlainMutationV1['entity'];

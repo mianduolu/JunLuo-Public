@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const ts = require('typescript');
 const sourceRoot = path.resolve(__dirname, '../src');
-const testedModules = new Set(["ai/assistantNearStatus","chat/chatSleepSchedule","life/sleepPlanGeneration","life/sleepPlanPolicy","life/sleepPlanRuntime","life/sleepPlanStore","proactive/unifiedContact","proactive/unifiedContactDispatch","proactive/unifiedContactHandoff","proactive/unifiedContactRuntime","proactive/unifiedContactStore","sync/syncAssistantLifeState","sync/syncAssistantLifeStateMerge"]);
+const testedModules = new Set(["ai/assistantNearStatus","chat/chatSleepSchedule","life/sleepPlanGeneration","life/sleepPlanPolicy","life/sleepPlanRuntime","life/sleepPlanStore","proactive/unifiedContact","proactive/unifiedContactDispatch","proactive/unifiedContactHandoff","proactive/unifiedContactRuntime","proactive/unifiedContactStore","sync/life/syncAssistantLifeState","sync/life/syncAssistantLifeStateMerge"]);
 const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 const MIN = 60000;
 const AT = Date.parse('2026-10-28T01:00:00+08:00');
@@ -97,7 +97,7 @@ function harness() {
     'proactive/unifiedContactScheduleRecovery': {recordContactScheduleRecoveryProvided:async()=>{}},
     'proactive/phoneEmergencyContact': {recordPhoneEmergencyHandled:()=>{}},
     'proactive/unifiedContactWeeklyReview': {recordContactWeeklyReviewProvided:async()=>{}},
-    'sync/syncAssistantLifeStateStorageBridge': {assistantLifeStateStorageBridge:storage},
+    'sync/life/syncAssistantLifeStateStorageBridge': {assistantLifeStateStorageBridge:storage},
     'sync/syncRelationshipAuthorizationStorageBridge': {relationshipAuthorizationStorageBridge:storage},
     'sync/syncOwnDayPlanState': {assertOwnDayPlanNight:()=>{},mergeOwnDayPlanState:()=>undefined},
     'sync/syncProtocol': {assertJsonValue:value=>assert.doesNotThrow(()=>JSON.stringify(value)), assertPlainMutationV1:()=>{}},
@@ -267,13 +267,13 @@ async function suite(){
     const h=harness(),s=h.load('life/sleepPlanStore'),p=h.load('life/sleepPlanPolicy');
     h.time(AT+14*MIN);await s.recordSleepGreetingDelivery(p.sleepGreetingBoundary(h.night(),h.state,h.now()),{sessionId:'session',messageId:'farewell',deliveredAt:h.now()});
     const incoming=h.night(),old=clone(incoming); delete old.nightSleepPlan.pendingSleep.greeting;delete old.nightSleepPlan.events[0].greeting;
-    h.load('sync/syncAssistantLifeState').assertAssistantLifeStateRecord('life-day',incoming.dateKey,incoming);
-    const merge=h.load('sync/syncAssistantLifeStateMerge');
+    h.load('sync/life/syncAssistantLifeState').assertAssistantLifeStateRecord('life-day',incoming.dateKey,incoming);
+    const merge=h.load('sync/life/syncAssistantLifeStateMerge');
     for(const [a,b] of [[old,incoming],[incoming,old]]){
       const result=merge.mergeLifeDayRuntimeProgress(a,b);
       assert.equal(result.nightSleepPlan.pendingSleep.greeting.deliveredAt,AT+14*MIN);
       assert.equal(result.nightSleepPlan.events[0].greeting.messageId,'farewell');
-      h.load('sync/syncAssistantLifeState').assertAssistantLifeStateRecord('life-day',result.dateKey,result);
+      h.load('sync/life/syncAssistantLifeState').assertAssistantLifeStateRecord('life-day',result.dateKey,result);
     }
   });
   await test('actual return runtime saves and emits one original message, then waits locally with AI off',async()=>{
