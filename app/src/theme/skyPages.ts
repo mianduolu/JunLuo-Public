@@ -65,16 +65,32 @@ export type SkyPageEntry = {
  * - 因此内容区取 **0.98**（最低达标值）；0.98 以上只增加厚度、不再解决
  *   新的对比问题。真机若因取色/profile 出现 4.4x，按 0.985 / 0.99 上调。
  * - 顶部天空完全透明区 `SKY_SCRIM_CLEAR_HEIGHT_DP = 72`（状态栏 + 页头），
- *   渐隐终点 `SKY_SCRIM_FADE_HEIGHT_DP = 220`，与基线采样带
- *   （1080×2400 的顶部 600px ≈ 218dp）对齐：采样带以下必须已经是厚纱幕。
+ *   渐隐终点 `SKY_SCRIM_FADE_HEIGHT_DP = 160`（SKY-C 由 220 收紧）。
  *
- * 注意：纱幕只解决“内容区”。渐隐带内不得放正文/卡片；页头文字必须按
- * `getSkyTextTone(theme, 'top')` 选色（`audit-day-night` 会检查）。
+ * 160dp 处的实测值（`audit:sky-continuity` 会重算并卡住这个几何）：
+ * - alpha = 0.98（满厚度），夜间最暗天空下正文 9.57:1、`textSecondary` 4.51:1，
+ *   16/600 的区块标题色 `#668381` 为 3.78:1（大字 ≥3:1）。
+ * - 渐隐带 72–160dp 仍是过渡区：130dp 处 alpha≈0.646，正文只有 4.53:1、
+ *   `textSecondary` 2.13:1、区块标题 1.79:1，**不能放正文/卡片**。
+ *   因此页面首个区块若要压在带内，必须用 `SkyPageBody`（同文件导出）把内容
+ *   推到 ≥160dp；该包装器是可选的，页面接入由页面所属批次完成（见 `SKY_DECISIONS.md`）。
+ *
+ * 注意：纱幕只解决“内容区”。页头文字走 `AppHeader` 自带的柔和底
+ * （`skyHeaderSurface.ts`，由 `SkyReadabilityContext` 下发 tone）。
  */
 export const SKY_CONTENT_SCRIM_OPACITY = 0.98;
 export const SKY_CONTENT_SCRIM_COLOR = colors.pageLight;
 export const SKY_SCRIM_CLEAR_HEIGHT_DP = 72;
-export const SKY_SCRIM_FADE_HEIGHT_DP = 220;
+export const SKY_SCRIM_FADE_HEIGHT_DP = 160;
+
+/**
+ * `SkyPageBody` 的统一顶部留白：把首个区块推到满纱幕之下。
+ *
+ * 推算：页头盒下沿 ≈ 状态栏(24) + 页面上内边距(16) + 页头 64 + 页头下外边距 16
+ * ≈ 120dp；补 40dp 后首个区块从 160dp 开始，正好是渐隐终点。
+ * 刘海机（状态栏 44）会更靠下，仍 ≥160dp。
+ */
+export const SKY_PAGE_BODY_TOP_PADDING_DP = 40;
 
 export const SKY_PAGES = [
   // ---- 沉浸页：天空是整页背景 ----

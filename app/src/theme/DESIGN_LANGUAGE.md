@@ -35,7 +35,9 @@
 - 每个子页只声明一套表面：三套实色之一，或“透明根 + `SkyScrim`”。不得混用。
 - 使用天空纱幕的页面：根容器 `backgroundColor: 'transparent'`，把 `SkyScrim` 放在内容之下；内容区文字与卡片压在厚纱幕上，不再依赖整页实色底。
 - 逐条换算见 `skyPages.ts` 的 `SKY_CONTENT_SCRIM_OPACITY` 注释：`pageLight` 0.98 叠在夜间最暗天空 `#1A183D` 上，`textSecondary` 为 **4.51:1**（0.975 只有 4.46:1），正文 9.57:1，白 72% 卡片上的次要文字 4.78:1。因此内容区最低 0.98。
-- 页头天空带完全透明（默认 72dp），向下在 220dp 内渐隐到满厚度；渐隐带内不得放正文、卡片或按钮文字。
+- 顶部天空带（默认 72dp）保持透明，向下在 **160dp** 内渐隐到满厚度（SKY-C 由 220dp 收紧：220dp 时 160dp 处只有 0.583 alpha，首个区块标题落在带内）。160dp 处 alpha = 0.98、`textSecondary` 4.51:1。
+- 渐隐带（72–160dp）内不得放正文、卡片或按钮文字：130dp 处 alpha≈0.646，`textSecondary` 只有 2.13:1。首个区块若要更靠上，用 `SkyPageBody`（`SkyScrim.tsx` 导出，可选）把内容推到 ≥160dp；页面接入按批次完成。
+- 页头文字由 `AppHeader` 自带的柔和底承载（见 §4.1），不再直接压天空。
 - 夜空页（`today-timeline`、`body`）保留 `pageNight` 例外，不套天空纱幕（决定 1）。
 - 不允许出现青色整页、灰蓝白、浅蓝白作为页面底色（浅蓝白仅限聊天抽屉 `drawerSurface`）。
 - 页面根容器必须显式声明表面（实色或透明），不能依赖宿主底色（修复 MemoryBrowserScreen 类问题）。`audit:surfaces` 接受“透明的已登记天空页”。
@@ -160,7 +162,7 @@
 - **天空可读性（SKY-C）**：`AppHeader` 不再依赖背后的天色。未显式传 `tone` 时由 `SkyReadabilityContext`（App 根层唯一一份）给出 tone；显式 `tone` 仍然优先。页头在标题行背后画一层与页头同宽、圆角 `lg(16)` 的柔和底：
   | tone | 底色（叠在 `pageLight` / `pageNight` 上） | 标题 | 副标题 | 最差对比（白昼 / 夜间） |
   |---|---|---|---|---|
-  | `light`（深字） | `pageLight` @ 0.95 | `colors.text` | `colors.textSecondary` | 9.63:1 / — |
+  | `light`（深字） | `pageLight` @ 0.95 | `colors.text` | `colors.textSecondary` | 9.62:1（副标题 4.53:1） |
   | `dark`（白字） | `pageNight` @ 0.80 | `colors.onPrimary` | `rgba(255,255,255,0.7)` | — / 13.08:1（副标题 7.23:1） |
   0.95 / 0.80 由 `audit:day-night` 的“页头契约”重算得出（0.86 时副标题在最亮白昼天空只有 4.27:1；0.55 时继承 Context 的浅色子屏只有 2.72:1）。文字色不写死，由 `readableOn` / `compositeOver` 从该底色推导；状态栏那一条不铺底，顶部仍能看到天空。
 
@@ -351,6 +353,7 @@
 - 禁止把固定颜色的文字直接压在动态天空上。二选一：
   1. 使用按对比度选择的文字色（`getSkyTextTone` / `getOverlayTextStyle`，由天空当前色与半透明 scrim 合成后统一计算，页面不得自行判断）；
   2. 为文字区域提供半透明底：白昼 `rgba(255,255,255,0.85)`，夜间 `rgba(26,32,56,0.6)`。
+     **修订（SKY-C 实测）**：0.85 的浅底叠在最亮白昼天空上时 `textSecondary` 只有 4.2x:1，0.6 的深底叠在浅色页面上时白字不到 4.5:1。页头这类“整行正文 + 副标题”的区域按 §4.1 取 `pageLight@0.95` / `pageNight@0.80`，由 `audit:day-night` 的页头契约按 19 个天空采样 + 5 个不透明页面表面重算。
 - 标题、分段文字、chip 文字都适用；装饰性图形不适用。
 - 承载未选中控件的半透明卡片 / chip，其 scrim 不透明度必须使文字达到 §2.4 的对比要求：**≥4.5:1（白昼与夜间天空均需满足）**。按渐变两端（含最亮与最暗色）计算，不得只按夜间亮度调整；`audit:day-night` 会先合成 scrim 再判定。
 - **天空上的文字选色一律以对比度判定，禁止使用亮度阈值近似；合成背景须包含半透明层。** 在白字与 `colors.ink` 之间取对比度更高者；渐变按页头带（第 1 个色标）与页身带（其余色标）分别取最差采样。`audit:day-night` 会同时检查 `homeReadability.ts` 是否仍存在亮度阈值。

@@ -386,7 +386,11 @@ check('sky-continuity-root-layer', () => {
   if (!/: SkyTheme/.test(layer) || !/weatherKind/.test(layer)) throw new Error('root sky layer does not receive app-computed sky/weather');
   const scrim = read('app/src/components/sky/SkyScrim.tsx');
   if (!scrim.includes('SKY_CONTENT_SCRIM_OPACITY') || !scrim.includes('LinearGradient')) throw new Error('shared sky scrim is missing');
-  return 'root sky outside transition host; slide+fade only; refresh deferred';
+  if (!/fadeHeight = SKY_SCRIM_FADE_HEIGHT_DP/.test(scrim)) throw new Error('scrim fade height is not the shared constant');
+  const registry = read('app/src/theme/skyPages.ts');
+  const fadeDp = Number(/export const SKY_SCRIM_FADE_HEIGHT_DP\s*=\s*([\d.]+)/.exec(registry)?.[1]);
+  if (!(fadeDp > 0 && fadeDp <= 160)) throw new Error(`scrim reaches full opacity at ${fadeDp}dp; expected <= 160dp`);
+  return 'root sky outside transition host; slide+fade only; refresh deferred; scrim full by 160dp';
 });
 
 check('sky-header-readability-context', () => {

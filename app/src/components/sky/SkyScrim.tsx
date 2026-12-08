@@ -1,9 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import {
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import {
   SKY_CONTENT_SCRIM_COLOR,
   SKY_CONTENT_SCRIM_OPACITY,
+  SKY_PAGE_BODY_TOP_PADDING_DP,
   SKY_SCRIM_CLEAR_HEIGHT_DP,
   SKY_SCRIM_FADE_HEIGHT_DP,
 } from '../../theme/skyPages';
@@ -40,10 +48,14 @@ type Props = {
  * </View>
  * ```
  *
- * 厚度由 `skyPages.ts` 的共享常量推得：`pageLight` 0.98 叠在夜间最暗天空
- * `#1A183D` 上时，`textSecondary #697184` 为 4.51:1（α=0.975 只有 4.46:1），
- * 其余正文/卡片更宽裕。渐隐带内不得放正文或卡片；页头文字走
- * `getSkyTextTone(theme, 'top')`。
+ * 几何由 `skyPages.ts` 的共享常量给出：`SKY_SCRIM_CLEAR_HEIGHT_DP = 72` 起，
+ * 到 `SKY_SCRIM_FADE_HEIGHT_DP = 160` 达到满厚度（SKY-C 由 220 收紧），
+ * 160dp 处 alpha = 0.98：夜间最暗天空 `#1A183D` 上 `textSecondary #697184`
+ * 为 4.51:1、正文 9.57:1。
+ *
+ * 渐隐带（72–160dp）内不得放正文、卡片或按钮文字：130dp 处 alpha≈0.646，
+ * `textSecondary` 只有 2.13:1。页首要压带内的内容用 `SkyPageBody` 下推。
+ * 页头文字本身由 `AppHeader` 自带的柔和底承载（`skyHeaderSurface.ts`）。
  *
  * 夜空页（`today-timeline` / `body`）保留 `pageNight` 例外，不套本纱幕。
  */
@@ -71,3 +83,43 @@ export function SkyScrim({
     />
   );
 }
+
+type SkyPageBodyProps = {
+  children: ReactNode;
+  /** 顶部留白；默认 `SKY_PAGE_BODY_TOP_PADDING_DP`（把首个区块推到满纱幕之下）。 */
+  topPadding?: number;
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * 统一的“内容起点”包装器（SKY-C，可选组件）。
+ *
+ * 渐隐带 72–160dp 内放正文会低于阈值（130dp 处 `textSecondary` 2.13:1），
+ * 所以页头之下的第一个区块必须从 ≥160dp 开始。把内容包进本组件即可：
+ *
+ * ```tsx
+ * <SkyScrim />
+ * <AppHeader ... />
+ * <SkyPageBody>
+ *   <ScrollView ...>…</ScrollView>
+ * </SkyPageBody>
+ * ```
+ *
+ * **状态：尚未接入**。`app/src/screens/**` 由并行批次维护，本包只提供组件与
+ * 常量；页面接入时按页确认首个区块的实测位置（真机抽帧，见
+ * `screenshots/after-unify/sky/BASELINE.md`）。
+ */
+export function SkyPageBody({
+  children,
+  topPadding = SKY_PAGE_BODY_TOP_PADDING_DP,
+  style,
+}: SkyPageBodyProps) {
+  return <View style={[styles.body, { paddingTop: topPadding }, style]}>{children}</View>;
+}
+
+const styles = StyleSheet.create({
+  // 包住 ScrollView 时必须有高度，否则 flex:1 的子项会被算成 0。
+  body: {
+    flex: 1,
+  },
+});

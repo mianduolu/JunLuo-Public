@@ -16,7 +16,7 @@
  * 退出码：存在未列入 ALLOWLIST 的违规时为 1，否则为 0。
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -218,12 +218,9 @@ const PAGES = [
     adaptive: {
       required: false,
       evidence: [],
-      note: '外层使用 BackgroundSurface，但根容器 styles.root 声明了不透明 colors.pageNight（#1A2038），动态天空实际不可见；页头 tone="dark" 压在该固定底色上。',
+      note: '外层使用 BackgroundSurface，但根容器 styles.root 声明了不透明 colors.pageNight（#1A2038），动态天空实际不可见；页头 tone="dark" 落在 skyHeaderSurface 的夜间柔和底上，由本脚本的“页头契约”统一计算（不再读 AppHeader 的固定字色样式）。',
     },
-    overSky: [
-      { file: FILES.appHeader, style: 'titleDark', note: '时间轴页头标题（AppHeader tone="dark"）' },
-      { file: FILES.appHeader, style: 'subtitleDark', note: '时间轴页头副标题（AppHeader tone="dark"）' },
-    ],
+    overSky: [],
   },
   {
     page: 'PeriodScreen',
@@ -1055,6 +1052,261 @@ function auditSkyRegistry() {
   return { violations, summary };
 }
 
+// ---------------------------------------------------------------------------
+// 页头契约（SKY-C：Context 下发 tone + AppHeader 自带柔和底）
+// ---------------------------------------------------------------------------
+
+const SKY_HEADER_FILE = 'app/src/components/sky/skyHeaderSurface.ts';
+const SKY_READABILITY_FILE = 'app/src/components/sky/SkyReadabilityContext.tsx';
+const APP_SHELL_FILE = 'app/App.tsx';
+const HEADER_MIN_CONTRAST = 4.5;
+
+/** 解析页头底色的不透明度与色相 token（组件内唯一来源）。 */
+function parseHeaderPlate() {
+  const { source } = readSource(SKY_HEADER_FILE);
+  const alphas = new Map();
+  const alphaBlock = /SKY_HEADER_PLATE_ALPHA[^{]*\{([\s\S]*?)\}/.exec(source)?.[1] ?? '';
+  for (const m of alphaBlock.matchAll(/(light|dark)\s*:\s*([\d.]+)/g)) alphas.set(m[1], Number(m[2]));
+  const surfaces = new Map();
+  const surfaceBlock = /PLATE_SURFACE[^{]*\{([\s\S]*?)\}/.exec(source)?.[1] ?? '';
+  for (const m of surfaceBlock.matchAll(/(light|dark)\s*:\s*colors\.([\w$]+)/g)) surfaces.set(m[1], m[2]);
+  return { source, alphas, surfaces };
+}
+
+function headerInk(name) {
+  // `parseSimplePalette` skips an entry that follows a top-level comment line
+  // (e.g. `pageLight` / `pageWarm` sit under one). Read the token source directly.
+  const fromSource = new RegExp(`(?:^|\\s)${name}:\\s*'([^']+)'`).exec(colorsSource)?.[1];
+  const raw = fromSource ?? palettes.colors.get(name);
+  return raw ? parseColor(raw) : null;
+}
+
+/** 半透明文字色先合成到底色再算对比度（与 `skyHeaderSurface.ts` 一致）。 */
+function inkRatio(ink, background) {
+  return contrastRatio(composite(ink, background), background);
+}
+
+const HEADER_TITLE_LADDER = { light: ['text'], dark: ['onPrimary'] };
+const HEADER_SUBTITLE_LADDER = {
+  light: ['textSecondary', 'text'],
+  dark: ['nightTextMuted', 'onPrimary'],
+};
+
+/** 复现 `pickInk`：按层级取第一个达标的候选，否则取对比度最高者。 */
+function resolveHeaderInk(ladder, background) {
+  for (const name of ladder) {
+    const ink = headerInk(name);
+    if (ink && inkRatio(ink, background) >= HEADER_MIN_CONTRAST) {
+      return { name, ratio: inkRatio(ink, background) };
+    }
+  }
+  let best = null;
+  for (const name of ladder) {
+    const ink = headerInk(name);
+    if (!ink) continue;
+    const ratio = inkRatio(ink, background);
+    if (!best || ratio > best.ratio) best = { name, ratio };
+  }
+  return best;
+}
+
+/** 该天空采样下运行时选出的 tone（与 homeReadability 同一规则）。 */
+function headerToneForSky(skyColor) {
+  const ink = parseColor(palettes.colors.get('ink'));
+  const white = parseColor(palettes.colors.get('onPrimary'));
+  const darkWorst = contrastRatio(ink, skyColor);
+  const lightWorst = contrastRatio(white, skyColor);
+  return lightWorst > darkWorst ? 'dark' : 'light';
+}
+
+function evaluateHeaderOnSky(plate, tone, skyColor) {
+  const hue = headerInk(plate.surfaces.get(tone));
+  if (!hue) return null;
+  // 运行时把 alpha 量化到 1/255（8 位十六进制），这里同步，避免审计比实际略乐观。
+  const alpha = Math.round(plate.alphas.get(tone) * 255) / 255;
+  const background = composite({ ...hue, a: alpha }, skyColor);
+  return {
+    background,
+    title: resolveHeaderInk(HEADER_TITLE_LADDER[tone], background),
+    subtitle: resolveHeaderInk(HEADER_SUBTITLE_LADDER[tone], background),
+  };
+}
+
+function evaluateHeaderOnSurface(plate, tone, surfaceColor) {
+  if (!surfaceColor) return null;
+  return evaluateHeaderOnSky(plate, tone, surfaceColor);
+}
+
+function auditSkyHeader() {
+  const violations = [];
+  const plate = parseHeaderPlate();
+
+  if (plate.alphas.size !== 2 || plate.surfaces.size !== 2) {
+    violations.push(`无法解析 ${SKY_HEADER_FILE} 的 SKY_HEADER_PLATE_ALPHA / PLATE_SURFACE`);
+  }
+  if (!/readableOn\s*\(/.test(plate.source) || !/compositeOver\s*\(/.test(plate.source)) {
+    violations.push(`${SKY_HEADER_FILE} 未用 readableOn / compositeOver 从底色推导文字色（禁止写死字色）`);
+  }
+  if (/\b(?:title|subtitle|glyph)\s*:\s*['"]#/.test(plate.source)) {
+    violations.push(`${SKY_HEADER_FILE} 出现写死的页头文字色`);
+  }
+
+  // 接线：App 根层提供 Context，AppHeader 消费它，显式 tone 仍然优先。
+  const appSource = readSource(APP_SHELL_FILE).source;
+  if (!/<SkyReadabilityProvider\b/.test(appSource) || !/value=\{skyReadability\}/.test(appSource)) {
+    violations.push(`${APP_SHELL_FILE} 未在根层提供 <SkyReadabilityProvider value={skyReadability}>`);
+  }
+  if (!readSource(SKY_READABILITY_FILE).source.includes('createContext')) {
+    violations.push(`${SKY_READABILITY_FILE} 不是 Context 实现`);
+  }
+  const headerSource = readSource(FILES.appHeader).source;
+  if (!/useSkyReadability\s*\(/.test(headerSource)) {
+    violations.push(`${FILES.appHeader} 未消费 SkyReadabilityContext（页头会退回 1.0:1）`);
+  }
+  if (!/tone\s*\?\?\s*readability\?\.tone/.test(headerSource)) {
+    violations.push(`${FILES.appHeader} 没有实现“显式 tone 优先、否则取 Context tone”`);
+  }
+  if (!/resolveSkyHeaderSurface\s*\(/.test(headerSource)) {
+    violations.push(`${FILES.appHeader} 没有渲染自身柔和底（resolveSkyHeaderSurface）`);
+  }
+
+  // 每个未显式传 tone 的调用点都落在 Context 覆盖范围内。
+  const noToneCallSites = [];
+  const walkSrc = (dir) => {
+    const out = [];
+    const absolute = path.join(REPO_ROOT, dir);
+    let names = [];
+    try {
+      names = readdirSync(absolute);
+    } catch {
+      return out;
+    }
+    for (const name of names) {
+      const rel = `${dir}/${name}`;
+      let stat;
+      try {
+        stat = statSync(path.join(REPO_ROOT, rel));
+      } catch {
+        continue;
+      }
+      if (stat.isDirectory()) out.push(...walkSrc(rel));
+      else if (name.endsWith('.tsx')) out.push(rel);
+    }
+    return out;
+  };
+  for (const file of walkSrc('app/src')) {
+    if (file.endsWith('components/AppHeader.tsx')) continue;
+    const { source } = readSource(file);
+    for (const match of source.matchAll(/<AppHeader\b([\s\S]*?)\/>/g)) {
+      if (/(^|\s)tone=/.test(match[1])) continue;
+      noToneCallSites.push(file);
+      break;
+    }
+  }
+
+  // 对比度契约：每个天空采样按它自己选的 tone；再叠到不透明页面表面（Provider 在根层，
+  // 日程子屏等会继承 tone，但背后不是天空）。
+  const surfaceSamples = [
+    { label: 'pageLight', color: headerInk('pageLight') },
+    { label: 'pageWarm', color: headerInk('pageWarm') },
+    { label: 'pageNight', color: headerInk('pageNight') },
+    { label: 'drawerSurface', color: headerInk('drawerSurface') },
+    { label: '#FFFFFF', color: parseColor('#FFFFFF') },
+  ].filter((entry) => entry.color);
+
+  const day = [];
+  const night = [];
+  for (const sky of DAY_SKY) {
+    const skyColor = parseColor(sky.color);
+    if (!skyColor) continue;
+    const tone = headerToneForSky(skyColor);
+    const result = evaluateHeaderOnSky(plate, tone, skyColor);
+    if (!result) continue;
+    day.push({ sky, tone, ...result });
+  }
+  for (const sky of NIGHT_SKY) {
+    const skyColor = parseColor(sky.color);
+    if (!skyColor) continue;
+    const tone = headerToneForSky(skyColor);
+    const result = evaluateHeaderOnSky(plate, tone, skyColor);
+    if (!result) continue;
+    night.push({ sky, tone, ...result });
+  }
+
+  const inherited = surfaceSamples.map((entry) => {
+    const dark = evaluateHeaderOnSurface(plate, 'dark', entry.color);
+    const light = evaluateHeaderOnSurface(plate, 'light', entry.color);
+    return { label: entry.label, dark, light };
+  });
+
+  const worstOf = (rows, key) => rows.reduce((worst, row) => (!worst || row[key].ratio < worst[key].ratio ? row : worst), null);
+  const dayTitle = worstOf(day, 'title');
+  const daySubtitle = worstOf(day, 'subtitle');
+  const nightTitle = worstOf(night, 'title');
+  const nightSubtitle = worstOf(night, 'subtitle');
+
+  for (const [label, rows] of [['白昼', day], ['夜间', night]]) {
+    for (const row of rows) {
+      if (row.title.ratio < HEADER_MIN_CONTRAST) {
+        violations.push(`${label}页头标题：${row.tone} 底叠在 ${row.sky.period} ${row.sky.color} = ${row.title.ratio.toFixed(2)}:1 < 4.5`);
+      }
+      if (row.subtitle.ratio < HEADER_MIN_CONTRAST) {
+        violations.push(`${label}页头副标题：${row.tone} 底叠在 ${row.sky.period} ${row.sky.color} = ${row.subtitle.ratio.toFixed(2)}:1 < 4.5`);
+      }
+      // 页头底必须厚到承载语义上的次要色；否则副标题被迫退化成正文色，
+      // 等于“柔和底”被悄悄削薄（0.86 / 0.55 的回归会在这里被挡住）。
+      const intended = HEADER_SUBTITLE_LADDER[row.tone][0];
+      if (row.subtitle.name !== intended) {
+        violations.push(
+          `${label}页头副标题退化为 ${row.subtitle.name}（${row.subtitle.ratio.toFixed(2)}:1）：`
+          + `${row.tone} 底的 ${row.sky.period} ${row.sky.color} 承载不住 ${intended}，说明页头底太薄`,
+        );
+      }
+    }
+  }
+  // 继承 Provider 的不透明页面：Provider 在根层，日程子屏等“继承 tone 但背后不是天空”
+  // 的页头也必须达标。tone=light 只会在亮天空出现，因此只检查浅色页面；
+  // tone=dark 可能在浅色页面上出现（夜间），也要检查。
+  for (const entry of inherited) {
+    if (!entry.dark || !entry.light) continue;
+    if (entry.label !== 'pageNight') {
+      if (entry.light.title.ratio < HEADER_MIN_CONTRAST) {
+        violations.push(`页头标题落在不透明 ${entry.label}（tone=light）= ${entry.light.title.ratio.toFixed(2)}:1 < 4.5`);
+      }
+      if (entry.light.subtitle.ratio < HEADER_MIN_CONTRAST) {
+        violations.push(`页头副标题落在不透明 ${entry.label}（tone=light）= ${entry.light.subtitle.ratio.toFixed(2)}:1 < 4.5`);
+      }
+    }
+    if (entry.dark.title.ratio < HEADER_MIN_CONTRAST) {
+      violations.push(`页头标题落在不透明 ${entry.label}（tone=dark）= ${entry.dark.title.ratio.toFixed(2)}:1 < 4.5`);
+    }
+    if (entry.dark.subtitle.ratio < HEADER_MIN_CONTRAST) {
+      violations.push(`页头副标题落在不透明 ${entry.label}（tone=dark）= ${entry.dark.subtitle.ratio.toFixed(2)}:1 < 4.5`);
+    }
+    if (entry.dark.subtitle.name !== HEADER_SUBTITLE_LADDER.dark[0]) {
+      violations.push(`页头副标题落在不透明 ${entry.label}（tone=dark）退化为 ${entry.dark.subtitle.name}：页头底太薄`);
+    }
+    if (entry.label !== 'pageNight' && entry.light.subtitle.name !== HEADER_SUBTITLE_LADDER.light[0]) {
+      violations.push(`页头副标题落在不透明 ${entry.label}（tone=light）退化为 ${entry.light.subtitle.name}：页头底太薄`);
+    }
+  }
+
+  return {
+    violations,
+    alphas: plate.alphas,
+    noToneCallSites,
+    day: { title: dayTitle, subtitle: daySubtitle },
+    night: { title: nightTitle, subtitle: nightSubtitle },
+    inherited: inherited.map((entry) => ({
+      label: entry.label,
+      darkTitle: entry.dark.title.ratio,
+      darkSubtitle: entry.dark.subtitle.ratio,
+      lightTitle: entry.light.title.ratio,
+      lightSubtitle: entry.light.subtitle.ratio,
+    })),
+  };
+}
+
 function main() {
   console.log('JunLuo 昼夜天空文字对比静态审计');
   console.log('规则：DESIGN_LANGUAGE.md §2.4 / §12.1 / §12.2');
@@ -1092,6 +1344,36 @@ function main() {
     console.log(`  · 最差天空色：${sample.worstSecondary.sky.period} ${sample.worstSecondary.sky.color}`);
   }
   for (const violation of registryViolations) console.log(`  - ${violation}`);
+  console.log('');
+
+  const headerAudit = auditSkyHeader();
+  const headerViolations = headerAudit.violations;
+  console.log(`[${headerViolations.length ? '违规' : '通过'}] 页头契约（AppHeader 柔和底 + SkyReadabilityContext）`);
+  console.log(
+    `  · 底色：浅色 tone=${headerAudit.alphas.get('light')} / 深色 tone=${headerAudit.alphas.get('dark')}`
+    + '（色相分别取 colors.pageLight / colors.pageNight）',
+  );
+  if (headerAudit.day.title && headerAudit.night.title) {
+    const { day, night } = headerAudit;
+    console.log(
+      `  · 最差 标题：白昼 ${day.title.title.ratio.toFixed(2)}:1（${day.title.sky.period} ${day.title.sky.color}）`
+      + ` / 夜间 ${night.title.title.ratio.toFixed(2)}:1（${night.title.sky.period} ${night.title.sky.color}）`,
+    );
+    console.log(
+      `  · 最差 副标题：白昼 ${day.subtitle.subtitle.ratio.toFixed(2)}:1（${day.subtitle.sky.period} ${day.subtitle.sky.color}）`
+      + ` / 夜间 ${night.subtitle.subtitle.ratio.toFixed(2)}:1（${night.subtitle.sky.period} ${night.subtitle.sky.color}）`,
+    );
+  }
+  console.log(
+    `  · 未显式传 tone 的 AppHeader 调用点 ${headerAudit.noToneCallSites.length} 处，全部由根层 Context 提供 tone`,
+  );
+  for (const entry of headerAudit.inherited) {
+    console.log(
+      `  · 继承 Context 落在不透明 ${entry.label}：tone=dark ${entry.darkTitle.toFixed(2)}:1 / ${entry.darkSubtitle.toFixed(2)}:1；`
+      + `tone=light ${entry.lightTitle.toFixed(2)}:1 / ${entry.lightSubtitle.toFixed(2)}:1`,
+    );
+  }
+  for (const violation of headerViolations) console.log(`  - ${violation}`);
   console.log('');
 
   for (const page of PAGES) {
@@ -1194,11 +1476,11 @@ function main() {
   }
 
   console.log(`页面合计 ${PAGES.length}：通过 ${passPages}，违规 ${violationPages}，需人工 ${manualPages}。`);
-  if (violationPages > 0 || toneAuditFails || registryViolations.length > 0) {
-    console.log('结论：天空文字选色仍在使用亮度阈值，或动态/固定文字/纱幕在白天/夜间天空下低于阈值，退出码 1。');
+  if (violationPages > 0 || toneAuditFails || registryViolations.length > 0 || headerViolations.length > 0) {
+    console.log('结论：天空文字选色仍在使用亮度阈值，或动态/固定文字/纱幕/页头在白天/夜间天空下低于阈值，退出码 1。');
     process.exitCode = 1;
   } else {
-    console.log('结论：天空文字按对比度选色，登记表纱幕满足昼夜阈值，且未发现低于阈值的文字色。');
+    console.log('结论：天空文字按对比度选色，登记表纱幕与页头柔和底满足昼夜阈值，且未发现低于阈值的文字色。');
     process.exitCode = 0;
   }
 }

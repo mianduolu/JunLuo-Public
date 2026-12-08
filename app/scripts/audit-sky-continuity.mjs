@@ -119,7 +119,9 @@ if (!unionMatch) {
 const routes = [...unionMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
 
 // ---------------------------------------------------------------- 登记表
-const regText = read(REGISTRY_FILE);
+// Windows 检出是 CRLF：`[^']+'(.*)$` 这类带 $ 的逐行解析会被行尾 \r 打断，
+// 最后一个条目会被静默丢掉（曾漏掉 `secret-package`）。先统一成 LF。
+const regText = read(REGISTRY_FILE).replace(/\r\n/g, '\n');
 const scrimConstant = Number(/export const SKY_CONTENT_SCRIM_OPACITY\s*=\s*([\d.]+)/.exec(regText)?.[1]);
 if (!Number.isFinite(scrimConstant)) {
   console.error(`无法在 ${REGISTRY_FILE} 解析 SKY_CONTENT_SCRIM_OPACITY。`);
@@ -322,6 +324,39 @@ if (!scrimText.includes('SKY_CONTENT_SCRIM_OPACITY') || !scrimText.includes('Lin
   violations.push('SkyScrim 未使用共享纱幕常量或缺少渐变实现');
 }
 
+// ---------------------------------------------------------------- 7. 纱幕几何
+// 满不透明度位置必须 ≤160dp，且 SkyScrim 只能从登记表取常量（否则两处会悄悄分叉）。
+const MAX_FADE_HEIGHT_DP = 160;
+const fadeMatch = /export const SKY_SCRIM_FADE_HEIGHT_DP\s*=\s*([\d.]+)/.exec(regText);
+const clearMatch = /export const SKY_SCRIM_CLEAR_HEIGHT_DP\s*=\s*([\d.]+)/.exec(regText);
+const fadeDp = fadeMatch ? Number(fadeMatch[1]) : Number.NaN;
+const clearDp = clearMatch ? Number(clearMatch[1]) : Number.NaN;
+if (!Number.isFinite(fadeDp)) {
+  violations.push(`无法解析 ${REGISTRY_FILE} 的 SKY_SCRIM_FADE_HEIGHT_DP`);
+} else if (fadeDp > MAX_FADE_HEIGHT_DP) {
+  violations.push(
+    `SKY_SCRIM_FADE_HEIGHT_DP = ${fadeDp}dp 超过 ${MAX_FADE_HEIGHT_DP}dp：`
+    + '首个区块标题会重新落回渐隐带（130dp 处 textSecondary 只有 2.13:1）',
+  );
+}
+if (!Number.isFinite(clearDp)) {
+  violations.push(`无法解析 ${REGISTRY_FILE} 的 SKY_SCRIM_CLEAR_HEIGHT_DP`);
+} else if (Number.isFinite(fadeDp) && clearDp >= fadeDp) {
+  violations.push(`SKY_SCRIM_CLEAR_HEIGHT_DP (${clearDp}) 必须小于 SKY_SCRIM_FADE_HEIGHT_DP (${fadeDp})`);
+}
+for (const [prop, constant] of [
+  ['scrim', 'SKY_CONTENT_SCRIM_OPACITY'],
+  ['clearHeight', 'SKY_SCRIM_CLEAR_HEIGHT_DP'],
+  ['fadeHeight', 'SKY_SCRIM_FADE_HEIGHT_DP'],
+]) {
+  if (!new RegExp(`${prop}\\s*=\\s*${constant}\\b`).test(scrimText)) {
+    violations.push(`SkyScrim 的默认 ${prop} 不是登记表常量 ${constant}（两处常量会分叉）`);
+  }
+  if (new RegExp(`${prop}\\s*=\\s*[\\d.]+`).test(scrimText)) {
+    violations.push(`SkyScrim 把 ${prop} 写死成数字；必须引用 ${constant}`);
+  }
+}
+
 // ---------------------------------------------------------------- 输出
 const full = entries.filter((e) => e.skyRegion === 'full').length;
 const topFade = entries.filter((e) => e.skyRegion === 'top-fade').length;
@@ -332,6 +367,12 @@ console.log('天空连续性审计（只读源码，不连设备）');
 console.log(`  路由口径 ${NAV_FILE}：${routes.length} 条 ScreenName`);
 console.log(`  登记表   ${REGISTRY_FILE}：${entries.length} 条（full ${full} / top-fade ${topFade} / none ${none}）`);
 console.log(`  共享纱幕 SKY_CONTENT_SCRIM_OPACITY = ${scrimConstant}（top-fade 内容区下限）`);
+if (Number.isFinite(fadeDp) && Number.isFinite(clearDp)) {
+  console.log(
+    `  纱幕几何：${clearDp}dp 起渐隐，${fadeDp}dp 达到满不透明度（上限 ${MAX_FADE_HEIGHT_DP}dp）`
+    + `；${fadeDp}dp 处 alpha = ${scrimConstant}`,
+  );
+}
 console.log('');
 console.log(`  覆盖：${routes.length - missing.length}/${routes.length}${missing.length ? `，缺 ${missing.length}` : '，全部登记'}`);
 console.log(`  豁免：${exempts.length ? exempts.map((e) => `${e.screen}=${e.exempt}`).join(', ') : '无'}`);
