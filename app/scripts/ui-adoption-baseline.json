@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-08T06:48:11.789Z",
+  "commit": "fbabcddb79afca2be978a813c4947725f6cecc4e",
+  "chip": {
+    "files": [
+      "app/src/camera/CameraVisionStructuredResultView.tsx",
+      "app/src/gifts/giftStyles.ts",
+      "app/src/screens/CameraObservationHistoryScreen.tsx"
+    ],
+    "total": 6
+  },
+  "segment": {
+    "files": [
+      "app/src/ai/assistantSharedExperienceRuntime.ts",
+      "app/src/components/StartupSplash.tsx",
+      "app/src/reading/components/readingStyles.ts"
+    ],
+    "total": 6
+  }
+}

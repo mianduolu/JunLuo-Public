@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+/**
+ * audit-ui-adoption.mjs — 自定义 chip / segment 样式闸门（DESIGN_LANGUAGE.md §4.3）
+ *
+ * 目的：选中态的胶囊与分段控件必须走 src/ui 的 Chip / Segment，
+ * 页面里不再各自定义 `chip*` / `segment*` 样式。本脚本统计 `src/ui` 之外的
+ * 这类样式定义，并与基线快照比较：数量不得增加，增加即失败。
+ *
+ * 用法：
+ *   node scripts/audit-ui-adoption.mjs           检查（默认，只读）
+ *   node scripts/audit-ui-adoption.mjs --write   用当前代码重写基线
+ *
+ * 扫描范围：app/src/**\/*.{ts,tsx}
+ *   - 跳过 node_modules 与以 . 开头的目录；
+ *   - 跳过测试文件（*.test.ts[x] / *.spec.ts[x]、__tests__、__mocks__）；
+ *   - 跳过 app/src/ui/（原语自身就是这些样式的唯一合法来源）。
+ *
+ * 匹配规则（与 tools/arch-progress.cjs 的 chipStylesOutsideUi /
+ * segmentStylesOutsideUi 口径一致）：行首缩进不超过 6 个空格、
+ * 键名以 chip / segment 开头的 StyleSheet 样式定义，例如 `chip: {`、
+ * `chipSelected: {`、`segmentButton: {`。
+ * 只做文本匹配，不解析 AST；同一行里跟在其它键后面的定义不计入。
+ *
+ * 基线快照结构：
+ *   {
+ *     "generatedAt": ISO 时间,
+ *     "commit": HEAD,
+ *     "chip": { "files": [...], "total": n },
+ *     "segment": { "files": [...], "total": n }
+ *   }
+ *
+ * 退出码：0 通过；1 数量增加或出现新文件；2 基线缺失或损坏。
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const appDir = resolve(scriptDir, '..');
+const repoDir = resolve(appDir, '..');
+const srcDir = join(appDir, 'src');
+const uiDir = join(srcDir, 'ui');
+const baselinePath = join(scriptDir, 'ui-adoption-baseline.json');
+const writeMode = process.argv.includes('--write');
+
+const KINDS = [
+  { key: 'chip', label: 'chip（Chip）', pattern: /^\s{0,6}(chip\w*)\s*:\s*\{/ },
+  { key: 'segment', label: 'segment（Segment）', pattern: /^\s{0,6}(segment\w*)\s*:\s*\{/ },
+];
+
+const SKIP_DIRS = new Set(['node_modules', '__tests__', '__mocks__', 'assets']);
+const TEST_FILE_RE = /\.(test|spec)\.(ts|tsx)$/;
+
+function walk(dir, out = []) {
+  let names;
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return out;
+  }
+  for (const name of names.sort()) {
+    if (name.startsWith('.')) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (!SKIP_DIRS.has(name)) walk(path, out);
+    } else if ((name.endsWith('.ts') || name.endsWith('.tsx')) && !TEST_FILE_RE.test(name)) {
+      out.push(path);
+    }
+  }
+  return out;
+}
+
+function toRepoPath(file) {
+  return relative(repoDir, file).split(sep).join('/');
+}
+
+function collect() {
+  const result = Object.fromEntries(KINDS.map((kind) => [kind.key, { files: new Map(), total: 0 }]));
+  for (const file of walk(srcDir)) {
+    if (file.startsWith(uiDir + sep)) continue;
+    const repoPath = toRepoPath(file);
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    for (const kind of KINDS) {
+      for (const line of lines) {
+        const match = kind.pattern.exec(line);
+        if (!match) continue;
+        const entry = result[kind.key];
+        entry.total += 1;
+        if (!entry.files.has(repoPath)) entry.files.set(repoPath, []);
+        entry.files.get(repoPath).push(match[1]);
+      }
+    }
+  }
+  return result;
+}
+
+function currentCommit() {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: repoDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+
+const current = collect();
+
+function summarize(entry) {
+  return { files: [...entry.files.keys()].sort(), total: entry.total };
+}
+
+if (writeMode) {
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    commit: currentCommit(),
+    ...Object.fromEntries(Object.entries(current).map(([key, entry]) => [key, summarize(entry)])),
+  };
+  writeFileSync(baselinePath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  console.log(`已写入基线：${toRepoPath(baselinePath)}`);
+  console.log(`  commit：${payload.commit}`);
+  for (const kind of KINDS) {
+    const entry = payload[kind.key];
+    console.log(`  ${kind.label}：${entry.files.length} 个文件 / ${entry.total} 处定义`);
+    for (const file of entry.files) console.log(`    ${file}`);
+  }
+  process.exit(0);
+}
+
+let baseline;
+try {
+  baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
+} catch (error) {
+  console.error(`无法读取基线快照 ${toRepoPath(baselinePath)}：${error.message}`);
+  console.error('先运行：node app/scripts/audit-ui-adoption.mjs --write');
+  process.exit(2);
+}
+
+console.log('自定义 chip / segment 样式审计（DESIGN_LANGUAGE.md §4.3）');
+console.log('范围：app/src/**/*.{ts,tsx}（排除测试、src/ui、node_modules）');
+console.log('口径：行首 ≤6 空格的 chip* / segment* 样式定义');
+
+let failed = false;
+for (const kind of KINDS) {
+  const entry = summarize(current[kind.key]);
+  const base = baseline[kind.key] && typeof baseline[kind.key] === 'object'
+    ? {
+      files: Array.isArray(baseline[kind.key].files) ? baseline[kind.key].files : [],
+      total: Number(baseline[kind.key].total ?? 0),
+    }
+    : { files: [], total: 0 };
+  const baseFiles = new Set(base.files);
+  const newFiles = entry.files.filter((file) => !baseFiles.has(file));
+  const grew = entry.total > base.total;
+
+  const mark = grew || newFiles.length ? '✗' : '✓';
+  console.log(
+    `\n${mark} ${kind.label}：${entry.files.length} 个文件 / ${entry.total} 处定义`
+    + `（基线 ${base.files.length} 个文件 / ${base.total} 处）`,
+  );
+  for (const file of entry.files) {
+    const names = current[kind.key].files.get(file);
+    const flag = baseFiles.has(file) ? ' ' : ' NEW';
+    console.log(`  ${flag} ${file}  ${names.join(', ')}`);
+  }
+  if (grew) {
+    failed = true;
+    console.log(`  → 数量比基线多 ${entry.total - base.total} 处：请改用 src/ui 的 ${kind.key === 'chip' ? 'Chip' : 'Segment'}，不要新增自定义样式。`);
+  }
+  if (newFiles.length) {
+    failed = true;
+    console.log(`  → 新增文件不在基线内：${newFiles.join(', ')}`);
+  }
+  if (!grew && entry.total < base.total) {
+    console.log(`  ↓ 比基线少 ${base.total - entry.total} 处：可以运行 --write 锁定下降。`);
+  }
+}
+
+if (failed) {
+  console.log('\n结论：未通过。选中态胶囊 / 分段控件必须使用 src/ui 原语（Chip / Segment）。');
+  process.exit(1);
+}
+console.log('\n✓ 通过：src/ui 之外没有新增 chip / segment 样式定义。');
