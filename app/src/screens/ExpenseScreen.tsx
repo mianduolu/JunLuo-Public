@@ -88,6 +88,7 @@ import {
 } from '../expense/expenseStore';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
+import { contentColumn } from '../theme/tokens';
 import type { Navigate } from '../types/navigation';
 
 type ExpenseRange = 'month' | 'lastMonth' | 'last30';
@@ -1949,7 +1950,7 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
 
       {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
       <SkyPageBody topPadding={72}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} style={styles.contentScroll}>
         <View style={styles.mainTabRow}>
           {([
             { label: '账本', value: 'ledger' },
@@ -3213,6 +3214,8 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 25, fontWeight: '800', lineHeight: 31 },
   subtitle: { color: colors.muted, fontSize: 13, fontWeight: '600', lineHeight: 18 },
   content: { gap: 14, paddingHorizontal: 20, paddingBottom: 34 },
+  // RATIO_AUDIT C 组：金额卡/表单/主按钮原本拉满 764dp；收敛到 720 并居中。
+  contentScroll: { ...contentColumn },
   mainTabRow: {
     // Warm page identity now lives on the tab group instead of the page root
     // (SKY_DECISIONS.md 决定 3).

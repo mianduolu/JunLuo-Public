@@ -42,6 +42,7 @@ import {
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
+import { contentColumn } from '../theme/tokens';
 import type { Navigate } from '../types/navigation';
 import type { SkyTheme } from '../utils/sky';
 
@@ -635,6 +636,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
             { paddingBottom: Math.max(28, insets.bottom + 20), paddingTop: Math.max(18, insets.top + 8) },
           ]}
           keyboardShouldPersistTaps="handled"
+          style={styles.contentScroll}
         >
           <View style={{ paddingHorizontal: 18 }}>
             <AppHeader
@@ -1296,6 +1298,10 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     rowGap: 14,
+  },
+  // RATIO_AUDIT C 组：单列在 800dp 下被拉到 764dp，这里收敛到 720 并居中。
+  contentScroll: {
+    ...contentColumn,
   },
   header: {
     flexDirection: 'row',

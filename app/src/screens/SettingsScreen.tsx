@@ -13,7 +13,7 @@ import { useFontPreferences } from '../fonts/FontPreferences';
 import { loadNearbyWorldSnapshot } from '../nearby/nearbyWorldStore';
 import { loadCurrentSyncDevice } from '../sync/syncCurrentDevice';
 import { colors } from '../theme/colors';
-import { type as typeTokens } from '../theme/tokens';
+import { type as typeTokens, contentColumn } from '../theme/tokens';
 import { listToolPackages, registerBuiltinTools } from '../tools';
 import type { Navigate, ScreenName } from '../types/navigation';
 import { aiSettingsSections, type AiSettingsGroup } from './aiSettingsSections';
@@ -154,10 +154,12 @@ export function SettingsScreen({ navigate }: Props) {
   return (
     <View style={styles.page}>
       <SkyScrim />
-      <AppHeader title="设置" subtitle="白云小姐在整理这些开关中" variant="back" onNavigateBack={() => navigate('home')} />
+      <View style={styles.headerWrap}>
+        <AppHeader title="设置" subtitle="白云小姐在整理这些开关中" variant="back" onNavigateBack={() => navigate('home')} />
+      </View>
       {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
       <SkyPageBody topPadding={54}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} style={styles.contentScroll}>
         <SectionTitle>连接</SectionTitle>
         <View style={styles.section}>
           {renderAiEntries('connection')}
@@ -306,6 +308,13 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingBottom: 32,
+  },
+  // RATIO_AUDIT C 组：单列列表拉到 764dp、状态贴最右；内容与页头一起收敛到 720 居中。
+  headerWrap: {
+    ...contentColumn,
+  },
+  contentScroll: {
+    ...contentColumn,
   },
   sectionTitle: {
     ...typeTokens.subtitle,

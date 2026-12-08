@@ -37,3 +37,34 @@ export const motion = {
   normal: 220,
   slow: 320,
 } as const;
+
+/**
+ * Wide-screen adaptation (RATIO_AUDIT.md §7 P1).
+ *
+ * Above the 600dp tablet breakpoint a single column was stretching to 764dp on
+ * an 800×1280 viewport, pushing status text to the far edge. Pages cap their
+ * content column at `maxContentWidth` and centre it, so the reading width stays
+ * stable from 393dp to 800dp.
+ */
+export const layout = {
+  /** Single-column page content cap (dp). */
+  maxContentWidth: 720,
+  /** Chat message column and composer cap (dp). */
+  chatMaxWidth: 560,
+  /** Chat drawer panel cap (dp). */
+  chatDrawerMaxWidth: 480,
+} as const;
+
+/**
+ * Spread into a page content container / ScrollView style to get the shared
+ * centred, width-capped column:
+ *
+ * ```ts
+ * contentScroll: { ...contentColumn, paddingBottom: 32 }
+ * ```
+ */
+export const contentColumn = {
+  width: '100%',
+  maxWidth: layout.maxContentWidth,
+  alignSelf: 'center',
+} as const;
