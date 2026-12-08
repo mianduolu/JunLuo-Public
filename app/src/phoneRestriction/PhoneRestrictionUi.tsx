@@ -1,11 +1,11 @@
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { PropsWithChildren } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
-import { Segment } from '../ui';
+import { Segment, Toggle } from '../ui';
 import type { InstalledPhoneApp } from '../backend/phoneActivityNative';
 import { isJunLuoPhoneApp } from '../proactive/phoneActivityRules';
 import type { PhoneRestrictionTimeWindow, PhoneRestrictionWeekday } from '../proactive/phoneRestrictionSchedule';
@@ -36,7 +36,7 @@ export function PhoneNumber({ label, value, onChange, unit = '分钟' }: { label
   return <PhoneRow compact label={label}><TextInput accessibilityLabel={label} keyboardType="decimal-pad" selectTextOnFocus style={phoneUi.number} value={value} onChangeText={onChange} /><Text style={phoneUi.unit}>{unit}</Text></PhoneRow>;
 }
 export function PhoneSwitch({ label, value, onChange, sub }: { label: string; value: boolean; onChange: (value: boolean) => void; sub?: string }) {
-  return <PhoneRow label={label} sub={sub}><Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ false: '#D6DFE6', true: '#9FC7E9' }} thumbColor="#FFFFFF" /></PhoneRow>;
+  return <PhoneRow label={label} sub={sub}><Toggle label={label} showLabel={false} value={value} onValueChange={onChange} /></PhoneRow>;
 }
 export function PhoneSegments<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string }) {
   return <Segment label={label ?? options.map(option => option.label).join(' / ')} onChange={onChange} options={options} style={phoneUi.tabGroup} value={value} />;

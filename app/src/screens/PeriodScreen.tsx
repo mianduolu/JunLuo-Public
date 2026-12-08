@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Calendar, type DateData } from 'react-native-calendars';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -45,7 +45,7 @@ import { readableOn } from '../theme/contrast';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
 import { contentColumn } from '../theme/tokens';
 import type { Navigate } from '../types/navigation';
-import { Chip, Segment } from '../ui';
+import { Chip, Segment, Toggle } from '../ui';
 import type { SkyTheme } from '../utils/sky';
 
 /** 身体日记也是整页天空（skyPages `full`）：卡面不透明，文字色从卡面推导。 */
@@ -901,10 +901,10 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 <Text style={styles.reminderTitle}>经期中白云主动关心</Text>
                 <Text style={styles.reminderText}>身体记录会参与关心判断，不再单独安排早晚问候。</Text>
               </View>
-              <Switch
+              <Toggle
+                label="经期中白云主动关心"
                 onValueChange={(value) => void updateReminderSettings({ careEnabled: value })}
-                thumbColor="#FFFFFF"
-                trackColor={{ false: 'rgba(56,64,82,0.18)', true: 'rgba(255,161,138,0.56)' }}
+                showLabel={false}
                 value={reminderSettings.careEnabled}
               />
             </View>
@@ -913,10 +913,10 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 <Text style={styles.reminderTitle}>今天想一个人待着</Text>
                 <Text style={styles.reminderText}>打开后，今天不追问不舒服，也不主动发经期关心。</Text>
               </View>
-              <Switch
+              <Toggle
+                label="今天想一个人待着"
                 onValueChange={(value) => void updateReminderSettings({ mutedDateKey: value ? todayKey : undefined })}
-                thumbColor="#FFFFFF"
-                trackColor={{ false: 'rgba(56,64,82,0.18)', true: 'rgba(143,212,209,0.7)' }}
+                showLabel={false}
                 value={reminderSettings.mutedDateKey === todayKey}
               />
             </View>

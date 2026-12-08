@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type {
   GoalTimeCreditCard,
   ScheduleChangeCard,
@@ -23,6 +23,7 @@ import { styles } from '../screens/ChatScreen.styles';
 import { formatMessageTime } from './chatMessageDisplay';
 import { formatChatDateTime } from './chatScheduleText';
 import type { JunLuoToolCallCard } from './toolCallMessageTypes';
+import { Toggle } from '../ui';
 import {
   decideToolAgentFrozenProposal,
   getToolAgentFrozenProposalInput,
@@ -367,7 +368,8 @@ export function ChatToolCallCards({ cards, messageId, onProposalAdjusted, wishBu
                       <Text style={styles.toolCallToggleTitle}>结束时来问问我</Text>
                       <Text style={styles.toolCallPreviewText}>没回应时再追问一次</Text>
                     </View>
-                    <Switch
+                    <Toggle
+                      label="结束时来问问我"
                       onValueChange={(companionEnabled) => {
                         const amended = amendScheduleCreateEventConfirmationCompanion({
                           proposalId: card.proposalId!,
@@ -375,8 +377,7 @@ export function ChatToolCallCards({ cards, messageId, onProposalAdjusted, wishBu
                         });
                         if (amended) onProposalAdjusted?.(amended.proposalId, amended.presentation);
                       }}
-                      trackColor={{ false: '#E7E1EF', true: '#B2D9FF' }}
-                      thumbColor={completionFollowUpEnabled ? '#5C9DD8' : '#FFFFFF'}
+                      showLabel={false}
                       value={completionFollowUpEnabled}
                     />
                   </View>

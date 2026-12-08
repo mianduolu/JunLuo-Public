@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import { loadLetters } from './letterStore';
+import { Toggle } from '../ui';
 import {
   getLunarFieldsForDateKey,
   getNextRelationshipDateOccurrence,
@@ -207,10 +208,10 @@ export function RelationshipDatesFeature({ onOpenFeatureDrawer }: Props) {
 
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>允许白云为这个日子留信</Text>
-            <Switch
+            <Toggle
+              label="允许白云为这个日子留信"
               onValueChange={(letterEnabled) => setDraft((current) => current ? { ...current, letterEnabled } : current)}
-              thumbColor="#FFFFFF"
-              trackColor={{ false: 'rgba(56,64,82,0.18)', true: 'rgba(255,161,138,0.62)' }}
+              showLabel={false}
               value={draft.letterEnabled}
             />
           </View>
@@ -245,10 +246,10 @@ export function RelationshipDatesFeature({ onOpenFeatureDrawer }: Props) {
               {record.note ? <Text numberOfLines={3} style={styles.cardNote}>{record.note}</Text> : null}
               {next && waitingDateIds.has(next.id) ? <Text style={styles.letterWaiting}>有一封信在等这一天</Text> : null}
             </Pressable>
-            <Switch
+            <Toggle
+              label={`${record.title}允许留信`}
               onValueChange={(value) => void toggleLetter(record, value)}
-              thumbColor="#FFFFFF"
-              trackColor={{ false: 'rgba(56,64,82,0.18)', true: 'rgba(255,161,138,0.62)' }}
+              showLabel={false}
               value={record.letterEnabled}
             />
           </View>

@@ -7,12 +7,12 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from '../components/AppText';
+import { Toggle } from '../ui';
 import {
   captureBackupRestoreDataEpoch,
   canCommitBackupRestoreDataEpoch,
@@ -92,8 +92,6 @@ export function getShiyingVisualPalette(readability: HomeBackgroundReadability) 
       buttonSurface: '#D9BA7A',
       buttonText: '#302515',
       secondaryButtonSurface: 'rgba(217,186,122,0.16)',
-      switchTrackOn: '#B18A47',
-      switchThumbOn: '#F0D9A9',
       cardBorder: 'rgba(255,255,255,0.12)',
       cardSurface: 'rgba(22,33,50,0.82)',
       dateExpandedSurface: 'rgba(31,44,63,0.9)',
@@ -121,8 +119,6 @@ export function getShiyingVisualPalette(readability: HomeBackgroundReadability) 
     buttonSurface: '#DDC08A',
     buttonText: '#41301A',
     secondaryButtonSurface: 'rgba(196,153,72,0.18)',
-    switchTrackOn: '#E8D2AA',
-    switchThumbOn: '#C49948',
     cardBorder: 'rgba(56,64,82,0.08)',
     cardSurface: 'rgba(245,243,236,0.9)',
     dateExpandedSurface: 'rgba(238,236,226,0.94)',
@@ -879,23 +875,21 @@ function ShiyingEntriesFeature({
           </View>
           <View style={styles.automaticRow}>
             <Text style={[styles.automaticLabel, { color: visual.primaryText }]}>自动拾荧</Text>
-            <Switch
-              accessibilityLabel="自动拾荧"
+            <Toggle
               disabled={!automaticStateReady || automaticSaving}
-              value={automaticEnabled}
+              label="自动拾荧"
               onValueChange={(enabled) => void saveAutomaticEnabled(enabled)}
-              trackColor={{ false: visual.actionSurface, true: visual.switchTrackOn }}
-              thumbColor={automaticEnabled ? visual.switchThumbOn : visual.primaryText}
+              showLabel={false}
+              value={automaticEnabled}
             />
           </View>
           <Text style={[styles.pickHint, { color: visual.secondaryText }]}>{SHIYING_AUTOMATIC_EXPLANATION}</Text>
           <View style={styles.automaticRow}>
             <Text style={[styles.automaticLabel, { color: visual.primaryText }]}>拾荧通知</Text>
-            <Switch accessibilityLabel="拾荧通知" disabled={!notificationSettings || notificationSaving}
+            <Toggle label="拾荧通知" disabled={!notificationSettings || notificationSaving}
+              showLabel={false}
               value={notificationSettings?.enabled ?? false}
-              onValueChange={enabled => void saveNotificationEnabled(enabled)}
-              trackColor={{ false: visual.actionSurface, true: visual.switchTrackOn }}
-              thumbColor={notificationSettings?.enabled ? visual.switchThumbOn : visual.primaryText} />
+              onValueChange={enabled => void saveNotificationEnabled(enabled)} />
           </View>
           {notificationStatus ? <Text style={[styles.status, { color: visual.primaryText }]}>{notificationStatus}</Text> : null}
           {notificationSettings?.enabled && !notificationSettings.permissionGranted

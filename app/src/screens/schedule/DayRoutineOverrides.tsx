@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { DateTimePickerSheet } from '../../components/DateTimePickerSheet';
 import type { DateTimeSelection } from '../../schedule/dateTimeSelection';
@@ -9,6 +9,7 @@ import { USER_ROUTINE_KINDS, USER_ROUTINE_TITLES, isRoutineDate, userRoutineTime
   type UserRoutineKind, type UserRoutinePatch, type UserRoutineRead } from '../../schedule/userRoutinePolicy';
 import { loadUserRoutineOverlaps } from '../../schedule/userRoutineContext';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../../backup/backupRestoreCoordinator';
+import { Toggle } from '../../ui';
 
 export function DayRoutineOverrides() {
   const [day, setDay] = useState(() => dateKey(new Date()));
@@ -81,9 +82,8 @@ export function DayRoutineOverrides() {
         return <View key={kind} style={styles.item}>
           <View style={styles.row}><View style={styles.grow}><Text style={styles.label}>{USER_ROUTINE_TITLES[kind]}</Text>
             <Text style={styles.note}>{patch[kind] || original?.source === 'day' ? '当天改过' : '平常安排'}</Text></View>
-            <Switch accessibilityLabel={`启用${USER_ROUTINE_TITLES[kind]}`} disabled={!editable}
-              value={item.enabled ?? false} trackColor={{ true: '#F7C4A3', false: '#DEE8F1' }}
-              thumbColor={item.enabled ? '#F5AC7F' : '#F2F4F7'}
+            <Toggle label={`启用${USER_ROUTINE_TITLES[kind]}`} disabled={!editable} showLabel={false}
+              value={item.enabled ?? false}
               onValueChange={enabled => change(kind, { enabled })} />
           </View>
           <Pressable disabled={!editable} accessibilityLabel={`设置${USER_ROUTINE_TITLES[kind]}时间`}

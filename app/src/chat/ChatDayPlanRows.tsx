@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { DateTimePickerSheet } from '../components/DateTimePickerSheet';
 import { clockFromTimestamp, combineDateTime, dateKeyFromTimestamp, type DateTimeSelection } from '../schedule/dateTimeSelection';
@@ -7,6 +7,7 @@ import { chatScheduleReminderAt } from '../schedule/chatSchedulePlanPolicy';
 import type { DayPlanChange, DayPlanEntry } from '../schedule/dayPlan';
 import { styles } from '../screens/ChatScreen.styles';
 import { formatChatDateTime } from './chatScheduleText';
+import { Toggle } from '../ui';
 
 type Props = {
   entries: DayPlanEntry[];
@@ -61,7 +62,8 @@ export function ChatDayPlanRows({ entries, editable, onEditEntry, onRemoveEntry,
     <>
       {editable && onSetEndQuestions ? <View style={rowStyles.toggle}>
         <Text style={[styles.unscheduledText, rowStyles.toggleLabel]}>本计划结束询问</Text>
-        <Switch value={entries.some(entry => entry.endAt !== undefined && entry.companionEnabled)}
+        <Toggle label="本计划结束询问" showLabel={false}
+          value={entries.some(entry => entry.endAt !== undefined && entry.companionEnabled)}
           onValueChange={onSetEndQuestions} />
       </View> : null}
       {entries.map((entry) => {
@@ -106,19 +108,19 @@ export function ChatDayPlanRows({ entries, editable, onEditEntry, onRemoveEntry,
                 {expanded.has(entry.id) ? <>
                 <View style={rowStyles.toggle}>
                   <Text style={[styles.unscheduledText, rowStyles.toggleLabel]}>开始提醒</Text>
-                  <Switch disabled={!canEdit} value={entry.startReminderEnabled !== false} onValueChange={startReminderEnabled => onEditEntry?.(entry.id, { startReminderEnabled })} />
+                  <Toggle disabled={!canEdit} label="开始提醒" showLabel={false}
+                    value={entry.startReminderEnabled !== false} onValueChange={startReminderEnabled => onEditEntry?.(entry.id, { startReminderEnabled })} />
                 </View>
                 <ReminderLead entry={entry} editable={canEdit && entry.startReminderEnabled !== false} onChange={(reminderMinutesBefore) => onEditEntry?.(entry.id, { reminderMinutesBefore })} />
                 {entry.startAt !== undefined && entry.startReminderEnabled !== false ? <Text style={styles.scheduleMeta}>提醒时间：{formatChatDateTime(chatScheduleReminderAt(entry.startAt, entry.reminderMinutesBefore, Date.now()))}</Text> : null}
                 <View style={rowStyles.toggle}>
                   <Text style={[styles.unscheduledText, rowStyles.toggleLabel]}>结束时来问问我</Text>
-                  <Switch
-                    accessibilityLabel={`${entry.title}结束时来问问我`}
+                  <Toggle
+                    label={`${entry.title}结束时来问问我`}
                     disabled={!canEdit || entry.endAt === undefined}
                     value={entry.endAt !== undefined && entry.companionEnabled}
                     onValueChange={(companionEnabled) => onEditEntry?.(entry.id, { companionEnabled })}
-                    trackColor={{ false: '#E7E1EF', true: '#B2D9FF' }}
-                    thumbColor={entry.endAt !== undefined && entry.companionEnabled ? '#5C9DD8' : '#FFFFFF'}
+                    showLabel={false}
                   />
                 </View>
                 {entry.repeat ? <Text style={styles.scheduleMeta}>重复：{entry.repeat.frequency === 'daily' ? '每天' : entry.repeat.frequency === 'weekly' ? `星期 ${entry.repeat.weekDays?.join('、')}` : `完成后隔 ${entry.repeat.intervalDays} 天`}{entry.habitId ? entry.scope === 'once' ? ' · 只改本次' : ' · 从本次起' : ''}</Text> : null}

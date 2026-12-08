@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
 import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import { deleteKeywordCounterTask, loadKeywordCounterSnapshot, saveKeywordCounterSettings, updateKeywordCounterTaskStatus, type KeywordCounterSnapshot, type KeywordCounterTask } from '../chat/keywordCounterStore';
 import { loadNotebookSnapshot, saveNotebookSettings, type NotebookSnapshot } from '../chat/notebookStore';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
+import { Toggle } from '../ui';
 
 type Props = {
   counters: KeywordCounterSnapshot | null;
@@ -75,16 +76,14 @@ export function NotebookManagement({ counters, notebook, onChanged }: Props) {
       <Text style={styles.eyebrow}>小本本管理</Text>
       <View style={styles.switchRow}>
         <Text style={styles.title}>白云偷偷记一笔</Text>
-        <Switch accessibilityLabel="白云偷偷记一笔" disabled={disabled} value={notebook?.settings.enabled ?? false}
-          onValueChange={enabled => void update(() => saveNotebookSettings({ enabled }))}
-          trackColor={{ false: '#DFE5EA', true: '#F2C990' }} thumbColor="#FFFFFF" />
+        <Toggle label="白云偷偷记一笔" disabled={disabled} showLabel={false} value={notebook?.settings.enabled ?? false}
+          onValueChange={enabled => void update(() => saveNotebookSettings({ enabled }))} />
       </View>
       <Text style={styles.description}>允许白云小姐把轻巧、有纪念感的小瞬间写进本机小本本；不进入长期记忆，不云同步，30 分钟内最多新写一页。</Text>
       <View style={[styles.switchRow, styles.divider]}>
         <Text style={styles.title}>AI 自选关键词计数</Text>
-        <Switch accessibilityLabel="AI 自选关键词计数" disabled={disabled} value={counters?.settings.enabled ?? false}
-          onValueChange={enabled => void update(() => saveKeywordCounterSettings({ enabled }))}
-          trackColor={{ false: '#DFE5EA', true: '#A9D3FA' }} thumbColor="#FFFFFF" />
+        <Toggle label="AI 自选关键词计数" disabled={disabled} showLabel={false} value={counters?.settings.enabled ?? false}
+          onValueChange={enabled => void update(() => saveKeywordCounterSettings({ enabled }))} />
       </View>
       <Text style={styles.description}>允许白云小姐悄悄选择关键词和时间段，本机只统计小仓鼠发出的聊天消息；结果会作为内部发现告诉她。</Text>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(value => !value)} style={styles.disclosure}>

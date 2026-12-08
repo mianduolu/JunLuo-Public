@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import type { SubjectiveMessage } from '../ai/subjectiveMessages';
@@ -11,6 +11,7 @@ import { ChatReadingReferenceCard } from './ChatReadingReferenceCard';
 import type { ReadingReference } from '../reading/readingReference';
 import { compactReplyText, getReplyAuthorLabel } from './chatMessageDisplay';
 import { VoiceHoldLabel } from './ChatVoiceHoldLabel';
+import { Toggle } from '../ui';
 
 export type ChatComposerProps = {
   readingReference?: ReadingReference | null;
@@ -365,10 +366,10 @@ export function ChatComposer({
                     <Text style={styles.musicSettingTitle}>允许白云小姐点歌</Text>
                     <Text style={styles.musicSettingDescription}>明确想听歌或气氛合适时，我可以偶尔送来一首。</Text>
                   </View>
-                  <Switch
+                  <Toggle
+                    label="允许白云小姐点歌"
                     onValueChange={onChangeMusicEnabled}
-                    thumbColor="#FFFFFF"
-                    trackColor={{ false: '#DCE3E7', true: '#E7A89A' }}
+                    showLabel={false}
                     value={musicEnabled}
                   />
                 </View>
@@ -378,11 +379,11 @@ export function ChatComposer({
                     <Text style={styles.musicSettingTitle}>自动播放</Text>
                     <Text style={styles.musicSettingDescription}>关闭时只显示歌曲卡片，由小仓鼠决定什么时候播放。</Text>
                   </View>
-                  <Switch
+                  <Toggle
                     disabled={!musicEnabled}
+                    label="自动播放"
                     onValueChange={onChangeMusicAutoplay}
-                    thumbColor="#FFFFFF"
-                    trackColor={{ false: '#DCE3E7', true: '#E7A89A' }}
+                    showLabel={false}
                     value={musicAutoplay}
                   />
                 </View>
@@ -392,11 +393,11 @@ export function ChatComposer({
                     <Text style={styles.musicSettingTitle}>多首音乐卡</Text>
                     <Text style={styles.musicSettingDescription}>关闭时每次只递来一首，适合需要立刻被音乐接住的时候。</Text>
                   </View>
-                  <Switch
+                  <Toggle
                     disabled={!musicEnabled}
+                    label="多首音乐卡"
                     onValueChange={onChangeMusicMultipleCards}
-                    thumbColor="#FFFFFF"
-                    trackColor={{ false: '#DCE3E7', true: '#E7A89A' }}
+                    showLabel={false}
                     value={musicMultipleCardsEnabled}
                   />
                 </View>

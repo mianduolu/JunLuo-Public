@@ -1,10 +1,11 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text, AppTextInput as TextInput } from '../../components/AppText';
 import { buildRecurrenceRule, formatRecurrenceLabel } from '../../schedule/calendarRules';
 import type { ScheduleRecurrence, ScheduleReminderIntensity, ScheduleSource } from '../../schedule/scheduleStore';
 import { colors } from '../../theme/colors';
+import { Toggle } from '../../ui';
 
 export type EditableDraft = {
   companionEnabled: boolean;
@@ -58,19 +59,19 @@ export const DraftEditor = memo(function DraftEditor({ draft, onChange, onOpenDa
           <Text style={styles.toggleLabel}>结束时来问问我</Text>
           <Text style={styles.toggleHint}>没回应时再追问一次</Text>
         </View>
-        <Switch
+        <Toggle
+          label="结束时来问问我"
           onValueChange={(companionEnabled) => onChange({ ...draft, companionEnabled })}
-          trackColor={{ false: '#E7E1EF', true: '#F2A8BE' }}
-          thumbColor={draft.companionEnabled ? '#C95F82' : '#FFFFFF'}
+          showLabel={false}
           value={draft.companionEnabled}
         />
       </View>
       <View style={styles.toggleRow}>
         <Text style={styles.toggleLabel}>允许白云为这个日子留信</Text>
-        <Switch
+        <Toggle
+          label="允许白云为这个日子留信"
           onValueChange={(letterTicketEnabled) => onChange({ ...draft, letterTicketEnabled })}
-          trackColor={{ false: '#E7E1EF', true: '#F2A8BE' }}
-          thumbColor={draft.letterTicketEnabled ? '#C95F82' : '#FFFFFF'}
+          showLabel={false}
           value={draft.letterTicketEnabled}
         />
       </View>

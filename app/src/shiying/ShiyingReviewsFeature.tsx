@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput } from '../components/AppText';
+import { Toggle } from '../ui';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit,
   subscribeBackupRestoreRuntimeState } from '../backup/backupRestoreCoordinator';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
@@ -402,11 +403,10 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   const toolbar = <View style={[styles.toolbar, { backgroundColor: palette.surface, borderColor: palette.divider }]}>
     {(['week', 'month', 'year'] as const).map(kind => <View key={kind} style={styles.toolbarRow}>
       <Text style={[styles.label, { color: palette.text }]}>{`自动${SHIYING_REVIEW_KIND_LABELS[kind]}`}</Text>
-      <Switch accessibilityLabel={`自动${SHIYING_REVIEW_KIND_LABELS[kind]}`} disabled={busy || !weekly}
+      <Toggle label={`自动${SHIYING_REVIEW_KIND_LABELS[kind]}`} disabled={busy || !weekly} showLabel={false}
         value={weekly ? isShiyingReviewKindEnabled(weekly, kind) : false} onValueChange={enabled =>
           void localAction(() => kind === 'week' ? setShiyingWeeklyReviewEnabled(enabled)
-            : setShiyingPeriodReviewEnabled(kind, enabled, getShiyingLatestClosedPeriod(kind)?.start ?? SHIYING_PERIOD_REVIEW_FLOOR), setWeekly)}
-        trackColor={{ false: palette.divider, true: palette.dot }} />
+            : setShiyingPeriodReviewEnabled(kind, enabled, getShiyingLatestClosedPeriod(kind)?.start ?? SHIYING_PERIOD_REVIEW_FLOOR), setWeekly)} />
     </View>)}
     <Text style={[styles.hint, { color: palette.secondary }]}>周、月、年共用自动额度，每天最多调用 2 次；手动每次最多 2 次。先存好周回顾，再读月回顾，最后读年回顾。</Text>
     {weekly ? <Text style={[styles.hint, { color: palette.secondary }]}>今日自动共用额度：{getShiyingDisplayedAutomaticCalls(weekly)}/2</Text> : null}

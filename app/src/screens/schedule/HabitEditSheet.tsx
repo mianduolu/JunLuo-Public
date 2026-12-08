@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateTimePickerSheet } from '../../components/DateTimePickerSheet';
@@ -12,7 +12,7 @@ import type { DateTimeSelection } from '../../schedule/dateTimeSelection';
 import type { TodoCategory } from '../../schedule/todoStore';
 import { colors } from '../../theme/colors';
 import { readableOn } from '../../theme/contrast';
-import { Chip, Segment } from '../../ui';
+import { Chip, Segment, Toggle } from '../../ui';
 
 const weekDayLabels = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -200,13 +200,13 @@ export const HabitEditSheet = memo(function HabitEditSheet({
                 <Text style={styles.scheduleLinkTitle}>在日历中显示</Text>
                 <Text style={styles.scheduleLinkHint}>只为上面已填写的时刻生成关联日程</Text>
               </View>
-              <Switch
+              <Toggle
+                label="在日历中显示"
                 onValueChange={(enabled) => onChange({
                   ...draft,
                   scheduleInstances: { ...draft.scheduleInstances, enabled },
                 })}
-                trackColor={{ false: '#DDDDE7', true: '#C9C4FA' }}
-                thumbColor={draft.scheduleInstances.enabled ? colors.actionPrimary : '#FFFFFF'}
+                showLabel={false}
                 value={draft.scheduleInstances.enabled}
               />
             </View>
