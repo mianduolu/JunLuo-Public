@@ -17,6 +17,7 @@ import { MEMORY_ANCHOR_KINDS, MEMORY_DOMAINS, type MemoryDraft } from '../memory
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
+import { Chip } from '../ui';
 
 const PAGE_SIZE = 12;
 const titles = { current_states: '近况', understandings: '认识', pending: '待确认' };
@@ -281,17 +282,20 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
     {/* SKY-D1: keep the first content block below the 72–160dp scrim fade band. */}
     <SkyPageBody topPadding={60} style={{ gap: 10 }}>
     {section !== 'pending' ? <View style={styles.row}>
-      <Pressable onPress={() => setPending(false)} style={[styles.chip, !pending && styles.chipActive]}><Text style={[styles.link, !pending && styles.linkActive]}>{section === 'current_states' ? '已保存近况' : '已保存认识'}</Text></Pressable>
-      <Pressable onPress={() => setPending(true)} style={[styles.chip, pending && styles.chipActive]}><Text style={[styles.link, pending && styles.linkActive]}>待确认</Text></Pressable>
+      <Chip label={section === 'current_states' ? '已保存近况' : '已保存认识'} onPress={() => setPending(false)} selected={!pending} />
+      <Chip label="待确认" onPress={() => setPending(true)} selected={pending} />
     </View> : null}
     {section === 'understandings' ? <View style={styles.row}>
-      {(['you', 'I'] as const).map(value => <Pressable key={value} onPress={() => setSubject(value)} style={[styles.chip, subject === value && styles.chipActive]}>
-        <Text style={[styles.link, subject === value && styles.linkActive]}>{value === 'you' ? '对小仓鼠的认识' : '对自己的认识'}</Text>
-      </Pressable>)}
+      {(['you', 'I'] as const).map(value => <Chip
+        key={value}
+        label={value === 'you' ? '对小仓鼠的认识' : '对自己的认识'}
+        onPress={() => setSubject(value)}
+        selected={subject === value}
+      />)}
     </View> : null}
     {!pending && section === 'understandings' ? <View style={styles.row}>
-      <Pressable onPress={() => setHistory(false)} style={[styles.chip, !history && styles.chipActive]}><Text style={[styles.link, !history && styles.linkActive]}>已保存</Text></Pressable>
-      <Pressable onPress={() => setHistory(true)} style={[styles.chip, history && styles.chipActive]}><Text style={[styles.link, history && styles.linkActive]}>已归档</Text></Pressable>
+      <Chip label="已保存" onPress={() => setHistory(false)} selected={!history} />
+      <Chip label="已归档" onPress={() => setHistory(true)} selected={history} />
     </View> : null}
     <TextInput accessibilityLabel="搜索当前列表" placeholder="搜索标题或正文" placeholderTextColor={colors.placeholder} value={search} onChangeText={setSearch} style={styles.input} />
     <Text style={styles.meta}>{pending ? '已持久化的待确认稿' : titles[section]} · {page.total} 条</Text>
@@ -305,7 +309,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       </Pressable>)}
       {!page.items.length && !loading && !listError ? <Text style={styles.meta}>当前筛选没有记录。</Text> : null}
       {loading ? <Text style={styles.meta}>读取中…</Text> : null}
-      {page.hasMore ? <Pressable disabled={loading} onPress={() => void readPage(true)} style={styles.chip}><Text style={styles.link}>加载更多</Text></Pressable> : null}
+      {page.hasMore ? <Chip disabled={loading} label="加载更多" onPress={() => void readPage(true)} /> : null}
     </ScrollView>
     </SkyPageBody>
     <Modal transparent animationType="fade" visible={selected !== null} onRequestClose={() => void run('leave')}>
@@ -316,7 +320,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
             {notice ? <Text accessibilityRole="alert" style={styles.warning}>{notice}</Text> : null}
             {epochInvalid ? <>
               <Text style={styles.warning}>数据已恢复，原输入保留。请重新读取当前草稿与依据，再对照后暂存。</Text>
-              <Pressable disabled={busy} onPress={() => void readRestoredDraft()} style={styles.chip}><Text style={styles.link}>重新读取草稿与依据</Text></Pressable>
+              <Chip disabled={busy} label="重新读取草稿与依据" onPress={() => void readRestoredDraft()} />
             </> : null}
             {!detail ? <><Text style={styles.meta}>正在读取正文与依据…</Text><Pressable disabled={busy} onPress={() => selected && void refreshItem(selected)}><Text style={styles.link}>重新读取</Text></Pressable></> : <>
               <Text selectable style={styles.meta}>{candidateHandled ? '这份草稿已在别处处理' : statusLabel(detail.status, detail.waiting)} · 编号 {detail.id}</Text>
@@ -325,13 +329,13 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
               {oldDraft ? <DraftText title="准备更新时的原卡" draft={oldDraft} /> : null}
               {newComparison ? <>
                 <DraftText title="最新原卡，请与编辑稿对照" draft={newComparison.draft ?? newComparison} />
-                {detail.status === 'target_changed' ? <Pressable disabled={busy || !!conflict} onPress={() => void run('compare')} style={styles.chip}><Text style={styles.link}>已对照，以这版原卡继续</Text></Pressable> : null}
+                {detail.status === 'target_changed' ? <Chip disabled={busy || !!conflict} label="已对照，以这版原卡继续" onPress={() => void run('compare')} /> : null}
               </> : null}
               {conflict ? <>
                 <Text style={styles.meta}>当前持久稿状态：{statusLabel(conflict.status, conflict.waiting)}</Text>
                 <DraftText title="另一入口的最新草稿，请与当前输入对照" draft={conflict.candidate ?? conflict.legacyCurrentState ?? conflict.memory ?? conflict.currentState ?? {}} />
                 {conflict.sources.map((source, index) => <View key={index} style={styles.source}><Text style={styles.meta}>当前持久稿依据 · {source.label}</Text><Text selectable style={styles.body}>{source.content}</Text></View>)}
-                <Pressable disabled={busy || !conflict.editableHash || (!conflict.candidate && !conflict.legacyCurrentState)} onPress={() => void run('review_edit')} style={styles.chip}><Text style={styles.link}>已对照，暂存当前编辑稿</Text></Pressable>
+                <Chip disabled={busy || !conflict.editableHash || (!conflict.candidate && !conflict.legacyCurrentState)} label="已对照，暂存当前编辑稿" onPress={() => void run('review_edit')} />
               </> : null}
               {editable ? <>
                 {field('标题', 'title')}{field('完整正文', 'content', true)}
@@ -341,18 +345,18 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
                   {field('记住的理由', 'rememberedReason', true)}
                 </> : null}
                 {generalFields ? <>
-                  <Text style={styles.label}>领域</Text><View style={styles.row}>{MEMORY_DOMAINS.map(domain => <Pressable key={domain} disabled={busy} onPress={() => change({ domain })} style={[styles.chip, draft.domain === domain && styles.chipActive]}><Text style={[styles.meta, draft.domain === domain && styles.metaActive]}>{domain}</Text></Pressable>)}</View>
-                  <Text style={styles.label}>重要度</Text><View style={styles.row}>{Array.from({ length: 10 }, (_, i) => i + 1).map(importance => <Pressable key={importance} disabled={busy} onPress={() => change({ importance })} style={[styles.chip, draft.importance === importance && styles.chipActive]}><Text style={[styles.meta, draft.importance === importance && styles.metaActive]}>{importance}</Text></Pressable>)}</View>
-                  <View style={styles.row}><Pressable disabled={busy} onPress={() => change({ pinned: !draft.pinned })} style={styles.chip}><Text style={styles.link}>{draft.pinned ? '✓ 钉住' : '钉住'}</Text></Pressable>
-                    <Pressable disabled={busy} onPress={() => change({ anchor: !draft.anchor })} style={styles.chip}><Text style={styles.link}>{draft.anchor ? '✓ 长期锚点' : '长期锚点'}</Text></Pressable></View>
-                  {draft.anchor ? <View style={styles.row}>{MEMORY_ANCHOR_KINDS.map(anchorKind => <Pressable key={anchorKind} disabled={busy} onPress={() => change({ anchorKind })} style={[styles.chip, draft.anchorKind === anchorKind && styles.chipActive]}><Text style={[styles.meta, draft.anchorKind === anchorKind && styles.metaActive]}>{getAnchorKindLabel(anchorKind)}</Text></Pressable>)}</View> : null}
+                  <Text style={styles.label}>领域</Text><View style={styles.row}>{MEMORY_DOMAINS.map(domain => <Chip key={domain} disabled={busy} label={domain} onPress={() => change({ domain })} selected={draft.domain === domain} />)}</View>
+                  <Text style={styles.label}>重要度</Text><View style={styles.row}>{Array.from({ length: 10 }, (_, i) => i + 1).map(importance => <Chip key={importance} disabled={busy} label={String(importance)} onPress={() => change({ importance })} selected={draft.importance === importance} />)}</View>
+                  <View style={styles.row}><Chip disabled={busy} label={draft.pinned ? '✓ 钉住' : '钉住'} onPress={() => change({ pinned: !draft.pinned })} />
+                    <Chip disabled={busy} label={draft.anchor ? '✓ 长期锚点' : '长期锚点'} onPress={() => change({ anchor: !draft.anchor })} /></View>
+                  {draft.anchor ? <View style={styles.row}>{MEMORY_ANCHOR_KINDS.map(anchorKind => <Chip key={anchorKind} disabled={busy} label={getAnchorKindLabel(anchorKind)} onPress={() => change({ anchorKind })} selected={draft.anchorKind === anchorKind} />)}</View> : null}
                   {!candidate?.understandingSubject && candidate?.source !== 'weekly-context' && candidate?.origin !== 'weekly' ? field('事件时间（可留空）', 'manualEventTimeText') : null}
                 </> : detail.currentState ? <DraftText title={detail.currentState.title} draft={detail.currentState} /> : detail.memory ? <DraftText title="已保存卡" draft={detail.memory} /> : null}
-                {summaryEnabled ? <>{field('经过小记', 'episodeSummary', true)}<Text style={styles.meta}>{!dirty.current && candidate && isEpisodeSummaryReviewCurrent(candidate) ? '这版小记已核对' : '未核对小记；可以只保存正文'}</Text><Pressable disabled={busy || !!conflict} onPress={() => void run('summary_check')} style={styles.chip}><Text style={styles.link}>核对这版小记</Text></Pressable></> : null}
-                {detail.status === 'basis_changed' ? <Pressable disabled={busy || !!conflict} onPress={() => void run('recheck')} style={styles.chip}><Text style={styles.link}>重新核对</Text></Pressable> : null}
+                {summaryEnabled ? <>{field('经过小记', 'episodeSummary', true)}<Text style={styles.meta}>{!dirty.current && candidate && isEpisodeSummaryReviewCurrent(candidate) ? '这版小记已核对' : '未核对小记；可以只保存正文'}</Text><Chip disabled={busy || !!conflict} label="核对这版小记" onPress={() => void run('summary_check')} /></> : null}
+                {detail.status === 'basis_changed' ? <Chip disabled={busy || !!conflict} label="重新核对" onPress={() => void run('recheck')} /> : null}
               </> : detail.legacyCurrentState ? <>
                 <DraftText title="旧近况稿 · 重新核对后才能保存" draft={detail.legacyCurrentState} />
-                <Pressable disabled={busy} onPress={() => void run('recheck')} style={styles.chip}><Text style={styles.link}>重新核对</Text></Pressable>
+                <Chip disabled={busy} label="重新核对" onPress={() => void run('recheck')} />
               </> : detail.currentState ? <DraftText title={detail.currentState.title} draft={detail.currentState} /> : detail.memory ? <DraftText title="已保存卡" draft={detail.memory} /> : null}
               {detail.readingSource ? <View style={styles.source}><Text style={styles.label}>{detail.candidate?.shiyingBindings?.length ? '本次重新核对的纸条原文' : '本次重新核对的阅读原文'}</Text><Text selectable style={styles.body}>{detail.readingSource.content}</Text><Text selectable style={styles.meta}>版本 {detail.readingSource.version}</Text></View> : null}
               <Text style={styles.label}>依据与出处</Text>
@@ -360,15 +364,15 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
             </>}
           </ScrollView>
           <View style={styles.footer}>
-            <Pressable disabled={busy} onPress={() => void run('leave')} style={styles.chip}><Text style={styles.link}>关闭</Text></Pressable>
+            <Chip disabled={busy} label="关闭" onPress={() => void run('leave')} />
             {reviewable ? <>
-              <Pressable disabled={busy || epochInvalid || candidateHandled} onPress={() => void run('discard')} style={styles.chip}><Text style={styles.link}>舍弃稿</Text></Pressable>
+              <Chip disabled={busy || epochInvalid || candidateHandled} label="舍弃稿" onPress={() => void run('discard')} />
               {editable ? <>
-              <Pressable disabled={busy || epochInvalid || candidateHandled || !!conflict} onPress={() => void run('edit')} style={styles.chip}><Text style={styles.link}>暂存</Text></Pressable>
+              <Chip disabled={busy || epochInvalid || candidateHandled || !!conflict} label="暂存" onPress={() => void run('edit')} />
               <Pressable disabled={saveDisabled} onPress={() => void run('save')} style={[styles.button, saveDisabled && styles.disabled]}><Text style={[styles.buttonText, saveDisabled && styles.buttonTextDisabled]}>{busy ? '处理中…' : '确认保存'}</Text></Pressable>
               </> : null}
             </> : detail?.currentState?.status === 'active' ? <Pressable disabled={busy} onPress={() => void run('close')} style={styles.button}><Text style={styles.buttonText}>收起这条近况</Text></Pressable> : null}
-            {epochInvalid || recoveryUsed.current || candidateHandled ? <Pressable disabled={busy} onPress={abandonLocalInput} style={styles.chip}><Text style={styles.link}>舍弃本地未存输入并关闭</Text></Pressable> : null}
+            {epochInvalid || recoveryUsed.current || candidateHandled ? <Chip disabled={busy} label="舍弃本地未存输入并关闭" onPress={abandonLocalInput} /> : null}
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -380,11 +384,9 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: 'transparent', paddingHorizontal: 18, paddingTop: 12, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   back: { minHeight: 44, justifyContent: 'center' }, title: { color: colors.ink, fontSize: 20, fontWeight: '700' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDECF8', paddingHorizontal: 12, paddingVertical: 10, minHeight: 40, justifyContent: 'center' },
-  chipActive: { backgroundColor: colors.actionPrimary, borderColor: colors.actionPrimary },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   link: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  linkActive: { color: colors.text, textDecorationLine: 'underline', textDecorationColor: colors.actionPrimaryInk },
-  metaActive: { color: colors.text, textDecorationLine: 'underline', textDecorationColor: colors.actionPrimaryInk }, label: { color: colors.ink, fontSize: 14, fontWeight: '600' },
+  label: { color: colors.ink, fontSize: 14, fontWeight: '600' },
   body: { color: colors.ink, fontSize: 14, lineHeight: 22 }, meta: { color: colors.textSecondary, fontSize: 11, lineHeight: 18 },
   warning: { color: readableOn('#FFF1EA'), backgroundColor: '#FFF1EA', borderRadius: 10, padding: 10, fontSize: 12, lineHeight: 19 },
   input: { borderWidth: 1, borderColor: '#DDECF8', borderRadius: 12, backgroundColor: '#FFFFFF', color: colors.ink, padding: 12, fontSize: 14, minHeight: 44 },

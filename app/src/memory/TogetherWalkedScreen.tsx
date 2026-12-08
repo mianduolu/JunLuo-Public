@@ -29,6 +29,7 @@ import { AppText as Text, AppTextInput as TextInput } from '../components/AppTex
 import { copyFileSafely } from '../storage/safeFileWrite';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
+import { Segment } from '../ui';
 import {
   assignTogetherWalkedEntries,
   createTogetherWalkedEntry,
@@ -1398,14 +1399,13 @@ export function TogetherWalkedScreen({ onClose }: Props) {
       ) : null}
 
       {!selectedJourney && mode !== 'map' ? (
-        <View style={styles.segmentedControl}>
-          <Pressable onPress={() => showListMode('journeys')} style={[styles.segmentButton, mode === 'journeys' && styles.segmentButtonActive]}>
-            <Text style={[styles.segmentText, mode === 'journeys' && styles.segmentTextActive]}>旅程</Text>
-          </Pressable>
-          <Pressable onPress={() => showListMode('entries')} style={[styles.segmentButton, mode === 'entries' && styles.segmentButtonActive]}>
-            <Text style={[styles.segmentText, mode === 'entries' && styles.segmentTextActive]}>脚印</Text>
-          </Pressable>
-        </View>
+        <Segment
+          label="旅程或脚印"
+          onChange={showListMode}
+          options={[{ value: 'journeys', label: '旅程' }, { value: 'entries', label: '脚印' }] as const}
+          style={styles.listModeSegment}
+          value={mode === 'entries' ? 'entries' : 'journeys'}
+        />
       ) : null}
 
       {listReadError ? (
@@ -1557,11 +1557,7 @@ const styles = StyleSheet.create({
   statsCopy: { flex: 1, minWidth: 0, gap: 4 },
   statsPlace: { color: colors.ink, fontSize: 14, fontWeight: '700' },
   statsDate: { color: colors.muted, fontSize: 11 },
-  segmentedControl: { height: 42, flexDirection: 'row', backgroundColor: '#F5E8E2', borderRadius: 14, padding: 4, marginBottom: 12 },
-  segmentButton: { flex: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  segmentButtonActive: { backgroundColor: colors.actionSurface, borderColor: colors.actionPrimary, borderWidth: 2},
-  segmentText: { color: '#9B8178', fontSize: 13, fontWeight: '700' },
-  segmentTextActive: { color: colors.text},
+  listModeSegment: { marginBottom: 12 },
   content: { paddingBottom: 52 },
   sectionHeadingRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 2, marginBottom: 8 },
   sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '800' },

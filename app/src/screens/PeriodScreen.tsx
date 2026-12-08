@@ -10,6 +10,7 @@ import { useWithYouFeaturePreference, type WithYouFeature } from '../period/with
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { BackgroundSurface } from '../components/BackgroundSurface';
+import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { RelationshipDatesFeature } from '../letters/RelationshipDatesFeature';
 import { PhoneRestrictionFeature } from '../phoneRestriction/PhoneRestrictionFeature';
 import { createPeriodCycleMemory } from '../period/periodCycleMemory';
@@ -44,7 +45,13 @@ import { readableOn } from '../theme/contrast';
 import { getOverlayTextStyle, type HomeBackgroundReadability } from '../theme/homeReadability';
 import { contentColumn } from '../theme/tokens';
 import type { Navigate } from '../types/navigation';
+import { Chip, Segment } from '../ui';
 import type { SkyTheme } from '../utils/sky';
+
+/** 身体日记也是整页天空（skyPages `full`）：卡面不透明，文字色从卡面推导。 */
+const PERIOD_CARD = resolveSkyCardSurface();
+/** 状态面板保留原来的暖色调，但仍不透明，避免夜空透上来。 */
+const PERIOD_WARM_CARD = resolveSkyCardSurface(colors.pageWarm);
 
 type Props = {
   backgroundReadability: HomeBackgroundReadability;
@@ -720,19 +727,13 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                   value={recordTime}
                 />
                 <Text style={styles.fieldLabel}>流量</Text>
-                <View style={styles.segmentRow}>
-                  {flowOptions.map((option) => (
-                    <Pressable
-                      key={option.value}
-                      onPress={() => setFlow(option.value)}
-                      style={[styles.segment, flow === option.value && styles.segmentSelected]}
-                    >
-                      <Text style={[styles.segmentText, flow === option.value && styles.segmentTextSelected]}>
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
+                <Segment
+                  label="流量"
+                  onChange={setFlow}
+                  options={flowOptions}
+                  style={styles.flowSegment}
+                  value={flow}
+                />
 
                 <Text style={styles.fieldLabel}>疼痛</Text>
                 <View style={styles.painScale}>
@@ -752,27 +753,22 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 </View>
 
                 <Text style={styles.fieldLabel}>症状</Text>
-                <View style={styles.chipWrap}>
-                  {symptomOptions.map((symptom) => {
-                    const selected = symptoms.includes(symptom);
-                    return (
-                      <Pressable
-                        key={symptom}
-                        onPress={() => toggleSymptom(symptom)}
-                        style={[styles.chip, selected && styles.chipSelected]}
-                      >
-                        <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{symptom}</Text>
-                      </Pressable>
-                    );
-                  })}
-                  {customSelectedSymptoms.map((symptom) => (
-                    <Pressable
+                <View style={styles.symptomRow}>
+                  {symptomOptions.map((symptom) => (
+                    <Chip
                       key={symptom}
+                      label={symptom}
                       onPress={() => toggleSymptom(symptom)}
-                      style={[styles.chip, styles.customChip, styles.chipSelected]}
-                    >
-                      <Text style={[styles.chipText, styles.chipTextSelected]}>{symptom} ×</Text>
-                    </Pressable>
+                      selected={symptoms.includes(symptom)}
+                    />
+                  ))}
+                  {customSelectedSymptoms.map((symptom) => (
+                    <Chip
+                      key={symptom}
+                      label={`${symptom} ×`}
+                      onPress={() => toggleSymptom(symptom)}
+                      selected
+                    />
                   ))}
                 </View>
 
@@ -1344,7 +1340,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   statusPanel: {
-    backgroundColor: 'rgba(255,247,239,0.86)',
+    backgroundColor: PERIOD_WARM_CARD.card,
     borderColor: colors.border,
     borderRadius: 8,
     borderWidth: 1,
@@ -1356,7 +1352,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statusLabel: {
-    color: colors.muted,
+    color: PERIOD_WARM_CARD.body,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -1368,7 +1364,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   statusDetail: {
-    color: colors.muted,
+    color: PERIOD_WARM_CARD.body,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 5,
@@ -1413,7 +1409,7 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.58)',
+    backgroundColor: colors.pageLight,
     borderColor: colors.border,
     borderRadius: 8,
     borderWidth: 1,
@@ -1429,12 +1425,12 @@ const styles = StyleSheet.create({
     minHeight: 38,
   },
   tabButtonSelected: {
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    backgroundColor: PERIOD_CARD.card,
     borderWidth: 2,
     borderColor: colors.actionPrimary,
   },
   tabText: {
-    color: colors.muted,
+    color: colors.text,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -1443,7 +1439,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   panel: {
-    backgroundColor: colors.cardStrong,
+    backgroundColor: PERIOD_CARD.card,
     borderColor: colors.border,
     borderRadius: 8,
     borderWidth: 1,
@@ -1488,36 +1484,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 6,
   },
-  segmentRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 7,
+  flowSegment: {
     marginBottom: 10,
     // 宽屏下 5 个 chip 均分会变成 ~124dp 的大块；整行限宽后左侧对齐。
     maxWidth: 480,
-  },
-  segment: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.74)',
-    borderColor: 'rgba(255,161,138,0.24)',
-    borderRadius: 8,
-    borderWidth: 1,
-    flex: 1,
-    minHeight: 38,
-    justifyContent: 'center',
-  },
-  segmentSelected: {
-    backgroundColor: colors.actionPrimary,
-    borderColor: colors.actionPrimary,
-  },
-  segmentText: {
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  segmentTextSelected: {
-    color: colors.text,
-    fontWeight: '700',
   },
   painScale: {
     flexDirection: 'row',
@@ -1557,36 +1527,11 @@ const styles = StyleSheet.create({
   painLabelSelected: {
     color: colors.text,
   },
-  chipWrap: {
+  symptomRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
     marginBottom: 10,
-  },
-  chip: {
-    backgroundColor: 'rgba(255,255,255,0.72)',
-    borderColor: 'rgba(56,64,82,0.1)',
-    borderRadius: 8,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  chipSelected: {
-    backgroundColor: colors.actionPrimary,
-    borderColor: colors.actionPrimary,
-  },
-  customChip: {
-    backgroundColor: 'rgba(255,161,138,0.16)',
-    borderColor: 'rgba(255,161,138,0.55)',
-  },
-  chipText: {
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  chipTextSelected: {
-    color: colors.text,
-    fontWeight: '700',
   },
   customSymptomRow: {
     alignItems: 'center',
