@@ -58,7 +58,7 @@ import {
 } from '../runtime/automaticRemoteAiPolicy';
 import { colors } from '../theme/colors';
 import { idle } from '../theme/motion';
-import { radius, space, type as typeTokens } from '../theme/tokens';
+import { radius, space, layout, type as typeTokens } from '../theme/tokens';
 import type { HomeBackgroundReadability } from '../theme/homeReadability';
 import type { SkyTheme } from '../utils/sky';
 import type { Navigate } from '../types/navigation';
@@ -105,6 +105,17 @@ const HOME_HORIZONTAL_PADDING = 20;
 const HOME_GREETING_FLEX = 1.1;
 const HOME_ZONES_FLEX = 2.2;
 const HOME_FLEX_TOTAL = HOME_GREETING_FLEX + HOME_ZONES_FLEX;
+/**
+ * 问候卡高度上限：800×1280 上按比例算出的 394dp 会把卡片撑成一块空地，
+ * 上限 260dp 让多余高度回到四区，而不是留在卡里当空白。
+ */
+const HOME_GREETING_MAX_HEIGHT = 260;
+/** 极矮屏仍要放得下时钟 + 白云一行；同时不许挤掉四区（见 flexHeight × 0.45）。 */
+const HOME_GREETING_MIN_HEIGHT = 132;
+/** 窄屏 1×4 / 2×2 时「日期 · 天气」可能换行，高度预算按这个宽度判断。 */
+const HOME_NARROW_WIDTH = 460;
+/** 宽屏 1×4 卡片的高度上限（相对宽度），保证卡片接近方形。 */
+const HOME_WIDE_CELL_MAX_ASPECT = 1.12;
 
 /**
  * 四区图标全部走 `assets/vector/images/` 的矢量组件（HOME_REDESIGN.md 一、二）。
@@ -178,11 +189,14 @@ function HomeClock({
       >
         {timeText}
       </Text>
+      {/*
+        日期 + 天气不再靠 adjustsFontSizeToFit 硬压（393dp + 大号时钟时压到 0.8 仍
+        放不下，文本直接被裁掉）：字号固定，放不下就整行换到时钟下方，最多两行，
+        内容完整可见。
+      */}
       {hideDetail ? null : (
         <Text
-          adjustsFontSizeToFit
-          minimumFontScale={0.8}
-          numberOfLines={1}
+          numberOfLines={2}
           style={[styles.date, compact ? styles.dateCompact : null]}
         >
           {dateText} · {weatherText}
@@ -271,40 +285,54 @@ export function HomeScreen({
   const weather = useWeather(active);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [greetingHeight, setGreetingHeight] = useState(0);
-  const [zoneBox, setZoneBox] = useState({ width: 0, height: 0 });
+  // 根视图铺满屏幕（含状态栏），而 useWindowDimensions().height 不含状态栏，
+  // 直接拿它算会少算约一个状态栏高度。首帧按 window + 状态栏兜底，之后用实测值。
+  const [measuredPageHeight, setMeasuredPageHeight] = useState(0);
+  const pageHeight = measuredPageHeight > 0 ? measuredPageHeight : height + (insets.top || 0);
 
-  // 首页禁止滚动（HOME_REDESIGN.md 三）：可用高度 = 窗口 − 安全区 − 上下内边距。
+  // 首页禁止滚动（HOME_REDESIGN.md 三）：可用高度 = 页面 − 安全区 − 上下内边距。
   const provisionalGap = space.md;
-  const provisionalAvailable = Math.max(0, height - insets.top - insets.bottom - provisionalGap * 2);
+  const provisionalAvailable = Math.max(0, pageHeight - insets.top - insets.bottom - provisionalGap * 2);
   const compactHeight = provisionalAvailable < HOME_COMPACT_HEIGHT;
   const pageGap = compactHeight ? space.sm : space.md;
-  const availableHeight = Math.max(0, height - insets.top - insets.bottom - pageGap * 2);
-  const flexHeight = Math.max(0, availableHeight - HOME_ACTION_HEIGHT - pageGap * 2);
+  const pageInnerHeight = Math.max(0, pageHeight - insets.top - insets.bottom - pageGap * 2);
+  const flexHeight = Math.max(0, pageInnerHeight - HOME_ACTION_HEIGHT - pageGap * 2);
   const wide = height > 0 && width / height >= HOME_WIDE_ASPECT_RATIO;
-  const contentWidth = Math.max(0, width - HOME_HORIZONTAL_PADDING * 2);
+  // 内容列封顶并居中（与 layout.maxContentWidth 一致），800dp 宽屏不再把四区拉散。
+  const contentWidth = Math.max(
+    0,
+    Math.min(width - HOME_HORIZONTAL_PADDING * 2, layout.maxContentWidth),
+  );
 
-  const estimatedGreetingHeight = flexHeight * (HOME_GREETING_FLEX / HOME_FLEX_TOTAL);
-  const effectiveGreetingHeight = greetingHeight > 0 ? greetingHeight : estimatedGreetingHeight;
-  const compactGreeting = effectiveGreetingHeight < 200;
-  const showBackgroundStatus = effectiveGreetingHeight >= 230;
-  const portraitSize = Math.max(44, Math.min(70, Math.round(effectiveGreetingHeight * HOME_ZONE_ICON_RATIO)));
+  // 问候卡高度首帧就定死：flex 1.1 分到的高度，再夹在 [下限, 上限] 之间。
+  // 实际高度用 minHeight/maxHeight 双双夹住，内容再长也撑不开 —— 卡片不会在启动
+  // 十几秒后因为内容测量再变高，内容只影响卡内对齐（超出部分由 overflow 收住）。
+  const greetingMinHeight = Math.round(Math.min(HOME_GREETING_MIN_HEIGHT, flexHeight * 0.45));
+  const idealGreetingHeight = flexHeight * (HOME_GREETING_FLEX / HOME_FLEX_TOTAL);
+  const baseGreetingHeight = Math.min(
+    HOME_GREETING_MAX_HEIGHT,
+    Math.max(greetingMinHeight, idealGreetingHeight),
+  );
+  const compactGreeting = baseGreetingHeight < 200;
+  // 393dp 一类窄屏：16dp 的「日期 · 天气」遇到真实地名 + 温度时可能换到第二行。
+  // 先在高度预算里留出一行，别让天气数据晚到时把内容顶出卡片。
+  const narrowDetail = !wide && !compactGreeting && contentWidth < HOME_NARROW_WIDTH;
+  const detailAllowance = narrowDetail ? typeTokens.subtitle.lineHeight : 0;
+  const greetingHeight = Math.min(
+    HOME_GREETING_MAX_HEIGHT + detailAllowance,
+    Math.max(greetingMinHeight, idealGreetingHeight + detailAllowance),
+  );
+  const zonesHeight = Math.max(0, flexHeight - greetingHeight);
+  const showBackgroundStatus = greetingHeight >= 230;
+  const portraitSize = Math.max(44, Math.min(70, Math.round(greetingHeight * HOME_ZONE_ICON_RATIO)));
 
   const columns = wide ? 4 : 2;
   const rows = wide ? 1 : 2;
-  const estimatedZoneHeight = flexHeight * (HOME_ZONES_FLEX / HOME_FLEX_TOTAL);
-  const estimatedCellW = Math.max(0, (contentWidth - pageGap * (columns - 1)) / columns);
-  const estimatedCellH = wide
-    ? Math.min(estimatedZoneHeight, estimatedCellW * 1.15)
-    : Math.max(0, (estimatedZoneHeight - pageGap * (rows - 1)) / rows);
-  const cellW = zoneBox.width > 0
-    ? Math.max(0, (zoneBox.width - pageGap * (columns - 1)) / columns)
-    : estimatedCellW;
-  const cellH = zoneBox.height > 0
-    ? (wide
-      ? Math.min(zoneBox.height, cellW * 1.15)
-      : Math.max(0, (zoneBox.height - pageGap * (rows - 1)) / rows))
-    : estimatedCellH;
+  const cellW = Math.max(0, (contentWidth - pageGap * (columns - 1)) / columns);
+  // 宽屏 1×4 时高度跟着宽度走（接近方形），不被 zonesHeight 拉成细长条。
+  const cellH = wide
+    ? Math.min(Math.max(0, zonesHeight), cellW * HOME_WIDE_CELL_MAX_ASPECT)
+    : Math.max(0, (zonesHeight - pageGap * (rows - 1)) / rows);
   // 图标尺寸 = min(cellW, cellH) × 0.42，不写死；极矮屏保底 40dp。
   const zoneIconSize = Math.max(
     compactHeight ? HOME_ICON_FLOOR : 0,
@@ -527,6 +555,10 @@ export function HomeScreen({
       weatherKind={FORCE_DIAGNOSTIC_HOME_DUST ? 'dust' : FORCE_DIAGNOSTIC_HOME_FOG ? 'fog' : FORCE_DIAGNOSTIC_HOME_HAIL ? 'hail' : FORCE_DIAGNOSTIC_HOME_SNOW ? 'snow' : FORCE_DIAGNOSTIC_HOME_RAIN ? 'rain' : displayedWeatherKind}
     >
       <View
+        onLayout={(event) => {
+          const ph = Math.round(event.nativeEvent.layout.height);
+          setMeasuredPageHeight((current) => (current === ph ? current : ph));
+        }}
         style={[
           styles.page,
           {
@@ -536,13 +568,13 @@ export function HomeScreen({
           },
         ]}
       >
-        {/* 第一层：问候卡（时钟 + 白云状态），flex 1.1 */}
+        {/* 第一层：问候卡（时钟 + 白云状态）；高度由 flex 1.1 比例 + 上下限夹死 */}
         <View
-          onLayout={(event) => {
-            const measured = Math.round(event.nativeEvent.layout.height);
-            setGreetingHeight((current) => (current === measured ? current : measured));
-          }}
-          style={styles.greetingSection}
+          style={[
+            styles.greetingSection,
+            styles.sectionColumn,
+            { maxHeight: greetingHeight, minHeight: greetingHeight },
+          ]}
         >
           <View
             style={[
@@ -599,22 +631,15 @@ export function HomeScreen({
           </View>
         </View>
 
-        {/* 第二层：四区入口，flex 2.2；<0.62 走 2×2，否则 1×4 */}
+        {/* 第二层：四区入口；<0.62 走 2×2，否则 1×4 */}
         <View
-          onLayout={(event) => {
-            const { height: measuredHeight, width: measuredWidth } = event.nativeEvent.layout;
-            setZoneBox((current) => (
-              current.width === measuredWidth && current.height === measuredHeight
-                ? current
-                : { height: measuredHeight, width: measuredWidth }
-            ));
-          }}
           style={[
             styles.zonesSection,
+            styles.sectionColumn,
             {
               flexWrap: wide ? 'nowrap' : 'wrap',
               gap: pageGap,
-              justifyContent: wide ? 'center' : 'flex-start',
+              justifyContent: 'center',
             },
           ]}
         >
@@ -644,15 +669,13 @@ export function HomeScreen({
                     <Icon height={zoneIconSize} width={zoneIconSize} />
                   </IdleMotif>
                   <Text
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.8}
                     numberOfLines={1}
                     style={styles.zoneLabel}
                   >
                     {zone.label}
                   </Text>
                   {compactHeight ? null : (
-                    <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.zoneHint}>
+                    <Text numberOfLines={1} style={styles.zoneHint}>
                       {zone.hint}
                     </Text>
                   )}
@@ -663,7 +686,13 @@ export function HomeScreen({
         </View>
 
         {/* 第三层：主动作，固定 56dp 触摸目标 */}
-        <IdleMotif clock={idleClock} index={8} period={idle.floatPeriod} translateY={idle.chatLift}>
+        <IdleMotif
+          clock={idleClock}
+          index={8}
+          period={idle.floatPeriod}
+          style={[styles.sectionColumn, styles.chatSection]}
+          translateY={idle.chatLift}
+        >
           <Squash
             accessibilityLabel="来说说话吧"
             accessibilityRole="button"
@@ -672,7 +701,7 @@ export function HomeScreen({
             style={styles.chatEntry}
           >
             <ChatBubbleIcon height={28} style={styles.chatBubble} width={28} />
-            <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} style={styles.chatText}>
+            <Text numberOfLines={1} style={styles.chatText}>
               来说说话吧
             </Text>
           </Squash>
@@ -687,10 +716,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: HOME_HORIZONTAL_PADDING,
   },
+  /** 三个分层的公共列约束：封顶 720dp 并居中（与 layout.maxContentWidth 一致）。 */
+  sectionColumn: {
+    alignSelf: 'center',
+    maxWidth: layout.maxContentWidth,
+    width: '100%',
+  },
   greetingSection: {
     flex: 1.1,
-    minHeight: 0,
     justifyContent: 'center',
+    minHeight: 0,
   },
   greetingCard: {
     backgroundColor: colors.surface,
@@ -705,6 +740,7 @@ const styles = StyleSheet.create({
   clockRow: {
     alignItems: 'baseline',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: space.sm,
     justifyContent: 'space-between',
   },
@@ -760,8 +796,8 @@ const styles = StyleSheet.create({
   zonesSection: {
     alignContent: 'center',
     alignItems: 'center',
-    flexDirection: 'row',
     flex: 2.2,
+    flexDirection: 'row',
     minHeight: 0,
   },
   zoneCard: {
@@ -793,6 +829,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     maxWidth: '100%',
     textAlign: 'center',
+  },
+  chatSection: {
+    justifyContent: 'center',
   },
   chatEntry: {
     alignItems: 'center',
