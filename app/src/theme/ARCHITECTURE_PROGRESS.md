@@ -90,8 +90,16 @@
 | 超千行文件 | 65 | 继续拆 `MemoryScreen`(3459)、`AiSettingsScreen`(2694)、`ChatScreen`(2640)、`FocusScreen`(2633)、`ScheduleScreen`(2391)、`BodySignalScreen`(2381) |
 | 仓储/同步层外直接存储 | 188 个文件 | 逐域迁移至 ≤ 50 |
 | 直接使用 `<Modal>` | 60 个文件 | 收敛到 `Sheet` 原语 |
-| 直接使用 `<Switch>` | 22 个文件 | 收敛到 `Toggle` |
-| 日期/时间选择 | 9 处 | 收敛到 `DatePicker` |
+| 自定义空态 | 42 个文件命中「还没有/暂无」式空态（含内联文本，需逐文件甄别完整空态） | 收敛到 `EmptyState` 原语（礼物柜已首个接入） |
+
+### UI-12 收尾：原语接入闸门闭环（2026-12-09）
+
+- **chip / segment**：礼物柜过滤 chip → `Chip`（选中 = 珊瑚填充，统一语言）；相机只读徽标 ×2、开屏装饰分段、状态迁移数据字段、阅读分段状态行 ×5 共 10 处登记进 `audit-ui-adoption.mjs` 的 `ALLOWED` 表（附理由 + STALE 清理提示，与 `audit-chip-wrap.mjs` 同模式）。基线锁定 **chip 0/0、segment 0/0**。
+- **switch**：已收敛到 `Toggle`，**0**（原表记 22 为陈旧值）。
+- **picker**：富选择（范围/提醒/重复/农历）集中 `DateTimePickerSheet` 一处，简单日期直走 `DatePicker` 原语；**6 个文件**（包装器 + 5 调用点），基线锁定。
+- **CharacterButton**：HOME-8 手绘矢量图标接管首页四区（所有者批准方向），使用量 **1 → 0**，基线锁定；原语保留供 §4.11 入口/空态/抽屉场景。
+- **EmptyState**：礼物柜空态首个接入（GiftIcon 插画 + Breathing/SparkleField 环境动效），使用量 **0 → 1**。
+- **设备端实证**（f37731a3，2026-12-09）：过滤行实际标签为 全部 / 我送的 / 她送的（另有「准备中」独立开关）；选中 = 珊瑚 #FF9A8B 填充，「全部」→「我送的」切换时珊瑚带从 x=55..226 移至 x=246..455（36dp pill；旧样式为白底 + 2dp 珊瑚描边，像素探针证实为填充迁移）；空态渲染「柜子里还没有礼物。」（GiftIcon 插画 + 环境动效）。
 
 
 ### 已完成：仓储层起步（expense + tools 域）

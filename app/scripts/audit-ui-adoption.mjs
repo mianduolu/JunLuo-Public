@@ -70,6 +70,23 @@ const KINDS = [
 const SKIP_DIRS = new Set(['node_modules', '__tests__', '__mocks__', 'assets']);
 const TEST_FILE_RE = /\.(test|spec)\.(ts|tsx)$/;
 
+// 已人工复核的例外：命中 chip*/segment* 启发式，但不是“选中态胶囊 / 分段控件”。
+// key = `${仓库相对路径}:${样式名}`。只登记真误报；真问题必须改样式或接入原语。
+// 仅参与 chip / segment 口径（picker / character 按文件或使用量计，不走样式键）。
+// 登记项不再命中时打印 STALE，方便清理过期条目（与 audit-chip-wrap.mjs 同模式）。
+const ALLOWED = new Map([
+  ['app/src/screens/CameraObservationHistoryScreen.tsx:chips', '只读展示徽标行（画面可用性/把握度/人物），无选中态，不是选中态胶囊'],
+  ['app/src/screens/CameraObservationHistoryScreen.tsx:chip', '相机观察只读徽标，领域紫色调，不是选中态胶囊'],
+  ['app/src/camera/CameraVisionStructuredResultView.tsx:chips', '结构化结果只读展示徽标行，无选中态，不是选中态胶囊'],
+  ['app/src/camera/CameraVisionStructuredResultView.tsx:chip', '相机结构化结果只读徽标，领域紫色调，不是选中态胶囊'],
+  ['app/src/ai/assistantSharedExperienceRuntime.ts:segments', 'segments 是状态迁移数据字段（SharedExperienceBatch.segments），不是样式'],
+  ['app/src/components/StartupSplash.tsx:segment', '开屏装饰分段（absolute Animated.View），不是分段控件'],
+  ['app/src/reading/components/readingStyles.ts:segmentStatusRow', '阅读分段只读状态展示行，不是分段控件'],
+  ['app/src/reading/components/readingStyles.ts:segmentStatusChip', '阅读分段状态徽标（theme.chip 着色），只读，不是分段控件'],
+  ['app/src/reading/components/readingStyles.ts:segmentStatusText', '阅读分段状态文本，只读'],
+  ['app/src/reading/components/readingStyles.ts:segmentStatusMeta', '阅读分段状态元文本，只读'],
+]);
+
 function walk(dir, out = []) {
   let names;
   try {
@@ -95,6 +112,7 @@ function toRepoPath(file) {
 
 function collect() {
   const result = Object.fromEntries(KINDS.map((kind) => [kind.key, { files: new Map(), total: 0 }]));
+  const allowedHits = [];
   for (const file of walk(srcDir)) {
     if (file.startsWith(uiDir + sep)) continue;
     const repoPath = toRepoPath(file);
@@ -116,13 +134,21 @@ function collect() {
       for (const line of lines) {
         const match = kind.pattern.exec(line);
         if (!match) continue;
+        const styleKey = match[1] ?? 'Switch';
+        if (kind.key === 'chip' || kind.key === 'segment') {
+          const allowKey = `${repoPath}:${styleKey}`;
+          if (ALLOWED.has(allowKey)) {
+            allowedHits.push({ key: allowKey, reason: ALLOWED.get(allowKey) });
+            continue;
+          }
+        }
         entry.total += 1;
         if (!entry.files.has(repoPath)) entry.files.set(repoPath, []);
-        entry.files.get(repoPath).push(match[1] ?? 'Switch');
+        entry.files.get(repoPath).push(styleKey);
       }
     }
   }
-  return result;
+  return { result, allowedHits };
 }
 
 function currentCommit() {
@@ -137,7 +163,17 @@ function currentCommit() {
   }
 }
 
-const current = collect();
+const collected = collect();
+const current = collected.result;
+const allowedHits = collected.allowedHits;
+const matchedAllowedKeys = new Set(allowedHits.map((hit) => hit.key));
+const staleAllowedKeys = [...ALLOWED.keys()].filter((key) => !matchedAllowedKeys.has(key));
+
+if (allowedHits.length || staleAllowedKeys.length) {
+  console.log(`已登记例外（chip / segment 口径）：命中 ${allowedHits.length} 处`);
+  for (const hit of allowedHits) console.log(`  OK    ${hit.key}  ${hit.reason}`);
+  for (const key of staleAllowedKeys) console.log(`  STALE ${key}  已登记例外不再命中，请删除该条登记`);
+}
 
 function summarize(entry) {
   return { files: [...entry.files.keys()].sort(), total: entry.total };

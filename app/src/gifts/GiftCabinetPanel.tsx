@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Image, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text } from '../components/AppText';
+import { Chip, EmptyState } from '../ui';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, subscribeBackupRestoreRuntimeState } from '../backup/backupRestoreCoordinator';
 import { cancelGiftSchedule, createGiftDraft, deleteGift, deleteGiftDraft, listGiftViews, recordGiftOpening, withdrawGiftDelivery } from './giftStore';
 import type { GiftDeletionMode } from './giftDeletion';
@@ -199,11 +200,11 @@ export function GiftCabinetPanel({ covered = false, onOpenDrawer }: { covered?: 
         <Text style={s.muted}>本机保存</Text>
         <View style={s.between}>
           {preparing ? <Pressable accessibilityRole="button" style={s.smallButton} onPress={() => { setPreparing(false); setError(''); }}><Text style={s.link}>‹ 返回柜子</Text></Pressable>
-            : <View style={s.filters}>{GIFT_FILTERS.map(item => <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: filter === item.key }} style={[s.chip, filter === item.key && s.chipActive]} onPress={() => setFilter(item.key)}><Text style={filter === item.key ? s.ink : s.link}>{item.label}</Text></Pressable>)}</View>}
+            : <View style={s.filters}>{GIFT_FILTERS.map(item => <Chip key={item.key} label={item.label} selected={filter === item.key} onPress={() => setFilter(item.key)} />)}</View>}
           {!preparing && <Pressable accessibilityRole="button" style={s.smallButton} onPress={() => { setPreparing(true); setError(''); }}><Text style={s.link}>准备中{drafts ? ' ' + drafts : ''}</Text></Pressable>}
         </View>
         {loading && <ActivityIndicator accessibilityLabel="正在读取礼物" color="#697184" />}
-        {!loading && !visible.length && <View style={s.empty}><GiftIcon size={38} /><Text style={s.muted}>{preparing ? '还没有准备中的礼物。' : '柜子里还没有礼物。'}</Text></View>}
+        {!loading && !visible.length && <EmptyState title={preparing ? '还没有准备中的礼物。' : '柜子里还没有礼物。'} illustration={<GiftIcon size={64} />} />}
         <View style={s.grid}>
           {visible.map(view => <Pressable key={view.gift.id} accessibilityRole="button" accessibilityLabel={'查看礼物：' + (view.gift.title || '未命名的礼物')} style={s.tile} onPress={() => { setSelectedId(view.gift.id); setMenu(false); setError(''); }}>
             <GiftCover view={view} resourceVersion={resourceVersion} />

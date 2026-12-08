@@ -1,4 +1,3 @@
-import { colors } from '../theme/colors';
 import { StyleSheet } from 'react-native';
 
 export const giftStyles = StyleSheet.create({
@@ -25,8 +24,6 @@ export const giftStyles = StyleSheet.create({
   smallButton: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center' },
   disabled: { opacity: 0.45 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 18, marginBottom: 18 },
-  chip: { borderRadius: 13, paddingHorizontal: 13, paddingVertical: 10, minHeight: 44, justifyContent: 'center' },
-  chipActive: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: colors.actionPrimary },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 21 },
   tile: { width: '47.5%', borderBottomWidth: 3, borderBottomColor: '#E7DDD4', borderRadius: 2, paddingBottom: 13 },
   cover: { height: 128, borderRadius: 17, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 9 },
@@ -34,7 +31,6 @@ export const giftStyles = StyleSheet.create({
   token: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   giftName: { color: '#384052', fontSize: 15, lineHeight: 22, fontWeight: '400' },
   footer: { marginTop: 24, alignItems: 'center', justifyContent: 'center', minHeight: 28 },
-  empty: { paddingVertical: 44, alignItems: 'center', gap: 13 },
   error: { color: '#9C4F47', fontSize: 13, lineHeight: 22, marginVertical: 10 },
   info: { color: '#697184', fontSize: 12, lineHeight: 20, marginTop: 8 },
   sheet: { flex: 1, backgroundColor: '#FFF7EF' },

@@ -1,21 +1,13 @@
 {
-  "generatedAt": "2026-12-08T09:27:53.585Z",
-  "commit": "aeb86e731585dfcb6c42d8e7a88a6c415ff66a72",
+  "generatedAt": "2026-12-08T19:30:52.468Z",
+  "commit": "ff4805c435ac23b57cbca19a2c112bb333207819",
   "chip": {
-    "files": [
-      "app/src/camera/CameraVisionStructuredResultView.tsx",
-      "app/src/gifts/giftStyles.ts",
-      "app/src/screens/CameraObservationHistoryScreen.tsx"
-    ],
-    "total": 6
+    "files": [],
+    "total": 0
   },
   "segment": {
-    "files": [
-      "app/src/ai/assistantSharedExperienceRuntime.ts",
-      "app/src/components/StartupSplash.tsx",
-      "app/src/reading/components/readingStyles.ts"
-    ],
-    "total": 6
+    "files": [],
+    "total": 0
   },
   "switch": {
     "files": [],
@@ -33,9 +25,7 @@
     "total": 6
   },
   "character": {
-    "files": [
-      "app/src/screens/HomeScreen.tsx"
-    ],
-    "total": 1
+    "files": [],
+    "total": 0
   }
 }
