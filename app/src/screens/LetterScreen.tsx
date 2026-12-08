@@ -43,6 +43,7 @@ import {
 } from '../chat/notebookStore';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { persistDeliveredLetterContext, persistOpenedFutureLetterContext } from '../letters/letterContext';
 import { deliverDueLetters } from '../letters/letterDelivery';
 import { cancelLetterNotification, scheduleLetterDueNotification } from '../letters/letterNotifications';
@@ -605,6 +606,7 @@ export function LetterScreen({ navigate }: Props) {
 
   return (
     <View style={[styles.page, activeTab === 'gifts' ? { paddingTop: Math.max(insets.top + 18, 42) } : null]}>
+      <SkyScrim />
       {activeTab !== 'posts' && activeTab !== 'gifts' ? <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="往来"
@@ -963,8 +965,8 @@ export function LetterScreen({ navigate }: Props) {
       )}
       {replyLetter ? (
         <Modal animationType="slide" onRequestClose={closeReply} onShow={() => replyInput.current?.focus()}>
-          <SafeAreaProvider style={styles.page}>
-            <SafeAreaView style={styles.page}>
+          <SafeAreaProvider style={styles.replyPage}>
+            <SafeAreaView style={styles.replyPage}>
               <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.replyEditor}>
                 <View style={styles.replyEditorHeader}>
                   <Pressable accessibilityRole="button" onPress={closeReply} disabled={busy} style={styles.replyBack}>
@@ -1041,6 +1043,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   page: {
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2);
+    // the former warm identity tone lives on the letter cards below.
+    backgroundColor: 'transparent',
+    flex: 1,
+  },
+  // Full-screen reply editor is its own page-level surface (paper), not the sky.
+  replyPage: {
     backgroundColor: colors.pageWarm,
     flex: 1,
   },
@@ -1076,7 +1085,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   summaryPanel: {
-    backgroundColor: '#FFFFFF',
+    // Warm page identity moved from the page root onto the correspondence
+    // summary card (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageWarm,
     borderColor: '#DDEAF7',
     borderRadius: 18,
     borderWidth: 1,

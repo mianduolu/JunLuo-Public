@@ -5,6 +5,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
   MEMORY_ANCHOR_KINDS,
@@ -1772,6 +1773,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
   if (threadDetail) {
     return (
       <View style={styles.page}>
+        <SkyScrim />
         <View style={styles.header}>
           <Pressable onPress={() => setThreadDetail(null)} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
           <View>
@@ -1869,6 +1871,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
   if (selected) {
     return (
       <View style={styles.page}>
+        <SkyScrim />
         <View style={styles.header}>
           <Pressable onPress={() => setSelected(null)} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
           <View>
@@ -2426,6 +2429,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
           title="记忆"
@@ -3077,7 +3081,7 @@ function MemoryEditor({
 
 const styles = StyleSheet.create({
   operationNotice: { color: '#B65F58', fontSize: 13, lineHeight: 19, paddingVertical: 6 },
-  page: { flex: 1, backgroundColor: colors.pageWarm, paddingTop: 42, paddingHorizontal: 18 },
+  page: { flex: 1, backgroundColor: 'transparent', paddingTop: 42, paddingHorizontal: 18 },
   starMapPage: { flex: 1, backgroundColor: '#F5FAFF' },
   header: { height: 57, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
   starMapHeader: { height: 57, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
@@ -3251,7 +3255,15 @@ const styles = StyleSheet.create({
   saveText: { color: readableOn(colors.actionPrimary), fontSize: 14, fontWeight: '700' },
   listTitle: { color: colors.ink, fontSize: 18, fontWeight: '700', marginTop: 6, marginBottom: 10 },
   empty: { color: colors.muted, fontSize: 13, lineHeight: 20, paddingVertical: 16 },
-  memoryCard: { borderRadius: 17, padding: 13, backgroundColor: '#FFFFFF', borderColor: '#FFE3DC', borderWidth: 1, marginBottom: 9 },
+  memoryCard: {
+    borderRadius: 17,
+    padding: 13,
+    // Warm page identity now lives on the memory cards (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageWarm,
+    borderColor: '#FFE3DC',
+    borderWidth: 1,
+    marginBottom: 9,
+  },
   memoryCardImportant: { backgroundColor: '#FFF8E6', borderColor: '#F3CC79', borderLeftWidth: 5 },
   memoryCardBoundary: { borderLeftWidth: 5, borderLeftColor: '#E7897D' },
   memoryTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 9 },

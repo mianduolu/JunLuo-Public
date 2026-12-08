@@ -12,6 +12,7 @@ import {
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { IdleEmptyScene } from '../components/motion/IdleEmptyScene';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import { readableOn } from '../theme/contrast';
 import type { Navigate } from '../types/navigation';
@@ -88,6 +89,7 @@ export function FavoritesScreen({ navigate }: { navigate: Navigate }) {
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 20 }}>
         <AppHeader
           title="爱心语料"
@@ -144,7 +146,9 @@ export function FavoritesScreen({ navigate }: { navigate: Navigate }) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.pageLight },
+  // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2);
+  // the former mint identity tone lives on the cards below.
+  page: { flex: 1, backgroundColor: 'transparent' },
   header: {
     paddingHorizontal: 20,
     alignItems: 'center',
@@ -198,7 +202,9 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     paddingHorizontal: 13,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    // Page identity tone moved from the page root onto the message cards
+    // (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageLight,
   },
   removeButton: {
     alignSelf: 'flex-end',

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
 import { actOnMemoryBrowserCandidate, readMemoryBrowserItem, readMemoryBrowserPage, subscribeMemoryBrowserChanges } from '../memory/memoryBrowser';
 import { useNavigationBack, useGoBack } from '../navigation/navigation';
@@ -265,6 +266,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
       onChangeText={value => change({ [key]: value })} placeholderTextColor={colors.placeholder} style={[styles.input, multiline && styles.multiline]} textAlignVertical="top" />
   </View>;
   return <View style={styles.page}>
+    <SkyScrim />
     <View>
       <AppHeader
         title={titles[section]}
@@ -372,7 +374,7 @@ export function MemoryBrowserScreen({ navigate, section }: { navigate: Navigate;
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.pageWarm, paddingHorizontal: 18, paddingTop: 12, gap: 10 },
+  page: { flex: 1, backgroundColor: 'transparent', paddingHorizontal: 18, paddingTop: 12, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   back: { minHeight: 44, justifyContent: 'center' }, title: { color: colors.ink, fontSize: 20, fontWeight: '700' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDECF8', paddingHorizontal: 12, paddingVertical: 10, minHeight: 40, justifyContent: 'center' },
@@ -384,7 +386,15 @@ const styles = StyleSheet.create({
   warning: { color: readableOn('#FFF1EA'), backgroundColor: '#FFF1EA', borderRadius: 10, padding: 10, fontSize: 12, lineHeight: 19 },
   input: { borderWidth: 1, borderColor: '#DDECF8', borderRadius: 12, backgroundColor: '#FFFFFF', color: colors.ink, padding: 12, fontSize: 14, minHeight: 44 },
   multiline: { minHeight: 90 }, field: { gap: 8 }, list: { gap: 12, paddingBottom: 28 },
-  card: { gap: 7, padding: 14, borderWidth: 1, borderColor: '#DDECF8', borderRadius: 16, backgroundColor: '#FFFFFF' },
+  card: {
+    gap: 7,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#DDECF8',
+    borderRadius: 16,
+    // Memory-family page identity moved onto the record cards (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageWarm,
+  },
   overlay: { flex: 1, paddingHorizontal: 14, backgroundColor: 'rgba(47,56,82,0.28)', justifyContent: 'center' },
   panel: { width: '100%', alignSelf: 'center', maxWidth: 560, maxHeight: '100%', height: '92%', borderRadius: 22, backgroundColor: '#F7FBFF', borderWidth: 1, borderColor: '#D8EAF8', padding: 15, gap: 12 },
   details: { gap: 12, paddingBottom: 20 }, source: { gap: 8, padding: 12, borderRadius: 12, backgroundColor: '#EAF5FC' },

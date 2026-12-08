@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { SkyScrim } from '../components/sky/SkyScrim';
 import {
   pauseMemoryDuplicateCleanup,
   previewMemoryDuplicateCleanup,
@@ -101,6 +102,7 @@ export function MemoryDuplicateCleanupScreen({ navigate }: { navigate: Navigate 
 
   return (
     <View style={styles.page}>
+      <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader title="清理重复记忆" subtitle="白云小姐在找出重复的记忆中" variant="back" onNavigateBack={() => navigate('settings')} />
       </View>
@@ -186,7 +188,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 18,
     paddingHorizontal: 18,
-    backgroundColor: colors.pageLight,
+    // Surface comes from the shared AppSkyLayer + SkyScrim (SKY_DECISIONS.md 决定 2).
+    backgroundColor: 'transparent',
   },
   header: {
     height: 58,
@@ -231,7 +234,8 @@ const styles = StyleSheet.create({
   card: {
     padding: 18,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    // System-family page identity moved onto the cleanup card (SKY_DECISIONS.md 决定 3).
+    backgroundColor: colors.pageLight,
     borderWidth: 1,
     borderColor: '#DCEBE8',
   },
