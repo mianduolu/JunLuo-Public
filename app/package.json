@@ -26,9 +26,11 @@
     "audit:storage-access": "node scripts/audit-storage-access.mjs",
     "audit:sky-continuity": "node scripts/audit-sky-continuity.mjs",
     "audit:band-profiles": "node scripts/audit-band-profiles.mjs",
+    "audit:home-no-scroll": "node scripts/audit-home-no-scroll.mjs",
+    "audit:chip-wrap": "node scripts/audit-chip-wrap.mjs",
     "audit:memory": "python scripts/audit-memory-schema.py",
     "test:public": "node scripts/run-public-evals.mjs",
-    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast-unit && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers && npm run audit:subtitles && npm run audit:selection && npm run audit:day-night && npm run audit:raw-colors && npm run audit:motion && npm run audit:ui-primitives && npm run audit:band-profiles && npm run audit:storage-access && npm run audit:sky-continuity",
+    "check": "npm run typecheck && npm run verify:deps && npm run verify:release-config && npm run audit:contrast-unit && npm run audit:contrast && npm run audit:surfaces && npm run audit:headers && npm run audit:subtitles && npm run audit:selection && npm run audit:day-night && npm run audit:raw-colors && npm run audit:motion && npm run audit:ui-primitives && npm run audit:band-profiles && npm run audit:storage-access && npm run audit:sky-continuity && npm run audit:home-no-scroll && npm run audit:chip-wrap",
     "generate:you-portraits": "node scripts/generate-you-portraits.js",
     "postinstall": "node scripts/assert-patched-dependencies.mjs --if-installed && node scripts/patch-reanimated-keyboard-teardown.js && node scripts/patch-skia-view-teardown.js && node scripts/patch-expo-runtime-lifecycle.js && node scripts/patch-webrtc-audio-lifecycle.cjs && node scripts/patch-expo-jni-deallocator.cjs && node scripts/patch-expo-sqlite-lifecycle.cjs",
     "audit:contrast-unit": "node scripts/contrast-unit.mjs"
