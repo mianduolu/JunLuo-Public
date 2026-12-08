@@ -22,6 +22,8 @@ type Props = {
  *   换图后子页仍跟随同一张图片，不会退回纯色/天空。
  * - `active` 固定为 true：渐变不因为离开天空页而被移除；天气层只在
  *   `effectsReady` 后挂载，避免和启动动画抢帧。
+ * - `ownsSky`：只有这一层真正绘制渐变/图片与天气。页面的
+ *   `BackgroundSurface` 走透明透传，避免再挂第二份天空（SKY-E）。
  * - `pointerEvents="none"`：天空只作背景，不拦截页面手势。
  */
 export function AppSkyLayer({
@@ -35,6 +37,7 @@ export function AppSkyLayer({
       <BackgroundSurface
         active
         effectsReady={effectsReady}
+        ownsSky
         settings={backgroundSettings}
         skyTheme={skyTheme}
         weatherKind={weatherKind}

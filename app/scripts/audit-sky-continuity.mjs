@@ -319,6 +319,17 @@ if (!layerText.includes('BackgroundSurface')) {
 if (!/active\b/.test(layerText)) {
   violations.push('AppSkyLayer 未固定 active；天空渐变会随页面卸载');
 }
+// 天气只在根层算一次并下发：漏传 weatherKind 会让子页天气退回默认
+// `'unknown'`（白天等于没有雨雪，夜间只剩星星），这正是“子页不继承天气”。
+if (!/\bweatherKind=\{weatherKind\}/.test(appText)) {
+  violations.push('App.tsx 没有把 weatherKind 传给 <AppSkyLayer>：子页会失去雨/雪/云');
+}
+if (!/\beffectsReady=\{weatherAnimationsReady\}/.test(appText)) {
+  violations.push('App.tsx 没有把 effectsReady 传给 <AppSkyLayer>：根层天气画布永不挂载');
+}
+if (!/\bownsSky\b/.test(layerText)) {
+  violations.push('AppSkyLayer 未声明 ownsSky：页面 BackgroundSurface 会再挂一份天空/天气');
+}
 const scrimText = read(SCRIM_FILE);
 if (!scrimText.includes('SKY_CONTENT_SCRIM_OPACITY') || !scrimText.includes('LinearGradient')) {
   violations.push('SkyScrim 未使用共享纱幕常量或缺少渐变实现');
@@ -355,6 +366,59 @@ for (const [prop, constant] of [
   if (new RegExp(`${prop}\\s*=\\s*[\\d.]+`).test(scrimText)) {
     violations.push(`SkyScrim 把 ${prop} 写死成数字；必须引用 ${constant}`);
   }
+}
+
+// ---------------------------------------------------------------- 8. 天气继承
+// 页面不得自己再挂 WeatherOverlay / 天空：天气只有一个实例，挂在 App 根层。
+const PAGE_SCAN_DIRS = ['src/screens', 'src/chat', 'src/theater', 'src/reading', 'src/bodySignal'];
+const weatherMountExceptions = new Set([
+  // 外观衣柜的“天气预览”是用户主动打开的单效果试看，不是页面背景。
+  'src/screens/AppearanceSettingsScreen.tsx',
+]);
+for (const dir of PAGE_SCAN_DIRS) {
+  for (const file of walk(dir)) {
+    const posix = file.split(/[\\/]/).join('/');
+    if (weatherMountExceptions.has(posix)) continue;
+    const text = readFileSync(resolve(appDir, file), 'utf8');
+    if (!/<WeatherOverlay\b/.test(text)) continue;
+    violations.push(`页面自行挂载 WeatherOverlay（天气必须只在根层）：${posix}`);
+  }
+}
+
+// 页面用 BackgroundSurface 时必须走透明容器；声明 ownsSky 会再画一份天空。
+for (const dir of PAGE_SCAN_DIRS) {
+  for (const file of walk(dir)) {
+    const posix = file.split(/[\\/]/).join('/');
+    const text = readFileSync(resolve(appDir, file), 'utf8');
+    const mount = /<BackgroundSurface\b([\s\S]{0,400}?)\/?>/.exec(text);
+    if (!mount) continue;
+    if (/\bownsSky\b/.test(mount[1])) {
+      violations.push(`页面 BackgroundSurface 声明了 ownsSky（会盖住根层天气）：${posix}`);
+    }
+  }
+}
+
+// BackgroundSurface 默认必须是“只透传 children”，根层显式开启 ownsSky。
+const surfaceText = read('src/components/BackgroundSurface.tsx');
+if (!/\bownsSky\s*=\s*false\b/.test(surfaceText)) {
+  violations.push('BackgroundSurface 的 ownsSky 默认值不是 false：页面会默认再挂一份天空');
+}
+if (!/if\s*\(!ownsSky\)/.test(surfaceText)) {
+  violations.push('BackgroundSurface 缺少 !ownsSky 的透明透传分支');
+}
+
+// 顶部 72dp 必须完全透明：状态栏/页头带下方的天气才有地方显示。
+const MIN_CLEAR_HEIGHT_DP = 72;
+if (!Number.isFinite(clearDp)) {
+  violations.push(`无法解析 ${REGISTRY_FILE} 的 SKY_SCRIM_CLEAR_HEIGHT_DP`);
+} else if (clearDp < MIN_CLEAR_HEIGHT_DP) {
+  violations.push(
+    `SKY_SCRIM_CLEAR_HEIGHT_DP = ${clearDp}dp 小于 ${MIN_CLEAR_HEIGHT_DP}dp：`
+    + '顶部天空带会把天气一起盖住',
+  );
+}
+if (!/colors=\{\[withAlpha\(color, 0\), withAlpha\(color, 0\),/.test(scrimText)) {
+  violations.push('SkyScrim 前两个色标不是 alpha 0：顶部 72dp 不再透明，天气被纱幕盖住');
 }
 
 // ---------------------------------------------------------------- 输出

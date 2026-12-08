@@ -94,3 +94,59 @@
 - `audit:sky-continuity` 新增：满不透明度位置 ≤160dp、`SkyScrim` 的三个默认值必须
   引用 `skyPages.ts` 常量（写死数字即违规）。
 - `verify:release-config` 新增 `sky-header-readability-context` 与纱幕 160dp 检查。
+
+## 七、SKY-E 天气继承收口（2026-12-08）
+
+需求：首页能看到雨/雪/星光，进入子页面后看不到或明显变淡。
+
+### 根因（按源码与真机帧）
+
+1. **根层本身是对的**：`App.tsx:1912-1917` 的 `<AppSkyLayer>` 在 `transitionHost`
+   之外，传了 `weatherKind` 与 `effectsReady`。设置页、记忆页顶部天空带能看到
+   星光/雨丝，说明根层天气画布一直在跑。
+2. **页面又各自挂了一份天空**：`HomeScreen / ChatScreenView / FocusScreen /
+   PeriodScreen / BodyScreen / ShiyingScreen / TheaterScreen` 仍用
+   `BackgroundSurface` 作为整页根。`BackgroundSurface` 会再渲染一份
+   `SkyBackground + WeatherOverlay`，把根层完全盖住。
+   - `App.tsx:2047-2052` 没有给 `FocusScreen` 传 `weatherKind` →
+     `SkyBackground` 默认 `'unknown'`，白天等于没有雨雪。
+   - `ChatScreenView.tsx:356` 硬编码 `weatherKind="clear"` → 首页下雨时聊天永远晴天。
+3. **同一种天气有两份实例**：首页的雨由 `HomeScreen` 自己那份画，设置页的雨由
+   根层画；两实例的挂载时间不同，相位必然不同，跨页看就是“换了一场雨”。
+
+### 修复
+
+- `BackgroundSurface` 新增 `ownsSky`，默认 **false**：
+  - 页面调用 → 只渲染一个 `flex:1` 透明容器，**不再画渐变、不再挂 WeatherOverlay**；
+  - 只有 `AppSkyLayer` 显式 `ownsSky`，全 App 只有一份天空/天气实例。
+- 于是首页、聊天、专注、与你、拾荧、小剧场都直接看到根层天气；设置/记忆等
+  `SkyScrim` 页面本来就透出根层，行为不变。图片背景模式也只在根层渲染一次。
+- 保留的例外：`TheaterFullScreen`（整屏 Modal，登记 `theater-fullscreen`）、
+  外观衣柜的“天气预览”（用户主动打开的单效果试看，不是页面背景）。
+- 顶部 72dp 是天气唯一可见区：`SkyScrim` 从 72dp 开始渐隐、160dp 满纱幕，
+  这是对比度硬约束，不是本次修复能放宽的。首页/聊天/专注这类**无纱幕**的整页
+  天空仍能看到全屏天气。
+
+### 真机帧（`screenshots/after-unify/sky-weather/`）
+
+- `before-rain-home.png`：首页整屏雨丝；`before-rain-chat.png`：同一时刻聊天
+  只有星光、没有雨（硬编码 clear 的证据）。
+- `before-rain-settings.png`、`before-rain-memory.png`：根层雨只在顶部天空带
+  可见，纱幕以下被 0.98 的内容纱幕盖住。
+- 修复后同一路径重拍，见 `after-rain-*.png`；聊天/专注的雨不再消失。
+
+### 审计
+
+- `audit:sky-continuity` 新增：
+  - `App.tsx` 必须把 `weatherKind` 与 `effectsReady` 传给 `<AppSkyLayer>`；
+  - `AppSkyLayer` 必须声明 `ownsSky`；
+  - 页面文件不得挂 `<WeatherOverlay>`（外观衣柜预览为登记例外）；
+  - 页面 `<BackgroundSurface>` 不得声明 `ownsSky`；
+  - `BackgroundSurface` 的 `ownsSky` 默认必须是 false 且有透明透传分支；
+  - `SKY_SCRIM_CLEAR_HEIGHT_DP ≥ 72`，且 `SkyScrim` 前两个色标 alpha 为 0。
+
+### 未覆盖
+
+- 页面内**不透明子面板**（如往来 → 动态的 `BaiyunPostsPanel`）仍会整块盖住根层；
+  这些是页面/子视图根样式，需页面归属方迁移为透明 + 纱幕。本包不改 `src/screens/**`。
+- 阅读器（reader-paper）、手机限制原生聊天仍在登记例外内。
