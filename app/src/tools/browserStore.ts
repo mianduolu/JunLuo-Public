@@ -1,7 +1,8 @@
-import { toolsWorkspaceStorageBridge as AsyncStorage } from '../sync/syncToolsWorkspaceStorageBridge';
+import { settingsRepo, SETTINGS_STORAGE_KEYS } from '../data';
 import { TOOLS_WORKSPACE_VISIT_RETENTION_MS } from '../sync/syncToolsWorkspace';
 
-export const BROWSER_RECORDS_KEY = 'junluo.tools.browser.records.v1';
+/** Kept for callers that already import the key constant. */
+export const BROWSER_RECORDS_KEY = SETTINGS_STORAGE_KEYS.browserRecords;
 
 const MAX_BROWSER_RECORDS = 50;
 
@@ -59,24 +60,17 @@ function isRetainedRecord(record: JunLuoBrowserRecord, now = Date.now()) {
 }
 
 async function loadAllBrowserRecords() {
-  const raw = await AsyncStorage.getItem(BROWSER_RECORDS_KEY);
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    const records = sortRecords(parsed
-      .map(normalizeRecord)
-      .filter((record): record is JunLuoBrowserRecord => (
-        !!record && isRetainedRecord(record)
-      )));
-    const normalizedRaw = JSON.stringify(records);
-    if (normalizedRaw !== raw) {
-      await AsyncStorage.setItem(BROWSER_RECORDS_KEY, normalizedRaw);
-    }
-    return records;
-  } catch {
-    return [];
+  const parsed = await settingsRepo.readJson<unknown>('browserRecords', null);
+  if (!Array.isArray(parsed)) return [];
+  const records = sortRecords(parsed
+    .map(normalizeRecord)
+    .filter((record): record is JunLuoBrowserRecord => (
+      !!record && isRetainedRecord(record)
+    )));
+  if (JSON.stringify(records) !== JSON.stringify(parsed)) {
+    await settingsRepo.writeJson('browserRecords', records);
   }
+  return records;
 }
 
 async function saveBrowserRecords(records: JunLuoBrowserRecord[]) {
@@ -86,7 +80,7 @@ async function saveBrowserRecords(records: JunLuoBrowserRecord[]) {
       !!record && isRetainedRecord(record)
     ))
     .slice(0, MAX_BROWSER_RECORDS);
-  await AsyncStorage.setItem(BROWSER_RECORDS_KEY, JSON.stringify(normalized));
+  await settingsRepo.writeJson('browserRecords', normalized);
   return normalized;
 }
 
@@ -127,5 +121,5 @@ export async function loadRecentBrowserRecords(limit = 20) {
 }
 
 export async function clearBrowserRecordsForTests() {
-  await AsyncStorage.removeItem(BROWSER_RECORDS_KEY);
+  await settingsRepo.remove('browserRecords');
 }

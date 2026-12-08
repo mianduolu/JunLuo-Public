@@ -1,4 +1,4 @@
-import { toolsWorkspaceStorageBridge as AsyncStorage } from '../sync/syncToolsWorkspaceStorageBridge';
+import { settingsRepo } from '../data';
 
 export type JunLuoWorkflowOnError = 'continue' | 'stop';
 
@@ -96,20 +96,14 @@ export function normalizeWorkflowSteps(value: unknown): JunLuoWorkflowStep[] {
 
 async function saveWorkflows(records: JunLuoWorkflowRecord[]) {
   const normalized = records.map(normalizeWorkflow).filter((item): item is JunLuoWorkflowRecord => Boolean(item));
-  await AsyncStorage.setItem(WORKFLOW_STORE_KEY, JSON.stringify(normalized.slice(-MAX_WORKFLOWS)));
+  await settingsRepo.writeJson('workflows', normalized.slice(-MAX_WORKFLOWS));
 }
 
 export async function loadWorkflows() {
-  const raw = await AsyncStorage.getItem(WORKFLOW_STORE_KEY);
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.map(normalizeWorkflow).filter((item): item is JunLuoWorkflowRecord => Boolean(item))
-      : [];
-  } catch {
-    return [];
-  }
+  const parsed = await settingsRepo.readJson<unknown>('workflows', null);
+  return Array.isArray(parsed)
+    ? parsed.map(normalizeWorkflow).filter((item): item is JunLuoWorkflowRecord => Boolean(item))
+    : [];
 }
 
 export async function getWorkflow(workflowId: string) {
@@ -181,5 +175,5 @@ export async function recordWorkflowRun(workflowId: string, summary: string) {
 }
 
 export async function clearWorkflowsForTests() {
-  await AsyncStorage.removeItem(WORKFLOW_STORE_KEY);
+  await settingsRepo.remove('workflows');
 }

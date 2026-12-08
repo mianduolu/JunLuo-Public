@@ -1,8 +1,6 @@
-import { toolsWorkspaceStorageBridge as AsyncStorage } from '../sync/syncToolsWorkspaceStorageBridge';
+import { settingsRepo } from '../data';
 
 import type { JunLuoToolPermissionLevel } from './toolTypes';
-
-const TOOL_PERMISSION_SETTINGS_KEY = 'junluo.tools.permissions.v1';
 
 export type JunLuoToolPermissionGrantScope = 'package' | 'tool';
 
@@ -217,7 +215,7 @@ function upsertGrant<T extends { id: string; scope?: JunLuoToolPermissionGrantSc
 }
 
 export async function readToolPermissionSettingsRaw(): Promise<string | null> {
-  return AsyncStorage.getItem(TOOL_PERMISSION_SETTINGS_KEY);
+  return settingsRepo.readRaw('toolPermissions');
 }
 
 export async function loadToolPermissionSettings(options: { strict?: boolean } = {},
@@ -249,7 +247,7 @@ export async function hasStoredToolPermissionSettings(read = readToolPermissionS
 }
 
 export async function saveToolPermissionSettings(settings: JunLuoToolPermissionSettings) {
-  await AsyncStorage.setItem(TOOL_PERMISSION_SETTINGS_KEY, JSON.stringify(normalizeSettings(settings)));
+  await settingsRepo.writeJson('toolPermissions', normalizeSettings(settings));
 }
 
 export async function setGlobalToolPermission(permission: JunLuoToolPermissionLevel) {
@@ -482,7 +480,7 @@ export function matchesToolPermissionInputRules(
 
 export async function clearToolPermissionSettingsForTests() {
   sessionPermissionGrants = [];
-  await AsyncStorage.removeItem(TOOL_PERMISSION_SETTINGS_KEY);
+  await settingsRepo.remove('toolPermissions');
 }
 
 export function clearSessionToolPermissionGrantsForTests() {
