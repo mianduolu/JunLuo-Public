@@ -175,7 +175,7 @@ type ChatScreenViewProps = {
 };
 
 function TypingIndicator({ queuedMessageCount, replyPhase, titleTextStyle, visible }: ChatScreenViewProps['typing']) {
-  if (!visible) return null;
+  if (!visible || (replyPhase === 'saving' && !queuedMessageCount)) return null;
   return (
     <View style={styles.messageRow}>
       <Image resizeMode="contain" source={homeImages.youPortraitNeutral} style={styles.messageAvatar} />

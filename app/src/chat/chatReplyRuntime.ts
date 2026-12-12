@@ -221,7 +221,7 @@ import { createAppLaunchOpportunity } from '../tools/chatAppLaunch';
 import { createDialerOpportunity } from '../tools/chatDialer';
 import type { useChatSessionsController } from './useChatSessionsController';
 
-export type ChatReplyPhase = 'idle' | 'waitingForUser' | 'requesting' | 'slowNetwork';
+export type ChatReplyPhase = 'idle' | 'waitingForUser' | 'requesting' | 'slowNetwork' | 'saving';
 
 export type RunChatReplyOptions = {
   resumeReplyDraft?: boolean;
@@ -1171,7 +1171,7 @@ export function createChatReplyController({
         requestRef.current = recoveryController;
         sendingRef.current = true;
         replySessionIdRef.current = sessionId;
-        if (mountedRef.current) { setSending(true); setReplySessionId(sessionId); }
+        if (mountedRef.current) { setSending(true); setReplySessionId(sessionId); setReplyPhase('saving'); }
         let recovered: 'saved' | 'stale' | 'pending' = 'pending';
         const resident = () => activeSessionRef.current === sessionId && messagesSessionIdRef.current === sessionId
           ? messagesRef.current : sessionsRef.current.find(session => session.id === sessionId)?.messages ?? [];
@@ -2352,6 +2352,10 @@ export function createChatReplyController({
         return false;
       }
       replyDiagnostic.markPreparationCheckpoint('replyReadyAt');
+      if (requestRef.current === controller) {
+        clearSlowNetworkTimer();
+        if (mountedRef.current) setReplyPhase('saving');
+      }
       activeFailureStage = CHAT_REPLY_FAILURE_STAGES.internalPipeline;
       const displayContents = parsedMusic.contents;
       if (!adoptedBackstageSource && webShareHandoff && !await isWebVoyageChatHandoffCurrent(webShareHandoff)) {
@@ -2440,8 +2444,6 @@ export function createChatReplyController({
         return false;
       }
       if (!canCommitReplySideEffects()) return false;
-      clearSlowNetworkTimer();
-      if (mountedRef.current) setReplyPhase('idle');
       insertedReply = insertedAssistantMessages.length > 0;
       insertedMessageCount = insertedAssistantMessages.length;
       if (!insertedReply) {

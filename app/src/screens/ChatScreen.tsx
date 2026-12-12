@@ -1930,13 +1930,21 @@ export function ChatScreen({
     const text = draftRef.current.trim();
     if (!text) return;
     sendDraftInFlightRef.current = true;
+    let released = false;
+    const releaseDraftSend = () => {
+      if (released) return;
+      released = true;
+      sendDraftInFlightRef.current = false;
+    };
     try {
       if (!pausePendingReplyWaitForOutgoingMessage()) {
         cancelPendingReplyWait();
       }
-      await sendUserMessage(text, { readingReference: pendingReadingReference ?? undefined });
+      await sendUserMessage(text, { readingReference: pendingReadingReference ?? undefined }, {
+        onAccepted: releaseDraftSend,
+      });
     } finally {
-      sendDraftInFlightRef.current = false;
+      releaseDraftSend();
     }
   };
 
