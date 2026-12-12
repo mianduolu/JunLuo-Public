@@ -136,6 +136,8 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   const [events, setEvents] = useState<EventPage['items']>([]);
   const [before, setBefore] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [listReadFailed, setListReadFailed] = useState(false);
+  const [controlReadFailed, setControlReadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [recovery, setRecovery] = useState<Recovery | null>(null);
@@ -162,19 +164,28 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   activeRef.current = active;
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { editorPresence.current?.(editing !== null); return () => editorPresence.current?.(false); }, [editing !== null]);
-  useEffect(() => { if (!active) { actionVersion.current += 1; detailRequest.current += 1; } }, [active]);
+  useEffect(() => { if (!active) { request.current += 1; actionVersion.current += 1; detailRequest.current += 1; } }, [active]);
 
   const refresh = useCallback(async (more = false) => {
     if (!mounted.current || !activeRef.current) return;
     const id = ++request.current, epoch = captureBackupRestoreDataEpoch();
+    const current = () => mounted.current && activeRef.current && id === request.current && canCommitBackupRestoreDataEpoch(epoch);
     setLoading(true);
+    setListReadFailed(false);
+    setControlReadFailed(false);
+    setRecovery(null);
+    setWeekly(null);
+    void getShiyingReviewRecoveryState(reviewKind).then(value => {
+      if (current()) setRecovery(value);
+    }).catch(() => { if (current()) setControlReadFailed(true); });
+    void loadShiyingWeeklyReviewState().then(value => {
+      if (current()) setWeekly(value);
+    }).catch(() => { if (current()) setControlReadFailed(true); });
     try {
-      const [page, nextRecovery, state] = await Promise.all([
-        section === 'reviews' ? listShiyingReviewPreviews({ kind: reviewKind, before: more ? before : null, limit: 30 })
-          : listShiyingEvents({ before: more ? before : null, limit: 30 }),
-        getShiyingReviewRecoveryState(reviewKind), loadShiyingWeeklyReviewState(),
-      ]);
-      if (!mounted.current || !activeRef.current || id !== request.current || !canCommitBackupRestoreDataEpoch(epoch)) return;
+      const page = await (section === 'reviews'
+        ? listShiyingReviewPreviews({ kind: reviewKind, before: more ? before : null, limit: 30 })
+        : listShiyingEvents({ before: more ? before : null, limit: 30 }));
+      if (!current()) return;
       if (section === 'reviews') {
         const items = page.items as ReviewPage['items'];
         setReviews(previous => more ? [...previous, ...items.filter(item => !previous.some(old => old.id === item.id))] : items);
@@ -182,15 +193,16 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
         const items = page.items as EventPage['items'];
         setEvents(previous => more ? [...previous, ...items.filter(item => !previous.some(old => old.id === item.id))] : items);
       }
-      setBefore(page.nextBefore); setRecovery(nextRecovery); setWeekly(state);
-    } catch { if (mounted.current && id === request.current) setStatus('读取回顾失败，请重试。'); }
-    finally { if (mounted.current && id === request.current) setLoading(false); }
+      setBefore(page.nextBefore);
+    } catch { if (current()) setListReadFailed(true); }
+    finally { if (current()) setLoading(false); }
   }, [section, before, reviewKind]);
   const refreshRef = useRef(refresh); refreshRef.current = refresh;
   useEffect(() => subscribeBackupRestoreRuntimeState(state => {
     if (!mounted.current) return;
     if (state.status !== 'ready') {
       request.current += 1; detailRequest.current += 1; actionVersion.current += 1;
+      setLoading(false); setListReadFailed(false); setControlReadFailed(false); setWeekly(null);
       setDetail(null); setSources([]); setReviewSources([]); setSourceOpen(false); setRecovery(null);
       setEditing(null); setPeriodPicker(false); setRouteWarning('');
       setReviews([]); setEvents([]); setBefore(null);
@@ -410,7 +422,7 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
     </View>)}
     <Text style={[styles.hint, { color: palette.secondary }]}>周、月、年共用自动额度，每天最多调用 2 次；手动每次最多 2 次。先存好周回顾，再读月回顾，最后读年回顾。</Text>
     {weekly ? <Text style={[styles.hint, { color: palette.secondary }]}>今日自动共用额度：{getShiyingDisplayedAutomaticCalls(weekly)}/2</Text> : null}
-    <View style={styles.actions}><Pressable disabled={busy || loading || recovery?.kind === 'none' && reviewKind !== 'week' && !getShiyingLatestClosedPeriod(reviewKind)} onPress={() => void execute()}
+    <View style={styles.actions}><Pressable disabled={busy || loading || !recovery || recovery.kind === 'none' && reviewKind !== 'week' && !getShiyingLatestClosedPeriod(reviewKind)} onPress={() => void execute()}
       style={[styles.button, { backgroundColor: palette.action, opacity: busy ? 0.5 : 1 }]}>
       <Text style={{ color: palette.text }}>{busy ? '正在处理…' : recovery?.kind === 'save_pending' ? '再存一次'
         : recovery && recovery.kind !== 'none' ? '继续整理' : reviewKind === 'week' ? '整理上周' : reviewKind === 'month' ? '整理上月' : '整理上年'}</Text>
@@ -425,6 +437,11 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
     {status || recovery?.progress ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: palette.secondary }]}>
       {status || (recovery ? statusText(recovery, reviewKind) : '')}
     </Text> : null}
+    {listReadFailed ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: palette.secondary }]}>读取回顾失败，请重试。</Text> : null}
+    {controlReadFailed ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: palette.secondary }]}>部分设置或整理状态未读取成功。</Text> : null}
+    <Pressable accessibilityRole="button" disabled={busy || loading} onPress={() => void refresh()} style={styles.button}>
+      <Text style={{ color: palette.secondary }}>刷新列表与状态</Text>
+    </Pressable>
   </View>;
   const header = <>
     <View style={styles.header}><Pressable accessibilityLabel="功能" onPress={onOpenFeatureDrawer} style={[styles.menu, { backgroundColor: visual.menuSurface }]}>
@@ -433,7 +450,7 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
     <ShiyingRecordTabs value="reviews" onChange={onChangeTab} visual={visual} />
     {toolbar}
     <View style={styles.sections}>{(['reviews', 'events'] as const).map(value => <Pressable key={value} onPress={() => {
-      if (section !== value) { setSection(value); setBefore(null); }
+      if (section !== value) { request.current += 1; setSection(value); setBefore(null); }
     }} style={[styles.section, section === value && { borderBottomColor: palette.dot, borderBottomWidth: 2 }]}>
       <Text style={[styles.label, headerText]}>{value === 'reviews' ? '回顾文章' : '事件脉络'}</Text>
     </Pressable>)}</View>
