@@ -151,9 +151,14 @@ export async function requestNearbyWorldPermissions(
 ): Promise<NearbyWorldPermissionStatus | null> {
   const dataEpoch = options.dataEpoch === undefined ? captureBackupRestoreDataEpoch() : options.dataEpoch;
   if (!isCurrentNearbyWorldWatcher(options.watcher)) return null;
+  const canPrompt = () => AppState.currentState === 'active' && canCommitBackupRestoreDataEpoch(dataEpoch)
+    && isCurrentNearbyWorldWatcher(options.watcher);
   const foregroundStep = await runNearbyWorldExternalStep(
     dataEpoch,
-    () => Location.requestForegroundPermissionsAsync(),
+    async () => {
+      const current = await Location.getForegroundPermissionsAsync();
+      return !current.granted && canPrompt() ? Location.requestForegroundPermissionsAsync() : current;
+    },
   );
   if (!foregroundStep.current || !isCurrentNearbyWorldWatcher(options.watcher)) return null;
   const foreground = foregroundStep.value;
@@ -175,7 +180,10 @@ export async function requestNearbyWorldPermissions(
   }
   const backgroundStep = await runNearbyWorldExternalStep(
     dataEpoch,
-    () => Location.requestBackgroundPermissionsAsync(),
+    async () => {
+      const current = await Location.getBackgroundPermissionsAsync();
+      return !current.granted && canPrompt() ? Location.requestBackgroundPermissionsAsync() : current;
+    },
   );
   if (!backgroundStep.current || !isCurrentNearbyWorldWatcher(options.watcher)) return null;
   const background = backgroundStep.value;
@@ -1122,14 +1130,14 @@ function getPrecisionWatchOptions(mode: NearbyWorldPrecisionMode): Location.Loca
     return {
       accuracy: Location.Accuracy.High,
       distanceInterval: 20,
-      mayShowUserSettingsDialog: true,
+      mayShowUserSettingsDialog: AppState.currentState === 'active',
       timeInterval: 5000,
     };
   }
   return {
     accuracy: Location.Accuracy.BestForNavigation,
     distanceInterval: 1,
-    mayShowUserSettingsDialog: true,
+    mayShowUserSettingsDialog: AppState.currentState === 'active',
     timeInterval: 2000,
   };
 }
@@ -1427,6 +1435,7 @@ async function ensureLocationPermissionForForegroundUse(
   if (!existingStep.current || !isCurrentNearbyWorldWatcher(options.watcher)) return null;
   const existing = existingStep.value;
   if (existing === 'foreground' || existing === 'background') return existing;
+  if (AppState.currentState !== 'active') return existing;
   return requestNearbyWorldPermissions({ background: false, dataEpoch, watcher: options.watcher });
 }
 
@@ -1435,7 +1444,7 @@ async function getPreciseForegroundLocation(): Promise<Location.LocationObject> 
   for (let index = 0; index < PRECISE_LOCATION_ATTEMPTS; index += 1) {
     const location = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.BestForNavigation,
-      mayShowUserSettingsDialog: true,
+      mayShowUserSettingsDialog: AppState.currentState === 'active',
     });
     if (validLocationPoint({ ...location.coords, timestamp: location.timestamp })) attempts.push(location);
     if (typeof location.coords.accuracy === 'number' && location.coords.accuracy <= 20) break;
