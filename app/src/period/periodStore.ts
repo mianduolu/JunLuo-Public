@@ -182,10 +182,22 @@ function normalizeBodyState(value: unknown, periodId?: string | null): PeriodBod
 
 async function getDatabase() {
   if (!databasePromise) {
-    databasePromise = SQLite.openDatabaseAsync('junluo-period.db').then(async (database) => {
+    let openedDatabase: SQLite.SQLiteDatabase | undefined;
+    const openingDatabasePromise = SQLite.openDatabaseAsync('junluo-period.db').then(async (database) => {
+      openedDatabase = database;
       await initializePeriodDatabase(database);
       return database;
     });
+    const retryableDatabasePromise = openingDatabasePromise.catch(async (error: unknown) => {
+      try {
+        await openedDatabase?.closeAsync();
+      } catch {
+        // Keep the original open or initialization error if closing fails too.
+      }
+      if (databasePromise === retryableDatabasePromise) databasePromise = undefined;
+      throw error;
+    });
+    databasePromise = retryableDatabasePromise;
   }
   return databasePromise;
 }
