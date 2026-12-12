@@ -66,6 +66,7 @@ import {
 import { SHIYING_AUTOMATIC_EXPLANATION } from './shiyingAutomaticPolicy';
 import {
   loadShiyingAutomaticState,
+  hasResolvedShiyingAutomaticFailure,
   setShiyingAutomaticEnabled,
   subscribeShiyingAutomaticState,
 } from './shiyingAutomaticStore';
@@ -319,7 +320,21 @@ function ShiyingEntriesFeature({
   const [automaticStateReady, setAutomaticStateReady] = useState(false);
   const [automaticSaving, setAutomaticSaving] = useState(false);
   const [automaticStatus, setAutomaticStatus] = useState('');
-  const [automaticErrorCode, setAutomaticErrorCode] = useState<string | null>(null);
+  const [automaticFailure, setAutomaticFailure] = useState<{ code: string; batchId: string | null; at: number; resolved?: boolean } | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    if (automaticFailure) {
+      const { batchId, at, code } = automaticFailure;
+      const apply = (resolved: boolean) => {
+        if (current) setAutomaticFailure(value => value?.batchId === batchId && value.at === at && value.code === code
+          ? { ...value, resolved } : value);
+      };
+      void hasResolvedShiyingAutomaticFailure({ batchId, at }).then(apply)
+        .catch(() => apply(false));
+    }
+    return () => { current = false; };
+  }, [automaticFailure?.batchId, automaticFailure?.at, automaticFailure?.code, runState, recoveryState]);
 
   const mergePickupEntries = (entries: readonly ShiyingEntryV1[]) => {
     const knownIds = new Set(deliveryEntriesRef.current.map((entry) => entry.id));
@@ -369,7 +384,9 @@ function ShiyingEntriesFeature({
       const state = await loadShiyingAutomaticState();
       if (!mountedRef.current || requestId !== automaticLoadRequestRef.current) return;
       setAutomaticEnabled(state.enabled);
-      setAutomaticErrorCode(state.lastErrorCode ?? null);
+      setAutomaticFailure(value => state.lastErrorCode ? { code: state.lastErrorCode, batchId: state.batchId, at: state.updatedAt,
+        resolved: value?.batchId === state.batchId && value.at === state.updatedAt && value.code === state.lastErrorCode
+          ? value.resolved : false } : null);
       setAutomaticStateReady(true);
     } catch {
       // A failed first read leaves the switch disabled until a later successful read.
@@ -901,9 +918,10 @@ function ShiyingEntriesFeature({
           {notificationSettings?.enabled && !notificationSettings.permissionGranted
             ? <Text style={[styles.status, { color: visual.primaryText }]}>系统通知权限未开启。</Text> : null}
           {automaticStatus ? <Text style={[styles.status, { color: visual.primaryText }]}>{automaticStatus}</Text> : null}
-          {automaticErrorCode ? (
+          {automaticFailure ? (
             <Text style={[styles.status, { color: visual.primaryText }]}>
-              {`自动拾荧已暂停：${automaticErrorCode}。可以手动捡一捡。`}
+              {automaticFailure.resolved ? '这一批已有成功保存的记录。自动拾荧仍处于暂停状态。'
+                : `自动拾荧已暂停：${automaticFailure.code}。可以手动捡一捡。`}
             </Text>
           ) : null}
           {runState?.kind === 'blocked' ? (

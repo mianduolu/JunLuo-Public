@@ -74,6 +74,20 @@ export function loadShiyingAutomaticState(): Promise<ShiyingAutomaticState> {
   return runShiyingDatabaseOperation(loadShiyingAutomaticStateInTransaction);
 }
 
+/** Display-only proof that a later chunk succeeded and no failed chunk remains. */
+export function hasResolvedShiyingAutomaticFailure(failure: { batchId: string | null; at: number }): Promise<boolean> {
+  if (!failure.batchId || !Number.isFinite(failure.at)) return Promise.resolve(false);
+  return runShiyingDatabaseOperation(async db => {
+    const row = await db.getFirstAsync<{ resolved: number }>(`SELECT 1 AS resolved FROM shiying_runs r
+      WHERE r.batch_id = ? AND r.last_error_code IS NULL
+      AND EXISTS (SELECT 1 FROM shiying_run_chunks c WHERE c.run_id = r.batch_id
+        AND c.status = 'completed' AND c.completed_at > ?)
+      AND NOT EXISTS (SELECT 1 FROM shiying_run_chunks c WHERE c.run_id = r.batch_id
+        AND (c.status IN ('failed', 'in_flight') OR c.last_error_code IS NOT NULL))`, failure.batchId, failure.at);
+    return row?.resolved === 1;
+  });
+}
+
 export async function setShiyingAutomaticEnabled(enabled: boolean, now = Date.now()): Promise<ShiyingAutomaticState> {
   time(now);
   if (typeof enabled !== 'boolean') fail('boolean_invalid');
