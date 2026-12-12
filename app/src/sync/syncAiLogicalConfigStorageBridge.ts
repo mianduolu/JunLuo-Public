@@ -57,10 +57,21 @@ async function performCapturedChanges<T>(
     if (!currentDevice) return performBusinessWrite();
     const now = Date.now();
     const overrides = aiLogicalConfigStorageOverrides(applicable);
+    const reads = new Map<string, Promise<string | null>>();
+    const reader = {
+      getItem(key: string) {
+        let pending = reads.get(key);
+        if (!pending) {
+          pending = RawAsyncStorage.getItem(key);
+          reads.set(key, pending);
+        }
+        return pending;
+      },
+    };
     const [previous, next] = await Promise.all([
-      readAiLogicalConfigProjection({ reader: RawAsyncStorage }),
+      readAiLogicalConfigProjection({ reader }),
       readAiLogicalConfigProjection({
-        reader: RawAsyncStorage,
+        reader,
         overrides,
       }),
     ]);

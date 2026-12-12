@@ -107,6 +107,7 @@ export function ShiyingRecordsFeature({ active, visual, backgroundReadability, o
             </Pressable>
           </View>
         </View>
+        {records.busy && !selected ? <Text accessibilityLiveRegion="polite" style={[styles.hint, headerText]}>正在打开记录…</Text> : null}
         {records.error ? <Pressable onPress={() => void records.refresh()}><Text style={[styles.error, headerText]}>{records.error}</Text></Pressable> : null}
         <ShiyingImagePreparationTools active={active} visual={visual} />
       </>}

@@ -1089,6 +1089,8 @@ export function ChatScreen({
     state: {
       editingMessage,
       editingMessageText,
+      editingMessageSaving,
+      editingMessageError,
       likedStyleReferenceIds,
       memorySelectionOpen,
       pendingOrganizationMessages,
@@ -1114,21 +1116,12 @@ export function ChatScreen({
         const sessionId = activeSessionRef.current;
         if (!sessionId) return false;
         const epoch = captureBackupRestoreDataEpoch();
-        try {
-          const updated = await editStoredChatMessageContent(sessionId, original.id, content);
-          if (!canCommitBackupRestoreDataEpoch(epoch) || sessionId !== activeSessionRef.current) return false;
-          if (!updated) {
-            setError('这条消息已不存在，未保存修改。');
-            return false;
-          }
-          if (messagesRef.current.some(message => message.id === original.id)) {
-            commitMessages(messagesRef.current.map(message => message.id === original.id ? updated : message));
-          }
-          return true;
-        } catch (reason) {
-          setError(reason instanceof Error ? reason.message : '消息修改保存失败。');
-          return false;
+        const updated = await editStoredChatMessageContent(sessionId, original.id, content);
+        if (!updated || !canCommitBackupRestoreDataEpoch(epoch) || sessionId !== activeSessionRef.current) return false;
+        if (messagesRef.current.some(message => message.id === original.id)) {
+          commitMessages(messagesRef.current.map(message => message.id === original.id ? updated : message));
         }
+        return true;
       },
     },
     page: {
@@ -2502,9 +2495,11 @@ export function ChatScreen({
           visible: memoryRecallOpen,
         },
         messageEdit: {
+          error: editingMessageError,
           onChangeText: updateEditingMessageText,
           onClose: closeEditingMessage,
           onSave: saveEditedMessage,
+          saving: editingMessageSaving,
           text: editingMessageText,
           visible: !!editingMessage,
         },

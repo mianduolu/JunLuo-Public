@@ -27,6 +27,8 @@ type MessageEditGroup = {
   onSave: () => void;
   text: string;
   visible: boolean;
+  saving: boolean;
+  error: string;
 };
 
 type OrganizationGroup = {
@@ -86,13 +88,15 @@ function ImagePreviewModal({ onClose, uri }: ImagePreviewGroup) {
 }
 
 function MessageEditModal({
+  error,
   onChangeText,
   onClose,
   onSave,
+  saving,
   text,
   visible,
 }: MessageEditGroup) {
-  const saveDisabled = !text.trim();
+  const saveDisabled = saving || !text.trim();
   return (
     <Modal animationType="fade" onRequestClose={onClose} transparent visible={visible}>
       <KeyboardAvoidingView
@@ -105,22 +109,24 @@ function MessageEditModal({
           <Text style={styles.editMessageHint}>保存后，这段对话接下来会以修正后的内容继续。</Text>
           <TextInput
             autoFocus
+            editable={!saving}
             multiline
             onChangeText={onChangeText}
             style={styles.editMessageInput}
             textAlignVertical="top"
             value={text}
           />
+          {error ? <Text accessibilityLiveRegion="polite" style={styles.editMessageHint}>{error}</Text> : null}
           <View style={styles.renameActions}>
             <Pressable onPress={onClose} style={styles.renameCancel}>
-              <Text style={styles.renameCancelText}>取消</Text>
+              <Text style={styles.renameCancelText}>{saving ? '关闭' : '取消'}</Text>
             </Pressable>
             <Pressable
               disabled={saveDisabled}
               onPress={onSave}
               style={[styles.renameSave, saveDisabled && styles.editMessageSaveDisabled]}
             >
-              <Text style={styles.renameSaveText}>保存编辑</Text>
+              <Text accessibilityLiveRegion="polite" style={styles.renameSaveText}>{saving ? '正在保存…' : '保存编辑'}</Text>
             </Pressable>
           </View>
         </View>

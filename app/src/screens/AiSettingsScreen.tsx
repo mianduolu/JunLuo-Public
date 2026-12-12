@@ -307,6 +307,8 @@ export function AiSettingsScreen({ navigate, section }: Props) {
   const [showApiKey, setShowApiKey] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState(false);
+  const savingSelection = useRef(false);
+  const [selectionStatus, setSelectionStatus] = useState<{ id: string; error: boolean } | null>(null);
   const [visionTestBusy, setVisionTestBusy] = useState(false);
   const [visionTestResult, setVisionTestResult] = useState<CameraVisionAnalysisSuccessV1>();
   const [proactiveSettings, setProactiveSettings] = useState<ProactiveMessageSettings | null>(null);
@@ -651,6 +653,22 @@ export function AiSettingsScreen({ navigate, section }: Props) {
       current ? { ...current, modelParameters: normalizeChatModelParameters(chatModelParameterDefaults) } : current,
     );
     setParameterTextValues({});
+  };
+
+  const applyConnectionChoice = async (purpose: Parameters<typeof selectConnection>[0], id: string) => {
+    if (busy || savingSelection.current) return;
+    savingSelection.current = true;
+    setBusy(true);
+    setSelectionStatus({ id, error: false });
+    try {
+      await selectConnection(purpose, id);
+      setSelectionStatus(null);
+    } catch {
+      setSelectionStatus({ id, error: true });
+    } finally {
+      savingSelection.current = false;
+      setBusy(false);
+    }
   };
 
   const handleSaveConnection = async () => {
@@ -1299,34 +1317,39 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               <Text style={styles.connectionDeleteText}>×</Text>
             </Pressable>
             <View style={styles.connectionActions}>
-              <Pressable onPress={() => void selectConnection('chat', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('chat', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于聊天</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('memoryOrganizer', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('memoryOrganizer', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于整理</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('memoryReranker', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('memoryReranker', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于重排</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('vision', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('vision', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于看图</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('audioUnderstanding', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('audioUnderstanding', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于声音／音乐理解</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('utilityJson', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('utilityJson', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于小任务</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('imageGeneration', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('imageGeneration', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于生图</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('financeReasoning', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('financeReasoning', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于财务</Text>
               </Pressable>
-              <Pressable onPress={() => void selectConnection('lifeCreative', connection.id)} style={styles.smallButton}>
+              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('lifeCreative', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于生活创作</Text>
               </Pressable>
             </View>
+            {selectionStatus?.id === connection.id ? (
+              <Text accessibilityLiveRegion="polite" style={styles.sectionHint}>
+                {selectionStatus.error ? '模型选择未保存，请重试。' : '正在保存模型选择…'}
+              </Text>
+            ) : null}
           </Pressable>
         ))}
 

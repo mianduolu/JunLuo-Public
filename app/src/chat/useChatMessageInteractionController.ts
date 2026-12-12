@@ -79,6 +79,16 @@ export function useChatMessageInteractionController({
   } = memory.controller;
   const [editingMessage, setEditingMessage] = useState<SubjectiveMessage | null>(null);
   const [editingMessageText, setEditingMessageText] = useState('');
+  const [editingMessageSaving, setEditingMessageSaving] = useState(false);
+  const [editingMessageError, setEditingMessageError] = useState('');
+  const pendingMessageEditsRef = useRef(new Set<string>());
+  const editDraftRef = useRef<{
+    message: SubjectiveMessage;
+    text: string;
+    sessionId: string | null;
+    epoch: ReturnType<typeof captureBackupRestoreDataEpoch>;
+    key: string;
+  } | null>(null);
   const [replyingToMessage, setReplyingToMessage] = useState<SubjectiveMessage | null>(null);
   const [pendingOrganizationMessages, setPendingOrganizationMessages] = useState<SubjectiveMessage[] | null>(null);
   const [pendingOrganizationMode, setPendingOrganizationMode] = useState<'new' | 'selected'>('new');
@@ -86,14 +96,28 @@ export function useChatMessageInteractionController({
   const [selectedMemoryMessageIds, setSelectedMemoryMessageIds] = useState<string[]>([]);
   const [likedStyleReferenceIds, setLikedStyleReferenceIds] = useState<string[]>([]);
   const memoryNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const deletionOptionsRef = useRef({ messages, page });
-  deletionOptionsRef.current = { messages, page };
-  const deletionPendingRef = useRef(false);
-  const deletionMountedRef = useRef(false);
+  const interactionOptionsRef = useRef({ messages, page });
+  interactionOptionsRef.current = { messages, page };
+  const deletionPendingRef = useRef<string | null>(null);
+  const interactionMountedRef = useRef(false);
   useEffect(() => {
-    deletionMountedRef.current = true;
-    return () => { deletionMountedRef.current = false; };
+    interactionMountedRef.current = true;
+    return () => {
+      interactionMountedRef.current = false;
+      editDraftRef.current = null;
+    };
   }, []);
+
+  const closeEditingMessage = () => {
+    editDraftRef.current = null;
+    setEditingMessage(null);
+    setEditingMessageText('');
+    setEditingMessageSaving(false);
+    setEditingMessageError('');
+  };
+  useEffect(() => {
+    closeEditingMessage();
+  }, [messages.activeSessionId, page.active]);
 
   const showShortMemoryNotice = (notice: string) => {
     setMemoryNotice(notice);
@@ -310,8 +334,21 @@ export function useChatMessageInteractionController({
   };
 
   const beginEditingMessage = (message: SubjectiveMessage) => {
+    const current = interactionOptionsRef.current;
+    if (!current.page.active || current.messages.activeSessionId !== messages.activeSessionId) return;
+    const key = JSON.stringify([messages.activeSessionId, message.id]);
+    if (deletionPendingRef.current === key) {
+      current.page.onError('这条消息正在删除，请稍等。');
+      return;
+    }
+    editDraftRef.current = {
+      message, text: message.content, sessionId: messages.activeSessionId,
+      epoch: captureBackupRestoreDataEpoch(), key,
+    };
     setEditingMessage(message);
     setEditingMessageText(message.content);
+    setEditingMessageSaving(pendingMessageEditsRef.current.has(key));
+    setEditingMessageError('');
   };
 
   const copyMessage = async (message: SubjectiveMessage) => {
@@ -355,34 +392,37 @@ export function useChatMessageInteractionController({
 
   const askDeleteMessage = (message: SubjectiveMessage) => {
     const sessionId = messages.activeSessionId;
+    const key = JSON.stringify([sessionId, message.id]);
     const epoch = captureBackupRestoreDataEpoch();
     const currentOptions = () => {
-      const current = deletionOptionsRef.current;
-      return deletionMountedRef.current && current.page.active && current.messages.activeSessionId === sessionId
+      const current = interactionOptionsRef.current;
+      return interactionMountedRef.current && current.page.active && current.messages.activeSessionId === sessionId
         && canCommitBackupRestoreDataEpoch(epoch) ? current : null;
     };
     if (!sessionId || !currentOptions() || deletionPendingRef.current) return;
+    if (pendingMessageEditsRef.current.has(key)) { page.onError('请等这条消息保存结束后再删除。'); return; }
     if (page.replyBusy) { page.onError('请等这一轮回复结束后再删除。'); return; }
     Alert.alert('删除这一条消息？', '前后的消息和已整理的长期记忆会保留。', [
       { text: '取消', style: 'cancel' },
       { text: '删除', style: 'destructive', onPress: async () => {
         const current = currentOptions();
         if (!current || deletionPendingRef.current) return;
+        if (pendingMessageEditsRef.current.has(key)) { current.page.onError('请等这条消息保存结束后再删除。'); return; }
         if (current.page.replyBusy) { current.page.onError('请等这一轮回复结束后再删除。'); return; }
-        deletionPendingRef.current = true;
+        deletionPendingRef.current = key;
         try {
           const result = await current.messages.deleteMessage(message.id);
           const latest = currentOptions();
           if (!latest) return;
           if (!result) { latest.page.onError('这条消息未删除，请刷新后重试。'); return; }
-          setEditingMessage(value => value?.id === message.id ? null : value);
+          if (editDraftRef.current?.key === key) closeEditingMessage();
           setReplyingToMessage(value => value?.id === message.id ? null : value);
           setSelectedMemoryMessageIds(ids => ids.filter(id => id !== message.id));
           clearSessionMemoryState();
           latest.page.onError(result === 'withdrawal_failed' ? '消息已删除，后续作息处理未完成。' : null);
         } catch {
           currentOptions()?.page.onError('这条消息删除失败，请核对后重试。');
-        } finally { deletionPendingRef.current = false; }
+        } finally { deletionPendingRef.current = null; }
       } },
     ]);
   };
@@ -439,22 +479,44 @@ export function useChatMessageInteractionController({
   };
 
   const saveEditedMessage = async () => {
-    const content = editingMessageText.trim();
-    if (!editingMessage || !content) return;
-    const originalMessage = editingMessage;
-
-    if (messages.saveMessageContent) {
-      if (!await messages.saveMessageContent(originalMessage, content)) return;
-    } else messages.commitMessages(
-      messages.messagesRef.current.map((message) =>
-        message.id === originalMessage.id
-          ? { ...message, content }
-          : message,
-      ),
-    );
-    setEditingMessage(null);
-    setEditingMessageText('');
-    Keyboard.dismiss();
+    const draft = editDraftRef.current;
+    const content = draft?.text.trim();
+    if (!draft || !content) return;
+    const current = () => interactionMountedRef.current && editDraftRef.current === draft
+      && interactionOptionsRef.current.page.active
+      && interactionOptionsRef.current.messages.activeSessionId === draft.sessionId
+      && canCommitBackupRestoreDataEpoch(draft.epoch);
+    if (!current()) { closeEditingMessage(); return; }
+    if (pendingMessageEditsRef.current.has(draft.key) || deletionPendingRef.current === draft.key) return;
+    if (content === draft.message.content.trim()) {
+      closeEditingMessage();
+      Keyboard.dismiss();
+      return;
+    }
+    pendingMessageEditsRef.current.add(draft.key);
+    setEditingMessageSaving(true);
+    setEditingMessageError('');
+    try {
+      const latestMessages = interactionOptionsRef.current.messages;
+      if (latestMessages.saveMessageContent) {
+        if (!await latestMessages.saveMessageContent(draft.message, content)) {
+          if (current()) setEditingMessageError('这次修改还没有保存，请重试。');
+          return;
+        }
+      } else {
+        latestMessages.commitMessages(latestMessages.messagesRef.current.map((message) =>
+          message.id === draft.message.id ? { ...message, content } : message,
+        ));
+      }
+      if (!current()) return;
+      closeEditingMessage();
+      Keyboard.dismiss();
+    } catch {
+      if (current()) setEditingMessageError('消息修改保存失败，请重试。');
+    } finally {
+      pendingMessageEditsRef.current.delete(draft.key);
+      if (interactionMountedRef.current && editDraftRef.current?.key === draft.key) setEditingMessageSaving(false);
+    }
   };
 
   const beginReplyToMessage = (message: SubjectiveMessage) => {
@@ -462,7 +524,6 @@ export function useChatMessageInteractionController({
     setReplyingToMessage(message);
   };
 
-  const closeEditingMessage = () => setEditingMessage(null);
   const closeMemorySelection = () => {
     setMemorySelectionOpen(false);
     setSelectedMemoryMessageIds([]);
@@ -493,13 +554,21 @@ export function useChatMessageInteractionController({
       toggleMemoryCandidatePinned,
       toggleAssistantReplyRoundHeart,
       toggleSelectedMemoryMessage,
-      updateEditingMessageText: setEditingMessageText,
+      updateEditingMessageText: (text: string) => {
+        const draft = editDraftRef.current;
+        if (!draft || pendingMessageEditsRef.current.has(draft.key)) return;
+        draft.text = text;
+        setEditingMessageText(text);
+        setEditingMessageError('');
+      },
       updateMemoryCandidate,
     },
     showShortMemoryNotice,
     state: {
       editingMessage,
       editingMessageText,
+      editingMessageSaving,
+      editingMessageError,
       likedStyleReferenceIds,
       memorySelectionOpen,
       pendingOrganizationMessages,
