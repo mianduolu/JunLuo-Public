@@ -91,6 +91,9 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [loadedMessageStartIndex, setLoadedMessageStartIndex] = useState(0);
   const [historyLoaded, setHistoryLoaded] = useState(false);
+  const [historyLoadFailed, setHistoryLoadFailed] = useState(false);
+  const [historyLoadVersion, setHistoryLoadVersion] = useState(0);
+  const historyLoadInFlightRef = useRef(false);
   const [sessionMessagesLoadingId, setSessionMessagesLoadingId] = useState<string | null>(null);
   const [externalRefreshRetryVersion, setExternalRefreshRetryVersion] = useState(0);
   const [historyCompactionVersion, setHistoryCompactionVersion] = useState(0);
@@ -711,13 +714,34 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
 
   useEffect(() => {
     mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (chatSaveTimerRef.current) clearTimeout(chatSaveTimerRef.current);
+      if (historyCompactionTimerRef.current) clearTimeout(historyCompactionTimerRef.current);
+    };
+  }, []);
+
+  const retryHistoryLoad = useCallback(() => {
+    if (historyLoadedRef.current || historyLoadInFlightRef.current) return;
+    historyLoadInFlightRef.current = true;
+    setHistoryLoadFailed(false);
+    setHistoryLoadVersion(version => version + 1);
+  }, []);
+
+  useEffect(() => {
+    if (historyLoadedRef.current) return;
     let current = true;
+    historyLoadInFlightRef.current = true;
+    const dataEpoch = captureBackupRestoreDataEpoch();
     const initialLoadStartedAt = devNow();
     void loadChatStateFast({ activeMessageLimit: CHAT_MESSAGE_PAGE_SIZE }).then((stored) => {
       const loadedAt = devNow();
       if (!current) return;
       const currentSession = stored.sessions.find((session) => session.id === stored.activeSessionId);
-      if (!currentSession) return;
+      if (!currentSession || !canCommitBackupRestoreDataEpoch(dataEpoch)) {
+        setHistoryLoadFailed(true);
+        return;
+      }
       if (activeSessionRef.current && activeSessionRef.current !== stored.activeSessionId) {
         const localSessions = sessionsRef.current;
         const localSessionIds = new Set(localSessions.map((session) => session.id));
@@ -750,17 +774,15 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
           activeMessageCount: currentMessageCount,
         });
       });
-    }).catch((error: unknown) => {
-      if (!current) return;
-      optionsRef.current.onStorageError?.(error instanceof Error ? error.message : '聊天记录读取失败，未创建新聊天。');
+    }).catch(() => {
+      if (current) setHistoryLoadFailed(true);
+    }).finally(() => {
+      if (current) historyLoadInFlightRef.current = false;
     });
     return () => {
       current = false;
-      mountedRef.current = false;
-      if (chatSaveTimerRef.current) clearTimeout(chatSaveTimerRef.current);
-      if (historyCompactionTimerRef.current) clearTimeout(historyCompactionTimerRef.current);
     };
-  }, [commitMessages, commitSessions, getSessionMessageCount, updateLoadedMessageStartIndex]);
+  }, [commitMessages, commitSessions, getSessionMessageCount, historyLoadVersion, updateLoadedMessageStartIndex]);
 
   useEffect(() => {
     activeRef.current = options.active;
@@ -1038,6 +1060,8 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
     hiddenHistoryCount,
     historyCompactionVersion,
     historyLoaded,
+    historyLoadFailed,
+    retryHistoryLoad,
     loadedMessageStartIndex,
     messages,
     messagesRef: messagesRef as ReadonlyLatestRef<SubjectiveMessage[]>,

@@ -1,5 +1,11 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：聊天首次读取失败可单独重试
+
+从私用 `fc1c4fc4` 的聊天初读恢复方案适配 `app/src/chat/useChatSessionsController.ts`、`app/src/ai/AiConfigPreferences.tsx`、`app/src/screens/ChatScreen.tsx` 与 `app/src/chat/ChatScreenView.tsx`。聊天记录、模型设置分别显示加载与读取失败，失败时可单独重试，快速连点只启动一次读取。找不到本应打开的会话也显示失败提示，资料恢复前已启动的旧历史读取不能在恢复后覆盖画面。
+
+通过公开版会话控制器、配置 Provider 与空状态组件定向检查，覆盖失败后恢复、连点、缺少活动会话、晚到回包和资料版本变化。聊天结构、TypeScript、存储专项 35 项和回溯专项通过。公开版真机启动与重试体验待验。
+
 ## 2026-12-13 公开源码接入：连续发送与回复保存提示
 
 从私用 `fc1c4fc4` 适配 `app/src/screens/ChatScreen.tsx`、`app/src/chat/chatReplyRuntime.ts`、`app/src/chat/ChatScreenView.tsx`。当前发送被聊天页接受后，输入区即可接下一次发送，原保存顺序和回复等待规则继续使用。较早发送的收尾不能解除后来发送的防重复锁。回复正文进入保存阶段、或恢复已有待存正文时，普通「正在输入」提示收起，有新消息排队时继续显示条数。

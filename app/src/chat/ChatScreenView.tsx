@@ -108,8 +108,12 @@ type ChatScreenViewProps = {
   messages: {
     active: boolean;
     configLoaded: boolean;
+    configLoadFailed: boolean;
     hiddenHistoryCount: number;
     historyLoaded: boolean;
+    historyLoadFailed: boolean;
+    onReloadConfig: () => void;
+    onReloadHistory: () => void;
     listRef: RefObject<FlatList<SubjectiveMessage> | null>;
     messageRenderRevision: string;
     messages: SubjectiveMessage[];
@@ -250,7 +254,22 @@ export function ChatScreenView({
     || messages.sessionMessagesLoading
     || !messages.messages.length;
   const listEmptyComponent = useMemo(
-    () => !messages.historyLoaded || !messages.configLoaded || messages.sessionMessagesLoading ? (
+    () => messages.historyLoadFailed || messages.configLoadFailed ? (
+      <View style={styles.emptyState}>
+        {messages.historyLoadFailed ? <>
+          <Text style={[styles.emptyText, header.titleTextStyle]}>聊天记录暂未读取成功。</Text>
+          <Pressable accessibilityRole="button" onPress={messages.onReloadHistory} style={styles.headerButton}>
+            <Text style={header.titleTextStyle}>重新读取聊天记录</Text>
+          </Pressable>
+        </> : null}
+        {messages.configLoadFailed ? <>
+          <Text style={[styles.emptyText, header.titleTextStyle]}>模型设置暂未读取成功。</Text>
+          <Pressable accessibilityRole="button" onPress={messages.onReloadConfig} style={styles.headerButton}>
+            <Text style={header.titleTextStyle}>重新读取模型设置</Text>
+          </Pressable>
+        </> : null}
+      </View>
+    ) : !messages.historyLoaded || !messages.configLoaded || messages.sessionMessagesLoading ? (
       <ActivityIndicator color={colors.primary} />
     ) : !messages.messages.length ? (
       <View style={styles.emptyState}>
@@ -267,10 +286,14 @@ export function ChatScreenView({
     [
       header.titleTextStyle,
       messages.configLoaded,
+      messages.configLoadFailed,
       messages.historyLoaded,
+      messages.historyLoadFailed,
       messages.messages.length,
       messages.pokeBubble,
       messages.sessionMessagesLoading,
+      messages.onReloadConfig,
+      messages.onReloadHistory,
       onPokeEmpty,
       phoneLockChat?.sleeping,
     ],

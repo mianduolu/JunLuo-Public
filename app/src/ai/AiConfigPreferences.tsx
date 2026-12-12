@@ -1,7 +1,7 @@
 import {
   aiLogicalConfigStorageBridge as AsyncStorage,
 } from '../sync/syncAiLogicalConfigStorageBridge';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { notifyMemoryProcessingWorkAvailable } from '../memory/memoryProcessingSignals';
 
 import {
@@ -39,6 +39,8 @@ type AiConfigContextValue = {
   connections: AiConnection[];
   getConnectionKey: (id: string) => string;
   loaded: boolean;
+  loadFailed: boolean;
+  retryLoad: () => void;
   memoryOrganizerConnection?: AiConnection;
   memoryOrganizerKey: string;
   memoryRerankerConnection?: AiConnection;
@@ -308,26 +310,34 @@ export function AiConfigPreferencesProvider({ children }: { children: ReactNode 
   const [profile, setProfile] = useState(defaultAiProfile);
   const [settings, setSettings] = useState<AiConnectionSettings>({ connections: [] });
   const [apiKeys, setApiKeys] = useState<Record<string, string>>({});
-  const [loaded, setLoaded] = useState(false);
+  const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
+  const [loadVersion, setLoadVersion] = useState(0);
+  const loadInFlight = useRef(false);
+  const retryLoad = useCallback(() => {
+    if (loadStatus !== 'failed' || loadInFlight.current) return;
+    loadInFlight.current = true;
+    setLoadStatus('loading');
+    setLoadVersion(version => version + 1);
+  }, [loadStatus]);
 
   useEffect(() => {
     let active = true;
-
-    async function load() {
-      const snapshot = await loadAiConfigPreferencesSnapshot();
-
+    loadInFlight.current = true;
+    void loadAiConfigPreferencesSnapshot().then(snapshot => {
       if (!active) return;
       setProfile(snapshot.profile);
       setSettings(snapshot.settings);
       setApiKeys(snapshot.apiKeys);
-      setLoaded(true);
-    }
-
-    void load();
+      setLoadStatus('loaded');
+    }).catch(() => {
+      if (active) setLoadStatus('failed');
+    }).finally(() => {
+      if (active) loadInFlight.current = false;
+    });
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadVersion]);
 
   const value = useMemo<AiConfigContextValue>(() => {
     const chatConnection = getConnectionById(settings, settings.chatConnectionId);
@@ -353,7 +363,9 @@ export function AiConfigPreferencesProvider({ children }: { children: ReactNode 
       chatKey: getConnectionKeyFromMap(apiKeys, chatConnection),
       connections: settings.connections,
       getConnectionKey: (id) => apiKeys[id] ?? '',
-      loaded,
+      loaded: loadStatus === 'loaded',
+      loadFailed: loadStatus === 'failed',
+      retryLoad,
       memoryOrganizerConnection,
       memoryOrganizerKey: getConnectionKeyFromMap(apiKeys, memoryOrganizerConnection),
       memoryRerankerConnection,
@@ -434,7 +446,7 @@ export function AiConfigPreferencesProvider({ children }: { children: ReactNode 
       audioUnderstandingConnection,
       audioUnderstandingKey: getConnectionKeyFromMap(apiKeys, audioUnderstandingConnection),
     };
-  }, [apiKeys, loaded, profile, settings]);
+  }, [apiKeys, loadStatus, profile, retryLoad, settings]);
 
   return <AiConfigContext.Provider value={value}>{children}</AiConfigContext.Provider>;
 }
