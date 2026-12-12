@@ -1,5 +1,17 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：补齐电量和设备信息工具的空参数表
+
+从私用 `fc1c4fc4` 选接 `app/src/tools/builtin/systemStatusTools.ts` 两处 `properties: {}`。读取电量和设备信息原本就无需填写参数，发送给模型的声明现在明确带有空属性表。沿用公开版说明、权限和执行入口。实际工具定义与公开序列化函数前后对照通过，其他三个状态工具的定义保持，TypeScript 通过。真实服务端调用待自然使用验证。
+
+## 2026-12-13 公开待接：拾荧并列列式答案的出处编号兼容
+
+私用来源 `fc1c4fc4`，准确文件 `app/src/shiying/shiyingAnswerText.ts`、`app/src/shiying/shiyingExtraction.ts` 和共用字段读取器 `app/src/ai/textAnswerFields.ts`。私用已验证在各列明确同意行号时只剥离该行号，保留实际出处编号。公开版没有这套列式答案读取器，原提取入口使用不同格式。须先核准公开版采用的答案结构及提取、回顾共用范围，才能适配编号兼容。
+
+## 2026-12-13 公开待接：戳醒后的本地近况遵守实际睡眠阶段
+
+私用来源 `fc1c4fc4`，涉及 `app/src/life/sleepPlanRuntime.ts`、`app/src/life/sleepPlanPolicy.ts` 和配套回复持有者 `app/src/life/sleepChatTurnOwnership.ts`。公开版当前阶段判断缺少临时清醒期间的在途回复保护，单接近况条件不足以覆盖原修复的边界。须按公开版睡眠状态、继续等待、取消与旧资料恢复链集中对照。
+
 ## 2026-12-13 公开源码接入：拾荧已保存的回顾优先显示
 
 从私用 `fc1c4fc4` 适配 `app/src/shiying/ShiyingReviewsFeature.tsx` 的列表读取。已保存的回顾和事件列表可以独立显示，整理状态或自动回顾设置慢或失败时可继续阅读。新增页内只读刷新，整理状态未知时不开放新的整理操作，原付费确认继续沿用。
