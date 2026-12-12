@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { usePhoneLockChatVisibility } from './src/phoneRestriction/phoneLockChatSurface';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, DeviceEventEmitter, InteractionManager, LogBox, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, DeviceEventEmitter, InteractionManager, LogBox, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView as InsetsSafeAreaView } from 'react-native-safe-area-context';
 
 import { AiConfigPreferencesProvider, useAiConfigPreferences } from './src/ai/AiConfigPreferences';
@@ -89,6 +89,7 @@ import type {
   ResumeChatVoiceAudioAfterCall,
 } from './src/chat/useChatVoiceRecorder';
 import { useAppRuntimeScheduler } from './src/runtime/useAppRuntimeScheduler';
+import { getResumableScreen, loadResumeScreen, resolveInitialScreen, saveResumeScreen, type ResumableScreen } from './src/runtime/appResumeScreen';
 import { useAutomaticDataSyncScheduler } from './src/sync/useAutomaticDataSyncScheduler';
 import { restoreAndroidNewWorldLiveCapture } from './src/sync/syncAndroidNewWorldLiveCapture';
 import { AutomaticDataSyncCapsule } from './src/sync/AutomaticDataSyncCapsule';
@@ -285,6 +286,8 @@ type AppLaunchProps = {
 };
 
 export default function App(props: AppLaunchProps) {
+  const [savedResumeScreen, setSavedResumeScreen] = useState<ResumableScreen | null>();
+  const resumeReadRef = useRef<Promise<ResumableScreen | null> | null>(null);
   const [backupRecoveryStatus, setBackupRecoveryStatus] = useState<'checking' | 'restoring' | 'ready' | 'failed' | 'restart-required'>('checking');
   const [backupRecoveryError, setBackupRecoveryError] = useState('');
   const [backupRestartInFlight, setBackupRestartInFlight] = useState(false);
@@ -382,6 +385,16 @@ export default function App(props: AppLaunchProps) {
     void runBackupRecovery();
   }, [runBackupRecovery]);
 
+  const waitingForResumeScreen = Platform.OS === 'android' && runtimeReady
+    && props.initialRoute !== 'chat' && savedResumeScreen === undefined;
+  useEffect(() => {
+    if (!waitingForResumeScreen) return;
+    let active = true;
+    resumeReadRef.current ??= loadResumeScreen();
+    void resumeReadRef.current.then(screen => { if (active) setSavedResumeScreen(screen); });
+    return () => { active = false; };
+  }, [waitingForResumeScreen]);
+
   useEffect(() => subscribeEmergencySyncWorldRebuild(
     setEmergencyRebuildSnapshot,
   ), []);
@@ -393,11 +406,11 @@ export default function App(props: AppLaunchProps) {
     return () => clearTimeout(timer);
   }, [backupRecoveryStatus, runBackupRestart]);
 
-  if (backupRecoveryStatus !== 'ready') {
+  if (backupRecoveryStatus !== 'ready' || waitingForResumeScreen) {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.backupRecoveryRoot}>
-          {backupRecoveryStatus === 'checking' ? (
+          {backupRecoveryStatus === 'checking' || waitingForResumeScreen ? (
             <ActivityIndicator color={colors.primary} size="large" />
           ) : backupRecoveryStatus === 'restoring' ? (
             <>
@@ -442,6 +455,7 @@ export default function App(props: AppLaunchProps) {
                 <AppContent
                   emergencyRebuildActive={emergencyRebuildSnapshot.active}
                   initialRoute={props.initialRoute}
+                  savedResumeScreen={savedResumeScreen ?? null}
                 />
               </MusicPlayerProvider>
             </WeatherAnimationPreferencesProvider>
@@ -455,15 +469,18 @@ export default function App(props: AppLaunchProps) {
 function AppContent({
   emergencyRebuildActive,
   initialRoute,
+  savedResumeScreen,
 }: {
   emergencyRebuildActive: boolean;
   initialRoute?: ScreenName;
+  savedResumeScreen: ResumableScreen | null;
 }) {
   useCameraPerceptionRuntime(!emergencyRebuildActive);
   const initialPhoneGuardLaunchRef = useRef(consumeInitialPhoneGuardLaunchRequest());
-  const initialScreen: ScreenName = initialRoute === 'chat' || isFreshPhoneGuardLaunchRequest(initialPhoneGuardLaunchRef.current)
-    ? 'chat'
-    : 'home';
+  const initialScreen = resolveInitialScreen(
+    initialRoute === 'chat' || isFreshPhoneGuardLaunchRequest(initialPhoneGuardLaunchRef.current),
+    emergencyRebuildActive ? null : savedResumeScreen,
+  );
   const [screen, setScreen] = useState<ScreenName>(initialScreen);
   const [pendingReadingReference, setPendingReadingReference] = useState<ReadingReference | null>(null);
   const clearSavedReadingReference = useCallback((sent: ReadingReference) => {
@@ -671,6 +688,7 @@ function AppContent({
   });
   const navigate = useCallback((nextScreen: ScreenName) => {
     const proceed = () => {
+    if (Platform.OS === 'android' && !emergencyRebuildActive) void saveResumeScreen(getResumableScreen(nextScreen));
     setShiyingOpenRequest(null);
     setBodyDataDestination(undefined);
     if (nextScreen === 'chat') {
@@ -684,7 +702,7 @@ function AppContent({
     };
     if (screenRef.current === 'period' && nextScreen !== 'period') theater.requestLeave(proceed);
     else proceed();
-  }, [mountChatAfterFrame, theater.requestLeave]);
+  }, [emergencyRebuildActive, mountChatAfterFrame, theater.requestLeave]);
   theaterNavigateRef.current = () => navigate('chat');
 
   const openShiyingNotification = useCallback((request: ShiyingOpenRequest) => {
