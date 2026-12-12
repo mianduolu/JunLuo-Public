@@ -168,6 +168,7 @@ export const TaskEditSheet = memo(function TaskEditSheet({
                 {todo.inhibitEndedAt ? <Text style={styles.challengeDone}>这条提醒已经结束。</Text> : (
                   <Pressable onPress={onEndInhibit} style={styles.taskDangerButton}><Text style={styles.taskDangerText}>结束持续提醒</Text></Pressable>
                 )}
+                <Pressable onPress={onDelete} style={styles.taskDangerButton}><Text style={styles.taskDangerText}>删除</Text></Pressable>
               </>
             )}
             </> : (

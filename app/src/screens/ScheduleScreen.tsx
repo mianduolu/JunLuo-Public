@@ -123,6 +123,7 @@ import {
   reopenTodoItem,
   createTodoItem,
   loadActiveInhibitTodosForDate,
+  loadInhibitTodosForManagement,
   loadCompletedTodoItemsForDates,
   loadInhibitLogsForDate,
   loadTodoItemsByGoalId,
@@ -418,7 +419,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
   const initialSurfaceSnapshot = lastDaySurfaceSnapshot?.dateKey === initialDate ? lastDaySurfaceSnapshot : null;
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [viewMode, setViewMode] = useState<ViewMode>('day');
-  const [dayDisplayMode, setDayDisplayMode] = useState<DayDisplayMode>('quadrant');
+  const [dayDisplayMode, setDayDisplayMode] = useState<DayDisplayMode>('scheduleList');
   const [occurrences, setOccurrences] = useState<ScheduleOccurrence[]>(initialSurfaceSnapshot?.occurrences ?? []);
   const [weekOccurrences, setWeekOccurrences] = useState<ScheduleOccurrence[]>([]);
   const [monthOccurrenceKeys, setMonthOccurrenceKeys] = useState<string[]>([]);
@@ -471,6 +472,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
   const [selectedGoalTasks, setSelectedGoalTasks] = useState<TodoItem[]>([]);
   const selectedGoalIdRef = useRef<string | null>(null);
   const [habitManagerVisible, setHabitManagerVisible] = useState(false);
+  const [managedInhibits, setManagedInhibits] = useState<TodoItem[]>([]);
   const [weekReviewVisible, setWeekReviewVisible] = useState(false);
   const [dayTemplateVisible, setDayTemplateVisible] = useState(false);
   const [weekReview, setWeekReview] = useState<WeekReview | null>(null);
@@ -649,6 +651,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
         currentDailyChallenges,
         ownHabits,
         monthlyOccurrences,
+        managedInhibitTodos,
       ] = await Promise.all([
         loadDatesWithSchedules(Date.now() - 31 * DAY_MS, Date.now() + 90 * DAY_MS),
         loadDatesWithSchedules(monthStart.getTime(), monthEnd.getTime()),
@@ -667,6 +670,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
         managedDailyChallengesPromise,
         ownHabitsPromise,
         loadPendingScheduleOccurrencesBetween(new Date(monthStart).setHours(0, 0, 0, 0), new Date(monthEnd).setHours(0, 0, 0, 0)),
+        loadInhibitTodosForManagement(),
       ]);
       if (!canCommit()) return;
       setRangeOccurrences(rangedOccurrences);
@@ -678,6 +682,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
       setMonthTodos(monthlyItems);
       setGoals(activeGoals);
       setAllHabits(activeHabits);
+      setManagedInhibits(managedInhibitTodos);
       setOwnHabitProgress(ownHabits);
       setHabitSummary(selectedHabitSummary);
       setDailyChallenges(selectedDailyChallenges);
@@ -1123,7 +1128,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
     }
   });
 
-  const openHabitCreator = useStableCallback(() => {
+  const openDoingHabitCreator = useStableCallback(() => {
     const weekday = weekDayFromKey(selectedDate);
     setDrawerVisible(false);
     setHabitDraft({
@@ -1137,6 +1142,20 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
       reminderTime: '',
       scheduleInstances: { enabled: false, reminderMinutesBefore: 10 },
     });
+  });
+
+  const openHabitCreator = useStableCallback(() => {
+    setDrawerVisible(false);
+    setChoiceSheet({ title: '新建习惯', prompt: '选择记录方式', options: [
+      { label: '做一件事', caption: '记录完成几次', onSelect: openDoingHabitCreator },
+      { label: '不做一件事', caption: '记录发生几次', onSelect: () => {
+        resetQuickAdd();
+        setNewTodoType('inhibit');
+        newTodoTypeRef.current = 'inhibit';
+        setNewTodoDate(dateKey(new Date()));
+        setQuickAddVisible(true);
+      } },
+    ] });
   });
 
   const openHabitEditor = useStableCallback((habit: Habit) => {
@@ -1357,9 +1376,10 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
 
   const deleteEditingTodo = useStableCallback(async () => {
     if (!editingTodo) return;
-    Alert.alert('删除这个待办吗？', editingTodo.title, [
+    const todo = editingTodo;
+    Alert.alert(todo.type === 'inhibit' ? '删除这个“不做”习惯吗？' : '删除这个待办吗？', todo.title, [
       { text: '取消', style: 'cancel' },
-      { text: '删除', style: 'destructive', onPress: () => void deleteTodo(editingTodo.id) },
+      { text: '删除', style: 'destructive', onPress: () => void deleteTodo(todo.id) },
     ]);
   });
 
@@ -2150,6 +2170,8 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
           challenges={managedDailyChallenges}
           goals={goals}
           habits={allHabits}
+          inhibits={managedInhibits}
+          onOpenInhibit={beginTodoEdit}
           ownHabits={ownHabitProgress}
           onClose={closeHabitManager}
           onCreate={openHabitCreator}
@@ -2174,7 +2196,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
           <Pressable style={styles.modalBackdrop} onPress={closeQuickAdd} />
           <View style={[styles.quickAddSheet, { paddingBottom: Math.max(insets.bottom + 14, 22) }, keyboardLiftStyle(keyboardLift)]}>
             <View style={styles.quickAddHeader}>
-              <Text style={styles.modalTitle}>添加安排</Text>
+              <Text style={styles.modalTitle}>{effectiveNewTodoType === 'inhibit' ? '不做一件事' : '添加安排'}</Text>
               <Pressable onPress={closeQuickAdd} style={styles.modalClose}>
                 <Text style={styles.modalCloseText}>×</Text>
               </Pressable>
@@ -2183,7 +2205,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
               autoFocus
               multiline
               onChangeText={setNewTodoText}
-              placeholder="例如：晚上8点看场电影"
+              placeholder={effectiveNewTodoType === 'inhibit' ? '写下想避免的事' : '例如：晚上8点看场电影'}
               style={styles.quickAddInput}
               value={newTodoText}
             />

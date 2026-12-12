@@ -487,6 +487,15 @@ export async function loadTodoItemById(todoId: string, options: { promoteDue?: b
   return row ? fromRow(row) : null;
 }
 
+export async function loadInhibitTodosForManagement() {
+  const database = await getDatabase();
+  const rows = await database.getAllAsync<TodoRow>(
+    `SELECT * FROM todo_items WHERE todo_type = 'inhibit' AND status != 'cancelled'
+     ORDER BY created_at ASC`,
+  );
+  return rows.map(fromRow);
+}
+
 export async function loadActiveInhibitTodosForDate(day: string) {
   const normalizedDay = normalizePlannedDate(day) ?? day;
   const dayStart = new Date(`${normalizedDay}T00:00:00`).getTime();
