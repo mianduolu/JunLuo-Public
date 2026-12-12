@@ -152,7 +152,9 @@ function fromMessageRow(row: TheaterMessageRow): TheaterMessage {
 
 async function getDatabase() {
   if (!databasePromise) {
-    databasePromise = SQLite.openDatabaseAsync('junluo-theater.db').then(async (database) => {
+    let openedDatabase: SQLite.SQLiteDatabase | undefined;
+    const openingDatabasePromise = SQLite.openDatabaseAsync('junluo-theater.db').then(async (database) => {
+      openedDatabase = database;
       await database.execAsync(`
         PRAGMA foreign_keys = ON;
 
@@ -205,6 +207,16 @@ async function getDatabase() {
       }
       return database;
     });
+    const retryableDatabasePromise = openingDatabasePromise.catch(async (error: unknown) => {
+      try {
+        await openedDatabase?.closeAsync();
+      } catch {
+        // Keep the original open or initialization error if closing fails too.
+      }
+      if (databasePromise === retryableDatabasePromise) databasePromise = undefined;
+      throw error;
+    });
+    databasePromise = retryableDatabasePromise;
   }
   return databasePromise;
 }
