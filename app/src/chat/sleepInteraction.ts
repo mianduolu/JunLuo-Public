@@ -1,4 +1,6 @@
 import { chatRelationshipStorageBridge as AsyncStorage } from '../sync/syncChatRelationshipStorageBridge';
+import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch } from '../backup/backupRestoreCoordinator';
+import { getChatDataRevision } from './chatDataChanges';
 import { isPokeInteraction, type PokeInteraction, type PendingPokeExperience } from './chatPokeExperience';
 
 const SLEEP_INTERACTION_KEY = 'junluo.chat.sleepInteraction.v1';
@@ -151,8 +153,21 @@ export function recordSleepingMessage(sessionId: string, messageId: string, now 
   }, false, canCommit);
 }
 
-export function claimSleepingReply(now = Date.now()): Promise<SleepReplyClaim | null> {
-  return mutateState((state) => {
+export async function claimSleepingReply(now = Date.now()): Promise<SleepReplyClaim | null> {
+  const epoch = captureBackupRestoreDataEpoch();
+  await stateQueue.catch(() => undefined);
+  const saved = (await loadState(true)).pending;
+  if (!saved?.messageIds.length) return null;
+  const sourceIds = [...saved.messageIds];
+  const { loadChatSessionMessage } = await import('./chatStorage');
+  const revision = getChatDataRevision();
+  // An unreadable record rejects the claim, leaving the pending IDs for a later retry.
+  const originals = await Promise.all(sourceIds.map(id => loadChatSessionMessage(saved.sessionId, id)));
+  const missing = sourceIds.filter((_, index) => originals[index] === null);
+  return mutateState((previous) => {
+    if (getChatDataRevision() !== revision || previous.pending?.sessionId !== saved.sessionId
+      || previous.pending.messageIds.some(id => !sourceIds.includes(id))) return { state: previous, value: null };
+    const state = withoutAnsweredSleepingMessages(previous, saved.sessionId, missing, now);
     const pending = state.pending;
     if (!pending?.messageIds.length) return { state, value: null };
     if (pending.claimToken && pending.claimedAt && now - pending.claimedAt < CLAIM_LEASE_MS) {
@@ -167,7 +182,7 @@ export function claimSleepingReply(now = Date.now()): Promise<SleepReplyClaim | 
       },
       value: { messageIds: pending.messageIds, sessionId: pending.sessionId, token },
     };
-  });
+  }, true, () => canCommitBackupRestoreDataEpoch(epoch));
 }
 
 export async function hasPendingSleepingReply() {
@@ -196,6 +211,13 @@ function withoutAnsweredSleepingMessages(state: SleepInteractionState, sessionId
 
 /** Only call after the reply covering these original you IDs is durably saved. */
 export function completeSleepingMessages(sessionId: string, messageIds: readonly string[], now = Date.now()) {
+  return mutateState(state => ({
+    state: withoutAnsweredSleepingMessages(state, sessionId, messageIds, now), value: undefined,
+  }));
+}
+
+/** Withdraw a deleted message from pending sleep work without recording a reply. */
+export function withdrawSleepingMessages(sessionId: string, messageIds: readonly string[], now = Date.now()) {
   return mutateState(state => ({
     state: withoutAnsweredSleepingMessages(state, sessionId, messageIds, now), value: undefined,
   }));

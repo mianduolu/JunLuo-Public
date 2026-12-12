@@ -138,5 +138,23 @@ export function createChatHistoryReader(port: ChatHistoryReadPort) {
         : direction === 'newer' ? messages[0]?.id : messageId;
       return { messages, startIndex, endIndex, totalCount: order.length, anchorId: anchorId ?? messageId };
     },
+    async refreshAfterDeletion(current: ChatHistoryWindow): Promise<ChatHistoryWindow | null> {
+      const revision = port.revision();
+      const order = await port.order();
+      check(revision);
+      if (!order.length) return null;
+      const firstId = current.messages[0]?.id, lastId = current.messages.at(-1)?.id;
+      const start = order.findIndex(entry => entry.id === firstId);
+      const end = order.findIndex(entry => entry.id === lastId);
+      if (start >= 0 && end >= start) {
+        return { ...current, startIndex: start, endIndex: end + 1, totalCount: order.length };
+      }
+      // When no visible neighbour survives, read the page nearest its old position.
+      const startIndex = Math.min(current.startIndex, order.length - 1);
+      const endIndex = Math.min(order.length, startIndex + 2 * CHAT_CONTEXT_RADIUS + 1);
+      const messages = await port.page(endIndex, endIndex - startIndex);
+      check(revision);
+      return messages.length ? { messages, startIndex, endIndex, totalCount: order.length, anchorId: messages[0].id } : null;
+    },
   };
 }

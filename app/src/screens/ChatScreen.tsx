@@ -328,6 +328,7 @@ export function ChatScreen({
   const scrollToEndFrameRef = useRef<number | null>(null);
   const scrollToEndBurstTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const chatOpenScrollStateRef = useRef({ compactionVersion: 0, sessionId: null as string | null });
+  const chatTailScrollStateRef = useRef<{ sessionId: string | null; count: number; latestId?: string } | null>(null);
   const requestRef = useRef<AbortController | null>(null);
   const { draftRef, draftResetVersion, updateDraft, clearDraft, finishSend: finishDraftSend } = useChatComposerDraft(setError);
   const clearDraftInput = (preserveStored = false) => {
@@ -382,7 +383,7 @@ export function ChatScreen({
   const {
     activeSessionId, activeSessionRef, activateStoredSessionById,
     commitMessages, commitSessionMessages,
-    deleteActiveVoiceCallRecordMessage,
+    deleteActiveMessage, deleteActiveVoiceCallRecordMessage,
     hiddenHistoryCount,
     historyCompactionVersion,
     historyLoaded,
@@ -943,17 +944,26 @@ export function ChatScreen({
     }
   }, [active, queuedMessageCount, visibleReplyPhase, visibleReplyBusy]);
 
+  const latestChatMessageId = messages.at(-1)?.id;
+  const latestChatMessageRole = messages.at(-1)?.role;
   useEffect(() => {
-    if (!active || !historyLoaded || sessionMessagesLoading || !messages.length) return;
-    const latest = messages[messages.length - 1];
+    const previous = chatTailScrollStateRef.current;
+    if (!active || !historyLoaded || sessionMessagesLoading) {
+      chatTailScrollStateRef.current = null;
+      return;
+    }
+    chatTailScrollStateRef.current = { sessionId: activeSessionId, count: messages.length, latestId: latestChatMessageId };
+    const sameSession = previous && previous.sessionId === activeSessionId;
+    if (!latestChatMessageId || (sameSession && messages.length < previous.count)) return;
     if (scrollToLatestOnOpenRef.current) {
       scheduleScrollToEnd(false, 45, false);
       return;
     }
-    if (nearBottomRef.current || latest?.role === 'you' || visibleReplyBusy) {
+    const newTail = !sameSession || latestChatMessageId !== previous.latestId;
+    if (visibleReplyBusy || (newTail && (nearBottomRef.current || latestChatMessageRole === 'you'))) {
       scheduleScrollToEnd(true, 45);
     }
-  }, [active, historyLoaded, messages.length, sessionMessagesLoading, visibleReplyBusy]);
+  }, [active, activeSessionId, historyLoaded, latestChatMessageId, latestChatMessageRole, messages.length, sessionMessagesLoading, visibleReplyBusy]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -1099,6 +1109,7 @@ export function ChatScreen({
       messages,
       messagesRef,
       presentedMessages: historySearch.browsing ? historySearch.window?.messages ?? [] : messages,
+      deleteMessage: deleteActiveMessage,
       saveMessageContent: async (original, content) => {
         const sessionId = activeSessionRef.current;
         if (!sessionId) return false;

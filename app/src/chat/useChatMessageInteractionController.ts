@@ -47,6 +47,7 @@ type UseChatMessageInteractionControllerOptions = {
     messagesRef: ChatSessionsController['messagesRef'];
     presentedMessages?: SubjectiveMessage[];
     saveMessageContent?: (message: SubjectiveMessage, content: string) => Promise<boolean>;
+    deleteMessage: ChatSessionsController['deleteActiveMessage'];
   };
   page: {
     active: boolean;
@@ -85,6 +86,14 @@ export function useChatMessageInteractionController({
   const [selectedMemoryMessageIds, setSelectedMemoryMessageIds] = useState<string[]>([]);
   const [likedStyleReferenceIds, setLikedStyleReferenceIds] = useState<string[]>([]);
   const memoryNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deletionOptionsRef = useRef({ messages, page });
+  deletionOptionsRef.current = { messages, page };
+  const deletionPendingRef = useRef(false);
+  const deletionMountedRef = useRef(false);
+  useEffect(() => {
+    deletionMountedRef.current = true;
+    return () => { deletionMountedRef.current = false; };
+  }, []);
 
   const showShortMemoryNotice = (notice: string) => {
     setMemoryNotice(notice);
@@ -344,7 +353,42 @@ export function useChatMessageInteractionController({
     }
   };
 
+  const askDeleteMessage = (message: SubjectiveMessage) => {
+    const sessionId = messages.activeSessionId;
+    const epoch = captureBackupRestoreDataEpoch();
+    const currentOptions = () => {
+      const current = deletionOptionsRef.current;
+      return deletionMountedRef.current && current.page.active && current.messages.activeSessionId === sessionId
+        && canCommitBackupRestoreDataEpoch(epoch) ? current : null;
+    };
+    if (!sessionId || !currentOptions() || deletionPendingRef.current) return;
+    if (page.replyBusy) { page.onError('请等这一轮回复结束后再删除。'); return; }
+    Alert.alert('删除这一条消息？', '前后的消息和已整理的长期记忆会保留。', [
+      { text: '取消', style: 'cancel' },
+      { text: '删除', style: 'destructive', onPress: async () => {
+        const current = currentOptions();
+        if (!current || deletionPendingRef.current) return;
+        if (current.page.replyBusy) { current.page.onError('请等这一轮回复结束后再删除。'); return; }
+        deletionPendingRef.current = true;
+        try {
+          const result = await current.messages.deleteMessage(message.id);
+          const latest = currentOptions();
+          if (!latest) return;
+          if (!result) { latest.page.onError('这条消息未删除，请刷新后重试。'); return; }
+          setEditingMessage(value => value?.id === message.id ? null : value);
+          setReplyingToMessage(value => value?.id === message.id ? null : value);
+          setSelectedMemoryMessageIds(ids => ids.filter(id => id !== message.id));
+          clearSessionMemoryState();
+          latest.page.onError(result === 'withdrawal_failed' ? '消息已删除，后续作息处理未完成。' : null);
+        } catch {
+          currentOptions()?.page.onError('这条消息删除失败，请核对后重试。');
+        } finally { deletionPendingRef.current = false; }
+      } },
+    ]);
+  };
+
   const handleMessageLongPress = (message: SubjectiveMessage) => {
+    const deleteAction = { text: '删除这一条', style: 'destructive' as const, onPress: () => askDeleteMessage(message) };
     if (message.role === 'I') {
       const moreActions = [
         ...(message.fallbackDiagnostics
@@ -356,6 +400,7 @@ export function useChatMessageInteractionController({
         { text: '编辑这句话', onPress: () => beginEditingMessage(message) },
         { text: '复制', onPress: () => void copyMessage(message) },
         { text: '收进记忆本', onPress: () => rememberMessage(message) },
+        deleteAction,
       ];
       const moreLabel = '更多';
       const showMoreActions = (start = 0) => Alert.alert('更多操作', undefined, [
@@ -386,6 +431,7 @@ export function useChatMessageInteractionController({
         text: '更多',
         onPress: () => Alert.alert('更多操作', undefined, [
           { text: '收进记忆本', onPress: () => rememberMessage(message) },
+          deleteAction,
           { text: '回溯到这里', style: 'destructive', onPress: () => page.onRollbackToMessage(message) },
         ]),
       },

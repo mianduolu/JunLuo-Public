@@ -1142,6 +1142,7 @@ async function writeSessionMessagesIncrementally(
   imageMetadataCommit = false,
   expenseMetadataCommit = false,
   writeStorage = AsyncStorage,
+  deferDraftInvalidation?: (clean: () => Promise<void>) => void,
 ) {
   const orderKey = getSessionMessageOrderKey(sessionId);
   const legacyKey = getSessionMessagesKey(sessionId);
@@ -1189,7 +1190,9 @@ async function writeSessionMessagesIncrementally(
     serialized = preserveStoredReadingReference(serialized, cachedSerializedMessageRecords.get(key), imageMetadataCommit, expenseMetadataCommit);
     if (cachedSerializedMessageRecords.get(key) !== serialized) messageEntries.push([key, serialized]);
   });
-  await invalidatePendingChatReplyDraftForWrite(sessionId, existingIds, nextOrder, messageEntries);
+  const invalidateDraft = () => invalidatePendingChatReplyDraftForWrite(sessionId, existingIds, nextOrder, messageEntries);
+  if (deferDraftInvalidation) deferDraftInvalidation(invalidateDraft);
+  else await invalidateDraft();
   const bodyKey = (message: SubjectiveMessage) => JSON.stringify([
     message.role, message.content, message.images, message.voice, message.sticker, message.replyTo, message.readingReference,
   ]);
@@ -2129,28 +2132,32 @@ export async function replaceChatSessionMessages(
   sessionId: string,
   messagesOrUpdate: SubjectiveMessage[] | ((current: SubjectiveMessage[]) => SubjectiveMessage[]),
   _options: { activeSessionId?: string | null; syncOrigin?: 'remote'; deletedMessageIds?: readonly string[];
-    rollback?: { isCurrent: () => boolean; discardedReplyIds: string[] } } = {},
+    rollback?: { isCurrent: () => boolean; discardedReplyIds: string[] }; singleDeleteIsCurrent?: () => boolean } = {},
 ) {
   let savedSession: ChatSession | null = null;
   if (sessionId !== PRIMARY_CHAT_SESSION_ID) return null;
   const writeStorage = _options.syncOrigin === 'remote' ? chatStorageSyncReplayBridge : AsyncStorage;
+  const isCurrent = _options.rollback?.isCurrent ?? _options.singleDeleteIsCurrent;
 
   await enqueueChatStateWrite(async () => {
-    if (_options.rollback && !_options.rollback.isCurrent()) return;
-    if (_options.deletedMessageIds?.length && !_options.rollback) {
+    if (isCurrent && !isCurrent()) return;
+    const discardAffectedDrafts = async () => {
+      const deleted = _options.deletedMessageIds;
+      if (!deleted?.length || _options.rollback) return;
       const sleepDraft = readSleepReplyDraft(await RawAsyncStorage.getItem(SLEEP_REPLY_DRAFT_KEY));
-      if (sleepDraft?.sessionId === sessionId && _options.deletedMessageIds.includes(sleepDraft.message.id)) {
+      if (sleepDraft?.sessionId === sessionId && deleted.includes(sleepDraft.message.id)) {
         await RawAsyncStorage.removeItem(SLEEP_REPLY_DRAFT_KEY);
       }
       const pending = await readPendingChatReplyDraftNow(sessionId);
       if (pending) {
         const affected = new Set([pending.source.messageId, ...pending.turnSources.map(ref => ref.messageId),
           ...pending.messages.map(message => message.id)]);
-        if (_options.deletedMessageIds.some(id => affected.has(id))) {
+        if (deleted.some(id => affected.has(id))) {
           await discardPendingChatReplyDraftNow(sessionId, pending.replyId);
         }
       }
-    }
+    };
+    if (_options.deletedMessageIds?.length && !_options.rollback && !_options.singleDeleteIsCurrent) await discardAffectedDrafts();
     const [storedSessions, storedActiveSessionId] = await Promise.all([
       AsyncStorage.getItem(CHAT_SESSIONS_KEY),
       AsyncStorage.getItem(ACTIVE_CHAT_SESSION_KEY),
@@ -2163,7 +2170,7 @@ export async function replaceChatSessionMessages(
     const currentMessages = typeof messagesOrUpdate === 'function'
       ? (await loadSessionMessagePage(sessionId, {}, targetReadSession.legacyMessages)).messages
       : undefined;
-    if (_options.rollback && !_options.rollback.isCurrent()) return;
+    if (isCurrent && !isCurrent()) return;
     let messages = typeof messagesOrUpdate === 'function'
       ? messagesOrUpdate(currentMessages!) : messagesOrUpdate;
     const keptIds = new Set(messages.map(message => message.id));
@@ -2173,7 +2180,7 @@ export async function replaceChatSessionMessages(
       emitChatDataChanged('write', { sessionId, deletedMessageIds, messageCount: messages.length });
     };
     if (currentMessages && messages === currentMessages) {
-      if (deletedMessageIds.length && !_options.rollback) publishDeletion();
+      if (deletedMessageIds.length && !isCurrent) publishDeletion();
       return;
     }
     const targetSession = hydrateSession(targetReadSession.index, [], true);
@@ -2184,14 +2191,31 @@ export async function replaceChatSessionMessages(
       targetSession.memoryOrganizedThroughId,
       targetSession.proactiveMemoryReviewedThroughId,
     );
-    if (_options.rollback) {
+    if (_options.rollback || _options.singleDeleteIsCurrent) {
       const revision = targetSession.contextCompression?.reasoningRevision ?? 0;
-      if (revision >= Number.MAX_SAFE_INTEGER) throw new Error('聊天上下文版本已达上限，未回溯。');
-      const contextCompression = { ...emptyChatContextCompressionState, reasoningRevision: revision + 1 };
+      if (revision >= Number.MAX_SAFE_INTEGER) {
+        throw new Error(_options.rollback ? '聊天上下文版本已达上限，未回溯。' : '聊天上下文版本已达上限，未删除消息。');
+      }
+      const contextCompression = _options.rollback
+        ? { ...emptyChatContextCompressionState, reasoningRevision: revision + 1 }
+        : contextAfterSingleDeletion(targetSession.contextCompression ?? emptyChatContextCompressionState,
+          currentMessages!, new Set(deletedMessageIds), revision);
       // Protect the context even if a later record write fails.
       const indexes = JSON.parse(storedSessions) as Array<Record<string, unknown>>;
       await writeStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(indexes.map(value => value.id === sessionId
         ? { ...value, contextCompression } : value)));
+      nextSession.contextCompression = contextCompression;
+    }
+    if (_options.singleDeleteIsCurrent && currentMessages) {
+      const previousCursor = (id: string | null) => {
+        if (!id || !deletedMessageIds.includes(id)) return id;
+        const index = currentMessages.findIndex(message => message.id === id);
+        return index > 0 ? currentMessages.slice(0, index).reverse().find(message => keptIds.has(message.id))?.id ?? null : null;
+      };
+      nextSession.memoryOrganizedThroughId = previousCursor(nextSession.memoryOrganizedThroughId);
+      nextSession.proactiveMemoryReviewedThroughId = previousCursor(nextSession.proactiveMemoryReviewedThroughId);
+    }
+    if (_options.rollback) {
       const sleepDraft = readSleepReplyDraft(await RawAsyncStorage.getItem(SLEEP_REPLY_DRAFT_KEY));
       if (sleepDraft?.sessionId === sessionId && deletedMessageIds.includes(sleepDraft.message.id)) {
         await RawAsyncStorage.removeItem(SLEEP_REPLY_DRAFT_KEY);
@@ -2202,11 +2226,12 @@ export async function replaceChatSessionMessages(
       deletedMessageIds.push(...discardedIds.filter(id => !deletedMessageIds.includes(id)));
       messages = withoutDeletedChatMessages(messages, new Set(discardedIds));
       nextSession.messages = messages;
-      nextSession.contextCompression = contextCompression;
       nextSession.memoryOrganizedThroughId = null;
       nextSession.proactiveMemoryReviewedThroughId = null;
     }
-    await writeSessionMessagesIncrementally(sessionId, messages, 'replace', targetReadSession.legacyMessages, false, false, writeStorage);
+    const deferredDraft: { clean?: () => Promise<void> } = {};
+    await writeSessionMessagesIncrementally(sessionId, messages, 'replace', targetReadSession.legacyMessages, false, false, writeStorage,
+      _options.singleDeleteIsCurrent ? clean => { deferredDraft.clean = clean; } : undefined);
     const rawSessionIndexes = JSON.parse(storedSessions) as unknown;
     if (!Array.isArray(rawSessionIndexes)) return;
     const nextSessionIndexes = rawSessionIndexes.map((value) => {
@@ -2215,12 +2240,38 @@ export async function replaceChatSessionMessages(
     });
 
     await writeStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(nextSessionIndexes));
+    // A failed save must leave paid drafts available. After a successful deletion, draft recovery
+    // also checks the saved source if immediate cleanup cannot finish.
+    if (deferredDraft.clean) await deferredDraft.clean().catch(() => undefined);
     cachedSessionIds = new Set(parsed.readSessions.map(({ index }) => index.id));
     savedSession = nextSession;
     if (deletedMessageIds.length) publishDeletion();
     else emitChatDataChanged();
   });
   return savedSession;
+}
+
+function contextAfterSingleDeletion(state: ChatContextCompressionState, messages: readonly SubjectiveMessage[],
+  deleted: ReadonlySet<string>, revision: number): ChatContextCompressionState {
+  const affected = messages.filter(message => deleted.has(message.id) || message.replyTo && deleted.has(message.replyTo.id));
+  const summaryAffected = !!state.summarizedThroughMessageId && affected.some(message =>
+    message.id === state.summarizedThroughMessageId || state.summarizedThroughAt === null
+    || message.createdAt <= state.summarizedThroughAt);
+  return {
+    ...state, reasoningRevision: revision + 1,
+    ...(summaryAffected ? { summary: '', summarizedThroughMessageId: null, summarizedThroughAt: null,
+      lastCompressedAt: null, correctionReview: undefined } : {}),
+    shortLogs: state.shortLogs?.filter(log => !affected.some(message => message.id === log.startMessageId
+      || message.id === log.endMessageId || log.startAt <= message.createdAt && message.createdAt <= log.endAt)),
+  };
+}
+
+export function deleteStoredChatMessage(sessionId: string, messageId: string, isCurrent: () => boolean) {
+  const deleted = new Set([messageId]);
+  return replaceChatSessionMessages(sessionId, current => {
+    const target = current.find(message => message.id === messageId);
+    return target && !target.voiceCallRecord ? withoutDeletedChatMessages(current, deleted) : current;
+  }, { deletedMessageIds: [messageId], singleDeleteIsCurrent: isCurrent });
 }
 
 export type StoredChatRollback = {

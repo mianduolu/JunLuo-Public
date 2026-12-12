@@ -37,6 +37,7 @@ export function ChatHistoryWindow({ controller: c, renderMessage }: Props) {
     {!!c.notice && <Text accessibilityRole="alert" style={styles.hiddenHistoryNotice}>{c.notice}</Text>}
     <FlatList ref={list} data={window?.messages ?? []} keyExtractor={message => message.id}
       contentContainerStyle={styles.messages} initialNumToRender={20} maxToRenderPerBatch={10} windowSize={5}
+      maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
       onContentSizeChange={() => {
         if (!window?.messages.length) return;
         if (restoreOffset.current && !pendingFocus.current) {
