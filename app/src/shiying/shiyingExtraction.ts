@@ -7,7 +7,7 @@ import {
   beginPromptCacheMetric,
   type PromptCacheUsageLike,
 } from '../ai/promptCacheMetrics';
-import { isOfficialDeepSeekV4Connection } from '../ai/toolProviderCapabilities';
+import { isOfficialDeepSeekFlashConnection, isOfficialDeepSeekV4Connection } from '../ai/toolProviderCapabilities';
 import type { AiConnection, AiProfile } from '../ai/types';
 import {
   SHIYING_CATEGORIES,
@@ -467,7 +467,8 @@ export async function requestShiyingExtraction(input: {
         ...buildOpenAiCompatibilityPayload(input.connection), ...modelParameters,
         temperature: Math.min(modelParameters.temperature ?? 0.3, 0.3),
         max_tokens: Math.min(modelParameters.max_tokens ?? SHIYING_EXTRACTION_MAX_TOKENS, SHIYING_EXTRACTION_MAX_TOKENS),
-        ...(isOfficialDeepSeekV4Connection(input.connection) ? { thinking: { type: 'disabled' as const } } : {}),
+        ...(isOfficialDeepSeekV4Connection(input.connection) || isOfficialDeepSeekFlashConnection(input.connection)
+          ? { thinking: { type: 'disabled' as const } } : {}),
         ...(input.connection.chatJsonOutputEnabled === true ? { response_format: { type: 'json_object' as const } } : {}),
         stream: false,
       });

@@ -1,6 +1,6 @@
 import type { AiConnection } from '../ai/types';
 import { buildChatModelParameterPayload, buildOpenAiCompatibilityPayload } from '../ai/modelParameters';
-import { isOfficialDeepSeekV4Connection } from '../ai/toolProviderCapabilities';
+import { isOfficialDeepSeekFlashConnection, isOfficialDeepSeekV4Connection } from '../ai/toolProviderCapabilities';
 import { estimateApiMessagesTokens } from '../chat/contextCompression';
 import { beginPromptCacheMetric } from '../ai/promptCacheMetrics';
 import { buildShiyingReviewApiMessages } from './shiyingReviewPrompt';
@@ -26,7 +26,8 @@ export async function requestShiyingWeeklyReview(input: { apiKey: string; connec
     try {
       const body = JSON.stringify({ model: input.connection.model.trim(), messages, ...buildOpenAiCompatibilityPayload(input.connection), ...parameters,
         temperature: Math.min(parameters.temperature ?? .3, .3), max_tokens: shiyingReviewOutputTokens(input.connection, input.stage), stream: false,
-        ...(isOfficialDeepSeekV4Connection(input.connection) ? { thinking: { type: 'disabled' } } : {}),
+        ...(isOfficialDeepSeekV4Connection(input.connection) || isOfficialDeepSeekFlashConnection(input.connection)
+          ? { thinking: { type: 'disabled' } } : {}),
       });
       metric = beginPromptCacheMetric({ contextProfile: 'shiying', contextSource: input.stage?.kind === 'month' ? 'shiying.monthlyReview'
         : input.stage?.kind === 'year' ? 'shiying.yearlyReview' : 'shiying.weeklyReview', connection: input.connection, stablePrefixText: input.prompt });

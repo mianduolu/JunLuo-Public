@@ -3,7 +3,10 @@ import { extractSafeDirectPlainText, extractVisibleReplyFromRaw } from '../ai/vi
 const BRACKETED_MUSIC_COMMAND_PATTERN = /[\[［【]\s*MUSIC\s*[:：]\s*([^\]］】\r\n]+?)\s*[\]］】]/gi;
 const BARE_MUSIC_COMMAND_PATTERN = /(^|\n)[ \t]*MUSIC\s*[:：]\s*([^\r\n]+?)[ \t]*(?=\r?\n|$)/gi;
 const MUSIC_PLAYBACK_FACT_PATTERN =
-  /(?:播放器|播放圈|进度条|音乐卡片|卡片|按钮).{0,24}(?:弹|出现|转|亮|动|播放|放)|(?:已经|真的|现在|正在|开始|成功|刚刚|这会儿).{0,16}(?:播放|放出来|放着|响起|响了|听到|听见|在听)|(?:听到|听见).{0,20}(?:钢琴|旋律|歌声|雨声|前奏|音符)|(?:钢琴|旋律|歌声|雨声|前奏|音符).{0,24}(?:响起|漫上来|飘起来|浮起来|跟着|一起|共振)|(?:我们|咱们|我(?:现在)?).{0,12}(?:一起)?(?:在听|听着|听到了|听见了)/;
+  /(?:播放器|播放圈|进度条|音乐卡片|卡片|按钮).{0,24}(?:弹|出现|转|亮|动|播放|放)|(?:已经|真的|现在|正在|开始|成功|刚刚|这会儿).{0,16}(?:播放|放出来|放着|响起|响了)|(?:听到|听见|在听|听着)(?!你|you|小仓鼠).{0,20}(?:钢琴|旋律|歌声|雨声|前奏|音符|音乐|歌曲|这首歌|那首歌)|(?:钢琴|旋律|歌声|雨声|前奏|音符).{0,24}(?:响起|漫上来|飘起来|浮起来|跟着|一起|共振)/;
+const MUSIC_CONTEXT_LISTENING_FACT_PATTERN =
+  /(?:已经|真的|现在|正在|开始|成功|刚刚|这会儿).{0,16}(?:听到|听见|在听)|(?:我们|咱们|我(?:现在)?).{0,12}(?:一起)?(?:在听|听着|听到了|听见了)/;
+const CONVERSATION_LISTENING_PATTERN = /(?:听到|听见|在听|听着|听)(?:你|you|小仓鼠)(?:说|讲|聊|解释|的)/;
 
 export const MUSIC_CAPABILITY_INSTRUCTION = `【音乐点歌能力】
 音乐点歌开启时，I 可以在普通聊天里给小仓鼠递一首歌。
@@ -48,9 +51,11 @@ function splitMusicSentences(content: string) {
   return sentences;
 }
 
-function removeMusicPlaybackFactClaims(content: string) {
+function removeMusicPlaybackFactClaims(content: string, hasMusicCommand: boolean) {
   const cleaned = splitMusicSentences(content)
-    .filter((sentence) => !MUSIC_PLAYBACK_FACT_PATTERN.test(sentence))
+    .filter((sentence) => !MUSIC_PLAYBACK_FACT_PATTERN.test(sentence)
+      && !(hasMusicCommand && MUSIC_CONTEXT_LISTENING_FACT_PATTERN.test(sentence)
+        && !CONVERSATION_LISTENING_PATTERN.test(sentence)))
     .join('')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
@@ -92,14 +97,12 @@ export function extractMusicCommand(contents: string[]) {
     .filter(Boolean);
   const keyword = keywords[0];
   const safeContents = cleanedContents
-    .map(removeMusicPlaybackFactClaims)
+    .map(content => removeMusicPlaybackFactClaims(content, !!keyword))
     .filter(Boolean);
-  const fallbackContent = keyword
-    ? '哎呀，点歌界面还没放出来……T T。'
-    : '唔，让我再点一次吧……T T';
+  const fallback = keyword ? ['哎呀，点歌界面还没放出来……T T。'] : [];
 
   return {
-    contents: safeContents.length ? safeContents : [fallbackContent],
+    contents: safeContents.length ? safeContents : fallback,
     keyword,
     keywords,
   };

@@ -1,5 +1,13 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：聊天保留问句并区分听你说和听歌
+
+从私用 `fc1c4fc4` 适配 `app/src/ai/subjectiveMessages.ts`、`app/src/music/musicCommands.ts` 和 `app/src/chat/chatReplyRuntime.ts` 的回复清理。保留「好不好？」等受影响问句的原标点。普通的「我听着呢」「我在听你解释」保留原文；没有点歌指令时，如果整段只剩未经确认的播放描述，走现有空回复提示。有点歌指令时，原指令识别、同首去重及原点歌提示保持。公开版正文与点歌专项 28 项、既有展示专项 15 项、页面结构和类型检查通过。自然聊天及真机体验待验。
+
+## 2026-12-13 公开源码接入：拾荧识别官方 deepseek-flash 的原禁思考设置
+
+从私用 `fc1c4fc4` 选接 `app/src/ai/toolProviderCapabilities.ts`、`app/src/shiying/shiyingExtraction.ts` 和 `app/src/shiying/shiyingReviewRequest.ts`。只在拾荧提取和周／月／年回顾中，给官方 DeepSeek 预设的 `deepseek-flash` 附上原有关闭思考字段。公开版定向拦截 36 组、72 次请求体对照通过，只有目标模型的该字段不同，含旧型号、代理地址和原错误路径。现有待处理正文 13 项与类型检查通过。真实端服务效果和费用待自然使用验证。
+
 ## 2026-12-12 公开源码接入：模型选择保存反馈与同步读取消重
 
 从私用 `fc1c4fc4` 适配 `app/src/screens/AiSettingsScreen.tsx` 和 `app/src/sync/syncAiLogicalConfigStorageBridge.ts`。公开版九个用途继续用各自的原按钮，点选后在对应连接显示保存进度或重试提示，保存期间防止重复提交。单次配对同步的两个配置视图共享底层读取。定向测试中一次配置修改由 11 次读取减到 6 次，前后视图和写入顺序一致，覆盖未配对、后续修改重新读取、读写失败与快速连点。实际保存体感待真机验收。

@@ -565,7 +565,6 @@ function softenClicheTemplates(
     .replace(IF_YOU_THEN_I_CHOICE_STACK_PATTERN, '$1')
     .replace(PERFORMATIVE_COMPANION_PATTERN, '我想留在小仓鼠身边')
     .replace(/^(?:是啊|嗯啊|对啊)[，,。.\s]+/, '')
-    .replace(/[，,]\s*好不好[？?]/g, '。')
     .replace(/^，+|，+$/g, '')
     .replace(/，{2,}/g, '，')
     .replace(/，(?=[。！？!?])/g, '')

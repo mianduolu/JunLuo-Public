@@ -118,6 +118,12 @@ export function isOfficialDeepSeekV4Connection(connection: AiConnection) {
     && (model === 'deepseek-v4-flash' || model === 'deepseek-v4-pro');
 }
 
+export function isOfficialDeepSeekFlashConnection(connection: AiConnection) {
+  return connection.preset === 'deepseek'
+    && isOfficialDeepSeekBaseUrl(connection.baseUrl)
+    && connection.model.trim() === 'deepseek-flash';
+}
+
 function isToolProviderCapabilities(value: unknown): value is ToolProviderCapabilities {
   if (!value || typeof value !== 'object') return false;
   const item = value as Partial<ToolProviderCapabilities>;

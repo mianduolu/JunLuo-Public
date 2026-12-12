@@ -2340,6 +2340,10 @@ export function createChatReplyController({
       }
 
       const extractedMusic = extractMusicCommand(reply);
+      if (!extractedMusic.contents.length) {
+        throw createChatReplyFailure(CHAT_REPLY_FAILURE_CODE.visibleEnvelopeInvalid,
+          CHAT_REPLY_FAILURE_STAGES.visibleEnvelope, new Error(EMPTY_CHAT_REPLY_ERROR_MESSAGE));
+      }
       let parsedMusic = extractedMusic;
       const finalToolCompletionAssessment = assessToolCompletionGrounding(parsedMusic.contents, toolCompletionGuardContext);
       if (!finalToolCompletionAssessment.ok) {
