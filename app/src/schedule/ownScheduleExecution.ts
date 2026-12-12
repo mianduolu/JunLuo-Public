@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { isOwnScheduleAutomationEnabled } from '../life/autonomySettings';
 import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
 import { readingHostState } from '../life/readingActivityRuntime';
 import { controlReadingActivity, settleReadingActivity, finishScheduledReadingActivity, resizeScheduledReadingActivity } from '../reading/readingDailyRuntime';
@@ -183,6 +184,7 @@ export async function reconcileOwnScheduleAdjustments(now = Date.now()): Promise
 }
 
 async function startItem(item: ScheduleItem, now: number, epoch: number) {
+  if (!await isOwnScheduleAutomationEnabled()) return;
   const selection = await resolveOwnReadingStart(item);
   if (!selection) return;
   item = selection.item;
@@ -206,6 +208,7 @@ async function startItem(item: ScheduleItem, now: number, epoch: number) {
       const latest = await loadScheduleItemById(item.id);
       const at = Math.max(now, Date.now());
       const host = await readingHostState(at);
+      if (!await isOwnScheduleAutomationEnabled()) return false;
       return canCommitBackupRestoreDataEpoch(epoch) && !!latest && latest.updatedAt === item.updatedAt
         && latest.owner === 'I' && latest.status === 'pending' && !latest.execution?.adjustment?.pending
         && (latest.execution?.planRevision ?? 0) === revision && Math.max(at, Date.now()) < latest.endAt!
@@ -224,6 +227,10 @@ export async function runOwnScheduleExecution(now = Date.now()): Promise<void> {
   if (epoch === null) return;
   await (await import('./ownScheduleSave')).resumeOwnScheduleSaves(epoch);
   await (await import('./userRoutineStore')).resumeUserRoutineSaves(epoch);
+  if (!await isOwnScheduleAutomationEnabled()) {
+    await settleReadingActivity({ now, ...await readingHostState(now) });
+    return;
+  }
   await reconcileOwnScheduleAdjustments(now);
   const items = await loadOwnedScheduleItems(now - 24 * 60 * 60_000, now + 1);
   for (const item of items) if (item.execution?.adjustment?.readingReplacement) await reconcileOwnReadingReplacement(item, now);
@@ -240,6 +247,7 @@ export async function runOwnScheduleExecution(now = Date.now()): Promise<void> {
     const book = await readyItem(item, now, books);
     if (!book) continue;
     if (book.programme && book.programme.preparation !== 'ready') {
+      if (!await isOwnScheduleAutomationEnabled()) return;
       if (book.programme.preparation === 'missing') {
         // The programme store persists failure and owns deduplication; this never retries it.
         void prepareProgramme(book.id).then(async () => {
@@ -261,6 +269,7 @@ export async function runOwnScheduleExecution(now = Date.now()): Promise<void> {
 
 export async function getOwnScheduleWakeAt(now = Date.now()): Promise<number | null> {
   if (Platform.OS !== 'android') return null;
+  if (!await isOwnScheduleAutomationEnabled()) return null;
   const [host, books, items] = await Promise.all([readingHostState(now), loadReadingLibraryStrict(),
     loadOwnedScheduleItems(now - 24 * 60 * 60_000, now + 90 * 24 * 60 * 60_000)]);
   if (host.sleeping || (host.focus && !host.focus.ended)
