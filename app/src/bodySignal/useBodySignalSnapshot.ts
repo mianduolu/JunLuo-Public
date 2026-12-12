@@ -9,7 +9,7 @@ import {
 } from './bodySignalStore';
 import { startOfLocalDay } from './bodySignalHistory';
 import { loadSelectedBodySignalBattery } from './bodySignalReader';
-import { BODY_SIGNAL_STALE_MS, buildBodySignalSnapshot } from './bodySignalSnapshot';
+import { BODY_SIGNAL_STALE_MS, buildBodySignalSnapshot, summarizeTodayBodySignalReadings } from './bodySignalSnapshot';
 import type { BodySignalLiveSnapshot, BodySignalSnapshot, StoredBodySignalReading } from './bodySignalTypes';
 
 const BODY_SIGNAL_CLOCK_TICK_MS = 30 * 1000;
@@ -95,6 +95,10 @@ export function useBodySignalSnapshot(): BodySignalSnapshot {
     return () => clearInterval(timer);
   }, []);
 
+  const heartRate = liveSnapshot.heartRate ?? persistedHeartRate;
+  const dayStartedAt = startOfLocalDay(now);
+  const todaySummary = useMemo(() => summarizeTodayBodySignalReadings(heartRate, todayStoredHeartRates, dayStartedAt) ?? null,
+    [heartRate, todayStoredHeartRates, dayStartedAt]);
   return useMemo(
     () => buildBodySignalSnapshot({
       live: liveSnapshot,
@@ -103,8 +107,7 @@ export function useBodySignalSnapshot(): BodySignalSnapshot {
       persistedHeartRate,
       recentStoredHeartRates,
       staleAfterMs: BODY_SIGNAL_STALE_MS,
-      todayStoredHeartRates,
-    }),
-    [liveSnapshot, now, persistedBattery, persistedHeartRate, recentStoredHeartRates, todayStoredHeartRates],
+    }, todaySummary),
+    [liveSnapshot, now, persistedBattery, persistedHeartRate, recentStoredHeartRates, todaySummary],
   );
 }

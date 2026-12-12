@@ -2,6 +2,7 @@ import {
   mergeLiveAndStoredReadings,
   startOfLocalDay,
   summarizeHeartRateReadings,
+  type HeartRateTodaySummary,
 } from './bodySignalHistory';
 import type {
   BodySignalLiveSnapshot,
@@ -37,6 +38,20 @@ function shouldHideMeasurementError(errorMessage: string | undefined, heartRate:
   return /disconnect|disconnected|断开/i.test(errorMessage);
 }
 
+export function summarizeTodayBodySignalReadings(
+  live: StoredBodySignalReading | undefined,
+  stored: StoredBodySignalReading[],
+  dayStartedAt: number,
+) {
+  return summarizeHeartRateReadings(mergeLiveAndStoredReadings({
+    live: live && live.measuredAt >= dayStartedAt ? { ...live, stale: false } : undefined,
+    limit: Number.MAX_SAFE_INTEGER,
+    now: dayStartedAt,
+    staleAfterMs: Infinity,
+    stored: stored.filter(reading => reading.measuredAt >= dayStartedAt),
+  }));
+}
+
 export function buildBodySignalSnapshot({
   live,
   now,
@@ -46,7 +61,7 @@ export function buildBodySignalSnapshot({
   receivingGraceMs = BODY_SIGNAL_RECEIVING_GRACE_MS,
   staleAfterMs = BODY_SIGNAL_STALE_MS,
   todayStoredHeartRates = [],
-}: BuildBodySignalSnapshotInput): BodySignalSnapshot {
+}: BuildBodySignalSnapshotInput, todaySummary?: HeartRateTodaySummary | null): BodySignalSnapshot {
   const heartRate = withStale(live.heartRate, now, staleAfterMs)
     ?? withStale(persistedHeartRate, now, staleAfterMs);
   const battery = withStale([live.battery, persistedBattery].filter((reading): reading is StoredBodySignalReading =>
@@ -67,14 +82,6 @@ export function buildBodySignalSnapshot({
     staleAfterMs,
     stored: recentStoredHeartRates,
   });
-  const todayReadings = mergeLiveAndStoredReadings({
-    live: heartRate && heartRate.measuredAt >= startOfLocalDay(now) ? heartRate : undefined,
-    limit: Number.MAX_SAFE_INTEGER,
-    now,
-    staleAfterMs,
-    stored: todayStoredHeartRates,
-  });
-
   return {
     battery,
     batteryCharging: battery && !battery.stale && live.connection.isConnected
@@ -89,7 +96,8 @@ export function buildBodySignalSnapshot({
     heartRateControlMode: live.heartRateControlMode,
     heartRateMeasurementErrorMessage,
     heartRateMeasurementStatus: live.heartRateMeasurementStatus,
-    heartRateTodaySummary: summarizeHeartRateReadings(todayReadings),
+    heartRateTodaySummary: todaySummary === undefined
+      ? summarizeTodayBodySignalReadings(heartRate, todayStoredHeartRates, startOfLocalDay(now)) : todaySummary ?? undefined,
     isConnectionBusy: live.isConnectionBusy,
     isMeasuringHeartRate,
     isReceivingHeartRate,
