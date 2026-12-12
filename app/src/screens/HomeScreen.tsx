@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { homeImages } from '../assets/homeImages';
+import { useAppInForeground } from '../runtime/useAppInForeground';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
   getAssistantPortrait,
@@ -133,17 +134,9 @@ function HomeClock({
         scheduleNextMinute();
       }, delay);
     };
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') return;
-      if (timer !== undefined) clearTimeout(timer);
-      setNow(new Date());
-      scheduleNextMinute();
-    });
-
     setNow(new Date());
     scheduleNextMinute();
     return () => {
-      subscription.remove();
       if (timer !== undefined) clearTimeout(timer);
     };
   }, [active]);
@@ -215,6 +208,7 @@ export function HomeScreen({
   weatherAnimationsEnabled,
   weatherAnimationsReady = true,
 }: Props) {
+  const displayActive = useAppInForeground(active);
   const { chatConnection, chatKey, lifeCreativeConnection, lifeCreativeKey, loaded: aiConfigLoaded, profile } = useAiConfigPreferences();
   const lifeCreativeConnectionForUse = lifeCreativeConnection ?? chatConnection;
   const lifeCreativeKeyForUse = lifeCreativeConnection ? lifeCreativeKey : chatKey;
@@ -356,7 +350,7 @@ export function HomeScreen({
     weather.error, weather.isLoading, weather.kind, weather.temperature]);
 
   useEffect(() => {
-    if (!active) return;
+    if (!displayActive) return;
     let current = true;
     const refreshFocusCard = async () => {
       const session = await loadActiveFocusSession();
@@ -370,15 +364,16 @@ export function HomeScreen({
       current = false;
       clearInterval(intervalId);
     };
-  }, [active]);
+  }, [displayActive]);
 
   useEffect(() => {
-    if (!active || !activeFocus) return;
+    if (!displayActive || !activeFocus) return;
+    setFocusCardSeconds(getActiveFocusDisplaySeconds(activeFocus));
     const intervalId = setInterval(() => {
       setFocusCardSeconds(getActiveFocusDisplaySeconds(activeFocus));
     }, 1000);
     return () => clearInterval(intervalId);
-  }, [active, activeFocus]);
+  }, [displayActive, activeFocus]);
 
   useEffect(() => {
     if (!active || !lifeCreativeConnectionForUse || !lifeCreativeKeyForUse.trim()) return;
@@ -464,7 +459,7 @@ export function HomeScreen({
     >
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.page}>
-        <HomeClock active={active} headerTextStyle={headerTextStyle} weatherText={weatherText} />
+        <HomeClock active={displayActive} headerTextStyle={headerTextStyle} weatherText={weatherText} />
 
         <View style={styles.settingsSlot}>
           <ScalePressable onPress={() => navigate('settings')} style={styles.settingsButton}>
