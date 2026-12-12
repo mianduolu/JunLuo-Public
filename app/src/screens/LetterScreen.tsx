@@ -44,6 +44,7 @@ import {
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { persistDeliveredLetterContext, persistOpenedFutureLetterContext } from '../letters/letterContext';
 import { deliverDueLetters } from '../letters/letterDelivery';
+import { getLetterReadingText } from '../letters/letterTextReading';
 import { cancelLetterNotification, scheduleLetterDueNotification } from '../letters/letterNotifications';
 import {
   clampReplyDelayHours,
@@ -473,7 +474,7 @@ export function LetterScreen({ navigate }: Props) {
     const titleText = letter.status === 'waiting_ai' || letter.status === 'failed'
       ? '取消并删除这封信吗？'
       : '删除这封信吗？';
-    Alert.alert(titleText, `“${letter.title}”会从往来页移除。已经写进聊天或记忆里的内容不会被连带清掉。`, [
+    Alert.alert(titleText, `“${getLetterReadingText(letter).title}”会从往来页移除。已经写进聊天或记忆里的内容不会被连带清掉。`, [
       { text: '先留着', style: 'cancel' },
       {
         onPress: () => {
@@ -854,7 +855,7 @@ export function LetterScreen({ navigate }: Props) {
           </View>
         ) : (
           <View style={styles.lockPanel}>
-            <Text style={styles.lockTitle}>{lock?.letter.title}</Text>
+            <Text style={styles.lockTitle}>{lock ? getLetterReadingText(lock.letter).title : undefined}</Text>
             <Text style={styles.lockText}>{lock ? statusText(lock.letter) : ''}</Text>
           </View>
         )}
@@ -865,10 +866,11 @@ export function LetterScreen({ navigate }: Props) {
             <Text style={styles.letterMeta}>{visibleLetters.length} / {letters.length}</Text>
           </View>
           {visibleLetters.map((letter) => {
+            const reading = getLetterReadingText(letter);
             const expanded = !!expandedLetterIds[letter.id];
             const replyKey = letter.id + ':reply';
             const replyExpanded = !!expandedLetterIds[replyKey];
-            const collapsible = letter.content.length > LETTER_PREVIEW_LIMIT;
+            const collapsible = reading.content.length > LETTER_PREVIEW_LIMIT;
             const replyCollapsible = (letter.replyContent?.length ?? 0) > LETTER_PREVIEW_LIMIT;
             return (
               <View
@@ -881,7 +883,7 @@ export function LetterScreen({ navigate }: Props) {
               >
                 <View style={styles.letterTop}>
                   <View style={styles.letterTitleBlock}>
-                    <Text style={styles.letterTitle}>{letter.title}</Text>
+                    <Text style={styles.letterTitle}>{reading.title}</Text>
                     <Text style={styles.letterMeta}>{letterDirectionText(letter)} · {statusText(letter)}</Text>
                   </View>
                   <View style={styles.letterTopActions}>
@@ -899,7 +901,7 @@ export function LetterScreen({ navigate }: Props) {
                 {letter.kind === 'future-self' && letter.status === 'sealed' ? (
                   <Text style={styles.sealedText}>正文被封存在信封里，{formatDateTime(letter.dueAt)} 后再拆。</Text>
                 ) : (
-                  <Text style={styles.letterBody}>{letterPreviewText(letter.content, expanded)}</Text>
+                  <Text style={styles.letterBody}>{letterPreviewText(reading.content, expanded)}</Text>
                 )}
 
                 {collapsible && !(letter.kind === 'future-self' && letter.status === 'sealed') ? (
@@ -969,7 +971,7 @@ export function LetterScreen({ navigate }: Props) {
                   <Pressable accessibilityRole="button" onPress={closeReply} disabled={busy} style={styles.replyBack}>
                     <Text style={styles.letterGhostButtonText}>返回</Text>
                   </Pressable>
-                  <Text style={styles.replyEditorTitle} numberOfLines={1}>{replyLetter.title}</Text>
+                  <Text style={styles.replyEditorTitle} numberOfLines={1}>{getLetterReadingText(replyLetter).title}</Text>
                 </View>
                 <TextInput ref={replyInput} accessibilityLabel="回信正文" multiline editable={!busy}
                   onChangeText={text => setReplyDrafts(current => ({ ...current, [replyLetter.id]: text }))}
