@@ -237,6 +237,17 @@ export async function loadMiBand6SleepHistory(deviceProfileId: string, now = Dat
   return { records, ...(lastBatch ? { lastBatch } : {}) };
 }
 
+export async function containsMiBand6SleepHeartRateSample(deviceProfileId: string, measuredAt: number): Promise<boolean> {
+  const { getBodySignalDatabase } = await import('./bodySignalStore');
+  const database = await getBodySignalDatabase();
+  const row = await database.getFirstAsync<{ matched: number }>(`SELECT 1 AS matched
+    FROM body_signal_sleep_sessions
+    WHERE device_profile_id = ? AND source_provider = 'mi_band_6'
+      AND algorithm_version = ? AND context_eligible = 0
+      AND started_at <= ? AND ended_at > ? LIMIT 1`, deviceProfileId, ALGORITHM_VERSION, measuredAt, measuredAt);
+  return !!row;
+}
+
 export async function pruneMiBand6SleepHistory(now = Date.now()): Promise<void> {
   const { getBodySignalDatabase } = await import('./bodySignalStore');
   const database = await getBodySignalDatabase();

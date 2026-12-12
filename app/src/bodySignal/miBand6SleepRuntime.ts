@@ -1,7 +1,7 @@
 import { AppState } from 'react-native';
 import { subscribeColmiConnection } from './colmi/colmiConnection';
 import { subscribeBodySignalGuardianState, subscribeGuardianActivitySaved } from './bodySignalGuardianRuntime';
-import { pruneMiBand6SleepHistory } from './miBand6SleepStore';
+import { containsMiBand6SleepHeartRateSample, pruneMiBand6SleepHistory } from './miBand6SleepStore';
 import { cancelMiBand6SleepSync, syncMiBand6SleepHistory, subscribeMiBand6SleepSync, getMiBand6SleepSyncState } from './miBand6SleepSync';
 import { subscribeBodySignalReadingSaved } from './bodySignalStore';
 import { refreshSleepHeartRateHistory } from './sleepHeartRateStore';
@@ -36,7 +36,12 @@ export function startMiBand6SleepRuntime(): () => void {
   };
   const cleanup = () => { void pruneMiBand6SleepHistory().catch(() => undefined).then(refreshHeartRate); };
   const unsubscribeHeartRate = subscribeBodySignalReadingSaved(reading => {
-    if (reading.kind === 'heart_rate') void refreshHeartRate();
+    if (!alive || AppState.currentState !== 'active' || reading.kind !== 'heart_rate'
+      || reading.sourceProvider !== 'standard_gatt' || !reading.deviceProfileId
+      || (reading.confidence !== 'high' && reading.confidence !== 'medium')) return;
+    void containsMiBand6SleepHeartRateSample(reading.deviceProfileId, reading.measuredAt)
+      .then(matches => { if (matches) return refreshHeartRate(); })
+      .catch(() => undefined);
   });
   const unsubscribeSleep = subscribeMiBand6SleepSync(() => {
     if (!getMiBand6SleepSyncState().busy) void refreshHeartRate();
