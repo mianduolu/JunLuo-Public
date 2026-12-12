@@ -74,7 +74,6 @@ export const NOTEBOOK_DEFAULT_COOLDOWN_MS = 30 * 60 * 1000;
 const MAX_ENTRIES = 400;
 const MAX_KEYWORDS = 8;
 const MAX_TITLE_LENGTH = 40;
-const MAX_CONTENT_LENGTH = 480;
 const MAX_SOURCE_EXCERPT_LENGTH = 180;
 const notebookListeners = new Set<(snapshot: NotebookSnapshot) => void>();
 
@@ -101,19 +100,23 @@ function normalizeText(value: unknown, maxLength: number) {
   return value.trim().replace(/\s+/g, ' ').slice(0, maxLength);
 }
 
+function normalizeNotebookBody(value: unknown) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 function normalizeKeywords(value: unknown) {
   const raw = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
   return [...new Set(raw.map((item) => normalizeText(item, 24)).filter(Boolean))].slice(0, MAX_KEYWORDS);
 }
 
 export function cleanNotebookContent(value: unknown) {
-  const text = normalizeText(value, MAX_CONTENT_LENGTH)
+  const text = normalizeNotebookBody(value)
     .replace(NOTEBOOK_DIRECTIVE_PATTERN, '')
     .replace(/^(?:检测到|记录到|系统记录|系统检测到|用户说了?|小仓鼠说(?:了)?|关键词命中|触发(?:了|到)?)[：:\s]*/i, '')
     .replace(/(?:隐藏指令|计数器|系统提示|写入数据库|落库)[：:\s]*/gi, '')
     .trim();
   if (!text || MECHANICAL_NOTEBOOK_PATTERN.test(text)) return '';
-  return text.slice(0, 180).trim();
+  return text;
 }
 
 function normalizeSettings(value: unknown): NotebookSettings {
@@ -165,7 +168,7 @@ function readNotebookRequest(value: unknown): NotebookEntryRequest | null {
 function normalizeEntry(value: unknown): NotebookEntry | null {
   if (!value || typeof value !== 'object') return null;
   const item = value as Partial<NotebookEntry>;
-  const content = normalizeText(item.content, MAX_CONTENT_LENGTH);
+  const content = normalizeNotebookBody(item.content);
   if (!content || typeof item.id !== 'string' || typeof item.createdAt !== 'number') return null;
 
   const keywords = normalizeKeywords(item.keywords);
@@ -187,7 +190,7 @@ function normalizeEntry(value: unknown): NotebookEntry | null {
 
 function buildInteractionHandoff(entry: NotebookEntry): NotebookInteractionHandoff {
   return {
-    content: normalizeText(entry.content, MAX_CONTENT_LENGTH),
+    content: normalizeNotebookBody(entry.content),
     createdAt: Date.now(),
     entryId: entry.id,
     keywords: normalizeKeywords(entry.keywords),
@@ -200,7 +203,7 @@ function buildInteractionHandoff(entry: NotebookEntry): NotebookInteractionHando
 function normalizeInteractionHandoff(value: unknown): NotebookInteractionHandoff | null {
   if (!value || typeof value !== 'object') return null;
   const item = value as Partial<NotebookInteractionHandoff>;
-  const content = normalizeText(item.content, MAX_CONTENT_LENGTH);
+  const content = normalizeNotebookBody(item.content);
   const entryId = normalizeText(item.entryId, 120);
   const keywords = normalizeKeywords(item.keywords);
   if (!content || !entryId) return null;

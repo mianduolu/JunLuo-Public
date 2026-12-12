@@ -12,9 +12,15 @@
 
 从私用 `fc1c4fc4` 选接 `app/src/shiying/ShiyingRecordsFeature.tsx` 一条页内状态。打开或创建尚未选中的记录期间显示等待提示。定向渲染覆盖等待、空闲、失败、已有选中记录四种状态，现有待处理正文专项通过。真机显示待验。
 
-## 2026-12-12 公开待接：动态评论生成成功后的补存入口
+## 2026-12-12 公开源码接入：动态评论生成成功后的补存入口
 
-私用来源 `fc1c4fc4`，准确文件 `app/src/posts/BaiyunPostReplyStatus.tsx`、`app/src/posts/baiyunPostReplyRuntime.ts`。公开版现有重试会扫描整个评论队列，可能一同开始生成其它待处理评论。接入前须验证仅补存当前动态已有的结果，包括补存失败仍可重试、其它排队项不会被该按钮启动。
+从私用 `fc1c4fc4` 适配 `app/src/posts/BaiyunPostReplyStatus.tsx`、`app/src/posts/baiyunPostReplyRuntime.ts`。生成结果仍在本地暂存或已写入保存进度时，动态提供「再存一次」。该按钮只补存当前动态的现成结果，和后台处理共用同一动态的互斥检查，沿用原来源、睡眠等保存条件。生成失败仍用原重试。定向运行器 7 项和状态组件检查通过，覆盖其它排队项保持等待、本地写入失败、重开、来源变化、重复点击及后台并发。真实设备上的按钮与通知待验。
+
+## 公开源码接入：小本本保留长正文并还原专注原话
+
+从私用 `fc1c4fc4` 适配 `app/src/chat/notebookStore.ts`、`app/src/chat/notebookActionPlanner.ts`、`app/src/reading/readingMemoryBridge.ts`、`app/src/focus/focusChatProtocol.ts`、`app/src/letters/notebookSource.ts`、`app/src/letters/NotebookSourceExcerpt.tsx`。保存、读出、标已读和带回聊天均保留长正文及内部换行。共读问题和正文、旧收页入口引用的回复也保留全文。专注原话按记录编号直接查专注库，旧记录如实显示对应说话者，新记录绑定本轮最后一条用户消息。以前已被裁剪的尾文无法从现有记录补回。
+
+公开版生产函数与组件 10 组、现有分页回归 13 组、聊天结构与专注编号接线、TypeScript 均通过。公开版真机验收待做。
 
 ## 2026-12-12 公开源码接入：动态页合并原生测量
 

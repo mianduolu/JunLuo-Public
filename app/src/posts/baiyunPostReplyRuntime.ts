@@ -39,6 +39,12 @@ const active = new Set<string>();
 const unsaved = new Map<string, { epoch: number | null; work: PostReplyWork }>();
 export const isPostReplyActive = (postId: string) => active.has(postId);
 
+function generatedResult(work: PostReplyWork, epoch: number | null) {
+  const retained = unsaved.get(work.source);
+  const result = retained?.epoch === epoch ? retained.work : work;
+  return result.postId === work.postId && result.phase === 'generated' && result.content ? result : null;
+}
+
 async function allowed(epoch: number | null) {
   if (!isWantsClockOwner() || !canCommitBackupRestoreDataEpoch(epoch) || isChatReplyInFlight()) return false;
   const [awake, policy, focus, network] = await Promise.all([isJunluoWantsAwake(), loadAutomaticRemoteAiPolicy(),
@@ -290,7 +296,11 @@ async function runReply(original: PostReplyWork, epoch: number | null): Promise<
         work = generated;
         if (!content) unsaved.delete(work.source);
         return { started };
-      } catch { if (!unsaved.has(work.source)) await saveWork({ ...work, phase: started ? 'failed' : 'ready' }, epoch); return { started }; }
+      } catch {
+        if (!unsaved.has(work.source)) await saveWork({ ...work, phase: started ? 'failed' : 'ready' }, epoch);
+        else if (generatedResult(work, epoch)) notify();
+        return { started };
+      }
     }, { connection, dataEpoch: epoch, shouldRecordSuccess: result => result.started });
     if (result.ok && work.phase === 'generated') await deliver(work, epoch);
     return transportStarted;
@@ -314,8 +324,13 @@ export function drainPostReplies(): Promise<boolean> {
     let started = false;
     for (const work of works) {
       if (!await allowed(epoch)) break;
+      if (active.has(work.postId)) continue;
       active.add(work.postId);
-      try { started = await runReply(work, epoch) || started; }
+      try {
+        const latest = work.phase === 'ready' ? work
+          : (await loadBaiyunPostRuntime()).replies?.posts[work.postId]?.work;
+        if (latest?.source === work.source) started = await runReply(latest, epoch) || started;
+      }
       finally {
         active.delete(work.postId);
         await import('./baiyunPostNotifications').then(module => module.resumePostNotifications()).catch(() => undefined);
@@ -324,6 +339,23 @@ export function drainPostReplies(): Promise<boolean> {
     return started;
   })().finally(() => { draining = undefined; });
   return draining;
+}
+
+export async function retryGeneratedPostReplySave(postId: string, source: string) {
+  if (active.has(postId)) return;
+  const epoch = captureBackupRestoreDataEpoch();
+  active.add(postId);
+  try {
+    const work = (await loadBaiyunPostRuntime()).replies?.posts[postId]?.work;
+    if (work?.source !== source || !canCommitBackupRestoreDataEpoch(epoch)) return;
+    const generated = generatedResult(work, epoch);
+    if (!generated) return;
+    if (generated !== work) await saveWork(generated, epoch);
+    await deliver(generated, epoch);
+  } finally {
+    active.delete(postId);
+    await import('./baiyunPostNotifications').then(module => module.resumePostNotifications()).catch(() => undefined);
+  }
 }
 
 export async function retryPostReply(postId: string, source?: string) {
@@ -338,9 +370,14 @@ export async function retryPostReply(postId: string, source?: string) {
   await drainPostReplies();
 }
 
-export async function loadPostReplyFailure(postId: string) {
+export async function loadPostReplyStatus(postId: string) {
+  const epoch = captureBackupRestoreDataEpoch();
   const work = (await loadBaiyunPostRuntime()).replies?.posts[postId]?.work;
-  return work && ['failed', 'capacity', 'stale'].includes(work.phase) ? { source: work.source,
+  if (!work || !canCommitBackupRestoreDataEpoch(epoch)) return null;
+  if (generatedResult(work, epoch)) {
+    return { source: work.source, kind: 'generated' as const, message: '评论已生成，等待保存' };
+  }
+  return ['failed', 'capacity', 'stale'].includes(work.phase) ? { source: work.source, kind: 'failed' as const,
     message: work.phase === 'capacity' ? '本次回复材料太长，暂时无法生成评论。内容已保存，可以缩短内容，或拆到不同动态后重试。'
       : '评论暂时没生成' } : null;
 }

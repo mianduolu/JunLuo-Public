@@ -3,7 +3,6 @@ import type { MemoryDraft } from '../memory/memoryStore';
 import type { ReadingResultItem } from './readingResults';
 import type { ReadingBook } from './readingTypes';
 
-const MAX_CONTENT = 420;
 const MAX_EXCERPT = 180;
 
 function compact(value: string | undefined, maxLength: number) {
@@ -24,8 +23,8 @@ export function buildReadingResultNotebookDraft(book: ReadingBook, item: Reading
   const lines = [
     `${item.title} · ${item.positionLabel}`,
     item.sourceExcerpt ? `原文：${compact(item.sourceExcerpt, MAX_EXCERPT)}` : '',
-    item.note?.question ? `you 问：\n${compact(item.note.question, 120)}` : '',
-    item.text ? `${item.kind === 'my-note' ? 'you' : 'I'} 写下：\n${compact(item.text, MAX_CONTENT)}` : '',
+    item.note?.question ? `you 问：\n${item.note.question.trim()}` : '',
+    item.text ? `${item.kind === 'my-note' ? 'you' : 'I'} 写下：\n${item.text.trim()}` : '',
   ].filter(Boolean);
 
   return {

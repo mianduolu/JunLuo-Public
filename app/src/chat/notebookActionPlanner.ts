@@ -50,7 +50,7 @@ function repeatsNotebookSource(request: NotebookEntryRequest, userText: string) 
 
 function fallbackNotebookRequest(userText: string, assistantText: string): NotebookEntryRequest | null {
   const sourceExcerpt = compact(userText, 120);
-  const assistantExcerpt = compact(assistantText, 120);
+  const assistantExcerpt = assistantText.trim();
   if (!sourceExcerpt && !assistantExcerpt) return null;
   return {
     content: assistantExcerpt

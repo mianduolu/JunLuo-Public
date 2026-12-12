@@ -144,7 +144,7 @@ export async function commitJunluoFocusChatTurn(input: {
   const preparation = await prepareNotebookAction({
     assistantContents: input.assistantLogs.map((log) => log.content),
     hiddenRequests: [{ content: reaction }], mode: 'inner_reaction',
-    sourceMessageId: input.prepared.currentMessages ? input.assistantLogs.at(-1)!.id : input.prepared.currentMessage.id,
+    sourceMessageId: input.prepared.currentMessages?.at(-1)?.id ?? input.prepared.currentMessage.id,
     userText: input.prepared.currentMessages?.map(message => message.text).join('\n\n') ?? input.prepared.currentMessage.text,
   });
   if (current()) await runChatAuxiliaryOperation({ phase: 'commit', stage: 'notebook', retryLocalSave: true }, async () => {
