@@ -11,13 +11,14 @@ import { updateChatRuntimeResidencySnapshot } from '../runtime/appResidencyDiagn
 import { CHAT_MESSAGES_APPENDED_EVENT, type ChatMessagesAppendedEvent } from './chatMessageEvents';
 import { createChatPersistenceCoordinator, filterPendingChatReplyMessages, retainChatMessageWriteSnapshot, retainChatSessionWriteSnapshots, type ChatPersistResult } from './chatPersistenceCoordinator';
 import { subscribeChatDataChanges } from './chatDataChanges';
+import { withoutDeletedChatMessages } from './chatMessageDeletion';
 import { markVoiceCallRecordDeleted } from '../voiceCall/voiceCallRecordDeletion';
 import { clearMemoryIngestionForSession } from '../memory/memoryIngestionService';
 import {
   removeHeartCorpusEntriesForMessageIds,
 } from './heartCorpusStore';
 import {
-  emptyChatContextCompressionState,
+  rollbackStoredChatMessages,
   loadChatSessionSnapshot,
   loadChatSessionMessagePage,
   loadChatSessionMessages,
@@ -112,6 +113,7 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
   const runPendingHistoryCompactionRef = useRef<() => void>(() => undefined);
   const skipAutoSaveMessagesRef = useRef<SubjectiveMessage[] | null>(null);
   const chatSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rollbackInFlightRef = useRef(false);
   const skipNextStoredMessageMergeRef = useRef(false);
   const historyRevealCoolingRef = useRef(false);
   const externalRefreshInFlightRef = useRef(false);
@@ -463,48 +465,46 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
 
   const rollbackActiveSessionToMessage = useCallback(async (
     messageId: string,
+    confirmed: readonly { id: string; createdAt: number }[],
   ): Promise<ChatSessionRollbackResult | null> => {
     const targetSessionId = activeSessionRef.current;
-    if (!targetSessionId) return null;
-    const storedMessages = loadedMessageStartIndexRef.current > 0 || !messagesRef.current.some(message => message.id === messageId)
-      ? await loadChatSessionMessages(targetSessionId)
-      : null;
-    if (!mountedRef.current || !canCommitChatData()) return null;
-    const currentMessages = storedMessages ?? messagesRef.current;
-    const rollbackIndex = currentMessages.findIndex((message) => message.id === messageId);
-    if (rollbackIndex < 0) return null;
-    const removedMessages = currentMessages.slice(rollbackIndex);
-    const keptMessages = currentMessages.slice(0, rollbackIndex);
-    const visibleKeptMessages = keptMessages.slice(-CHAT_MESSAGE_PAGE_SIZE);
-
-    if (chatSaveTimerRef.current) {
-      clearTimeout(chatSaveTimerRef.current);
-      chatSaveTimerRef.current = null;
-    }
-    skipNextStoredMessageMergeRef.current = true;
-    updateLoadedMessageStartIndex(Math.max(0, keptMessages.length - visibleKeptMessages.length));
-    commitMessages(visibleKeptMessages);
-    const nextSessions = sessionsRef.current.map((session) =>
-      session.id === targetSessionId
-        ? {
-            ...updateChatSession(session, keptMessages, null, null),
-            contextCompression: emptyChatContextCompressionState,
-          }
-        : session,
-    );
-    commitSessions(nextSessions);
-    const rolledBackSession = nextSessions.find((session) => session.id === targetSessionId);
-    if (rolledBackSession) optionsRef.current.onSessionContextLoaded(rolledBackSession);
-    const snapshot = retainChatSessionWriteSnapshots(filterDeletedSessions(nextSessions));
-    await runChatDataWrite(async () => {
-      await clearMemoryIngestionForSession(targetSessionId, { fromAt: Math.min(...removedMessages.map((item) => item.createdAt)) });
-      return saveChatState(snapshot.sessions, targetSessionId, { preserveActiveSessionId: true, discardPendingReply: true });
-    }).finally(() => snapshot.release());
-    await removeHeartCorpusEntriesForMessageIds(
-      removedMessages.map((message) => message.id),
-    ).catch(() => undefined);
-    return { keptMessages, removedMessages, visibleKeptMessages };
-  }, [canCommitChatData, commitMessages, commitSessions, filterDeletedSessions, runChatDataWrite, updateLoadedMessageStartIndex]);
+    if (!targetSessionId || rollbackInFlightRef.current || optionsRef.current.isSending()) return null;
+    rollbackInFlightRef.current = true;
+    try {
+      if (!mountedRef.current || activeSessionRef.current !== targetSessionId || !canCommitChatData() || optionsRef.current.isSending()) return null;
+      if (confirmed[0]?.id !== messageId) return null;
+      const outcome: { saved: Awaited<ReturnType<typeof rollbackStoredChatMessages>> } = { saved: null };
+      const committed = await runChatDataWrite(async () => {
+        await clearMemoryIngestionForSession(targetSessionId, { fromAt: Math.min(...confirmed.map(item => item.createdAt)) });
+        if (!mountedRef.current || activeSessionRef.current !== targetSessionId || !canCommitChatData()) return;
+        outcome.saved = await rollbackStoredChatMessages(targetSessionId, confirmed.map(item => item.id),
+          () => mountedRef.current && activeSessionRef.current === targetSessionId && canCommitChatData());
+      });
+      const { saved } = outcome;
+      if (!committed || !saved) return null;
+      // Cleanup retains its original error policy but no longer holds the UI result.
+      void removeHeartCorpusEntriesForMessageIds(saved.removedMessages.map(message => message.id)).catch(() => undefined);
+      if (!mountedRef.current || activeSessionRef.current !== targetSessionId || !canCommitChatData()) return null;
+      // A newly accepted message may still be waiting for its own persistence.
+      const remaining = withoutDeletedChatMessages(messagesRef.current,
+        new Set([...saved.removedMessages.map(message => message.id), ...saved.discardedReplyIds]));
+      const keptMessages = filterDeletedMessages(targetSessionId, mergeSubjectiveMessages(saved.session.messages, remaining));
+      const visibleKeptMessages = keptMessages.slice(-CHAT_MESSAGE_PAGE_SIZE);
+      skipNextStoredMessageMergeRef.current = true;
+      updateLoadedMessageStartIndex(Math.max(0, keptMessages.length - visibleKeptMessages.length));
+      commitMessages(visibleKeptMessages);
+      commitSessions(sessionsRef.current.map(session => session.id === targetSessionId ? {
+        ...updateChatSession(session, keptMessages, null, null), contextCompression: saved.session.contextCompression,
+      } : session));
+      optionsRef.current.onSessionContextLoaded(saved.session);
+      return { keptMessages, removedMessages: saved.removedMessages, visibleKeptMessages };
+    } catch {
+      if (mountedRef.current && activeSessionRef.current === targetSessionId && canCommitChatData()) {
+        optionsRef.current.onStorageError?.('回溯保存未完成，请重新打开聊天核对后重试。');
+      }
+      return null;
+    } finally { rollbackInFlightRef.current = false; }
+  }, [canCommitChatData, commitMessages, commitSessions, filterDeletedMessages, runChatDataWrite, updateLoadedMessageStartIndex]);
 
   const deleteActiveVoiceCallRecordMessage = useCallback(async (messageId: string) => {
     const targetSessionId = activeSessionRef.current;

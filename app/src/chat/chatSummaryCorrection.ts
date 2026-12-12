@@ -22,6 +22,7 @@ export type ChatSummaryCorrectionLog = {
 };
 /** Shared summary JSON needs no device-local compression metrics. */
 export type ChatSummaryCorrectionState = {
+  reasoningRevision?: number;
   summary: string; summarizedThroughMessageId?: string | null;
   summarizedThroughAt?: number | null; lastCompressedAt?: number | null;
   correctionReview?: ChatSummaryCorrectionReview; shortLogs?: ChatSummaryCorrectionLog[];
@@ -261,6 +262,7 @@ export const CHAT_SUMMARY_CORRECTION_INSTRUCTION = 'I 按已确认的更正改�
 export function protectChatSummaryAutosave<T extends ChatSummaryCorrectionState>(existing: T | undefined, incoming: T | undefined): T | undefined {
   if (!existing) return incoming;
   if (!incoming) return existing;
+  if ((incoming.reasoningRevision ?? 0) !== (existing.reasoningRevision ?? 0)) return existing;
   const merged = mergeChatSummaryCorrectionState(existing, incoming);
   const reviewKey = (state: T) => JSON.stringify([state.correctionReview,
     state.shortLogs?.map(log => [log.id, log.correctionReview])]);

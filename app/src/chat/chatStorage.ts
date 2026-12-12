@@ -10,6 +10,7 @@ import { isReadingReference } from '../reading/readingReference';
 import { isChatExpensePlanCard, isExpensePlanSourceCurrent, type ChatExpensePlanCard, type ExpensePlanSource, type ExpensePlanMutationResult } from './chatExpensePlan';
 import { isChatReminderPlanCard, isReminderPlanSourceCurrent, type ChatReminderPlanCard, type ReminderPlanSource } from './chatReminderPlan';
 import { stripRetiredActionMetadata } from '../ai/retiredAssistantFeatureData';
+import { withoutDeletedChatMessages } from './chatMessageDeletion';
 import { isVoiceCallRecord } from '../voiceCall/voiceCallRecord';
 import type { JunLuoToolCallCard } from './toolCallMessageTypes';
 import { isChatTextFileReference } from './chatTextFileReference';
@@ -54,6 +55,7 @@ export type ChatSession = {
 };
 
 export type ChatContextCompressionState = {
+  reasoningRevision?: number;
   summaryVersion: number;
   summary: string;
   summarizedThroughMessageId: string | null;
@@ -208,6 +210,7 @@ function normalizeCompressionState(value: unknown): ChatContextCompressionState 
     promptBreakdown,
     tokenSource: state.tokenSource === 'api' ? 'api' : 'estimate',
     shortLogs,
+    ...(Number.isSafeInteger(state.reasoningRevision) && state.reasoningRevision! >= 0 ? { reasoningRevision: state.reasoningRevision } : {}),
     correctionReview: normalizeChatSummaryCorrectionReview(state.correctionReview),
   };
 }
@@ -215,7 +218,7 @@ function normalizeCompressionState(value: unknown): ChatContextCompressionState 
 /** Only shared prose/version fields participate; prompt diagnostics do not invalidate a rewrite. */
 function compressionMaterialFingerprint(state?: ChatContextCompressionState) {
   if (!state) return '';
-  return JSON.stringify([state.summary, state.summarizedThroughMessageId, state.summarizedThroughAt,
+  return JSON.stringify([state.reasoningRevision ?? 0, state.summary, state.summarizedThroughMessageId, state.summarizedThroughAt,
     state.lastCompressedAt, state.correctionReview ?? null, (state.shortLogs ?? []).map(log => [
       log.id, log.startMessageId, log.endMessageId, log.startAt, log.endAt, log.title,
       log.summary, log.createdAt, log.source, log.correctionReview ?? null,
@@ -255,7 +258,7 @@ export async function commitChatContextCompressionState(sessionId: string, next:
       if (hasExpected && compressionMaterialFingerprint(storedCompression) !== expectedFingerprint) {
         throw new Error('chat-summary-correction-stale');
       }
-      const normalized = snapshot;
+      const normalized = { ...snapshot, reasoningRevision: storedCompression?.reasoningRevision };
       if (shouldCommit && !shouldCommit()) throw new Error('chat-summary-correction-stale');
       await AsyncStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(values.map(value => value.id === sessionId
         ? { ...value, contextCompression: normalized } : value)));
@@ -342,7 +345,9 @@ async function discardPendingChatReplyDraftNow(sessionId: string, replyId?: stri
   const draft = await readPendingChatReplyDraftNow(sessionId);
   if (draft && (replyId === undefined || draft.replyId === replyId)) {
     await RawAsyncStorage.removeItem(CHAT_REPLY_DRAFT_KEY);
+    return draft;
   }
+  return null;
 }
 
 export async function loadPendingChatReplyDraft(sessionId: string): Promise<ChatReplyDraft | null> {
@@ -351,7 +356,7 @@ export async function loadPendingChatReplyDraft(sessionId: string): Promise<Chat
 }
 
 export function discardPendingChatReplyDraft(sessionId: string, replyId?: string): Promise<void> {
-  return enqueueChatStateWrite(() => discardPendingChatReplyDraftNow(sessionId, replyId));
+  return enqueueChatStateWrite(async () => { await discardPendingChatReplyDraftNow(sessionId, replyId); });
 }
 
 export async function savePendingChatReplyDraft(
@@ -2123,14 +2128,16 @@ export async function appendMessagesToChatSession(
 export async function replaceChatSessionMessages(
   sessionId: string,
   messagesOrUpdate: SubjectiveMessage[] | ((current: SubjectiveMessage[]) => SubjectiveMessage[]),
-  _options: { activeSessionId?: string | null; syncOrigin?: 'remote'; deletedMessageIds?: readonly string[] } = {},
+  _options: { activeSessionId?: string | null; syncOrigin?: 'remote'; deletedMessageIds?: readonly string[];
+    rollback?: { isCurrent: () => boolean; discardedReplyIds: string[] } } = {},
 ) {
   let savedSession: ChatSession | null = null;
   if (sessionId !== PRIMARY_CHAT_SESSION_ID) return null;
   const writeStorage = _options.syncOrigin === 'remote' ? chatStorageSyncReplayBridge : AsyncStorage;
 
   await enqueueChatStateWrite(async () => {
-    if (_options.deletedMessageIds?.length) {
+    if (_options.rollback && !_options.rollback.isCurrent()) return;
+    if (_options.deletedMessageIds?.length && !_options.rollback) {
       const sleepDraft = readSleepReplyDraft(await RawAsyncStorage.getItem(SLEEP_REPLY_DRAFT_KEY));
       if (sleepDraft?.sessionId === sessionId && _options.deletedMessageIds.includes(sleepDraft.message.id)) {
         await RawAsyncStorage.removeItem(SLEEP_REPLY_DRAFT_KEY);
@@ -2156,7 +2163,8 @@ export async function replaceChatSessionMessages(
     const currentMessages = typeof messagesOrUpdate === 'function'
       ? (await loadSessionMessagePage(sessionId, {}, targetReadSession.legacyMessages)).messages
       : undefined;
-    const messages = typeof messagesOrUpdate === 'function'
+    if (_options.rollback && !_options.rollback.isCurrent()) return;
+    let messages = typeof messagesOrUpdate === 'function'
       ? messagesOrUpdate(currentMessages!) : messagesOrUpdate;
     const keptIds = new Set(messages.map(message => message.id));
     const deletedMessageIds = [...new Set(_options.deletedMessageIds ?? [])].filter(id => !keptIds.has(id));
@@ -2165,7 +2173,7 @@ export async function replaceChatSessionMessages(
       emitChatDataChanged('write', { sessionId, deletedMessageIds, messageCount: messages.length });
     };
     if (currentMessages && messages === currentMessages) {
-      if (deletedMessageIds.length) publishDeletion();
+      if (deletedMessageIds.length && !_options.rollback) publishDeletion();
       return;
     }
     const targetSession = hydrateSession(targetReadSession.index, [], true);
@@ -2176,6 +2184,28 @@ export async function replaceChatSessionMessages(
       targetSession.memoryOrganizedThroughId,
       targetSession.proactiveMemoryReviewedThroughId,
     );
+    if (_options.rollback) {
+      const revision = targetSession.contextCompression?.reasoningRevision ?? 0;
+      if (revision >= Number.MAX_SAFE_INTEGER) throw new Error('聊天上下文版本已达上限，未回溯。');
+      const contextCompression = { ...emptyChatContextCompressionState, reasoningRevision: revision + 1 };
+      // Protect the context even if a later record write fails.
+      const indexes = JSON.parse(storedSessions) as Array<Record<string, unknown>>;
+      await writeStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(indexes.map(value => value.id === sessionId
+        ? { ...value, contextCompression } : value)));
+      const sleepDraft = readSleepReplyDraft(await RawAsyncStorage.getItem(SLEEP_REPLY_DRAFT_KEY));
+      if (sleepDraft?.sessionId === sessionId && deletedMessageIds.includes(sleepDraft.message.id)) {
+        await RawAsyncStorage.removeItem(SLEEP_REPLY_DRAFT_KEY);
+      }
+      const discarded = await discardPendingChatReplyDraftNow(sessionId);
+      const discardedIds = discarded?.messages.map(message => message.id).filter(id => !keptIds.has(id)) ?? [];
+      _options.rollback.discardedReplyIds.push(...discardedIds);
+      deletedMessageIds.push(...discardedIds.filter(id => !deletedMessageIds.includes(id)));
+      messages = withoutDeletedChatMessages(messages, new Set(discardedIds));
+      nextSession.messages = messages;
+      nextSession.contextCompression = contextCompression;
+      nextSession.memoryOrganizedThroughId = null;
+      nextSession.proactiveMemoryReviewedThroughId = null;
+    }
     await writeSessionMessagesIncrementally(sessionId, messages, 'replace', targetReadSession.legacyMessages, false, false, writeStorage);
     const rawSessionIndexes = JSON.parse(storedSessions) as unknown;
     if (!Array.isArray(rawSessionIndexes)) return;
@@ -2191,6 +2221,26 @@ export async function replaceChatSessionMessages(
     else emitChatDataChanged();
   });
   return savedSession;
+}
+
+export type StoredChatRollback = {
+  session: ChatSession;
+  removedMessages: SubjectiveMessage[];
+  discardedReplyIds: string[];
+};
+
+export async function rollbackStoredChatMessages(
+  sessionId: string, confirmedIds: readonly string[], isCurrent: () => boolean,
+): Promise<StoredChatRollback | null> {
+  const removedIds = new Set(confirmedIds);
+  if (!removedIds.size) return null;
+  let removedMessages: SubjectiveMessage[] = [];
+  const discardedReplyIds: string[] = [];
+  const session = await replaceChatSessionMessages(sessionId, current => {
+    removedMessages = current.filter(message => removedIds.has(message.id));
+    return removedMessages.length ? withoutDeletedChatMessages(current, removedIds) : current;
+  }, { deletedMessageIds: [...removedIds], rollback: { isCurrent, discardedReplyIds } });
+  return session ? { session, removedMessages, discardedReplyIds } : null;
 }
 
 export async function mergeAndSaveChatSessionMessages(
@@ -2261,9 +2311,11 @@ export async function mergeAndSaveChatSessionMessages(
       proactiveMemoryReviewedThroughId: options.proactiveMemoryReviewedThroughId === undefined
         ? targetIndex.proactiveMemoryReviewedThroughId
         : options.proactiveMemoryReviewedThroughId,
-      contextCompression: options.summaryWriteMode === 'reset' ? options.contextCompression
+      contextCompression: options.summaryWriteMode === 'reset'
+        ? { ...(options.contextCompression ?? emptyChatContextCompressionState), reasoningRevision: targetIndex.contextCompression?.reasoningRevision }
         : options.summaryWriteMode === 'sync' && options.contextCompression
-          ? mergeChatSummaryCorrectionState(targetIndex.contextCompression, options.contextCompression)
+          ? { ...mergeChatSummaryCorrectionState(targetIndex.contextCompression, options.contextCompression),
+            reasoningRevision: targetIndex.contextCompression?.reasoningRevision }
           : protectChatSummaryAutosave(targetIndex.contextCompression, options.contextCompression),
       updatedAt: nextOrder[nextOrder.length - 1]?.createdAt ?? targetIndex.updatedAt,
     };

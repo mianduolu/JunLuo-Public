@@ -2008,6 +2008,7 @@ export function ChatScreen({
       return;
     }
     const previewRemovedCount = order.length - previewRollbackIndex;
+    const confirmedMessages = order.slice(previewRollbackIndex).map(({ id, createdAt }) => ({ id, createdAt }));
 
     Alert.alert(
       '回溯到这里？',
@@ -2019,8 +2020,8 @@ export function ChatScreen({
           style: 'destructive',
           onPress: async () => {
             if (!canCommitBackupRestoreDataEpoch(dataEpoch) || activeSessionRef.current !== targetSessionId) return;
-            const result = await rollbackActiveSessionToMessage(message.id);
-            if (!result) return;
+            const result = await rollbackActiveSessionToMessage(message.id, confirmedMessages);
+            if (!result || !canCommitBackupRestoreDataEpoch(dataEpoch) || activeSessionRef.current !== targetSessionId) return;
             historySearch.returnToLatest();
 
             const { keptMessages, removedMessages } = result;
@@ -2046,8 +2047,6 @@ export function ChatScreen({
             clearExpenseReviews();
             setOrganizedThroughId((current) => (current && keptMessages.some((item) => item.id === current) ? current : null));
             setProactiveReviewedThroughId((current) => (current && keptMessages.some((item) => item.id === current) ? current : null));
-            compressionStateRef.current = emptyChatContextCompressionState;
-            setCompressionState(emptyChatContextCompressionState);
             clearSessionMemoryState();
             setMemoryRecallOpen(false);
             resetConversationInteraction();
