@@ -1,4 +1,5 @@
 import type { ScheduleItem } from './scheduleStore';
+import { isOwnScheduleAutomationEnabled } from '../life/autonomySettings';
 import { formatOwnDayPlanTime } from './ownDayPlanPolicy';
 import { fingerprintPromptText } from '../ai/promptCacheMetrics';
 
@@ -58,6 +59,9 @@ export function ownScheduleItemRef(item: ScheduleItem): OwnScheduleConflictRef {
 }
 
 export async function collectOwnScheduleConflicts(now: number, limits = { maxItems: 8, maxCharacters: 1000 }) {
+  const versions: Record<string, number> = {};
+  const empty = { material: '', refs: [], versions, items: [] };
+  if (!await isOwnScheduleAutomationEnabled()) return empty;
   const [{ loadPendingOwnScheduleItems, loadOwnScheduleAdjustments, schedulePlanVersion }, { readSleepSchedule }, { loadCurrentReadingActivity }, { loadFocusActivityFacts }] = await Promise.all([
     import('./scheduleStore'), import('../life/sleepPlanStore'), import('../reading/readingDailyRuntime'), import('../focus/focusReadingRuntime'),
   ]);
@@ -65,7 +69,7 @@ export async function collectOwnScheduleConflicts(now: number, limits = { maxIte
     loadPendingOwnScheduleItems(), loadOwnScheduleAdjustments(),
   ]);
   const items = [...new Map([...pending, ...adjustments].map(item => [item.id, item])).values()];
-  if (!items.length) return { material: '', refs: [], versions: {}, items: [] };
+  if (!items.length) return empty;
   const [sleep, reading, focus] = await Promise.all([
     readSleepSchedule(now), loadCurrentReadingActivity(now), loadFocusActivityFacts(now),
   ]);
@@ -76,6 +80,7 @@ export async function collectOwnScheduleConflicts(now: number, limits = { maxIte
   const selected: OwnScheduleConflict[] = [], lines: string[] = [];
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const receipts = await (await import('./ownScheduleSave')).loadOwnScheduleRelevantReceipts(items, timeZone);
+  if (!await isOwnScheduleAutomationEnabled()) return empty;
   for (const conflict of conflicts) {
     if (selected.length >= limits.maxItems) break;
     const receipt = receipts.get(conflict.item.id)?.text ?? '';
@@ -90,6 +95,7 @@ export async function collectOwnScheduleConflicts(now: number, limits = { maxIte
 
 export async function ownScheduleConflictRefsMatch(refs: readonly OwnScheduleConflictRef[], now = Date.now()) {
   if (!refs.length) return true;
+  if (!await isOwnScheduleAutomationEnabled()) return false;
   const { loadScheduleItemById } = await import('./scheduleStore');
   for (const ref of refs) {
     const item = await loadScheduleItemById(ref.id);
