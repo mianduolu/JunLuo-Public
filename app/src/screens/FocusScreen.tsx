@@ -30,6 +30,7 @@ import { loadChatPreferences } from '../chat/chatPreferences';
 import { CHAT_MESSAGES_APPENDED_EVENT } from '../chat/chatMessageEvents';
 import type { Navigate } from '../types/navigation';
 import {
+  FOCUS_OPENING_TIMEOUT_MS,
   selectJunluoFocusDueMilestones,
   generateFocusLog,
   generateFocusOpening,
@@ -1162,7 +1163,7 @@ export function FocusScreen({
     const onOpeningFailure = (reason: FocusGenerationFailure) => { openingFailure = reason; };
     const opening = sleepingAtStart ? await generateFocusSleepLog({
       ...aiOptions, onFailure: onOpeningFailure, kind: 'opening', userActivity: normalizedUserActivity,
-    }).catch(error => { openingFailure = classifyFocusGenerationFailure(error, 20_000); return ''; }) : await generateFocusOpening({
+    }).catch(error => { openingFailure = classifyFocusGenerationFailure(error, FOCUS_OPENING_TIMEOUT_MS); return ''; }) : await generateFocusOpening({
       ...aiOptions,
       onFailure: onOpeningFailure,
       baiyunActivity: normalizedBaiyunActivity,
@@ -1181,7 +1182,7 @@ export function FocusScreen({
         if (currentSleep.sleeping || currentSleep.sleepKey !== openingSleep.sleepKey) return;
         await saveFocusNextActivityChoice(makeFocusSessionId(startingSession!), startingSession!.reading!.sourceActivityId, choice, Date.now(), dataEpoch);
       } : undefined,
-    }).catch(error => { openingFailure = classifyFocusGenerationFailure(error, 20_000); return ''; });
+    }).catch(error => { openingFailure = classifyFocusGenerationFailure(error, FOCUS_OPENING_TIMEOUT_MS); return ''; });
     const afterOpeningSleep = await readFocusSleepSnapshot().catch(() => null);
     if (!openingCurrent() || !afterOpeningSleep
       || sleepTransitionRevisionRef.current !== openingSleepRevision
@@ -1643,7 +1644,11 @@ export function FocusScreen({
       let retryMemoryUsage: FocusMemoryReceipt | undefined;
       let retryFailure: FocusGenerationFailure | undefined;
       const retryAiOptions = { ...aiOptions, onFailure: (reason: FocusGenerationFailure) => { retryFailure = reason; } };
-      const onRetryException = (error: unknown) => { retryFailure = classifyFocusGenerationFailure(error, 20_000); return ''; };
+      const onRetryException = (error: unknown) => {
+        const opening = failedLog.trigger === 'focus-opening-failed' || failedLog.trigger === 'focus-sleep-opening-failed';
+        retryFailure = classifyFocusGenerationFailure(error, opening ? FOCUS_OPENING_TIMEOUT_MS : 20_000);
+        return '';
+      };
       const retrySleep = !chatFailure ? await readFocusSleepSnapshot() : null;
       const retrySleepRevision = retrySleep ? sleepTransitionRevisionRef.current : 0;
       if (failedLog.trigger === 'focus-sleep-opening-failed') {

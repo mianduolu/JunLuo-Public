@@ -72,6 +72,7 @@ type GenerateFocusReplyOptions = AiOptions & Omit<FocusContext, 'logs'> & {
 };
 
 const FOCUS_REQUEST_TIMEOUT_MS = 20_000;
+export const FOCUS_OPENING_TIMEOUT_MS = 120_000;
 type FocusShortRequestTimeout = { stage: 'prepare' | 'transport' | 'body' | 'payload'; occurredAt: number };
 let lastFocusShortRequestTimeout: FocusShortRequestTimeout | null = null;
 
@@ -133,7 +134,7 @@ function parseFocusMessageEnvelope(content: string, onFailure?: AiOptions['onFai
 
 async function requestRawText({ apiKey, connection, skipGlobalCognition, shortRequestThinkingMode, onFailure, memoryRequest }: AiOptions, messages: ApiChatMessage[],
   readTimerPaused?: () => boolean, memory?: Awaited<ReturnType<typeof import('./focusMemoryRuntime')['prepareFocusMemory']>>,
-  onMemoryPrepared?: AiOptions['onMemoryPrepared']) {
+  onMemoryPrepared?: AiOptions['onMemoryPrepared'], timeoutMs = FOCUS_REQUEST_TIMEOUT_MS) {
   lastFocusShortRequestTimeout = null;
   if (!connection || !apiKey.trim()) { reportFocusGenerationFailure(onFailure, { code: 'focus_configuration_missing' }); return ''; }
   if (memoryRequest && (!memoryRequest.canCommit() || memoryRequest.signal?.aborted)) return '';
@@ -163,7 +164,7 @@ async function requestRawText({ apiKey, connection, skipGlobalCognition, shortRe
     if (memoryText) requestMessages.splice(-1, 0, { role: 'system', content: memoryText });
     if (readTimerPaused) requestMessages.splice(-1, 0, { role: 'system', content: buildFocusTimerStatePaper(readTimerPaused()) });
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, FOCUS_REQUEST_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
     let cacheMetric: ReturnType<typeof beginPromptCacheMetric> | undefined;
     try {
       stage = 'transport';
@@ -187,14 +188,14 @@ async function requestRawText({ apiKey, connection, skipGlobalCognition, shortRe
         method: 'POST',
         signal: controller.signal,
       });
+      if (controller.signal.aborted) throw new Error('Focus request aborted');
       if (!response.ok) {
         reportFocusGenerationFailure(onFailure, classifyFocusGenerationFailure({ name: 'AiRequestError',
           kind: response.status === 401 || response.status === 403 ? 'authentication' : 'provider_http',
-          httpStatus: response.status }, FOCUS_REQUEST_TIMEOUT_MS));
+          httpStatus: response.status }, timeoutMs));
         return '';
       }
       stage = 'body';
-      if (controller.signal.aborted) throw new Error('Focus request aborted');
       let stopBodyRead!: () => void;
       const bodyAborted = new Promise<never>((_, reject) => {
         stopBodyRead = () => reject(new Error('Focus request aborted'));
@@ -245,7 +246,7 @@ async function requestRawText({ apiKey, connection, skipGlobalCognition, shortRe
       : stage === 'body' || stage === 'payload'
         ? { name: 'AiRequestError', kind: 'empty_response', bodyParseFailure: stage === 'payload' ? 'invalid_payload'
           : error instanceof SyntaxError ? 'invalid_json' : 'body_read_failed' }
-        : stage === 'transport' ? { name: 'AiRequestError', kind: 'network' } : error, FOCUS_REQUEST_TIMEOUT_MS));
+        : stage === 'transport' ? { name: 'AiRequestError', kind: 'network' } : error, timeoutMs));
     return '';
   }
 }
@@ -287,7 +288,7 @@ export async function generateFocusOpening(options: AiOptions & FocusContext) {
     ...(reading?.backgroundPaper ? [{ role: 'system' as const, content: reading.backgroundPaper }] : []),
     ...(openingPaper && reading?.catalogPaper ? [{ role: 'system' as const, content: reading.catalogPaper }] : []),
     { role: 'system', content: task },
-  ], options.readTimerPaused, memory, options.onMemoryPrepared);
+  ], options.readTimerPaused, memory, options.onMemoryPrepared, FOCUS_OPENING_TIMEOUT_MS);
   if (openingPaper) {
     if (!content.trim()) return '';
     try {
@@ -332,7 +333,8 @@ export async function generateFocusSleepLog(options: AiOptions & { kind: FocusSl
     { role: 'system', content: await buildFocusSystem(options.profile, '') },
     { role: 'system', content: buildFocusSleepStatePaper(options) },
     { role: 'system', content: JUNLUO_FOCUS_SLEEP_TASK_PROMPTS[options.kind] },
-  ], options.readTimerPaused);
+  ], options.readTimerPaused, undefined, undefined,
+  options.kind === 'opening' ? FOCUS_OPENING_TIMEOUT_MS : FOCUS_REQUEST_TIMEOUT_MS);
   return parseFocusMessageEnvelope(content, options.onFailure);
 }
 
