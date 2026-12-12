@@ -365,7 +365,7 @@ function isMessageRecordKey(key: string) {
   return key.startsWith(CHAT_SESSION_MESSAGE_PREFIX);
 }
 
-function isTechnicalChatKey(key: string) {
+export function isTechnicalChatKey(key: string) {
   return (
     key === ACTIVE_CHAT_SESSION_KEY
     || key.startsWith(CHAT_SESSION_MESSAGE_ORDER_PREFIX)

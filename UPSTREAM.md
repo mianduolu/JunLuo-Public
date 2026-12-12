@@ -1,5 +1,13 @@
 # 功能来源
 
+## 2026-12-12 聊天保存共用的本地索引写入
+
+从已验证的 `fc1c4fc4` 选接 `app/src/sync/syncChatStorageBridge.ts` 和 `app/src/sync/syncChatStorageDerivation.ts` 的技术键分流。只写消息顺序、当前会话选择或旧本地索引时，在原写入队列轮到本次后直接写本地，省去读取同步设备身份和补送旧登记。正文、摘要、混合批次和显式补送沿本树现有登记逻辑。单条删除、回溯与聊天保存共用该底层入口，实际删除正文时仍会登记删除。
+
+公开版生产函数专项 35 项通过，旧桥接代码对照为 28 过、7 失败。覆盖排队、身份读取、待登记保留、正文与摘要、混合写、原错误回退。专项按本树移除私用独有的进度断言与两个较新模块的夹具依赖。公开版 TypeScript 检查通过，第二窗口只读复核两个生产文件的依赖和公开范围。手机整轮耗时待日用验证，现成 1.0.2 安装包对应原发行源码。
+
+公开待接的回溯确认范围与保存后展示涉及 `app/src/chat/chatStorage.ts`、`app/src/chat/useChatSessionsController.ts`、`app/src/screens/ChatScreen.tsx` 等 `fc1c4fc4` 差量，需要另核公开版聊天草稿和历史窗口契约。删除同步日志提速涉及 `app/src/sync/syncDeletedChatContent.ts`、`app/src/sync/syncSchema.ts` 与 `app/src/sync/syncDatabaseMigration.ts`，具体源码提交和手机版迁移验收仍待确定。
+
 ## 2026-12-12 习惯做／不做管理源码接入
 
 从私用已提交7b97e72d仅选5个路径的功能差量：schedule/todoStore、screens/ScheduleScreen、screens/schedule/HabitManagerScreen、TaskEditSheet及scripts/habit-inhibit-entry-eval。新建习惯提供做／不做选择；管理页接当前／未来及已结束的不做记录，沿既有编辑入口维护；持续及已结束记录均可走原确认弹窗标记cancelled。日视图默认打开当日列表。公开版没有私用的quickAddAcceptingRef，保留本树现有输入／保存机制，不复制该赋值；专项同样核实际公开入口，不虚造私用ref。未带其它未提交施工、任务完成pending状态或全份私用文件。

@@ -12,6 +12,7 @@ import {
 import {
   deriveChatCoreMutationsForStorageChanges,
   assertPrimaryChatStorageChanges,
+  isTechnicalChatKey,
   CHAT_SESSIONS_KEY,
   CHAT_SESSION_MESSAGE_PREFIX,
   type ChatStorageChange,
@@ -184,6 +185,10 @@ async function performCapturedStorageChange<T>(
   assertPrimaryChatStorageChanges(changes);
   if (!capture) return performBusinessWrite();
   return runChatCoreCaptureExclusive(async () => {
+    // Technical keys stay in the shared queue and never produce sync mutations.
+    if (changes.every(change => isTechnicalChatKey(change.key))) {
+      return performBusinessWrite();
+    }
     let localWriteStarted = false;
     let localWriteResult: { value: T } | undefined;
     const beforeValues = new Map<string, string | null>();
