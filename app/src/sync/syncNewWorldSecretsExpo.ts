@@ -83,12 +83,12 @@ export function assertNewWorldAndroidStagingSecretV1(
   }
 }
 
-export async function loadNewWorldAndroidStagingSecret() {
-  return loadNewWorldAndroidSecretSlot(NEW_WORLD_CURRENT_SECRET_KEY);
+export async function loadNewWorldAndroidStagingSecret(readOnly = false) {
+  return loadNewWorldAndroidSecretSlot(NEW_WORLD_CURRENT_SECRET_KEY, readOnly);
 }
 
-export async function loadNewWorldAndroidSecretSlot(key: string) {
-  const raw = await getSecretItem(key);
+export async function loadNewWorldAndroidSecretSlot(key: string, readOnly = false) {
+  const raw = await getSecretItem(key, readOnly);
   if (!raw) return null;
   let parsed: unknown;
   try {

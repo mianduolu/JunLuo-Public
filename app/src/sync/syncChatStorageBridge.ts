@@ -204,7 +204,7 @@ async function performCapturedStorageChange<T>(
     };
 
     try {
-      currentDevice = await loadCurrentSyncDevice();
+      currentDevice = await loadCurrentSyncDevice({ readOnlyV2Secret: true });
       if (!currentDevice) return writeLocally();
       beforeReads = changes.filter(isChatSyncChange).map(async (change) => {
         beforeValues.set(

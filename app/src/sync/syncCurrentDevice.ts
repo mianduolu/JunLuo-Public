@@ -139,13 +139,14 @@ export async function saveAndSelectCurrentSyncDevice(
 
 export async function loadCurrentSyncDevice(input: {
   allowDuringBackupRestore?: boolean;
+  readOnlyV2Secret?: boolean;
 } = {}) {
   if (
     !input.allowDuringBackupRestore
     && await isBackupRestoreSyncGateActive()
   ) return null;
   if (DEFAULT_SYNC_DATABASE_TARGET === 'v2') {
-    const staging = await loadNewWorldAndroidStagingSecret();
+    const staging = await loadNewWorldAndroidStagingSecret(input.readOnlyV2Secret);
     if (!staging) return null;
     const database = await getCurrentDeviceDatabase();
     const row = await enqueueSyncDatabaseOperation(
