@@ -8,4 +8,7 @@
   <exclude domain="database" path="junluo-camera-observation.db" />
   <exclude domain="database" path="junluo-camera-observation.db-wal" />
   <exclude domain="database" path="junluo-camera-observation.db-shm" />
+  <exclude domain="file" path="SQLite/junluo-camera-observation.db" />
+  <exclude domain="file" path="SQLite/junluo-camera-observation.db-wal" />
+  <exclude domain="file" path="SQLite/junluo-camera-observation.db-shm" />
 </full-backup-content>

@@ -31,6 +31,11 @@ const CAMERA_BACKUP_EXCLUDED_SHARED_PREFS = [
   'junluo_camera_manual_save_destination_v1.xml',
   'junluo_camera_sensitive_backup_policy_v1.xml',
 ];
+const CAMERA_OBSERVATION_DATABASE_FILES = [
+  'junluo-camera-observation.db',
+  'junluo-camera-observation.db-wal',
+  'junluo-camera-observation.db-shm',
+];
 const CAMERA_TEMPLATE_MAPPINGS = [
   {
     template: 'main/JunLuoCameraContracts.kt',
@@ -239,6 +244,9 @@ function applyCameraManifest(manifest) {
 
   const application = manifest.manifest.application?.[0];
   if (application) {
+    const attributes = application.$ ?? (application.$ = {});
+    attributes['android:fullBackupContent'] ??= '@xml/junluo_backup_rules';
+    attributes['android:dataExtractionRules'] ??= '@xml/junluo_data_extraction_rules';
     ensureApplicationChild(application, 'service', SERVICE_MANIFEST_NAME, {
       'android:enabled': 'true',
       'android:exported': 'false',
@@ -313,16 +321,19 @@ function writeFileIfChanged(filePath, contents) {
 }
 
 function applyCameraBackupExcludes(contents, dataExtractionRules) {
+  const exclusions = [
+    ...CAMERA_BACKUP_EXCLUDED_SHARED_PREFS.map((file) => ['sharedpref', file]),
+    ...CAMERA_OBSERVATION_DATABASE_FILES.map((file) => ['database', file]),
+    // Expo SQLite defaults to Android's filesDir/SQLite, outside the database domain.
+    ...CAMERA_OBSERVATION_DATABASE_FILES.map((file) => ['file', 'SQLite/' + file]),
+  ].map(([domain, file]) => `<exclude domain="${domain}" path="${file}" />`);
   let next = contents;
-  for (const preference of CAMERA_BACKUP_EXCLUDED_SHARED_PREFS) {
-    const escaped = preference.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-    next = next.replace(
-      new RegExp(`^[\\t ]*<exclude domain="sharedpref" path="${escaped}" \\/>\\r?\\n`, 'gmu'),
-      '',
-    );
+  for (const exclusion of exclusions) {
+    const escaped = exclusion.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+    next = next.replace(new RegExp(`^[\\t ]*${escaped}\\r?\\n`, 'gmu'), '');
   }
-  const block = (indent) => CAMERA_BACKUP_EXCLUDED_SHARED_PREFS
-    .map((preference) => `${indent}<exclude domain="sharedpref" path="${preference}" />`)
+  const block = (indent) => exclusions
+    .map((exclusion) => indent + exclusion)
     .join('\n') + '\n';
   if (!dataExtractionRules) {
     if (!next.includes('</full-backup-content>')) {
@@ -334,7 +345,7 @@ function applyCameraBackupExcludes(contents, dataExtractionRules) {
     if (!next.includes(closingTag)) {
       throw new Error(`JunLuo camera plugin could not find ${closingTag}.`);
     }
-    next = next.replace(closingTag, `${block('    ')}  ${closingTag}`);
+    next = next.replace(new RegExp('[\\t ]*' + closingTag, 'u'), block('    ') + '  ' + closingTag);
   }
   return next;
 }

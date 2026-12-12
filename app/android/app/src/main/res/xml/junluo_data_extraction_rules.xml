@@ -9,6 +9,9 @@
     <exclude domain="database" path="junluo-camera-observation.db" />
     <exclude domain="database" path="junluo-camera-observation.db-wal" />
     <exclude domain="database" path="junluo-camera-observation.db-shm" />
+    <exclude domain="file" path="SQLite/junluo-camera-observation.db" />
+    <exclude domain="file" path="SQLite/junluo-camera-observation.db-wal" />
+    <exclude domain="file" path="SQLite/junluo-camera-observation.db-shm" />
   </cloud-backup>
   <device-transfer>
     <exclude domain="sharedpref" path="SecureStore" />
@@ -18,5 +21,8 @@
     <exclude domain="database" path="junluo-camera-observation.db" />
     <exclude domain="database" path="junluo-camera-observation.db-wal" />
     <exclude domain="database" path="junluo-camera-observation.db-shm" />
+    <exclude domain="file" path="SQLite/junluo-camera-observation.db" />
+    <exclude domain="file" path="SQLite/junluo-camera-observation.db-wal" />
+    <exclude domain="file" path="SQLite/junluo-camera-observation.db-shm" />
   </device-transfer>
 </data-extraction-rules>
