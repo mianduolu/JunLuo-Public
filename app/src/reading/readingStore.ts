@@ -470,8 +470,10 @@ export async function saveReadingLibrary(books: ReadingBook[]) {
   return snapshot.books;
 }
 
-export async function migrateReadingStorageIfNeeded() {
-  await AsyncStorage.removeItem(READING_AI_LEGACY_DEBUG_KEY).catch(() => undefined);
+export async function migrateReadingStorageIfNeeded(options: { noteScope?: 'library' } = {}) {
+  await AsyncStorage.getItem(READING_AI_LEGACY_DEBUG_KEY).then(raw => (
+    raw === null ? undefined : AsyncStorage.removeItem(READING_AI_LEGACY_DEBUG_KEY)
+  )).catch(() => undefined);
   const raw = await AsyncStorage.getItem(READING_LIBRARY_KEY);
   if (!raw) {
     await AsyncStorage.setItem(READING_LIBRARY_KEY, JSON.stringify({
@@ -503,10 +505,14 @@ export async function migrateReadingStorageIfNeeded() {
     await AsyncStorage.setItem(READING_LIBRARY_KEY, JSON.stringify(snapshot));
   }
 
-  const keyIndex = await scanReadingBookKeys();
-  await Promise.all(keyIndex.filter((entry) => !!entry.notesKey).map(async (entry) => {
-    const notes = await loadReadingNotes(entry.bookId);
-    await saveReadingNotes(entry.bookId, notes);
+  const noteKeys = options.noteScope === 'library'
+    ? Array.from(new Set(snapshot.books.map(book => getReadingNotesKey(book.id))))
+    : (await scanReadingBookKeys()).flatMap(entry => entry.notesKey ? [entry.notesKey] : []);
+  await Promise.all(noteKeys.map(async key => {
+    const rawNotes = await AsyncStorage.getItem(key);
+    if (rawNotes === null) return;
+    const normalized = JSON.stringify(parseReadingNotes(rawNotes));
+    if (normalized !== rawNotes) await AsyncStorage.setItem(key, normalized);
   }));
 
   return snapshot.books;
@@ -588,26 +594,31 @@ export async function getReadingBookFileStatus(book: ReadingBook): Promise<Readi
 
 export async function repairReadingBookFiles() {
   const library = await loadReadingLibrary();
-  const repairedBookIds: string[] = [];
-  const nextLibrary: ReadingBook[] = [];
+  const repairs = new Map<string, { previous: ReadingBook; sourceUri?: string; coverUri?: string }>();
 
   for (const book of library) {
     const status = await getReadingBookFileStatus(book);
-    const nextBook = {
-      ...book,
-      fileUri: status.sourceUri ?? book.fileUri,
-      coverUri: status.coverUri ?? book.coverUri,
-    };
-    const repaired = nextBook.fileUri !== book.fileUri || nextBook.coverUri !== book.coverUri;
-    if (repaired) repairedBookIds.push(book.id);
-    nextLibrary.push(nextBook);
+    if ((status.sourceUri ?? book.fileUri) !== book.fileUri || (status.coverUri ?? book.coverUri) !== book.coverUri) {
+      repairs.set(book.id, { previous: book, sourceUri: status.sourceUri, coverUri: status.coverUri });
+    }
   }
 
-  if (repairedBookIds.length) {
-    await saveReadingLibrary(nextLibrary);
-  }
-
-  return { books: repairedBookIds.length ? nextLibrary : library, repairedBookIds };
+  if (!repairs.size) return { books: library, repairedBookIds: [] };
+  return runReadingStoreExclusive(async () => {
+    const current = await loadReadingLibraryStrict();
+    const repairedBookIds: string[] = [];
+    const books = current.map(book => {
+      const repair = repairs.get(book.id);
+      if (!repair) return book;
+      const fileUri = book.fileUri === repair.previous.fileUri ? repair.sourceUri ?? book.fileUri : book.fileUri;
+      const coverUri = book.coverUri === repair.previous.coverUri ? repair.coverUri ?? book.coverUri : book.coverUri;
+      if (fileUri === book.fileUri && coverUri === book.coverUri) return book;
+      repairedBookIds.push(book.id);
+      return { ...book, fileUri, coverUri };
+    });
+    if (repairedBookIds.length) await saveReadingLibrary(books);
+    return { books, repairedBookIds };
+  });
 }
 
 export async function getReadingStorageDiagnostics(repairedBookIds: string[] = []): Promise<ReadingStorageDiagnostics> {
@@ -918,8 +929,7 @@ export async function upsertReadingAnnotations(
   });
 }
 
-export async function loadReadingNotes(bookId: string, strict = false) {
-  const raw = await AsyncStorage.getItem(getReadingNotesKey(bookId));
+function parseReadingNotes(raw: string | null, strict = false) {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw) as unknown;
@@ -933,6 +943,10 @@ export async function loadReadingNotes(bookId: string, strict = false) {
     if (strict) throw error;
     return [];
   }
+}
+
+export async function loadReadingNotes(bookId: string, strict = false) {
+  return parseReadingNotes(await AsyncStorage.getItem(getReadingNotesKey(bookId)), strict);
 }
 
 export async function saveReadingNotes(bookId: string, notes: ReadingNote[]) {

@@ -43,6 +43,8 @@ function comparePulseNewestFirst(left: ReadingLibraryPulse, right: ReadingLibrar
 
 export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
   const reportedMaintenanceError = useRef(false);
+  const mounted = useRef(true);
+  const refreshVersion = useRef(0);
   const [books, setBooks] = useState<ReadingBook[]>([]);
   const [sessions, setSessions] = useState<ReadingSession[]>([]);
   const [fileStatuses, setFileStatuses] = useState<Record<string, ReadingBookFileStatus>>({});
@@ -127,16 +129,28 @@ export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
 
   const refreshLibrary = async (dataEpoch = captureBackupRestoreDataEpoch()) => {
     if (dataEpoch === null) return false;
+    const version = ++refreshVersion.current;
+    const isCurrent = () => mounted.current && version === refreshVersion.current && canCommitBackupRestoreDataEpoch(dataEpoch);
     const refreshed = await runBackupRestoreDataEpochCommit(dataEpoch, async () => {
       let maintenanceError: unknown = null;
       try {
-        await migrateReadingStorageIfNeeded();
+        await migrateReadingStorageIfNeeded({ noteScope: 'library' });
         await settleInterruptedProgrammePreparations();
-        await repairReadingBookFiles();
       } catch (error) {
         maintenanceError = error;
       }
-      const [nextBooks, nextSessions] = await Promise.all([loadReadingLibrary(), loadReadingSessions()]);
+      const [initialBooks, nextSessions] = await Promise.all([loadReadingLibrary(), loadReadingSessions()]);
+      if (!isCurrent()) return null;
+      setBooks(initialBooks);
+      setSessions(nextSessions);
+      setLoading(false);
+      let nextBooks = initialBooks;
+      try {
+        ({ books: nextBooks } = await repairReadingBookFiles());
+      } catch (error) {
+        maintenanceError ??= error;
+      }
+      if (!isCurrent()) return null;
       let detailError: unknown = null;
       let nextFileStatuses: Record<string, ReadingBookFileStatus> = {};
       let nextAnnotationItems: ReadingLibraryPulse[] = [];
@@ -156,19 +170,26 @@ export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
       }
       return {
         detailError,
+        initialBooks,
         maintenanceError,
         nextAnnotationItems,
         nextBooks,
         nextFileStatuses,
         nextNoteItems,
         nextRecentPulse,
-        nextSessions,
       };
     });
-    if (!refreshed.committed || !canCommitBackupRestoreDataEpoch(dataEpoch)) return false;
+    if (!refreshed.committed || !refreshed.value || !isCurrent()) return false;
     const result = refreshed.value;
-    setBooks(result.nextBooks);
-    setSessions(result.nextSessions);
+    const initialById = new Map(result.initialBooks.map(book => [book.id, book]));
+    const repairedById = new Map(result.nextBooks.map(book => [book.id, book]));
+    setBooks(current => current.map(book => {
+      const initial = initialById.get(book.id), repaired = repairedById.get(book.id);
+      if (!initial || !repaired) return book;
+      const fileUri = book.fileUri === initial.fileUri ? repaired.fileUri : book.fileUri;
+      const coverUri = book.coverUri === initial.coverUri ? repaired.coverUri : book.coverUri;
+      return fileUri === book.fileUri && coverUri === book.coverUri ? book : { ...book, fileUri, coverUri };
+    }));
     setFileStatuses(result.nextFileStatuses);
     setAnnotationItems(result.nextAnnotationItems);
     setNoteItems(result.nextNoteItems);
@@ -195,12 +216,20 @@ export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
   };
 
   useEffect(() => {
-    let mounted = true;
-    void refreshLibrary().finally(() => {
-      if (mounted) setLoading(false);
+    mounted.current = true;
+    const dataEpoch = captureBackupRestoreDataEpoch();
+    const refresh = refreshLibrary(dataEpoch);
+    const version = refreshVersion.current;
+    void refresh.catch((error: unknown) => {
+      if (!mounted.current || version !== refreshVersion.current || !canCommitBackupRestoreDataEpoch(dataEpoch) || reportedMaintenanceError.current) return;
+      reportedMaintenanceError.current = true;
+      Alert.alert('书架整理失败', error instanceof Error ? error.message : '共读数据暂时没整理好，但原有书架会尽量保留。');
+    }).finally(() => {
+      if (mounted.current && version === refreshVersion.current) setLoading(false);
     });
     return () => {
-      mounted = false;
+      mounted.current = false;
+      refreshVersion.current += 1;
     };
   }, []);
 
@@ -246,6 +275,7 @@ export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
 
   const importBook = async () => {
     if (busy) return;
+    refreshVersion.current += 1;
     setBusy(true);
     try {
       const imported = await importEpubBook();
@@ -260,6 +290,7 @@ export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
 
   const createTextBook = async (title: string, text: string) => {
     if (busy) return false;
+    refreshVersion.current += 1;
     setBusy(true);
     try {
       const imported = await createTextReadingBook(title, text);
@@ -281,6 +312,7 @@ export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
         text: '删除',
         style: 'destructive',
         onPress: () => {
+          refreshVersion.current += 1;
           void deleteReadingBookRecord(target.id).then((deleted) => {
             if (deleted) return refreshLibrary();
           }).catch(() => undefined);
