@@ -905,6 +905,7 @@ function ShiyingEntriesFeature({
               thumbColor={automaticEnabled ? visual.switchThumbOn : visual.primaryText}
             />
           </View>
+          {automaticSaving ? <Text accessibilityLiveRegion="polite" style={[styles.status, { color: visual.secondaryText }]}>正在保存自动拾荧设置…</Text> : null}
           <Text style={[styles.pickHint, { color: visual.secondaryText }]}>{SHIYING_AUTOMATIC_EXPLANATION}</Text>
           <View style={styles.automaticRow}>
             <Text style={[styles.automaticLabel, { color: visual.primaryText }]}>拾荧通知</Text>
@@ -914,6 +915,8 @@ function ShiyingEntriesFeature({
               trackColor={{ false: visual.actionSurface, true: visual.switchTrackOn }}
               thumbColor={notificationSettings?.enabled ? visual.switchThumbOn : visual.primaryText} />
           </View>
+          {!notificationSettings && !notificationStatus ? <Text accessibilityLiveRegion="polite" style={[styles.status, { color: visual.secondaryText }]}>正在读取拾荧通知设置…</Text> : null}
+          {notificationSaving ? <Text accessibilityLiveRegion="polite" style={[styles.status, { color: visual.secondaryText }]}>正在保存拾荧通知设置…</Text> : null}
           {notificationStatus ? <Text style={[styles.status, { color: visual.primaryText }]}>{notificationStatus}</Text> : null}
           {notificationSettings?.enabled && !notificationSettings.permissionGranted
             ? <Text style={[styles.status, { color: visual.primaryText }]}>系统通知权限未开启。</Text> : null}

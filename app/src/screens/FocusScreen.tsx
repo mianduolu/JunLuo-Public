@@ -345,6 +345,8 @@ export function FocusScreen({
   const [canPrefillReading, setCanPrefillReading] = useState(false);
   const readingPrefilledRef = useRef(false);
   const [recentSessions, setRecentSessions] = useState<FocusSession[]>([]);
+  const [recentSessionsState, setRecentSessionsState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  const [recentSessionsAttempt, setRecentSessionsAttempt] = useState(0);
   const recentSessionsReadRef = useRef({ version: 0, mounted: true });
   useEffect(() => {
     recentSessionsReadRef.current.mounted = true;
@@ -705,8 +707,6 @@ export function FocusScreen({
   useEffect(() => {
     const alreadyRestored = focusRestoreReadyRef.current;
     if (!active || (alreadyRestored && phase !== 'prepare')) return;
-    const recentReadVersion = alreadyRestored ? recentSessionsReadRef.current.version
-      : ++recentSessionsReadRef.current.version;
     let cancelled = false;
     let restored = false;
     focusRestoreReadyRef.current = false;
@@ -716,11 +716,10 @@ export function FocusScreen({
     void (async () => {
       if (dataEpoch === null) return;
       const loaded = await runBackupRestoreDataEpochCommit(dataEpoch, async () => {
-        if (alreadyRestored) return { active: null, invite: await loadPendingFocusInvite(), sessions: null };
-        const sessions = await loadRecentFocusSessions();
+        if (alreadyRestored) return { active: null, invite: await loadPendingFocusInvite() };
         const active = await loadActiveFocusSession();
         const invite = active ? null : await loadPendingFocusInvite();
-        return { active, invite, sessions };
+        return { active, invite };
       });
       if (
         cancelled
@@ -728,9 +727,7 @@ export function FocusScreen({
         || !canCommitBackupRestoreDataEpoch(dataEpoch)
       ) return;
       restored = true;
-      const { active, invite, sessions } = loaded.value;
-      if (sessions && recentSessionsReadRef.current.mounted
-        && recentReadVersion === recentSessionsReadRef.current.version) setRecentSessions(sessions);
+      const { active, invite } = loaded.value;
       if (active) {
         readingBindingRef.current = active.reading;
         timingRef.current = active.timing;
@@ -801,6 +798,27 @@ export function FocusScreen({
       focusRestoreLoadingRef.current = false;
     };
   }, [active, phase, focusRestoreAttempt]);
+
+  useEffect(() => {
+    if (!active || phase !== 'prepare') return;
+    const dataEpoch = captureBackupRestoreDataEpoch();
+    if (dataEpoch === null) {
+      setRecentSessionsState('failed');
+      return;
+    }
+    const version = ++recentSessionsReadRef.current.version;
+    let cancelled = false;
+    const current = () => !cancelled && recentSessionsReadRef.current.mounted
+      && recentSessionsReadRef.current.version === version && canCommitBackupRestoreDataEpoch(dataEpoch);
+    setRecentSessionsState('loading');
+    void runBackupRestoreDataEpochCommit(dataEpoch, loadRecentFocusSessions).then(result => {
+      if (!current()) return;
+      if (!result.committed) { setRecentSessionsState('failed'); return; }
+      setRecentSessions(result.value);
+      setRecentSessionsState('ready');
+    }).catch(() => { if (current()) setRecentSessionsState('failed'); });
+    return () => { cancelled = true; };
+  }, [active, phase, recentSessionsAttempt]);
 
   useEffect(() => {
     if (!active || phase !== 'prepare' || sleeping || !canPrefillReading || preparationEditedRef.current) return;
@@ -1507,6 +1525,7 @@ export function FocusScreen({
         if (recent.committed && canCommitBackupRestoreDataEpoch(dataEpoch)
           && recentSessionsReadRef.current.mounted && recentReadVersion === recentSessionsReadRef.current.version) {
           setRecentSessions(recent.value);
+          setRecentSessionsState('ready');
         }
       })
       .catch(() => undefined);
@@ -1576,11 +1595,13 @@ export function FocusScreen({
             if (recent.committed && canCommitBackupRestoreDataEpoch(dataEpoch)
               && recentSessionsReadRef.current.mounted && recentReadVersion === recentSessionsReadRef.current.version) {
               setRecentSessions(recent.value);
+              setRecentSessionsState('ready');
             }
           })().catch(() => {
             if (!recentSessionsReadRef.current.mounted || !sleepScreenRef.current.active
               || sleepScreenRef.current.phase !== 'prepare' || !canCommitBackupRestoreDataEpoch(dataEpoch)) return;
             if (deleteCommitted && recentReadVersion !== recentSessionsReadRef.current.version) return;
+            if (deleteCommitted) setRecentSessionsState('failed');
             Alert.alert(deleteCommitted ? '专注记录已删除' : '专注记录删除失败',
               deleteCommitted ? '最近记录暂未刷新。' : '请重试。');
           });
@@ -2003,6 +2024,11 @@ export function FocusScreen({
               <Text style={styles.historyMeta}>日／周／月／年 · 时间占比 · 历史日志</Text>
             </Pressable>
             <Text style={styles.sectionTitle}>最近专注</Text>
+              {recentSessionsState === 'loading' ? <Text style={styles.historyHint}>正在读取最近专注记录…</Text> : null}
+              {recentSessionsState === 'failed' ? <Pressable accessibilityRole="button"
+                onPress={() => setRecentSessionsAttempt(value => value + 1)} style={styles.historyItem}>
+                <Text style={styles.historyMeta}>最近记录未读取成功，点这里重试。</Text>
+              </Pressable> : null}
             {recentSessions.length ? recentSessions.slice(0, 4).map((session) => (
               <Pressable key={session.id} onLongPress={() => confirmDeleteSession(session)} style={styles.historyItem}>
                 <Text style={styles.historyTitle}>{session.userActivity}</Text>

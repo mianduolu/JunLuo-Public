@@ -2,6 +2,7 @@ import {
   useEffect, useMemo,
   useRef, useState,
 } from 'react';
+import { readChatReplySourceCoverage } from '../chat/chatReplySourceCoverage';
 import {
   Alert,
   BackHandler,
@@ -1905,10 +1906,15 @@ export function ChatScreen({
 
     pendingFactMessagesRef.current.push(youMessage);
     sendAction.replyQueuedAt ??= Date.now();
+    const replySource = readChatReplySourceCoverage(requestRef, sendSessionId, dataEpoch, messagesRef.current);
+    if (replySource?.includes(youMessage)) {
+      replyQueued = sendingRef.current;
+      return;
+    }
     replyQueued = true;
     if (sendingRef.current) {
       needsFollowUpRef.current = true;
-      setQueuedMessageCount((current) => current + 1);
+      setQueuedMessageCount(replySource?.pendingCount ?? 1);
     } else {
       scheduleReply(undefined, activeSessionRef.current, dataEpoch);
     }

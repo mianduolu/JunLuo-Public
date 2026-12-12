@@ -2,6 +2,7 @@ import { Platform, unstable_batchedUpdates } from 'react-native';
 import type { AiConnection, AiProfile } from '../ai/types';
 import { beginChatReplyBackground, notifySavedBackgroundChatReply } from './chatReplyBackground';
 import { loadChatRequestHistory } from './chatRequestHistory';
+import { recordChatReplySourceCoverage } from './chatReplySourceCoverage';
 import { assertQwenChatMessages, isLocalQwenChatConnection, isSiliconQwenChatConnection } from '../ai/qwenChatLayout';
 import { isOfficialQwen397bConnection } from '../ai/modelParameters';
 import { BackstageCapacityPending, backstagePendingShares, createBackstageRequestPreparation,
@@ -1415,6 +1416,7 @@ export function createChatReplyController({
     }
 
     const outgoingIds = new Set(outgoingMessages.map((message) => message.id));
+    recordChatReplySourceCoverage(requestRef, sessionId, dataEpoch, requestHistory);
     const factMessagesInRequest = [...pendingFactMessagesRef.current];
     needsFollowUpRef.current = false;
     unstable_batchedUpdates(() => {
@@ -2921,6 +2923,7 @@ export function createChatReplyController({
         ) {
           scheduleReply(undefined, sessionId, dataEpoch);
         } else if (mountedRef.current && !waitingToReplyRef.current) {
+          setQueuedMessageCount(0);
           if (replySessionIdRef.current === sessionId) {
             replySessionIdRef.current = null;
             setReplySessionId(null);
@@ -2954,6 +2957,7 @@ export function createChatReplyController({
     return insertedReply;
     } finally {
       if (replyPreparationOwners.get(requestRef) === preparation) {
+        if (mountedRef.current && !sendingRef.current && !waitingToReplyRef.current) setQueuedMessageCount(0);
         preparation.clearIndicator();
         replyPreparationOwners.delete(requestRef);
       }
