@@ -283,6 +283,10 @@ export type CameraVisionStructuredErrorCode =
   | 'camera_vision_identity_context_mismatch'
   | 'camera_vision_device_context_mismatch'
   | 'camera_vision_request_failed'
+  | 'camera_vision_output_blocked'
+  | 'camera_vision_output_truncated'
+  | 'camera_vision_unexpected_tool'
+  | 'camera_vision_output_interrupted'
   | 'camera_vision_timeout'
   | 'camera_vision_cancelled';
 
@@ -801,11 +805,31 @@ function isJsonModeUnsupported(responseStatus: number, payload: unknown, respons
   return namesJsonMode && rejectsFeature;
 }
 
-function readAssistantOutput(payload: unknown) {
-  if (!isRecord(payload) || !Array.isArray(payload.choices)) return undefined;
+type CameraVisionAnswerIssue = 'camera_vision_output_blocked' | 'camera_vision_output_truncated'
+  | 'camera_vision_unexpected_tool' | 'camera_vision_output_interrupted';
+
+function cameraAnswerIssue(finish: unknown, message?: Record<string, unknown>): CameraVisionAnswerIssue | undefined {
+  if (finish === 'content_filter' || (typeof message?.refusal === 'string' && message.refusal.trim())) {
+    return 'camera_vision_output_blocked';
+  }
+  if (finish === 'tool_calls' || finish === 'function_call'
+    || (Array.isArray(message?.tool_calls) && message.tool_calls.length > 0) || message?.function_call != null) {
+    return 'camera_vision_unexpected_tool';
+  }
+  if (finish === 'length' || finish === 'max_tokens') return 'camera_vision_output_truncated';
+  if (finish != null && finish !== '' && finish !== 'stop' && finish !== 'end_turn') return 'camera_vision_output_interrupted';
+}
+
+function readAssistantCompletion(payload: unknown): { output?: string; issue?: CameraVisionAnswerIssue } | undefined {
+  if (!isRecord(payload)) return undefined;
+  if (payload.error != null) return { issue: 'camera_vision_output_interrupted' };
+  if (!Array.isArray(payload.choices)) return undefined;
   const firstChoice = payload.choices[0];
-  if (!isRecord(firstChoice) || !isRecord(firstChoice.message)) return undefined;
-  return typeof firstChoice.message.content === 'string' ? firstChoice.message.content : undefined;
+  if (!isRecord(firstChoice)) return undefined;
+  const message = isRecord(firstChoice.message) ? firstChoice.message : undefined;
+  const issue = cameraAnswerIssue(firstChoice.finish_reason, message);
+  const output = typeof message?.content === 'string' ? message.content : undefined;
+  return issue || output !== undefined ? { issue, output } : undefined;
 }
 
 function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage: unknown) => void) {
@@ -817,6 +841,7 @@ function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage
     doneReceived: false,
     malformed: false,
     output: undefined as string | undefined,
+    issue: undefined as CameraVisionAnswerIssue | undefined,
   };
   const trimmed = payloadText.trim();
   if (!trimmed) return empty;
@@ -825,13 +850,14 @@ function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage
     if (isRecord(ordinaryPayload)) {
       try { onUsage?.(ordinaryPayload.usage); } catch { /* Numeric reporting cannot change parsing. */ }
     }
-    const ordinaryOutput = readAssistantOutput(ordinaryPayload);
-    if (ordinaryOutput !== undefined) {
+    const completion = readAssistantCompletion(ordinaryPayload);
+    if (completion) {
       return {
         ...empty,
-        contentEventCount: ordinaryOutput ? 1 : 0,
-        contentCharacterCount: ordinaryOutput.length,
-        output: ordinaryOutput || undefined,
+        ...completion,
+        output: completion.output || undefined,
+        contentEventCount: completion.output ? 1 : 0,
+        contentCharacterCount: completion.output?.length ?? 0,
       };
     }
   } catch {
@@ -843,6 +869,7 @@ function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage
   let contentEventCount = 0;
   let reasoningEventCount = 0;
   let doneReceived = false;
+  let issue: CameraVisionAnswerIssue | undefined;
   const malformedInspection = () => ({
     dataEventCount,
     contentEventCount,
@@ -851,6 +878,7 @@ function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage
     doneReceived,
     malformed: true,
     output: output || undefined,
+    issue,
   });
   for (const rawLine of payloadText.split(/\r?\n/u)) {
     const line = rawLine.trim();
@@ -871,6 +899,10 @@ function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage
     }
     if (isRecord(chunk)) {
       try { onUsage?.(chunk.usage); } catch { /* Numeric reporting cannot change parsing. */ }
+      if (chunk.error != null) {
+        issue = 'camera_vision_output_interrupted';
+        break;
+      }
     }
     if (!isRecord(chunk) || !Array.isArray(chunk.choices)) {
       return malformedInspection();
@@ -878,14 +910,17 @@ function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage
     // SiliconFlow can append a usage/metadata event with an empty choices array.
     if (!chunk.choices.length) continue;
     const firstChoice = chunk.choices[0];
-    if (!isRecord(firstChoice) || !isRecord(firstChoice.delta)) {
-      return malformedInspection();
-    }
-    const content = firstChoice.delta.content;
+    if (!isRecord(firstChoice)) return malformedInspection();
+    const delta = isRecord(firstChoice.delta) ? firstChoice.delta : undefined;
+    const currentIssue = cameraAnswerIssue(firstChoice.finish_reason, delta);
+    if (currentIssue) issue = currentIssue;
+    if (issue && issue !== 'camera_vision_output_truncated') break;
+    if (!delta && !(typeof firstChoice.finish_reason === 'string' && firstChoice.delta == null)) return malformedInspection();
+    const content = delta?.content;
     if (content !== undefined && content !== null && typeof content !== 'string') {
       return malformedInspection();
     }
-    const reasoningContent = firstChoice.delta.reasoning_content;
+    const reasoningContent = delta?.reasoning_content;
     if (typeof reasoningContent === 'string' && reasoningContent) reasoningEventCount += 1;
     if (typeof content === 'string' && content) {
       contentEventCount += 1;
@@ -900,12 +935,13 @@ function inspectCameraVisionStreamedOutput(payloadText: string, onUsage?: (usage
     doneReceived,
     malformed: false,
     output: dataEventCount > 0 && output ? output : undefined,
+    issue,
   };
 }
 
 export function parseCameraVisionStreamedOutput(payloadText: string) {
   const inspection = inspectCameraVisionStreamedOutput(payloadText);
-  return inspection.malformed ? undefined : inspection.output;
+  return inspection.malformed || inspection.issue ? undefined : inspection.output;
 }
 
 function throwCameraVisionAttemptError(
@@ -956,14 +992,15 @@ function postCameraVisionStreamed({
   responseFormatRequested: boolean;
   url: string;
 }) {
-  return new Promise<{ output?: string; payload?: unknown; status: number }>((resolve, reject) => {
+  type StreamResult = { output?: string; issue?: CameraVisionAnswerIssue; payload?: unknown; status: number };
+  return new Promise<StreamResult>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const requestStartedAt = Date.now();
     let settled = false;
     let progressEventCount = 0;
     let lastStreamingDiagnosticAt = 0;
     const cleanup = () => attemptSignal.signal.removeEventListener('abort', abortFromSignal);
-    const resolveOnce = (value: { output?: string; payload?: unknown; status: number }) => {
+    const resolveOnce = (value: StreamResult) => {
       if (settled) return;
       settled = true;
       cleanup();
@@ -1032,7 +1069,7 @@ function postCameraVisionStreamed({
       if (settled) return;
       const inspection = publishDiagnostic('completed', xhr.responseText);
       if (xhr.status >= 200 && xhr.status < 300) {
-        resolveOnce({ output: inspection.malformed ? undefined : inspection.output, status: xhr.status });
+        resolveOnce({ output: inspection.malformed ? undefined : inspection.output, issue: inspection.issue, status: xhr.status });
         return;
       }
       resolveOnce({ payload: parseJsonPayloadOrUndefined(xhr.responseText), status: xhr.status });
@@ -1111,6 +1148,7 @@ async function requestCameraVisionAttempt({
     });
     let payload: unknown;
     let output: string | undefined;
+    let issue: CameraVisionAnswerIssue | undefined;
     let responseStatus: number;
     if (useStreaming) {
       try {
@@ -1129,6 +1167,7 @@ async function requestCameraVisionAttempt({
         });
         payload = streamed.payload;
         output = streamed.output;
+        issue = streamed.issue;
         responseStatus = streamed.status;
       } catch (error) {
         throwCameraVisionAttemptError(error, attemptSignal, signal);
@@ -1154,7 +1193,9 @@ async function requestCameraVisionAttempt({
       try {
         payload = await response.json() as unknown;
         if (isRecord(payload)) cacheMetric.recordUsage(payload.usage);
-        output = readAssistantOutput(payload);
+        const completion = readAssistantCompletion(payload);
+        output = completion?.output;
+        issue = completion?.issue;
       } catch (error) {
         throwCameraVisionAttemptError(error, attemptSignal, signal);
       }
@@ -1167,8 +1208,10 @@ async function requestCameraVisionAttempt({
       }
       throw createCameraVisionError('camera_vision_request_failed');
     }
+    const truncated = issue === 'camera_vision_output_truncated';
+    if (issue && (!truncated || !output?.trim())) throw createCameraVisionError(issue);
     if (output === undefined) throw createCameraVisionError('camera_vision_request_failed');
-    return output;
+    return { output, truncated };
   } finally {
     void cacheMetric?.finish();
     attemptSignal.cleanup();
@@ -1219,8 +1262,8 @@ export async function analyzeCameraFrameStructured(
     attemptTimeoutMs: options.attemptTimeoutMs,
   });
   const firstCandidate = debugForceFirstAttemptInvalid
-    ? `\`\`\`json\n${firstOutput}\n\`\`\``
-    : firstOutput;
+    ? `\`\`\`json\n${firstOutput.output}\n\`\`\``
+    : firstOutput.output;
   const firstValidation = parseCameraVisionStructuredOutput(firstCandidate, validationContext);
   if (firstValidation.success === true) {
     return {
@@ -1240,6 +1283,7 @@ export async function analyzeCameraFrameStructured(
     // Debug validation reporting cannot change the analysis result.
   }
 
+  if (firstOutput.truncated) throw createCameraVisionError('camera_vision_output_truncated');
   const repairPrompt = buildCameraVisionStructuredRepairPrompt({
     acceptedPartsText: firstValidation.acceptedPartsText,
     validationIssues: firstValidation.issues,
@@ -1262,13 +1306,14 @@ export async function analyzeCameraFrameStructured(
     beforeAttempt: options.beforeAttempt,
     attemptTimeoutMs: options.attemptTimeoutMs,
   });
-  const repairedValidation = parseCameraVisionStructuredOutput(repairedOutput, validationContext);
+  const repairedValidation = parseCameraVisionStructuredOutput(repairedOutput.output, validationContext);
   if (repairedValidation.success === false) {
     try {
       onValidationFailed?.(2, repairedValidation.issues);
     } catch {
       // Debug validation reporting cannot change the analysis result.
     }
+    if (repairedOutput.truncated) throw createCameraVisionError('camera_vision_output_truncated');
     throw finalValidationError(repairedValidation);
   }
   return {
@@ -1356,6 +1401,10 @@ export function describeCameraVisionErrorCode(code: string) {
   if (code === 'camera_vision_identity_context_mismatch') return '模型写入了本轮身份材料没有提供的人物身份。';
   if (code === 'camera_vision_device_context_mismatch') return '模型写入了本轮没有提供的设备信息。';
   if (code === 'camera_vision_request_failed') return '看图模型请求失败，请检查连接、额度或网络。';
+  if (code === 'camera_vision_output_truncated') return '看图回复达到了长度上限，画面记录未确认写完。';
+  if (code === 'camera_vision_output_blocked') return '看图接口拦截了这份回答。';
+  if (code === 'camera_vision_unexpected_tool') return '看图接口返回了工具调用。';
+  if (code === 'camera_vision_output_interrupted') return '看图接口未正常结束。';
   if (code === 'camera_vision_timeout') return '看图模型连接超时，本次结果没有保留。';
   if (code === 'camera_vision_cancelled') return '本次结构化看图已取消。';
   return code;
