@@ -200,6 +200,8 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
     const scopeIds = targetRecordId ? [targetRecordId] : options.retryConfirmation
       ? [...new Set(options.retryConfirmation.targets.map(target => target.recordId))] : undefined;
     const inScope = (job: ShiyingRecordImageJobV1) => !scopeIds || scopeIds.includes(job.recordId);
+    const waitsForRetry = (job: ShiyingRecordImageJobV1) => options.automatic && job.status === 'blocked'
+      && (job.errorCode === 'request_interrupted_billing_unknown' || job.errorCode === 'image_preparation_failed');
     try {
       if (epoch === null || !ports.epochCurrent(epoch)) { result.kind = 'busy'; result.code = 'restore_busy'; return result; }
       await prunePendingSave();
@@ -256,6 +258,8 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
         await guarded(() => ports.store.resumeShiyingRecordImageJob({ recordId: previous.recordId, updatedAt: writeTime(previous.updatedAt) }));
       }
       let jobs = (await ports.store.listShiyingRecordImageJobs()).filter(inScope);
+      const held = jobs.find(waitsForRetry);
+      if (held) jobs = jobs.filter(job => !waitsForRetry(job));
       // Existing frozen work wins. New finalized records never enter this opportunity midway.
       if (!jobs.length && !options.retryConfirmation) {
         const ids = (await ports.store.listShiyingImageEligibleRecordIds()).filter(id => !targetRecordId || id === targetRecordId);
@@ -274,9 +278,14 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
             units: plan.units.map(unit => ({ ...unit, status: 'pending', attemptCount: 0, resultText: null,
               errorCode: null, startedAt: null, completedAt: null })) });
         }
-        jobs = await guarded(() => ports.store.createShiyingRecordImageJobs(created));
+        if (created.length || !held) jobs = await guarded(() => ports.store.createShiyingRecordImageJobs(created));
       }
-      if (!jobs.length) { result.kind = 'no_material'; await update(); return result; }
+      if (!jobs.length) {
+        result.kind = held ? 'blocked' : 'no_material';
+        if (held?.errorCode) result.code = held.errorCode;
+        await update();
+        return result;
+      }
       // A failed or interrupted request needs an explicit retry, even after restarting the App.
       const blocked = options.automatic ? jobs.find(job => job.status === 'blocked') : undefined;
       if (blocked) {
@@ -348,7 +357,7 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
           errorCode: output.hadInvalid ? 'bad_output' : undefined, completedAt }));
         pendingSave = null;
         currentRefs = [];
-        jobs = (await ports.store.listShiyingRecordImageJobs()).filter(inScope);
+        jobs = (await ports.store.listShiyingRecordImageJobs()).filter(job => inScope(job) && !waitsForRetry(job));
         result.completedRecordIds.push(...settled.notes.map(note => note.recordId));
         await update();
         if (output.hadInvalid || settled.discardedRecordIds.length) { result.kind = 'blocked'; result.code = output.hadInvalid ? 'bad_output' : 'source_unavailable'; break; }
