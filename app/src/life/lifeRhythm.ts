@@ -454,7 +454,7 @@ export async function buildPhaseIntervals(
     const events = days.flatMap(day => day.nightSleepPlan?.events ?? []);
     const boundaries = [midnight.getTime(), overrideStartedAt, options.manualSleepUntil, options.manualWakeUntil,
       ...days.flatMap(sleepPhaseBoundaries),
-      ...events.filter(event => event.kind === 'poke_awake').map(event => event.at + 15 * MINUTE_MS),
+      ...events.filter(event => event.kind === 'poke_awake').map(event => event.until ?? event.at + 15 * MINUTE_MS),
       ...((cache.get(key)?.segments ?? []).flatMap((segment) => [segment.startAt, segment.endAt]))]
       .filter((value): value is number => value !== undefined && value > cursor);
     const stepEnd = Math.min(endAt, cursor + STEP_MS, ...boundaries);
@@ -471,7 +471,7 @@ export async function buildPhaseIntervals(
       phase = 'awake';
     }
     const poke = days.flatMap(day => (day.nightSleepPlan?.events ?? [])
-      .filter(event => event.kind === 'poke_awake' && event.at <= midpoint && event.at + 15 * MINUTE_MS > midpoint
+      .filter(event => event.kind === 'poke_awake' && event.at <= midpoint && (event.until ?? event.at + 15 * MINUTE_MS) > midpoint
         && nightSleepPhaseAt(day, event.at - 1) === 'sleeping'))
       .sort((a, b) => b.at - a.at)[0];
     const plan = recorded?.nightSleepPlan;
