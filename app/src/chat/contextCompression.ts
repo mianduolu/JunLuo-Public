@@ -71,10 +71,32 @@ export function getRequestMessages(
 ) {
   let selected = getMessagesAfterSummary(messages, state);
   let removable = findRecentTurnStart(selected);
+  if (!measureInput) {
+    if (removable <= 0 || selected.length <= 1) return selected;
+    const bodies = selected.map(message => [message.content,
+      message.role === 'you' ? formatReadingReference(message.readingReference) : ''].filter(Boolean).join('\n\n'));
+    if (!(estimateTextTokens(bodies.join('\n')) > inputBudget)) return selected;
+
+    // Removing a prefix cannot increase the estimate of the rendered suffix.
+    const cuts: number[] = [];
+    for (let index = 1; index < removable; index += 1) {
+      if (selected[index].role === 'you') cuts.push(index);
+    }
+    cuts.push(removable);
+    let first = 0;
+    let last = cuts.length - 1;
+    while (first < last) {
+      const middle = Math.floor((first + last) / 2);
+      if (estimateTextTokens(bodies.slice(cuts[middle]).join('\n')) > inputBudget) first = middle + 1;
+      else last = middle;
+    }
+    return selected.slice(cuts[first]);
+  }
+
+  // An external measurement can vary with the selected messages.
   while (
     selected.length > 1
-    && (measureInput ? measureInput(selected) : estimateTextTokens(selected.map((message) => [message.content,
-      message.role === 'you' ? formatReadingReference(message.readingReference) : ''].filter(Boolean).join('\n\n')).join('\n'))) > inputBudget
+    && measureInput(selected) > inputBudget
   ) {
     if (removable <= 0) break;
     let removeCount = 1;
