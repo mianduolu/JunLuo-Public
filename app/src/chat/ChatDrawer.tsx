@@ -6,11 +6,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { Navigate } from '../types/navigation';
 import { AppText as Text } from '../components/AppText';
+import { useReduceMotion } from '../components/MotionPreferences';
 import { styles } from '../screens/ChatScreen.styles';
 
 export type ChatDrawerHandle = {
@@ -33,9 +34,11 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
   },
   ref,
 ) {
+  const reduceMotion = useReduceMotion();
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
   const drawerProgress = useSharedValue(0);
+  const drawerWidth = useSharedValue(0);
 
   const closeDrawer = () => {
     openRef.current = false;
@@ -54,14 +57,19 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
   }));
 
   useEffect(() => {
-    drawerProgress.value = withTiming(open ? 1 : 0, { duration: open ? 170 : 130 });
-  }, [drawerProgress, open]);
+    const target = open ? 1 : 0;
+    drawerProgress.value = reduceMotion ? target : withTiming(target, {
+      duration: open ? 180 : 145,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [drawerProgress, open, reduceMotion]);
 
-  const drawerLayerAnimatedStyle = useAnimatedStyle(() => ({
+  const scrimAnimatedStyle = useAnimatedStyle(() => ({
     opacity: drawerProgress.value,
   }));
   const drawerPanelAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: -420 * (1 - drawerProgress.value) }],
+    opacity: drawerProgress.value === 0 ? 0 : 1,
+    transform: [{ translateX: -(drawerWidth.value + 12) * (1 - drawerProgress.value) }],
   }));
 
   const closeAndNavigate = (target: Parameters<Navigate>[0]) => {
@@ -70,9 +78,13 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
   };
 
   return (
-    <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[styles.drawerLayer, drawerLayerAnimatedStyle]}>
-      <Pressable accessibilityLabel="关闭功能栏" onPress={closeDrawer} style={styles.drawerScrim} />
+    <View pointerEvents={open ? 'auto' : 'none'} accessibilityElementsHidden={!open}
+      importantForAccessibility={open ? 'auto' : 'no-hide-descendants'} style={styles.drawerLayer}>
+      <Animated.View style={[styles.drawerScrim, scrimAnimatedStyle]}>
+        <Pressable accessibilityLabel="关闭功能栏" onPress={closeDrawer} style={StyleSheet.absoluteFill} />
+      </Animated.View>
       <Animated.View
+        onLayout={({ nativeEvent }) => { drawerWidth.value = nativeEvent.layout.width; }}
         style={[
           styles.drawerPanel,
           drawerPanelAnimatedStyle,
@@ -142,6 +154,6 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
           </Pressable>
         </View>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }));

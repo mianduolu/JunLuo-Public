@@ -10,6 +10,10 @@
 
 从私用 `ecaed429` 选接 `app/src/components/ScalePressable.tsx` 和 `app/src/components/DateTimePickerSheet.tsx`。常规模式的按键回弹更轻，减少动效时只显示按压反馈。日期弹窗下次打开时采用新偏好，已打开的 Android 弹窗保持原动画类型。公开生产组件的按压、松开回调、系统偏好切换及弹窗状态对照通过，TypeScript 通过，真机待验。
 
+## 2026-12-13 公开源码接入：聊天侧栏按实测宽度滑动
+
+从私用 `ecaed429` 选接 `app/src/chat/ChatDrawer.tsx` 的动效及无障碍改动。侧栏按实际布局宽度移动，遮罩单独淡变，关闭后屏幕阅读器跳过侧栏内容。减少动效时直接开关。生产组件定向检查覆盖布局宽度、开关、点击边界及无障碍属性，TypeScript 通过，真机视觉及 TalkBack 待验。
+
 ## 2026-12-13 公开源码接入：拾荧合并重复的截止时间安排
 
 从私用 `ecaed429` 选接 `app/src/shiying/shiyingRecordRuntime.ts`。处理过程中如果已收到下一轮请求，由下一轮读取截止时间并设置计时器。公开生产函数用可控的异步读取复现旧版的两条重复路径，并验证新版的合并、切到后台和停止监听。TypeScript 通过，手机自然定时整理待验。
