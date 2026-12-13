@@ -41,10 +41,14 @@ export function pruneBodySignalActivityHistory() {
       let initialized = 0;
       await database.withExclusiveTransactionAsync(async transaction => {
         initialized = await initializeActivitySummaryBatch(transaction, ACTIVITY_CLEANUP_BATCH_SIZE);
-        const expired = await transaction.getAllAsync<ActivityMinuteRow>(
-          `SELECT * FROM body_signal_activity_samples WHERE ended_at <= ? AND summary_date_key IS NOT NULL
-           ORDER BY ended_at, id LIMIT ?`, cutoff, ACTIVITY_CLEANUP_BATCH_SIZE);
-        for (const row of expired) {
+        const sealedDates = await transaction.getAllAsync<{
+          device_profile_id: string; source_provider: string; summary_date_key: string; ended_at: number;
+        }>(`SELECT device_profile_id, source_provider, summary_date_key, MAX(ended_at) AS ended_at
+          FROM (SELECT device_profile_id, source_provider, summary_date_key, ended_at
+            FROM body_signal_activity_samples WHERE ended_at <= ? AND summary_date_key IS NOT NULL
+            ORDER BY ended_at, id LIMIT ?)
+          GROUP BY device_profile_id, source_provider, summary_date_key`, cutoff, ACTIVITY_CLEANUP_BATCH_SIZE);
+        for (const row of sealedDates) {
           await transaction.runAsync(`UPDATE body_signal_activity_daily_summaries
             SET sealed_through_at = MAX(COALESCE(sealed_through_at, 0), ?)
             WHERE device_profile_id = ? AND source_provider = ? AND date_key = ?`,
