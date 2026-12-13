@@ -550,6 +550,7 @@ export async function generateNearStatus(input: {
       const completion = await fetchAssistantLifeCompletion({ apiKey: input.apiKey, connection: policy.connection,
         toolCapabilitySource: capability.source,
         contextSource: 'assistant-life.state', metricContextSource: 'inner.near-status', envelope, userPrompt: '', apiMessagesOverride: messages,
+        textAnswer: !!opportunity?.handoff,
         signal: controller.signal, timeoutMs: sleeping ? 25_000 : ASSISTANT_INTERNAL_PAPER_REQUEST_TIMEOUT_MS,
         request: { ...(input.sleepTransition ? shortJsonRequest : shortJsonSampling),
           ...(!input.sleepTransition ? buildToolProviderTransportParameters(policy.connection, thinkingMode) : {}),

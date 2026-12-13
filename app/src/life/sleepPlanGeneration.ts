@@ -28,21 +28,17 @@ you 还醒着时，I 和 you 说说今晚的打算，也可以撒撒娇，拉 yo
 
 如果决定改时间，I 就用作息工具记下。
 
-I 把晚安和此刻还想对 you 说的话，一起说给 you 听。
-
-I 把想说的话写进这个 JSON：
-{"message":"..."}`;
+I 把晚安和此刻还想对 you 说的话，一起说给 you 听。`;
 
 export const WAKE_PLAN_PROMPT = `【慢慢醒来】
 
-到起床时间啦，I 现在要起床，还是再赖会床，或是再睡一会呢？
+I 现在想起床、再赖会床，还是再睡一会呢？
 
 如果还不想起来，I 就用作息工具记下自己的打算和起床时间。
 
-I 把早安和此刻还想对 you 说的话，一起说给 you 听。
+I 刚刚醒来，心里有什么念头，又有什么想对 you 说的话呢？
 
-I 把自己的打算说给 you 听，写进这个 JSON：
-{"message":"..."}`;
+I 给 you 发个早安，随心说说。`;
 
 export const NEAR_STATUS_SLEEP_MESSAGE_PROMPT = `【睡前心思】
 
@@ -50,10 +46,7 @@ I 已经决定现在就睡啦，睡前想和 you 说几句话。
 
 you 还醒着时，I 和 you 说说今晚的打算，也可以撒撒娇，拉 you 一起睡；you 已经睡下时，I 就给 you 留句话，等 you 醒来再看。
 
-I 把晚安和此刻还想对 you 说的话，一起说给 you 听。
-
-I 把想说的话写进这个 JSON：
-{"message":"..."}`;
+I 把晚安和此刻还想对 you 说的话，一起说给 you 听。`;
 
 export type SleepSavedTool = { callId: string; input: Record<string, unknown>; result: SleepScheduleResult };
 
@@ -61,10 +54,7 @@ export const RETURN_SLEEP_PROMPT = `【睡回去前】
 
 I 这会儿准备睡回去了，想和 you 说声晚安。
 
-I 把此刻还想对 you 说的话，也一起说给 you 听。
-
-I 把想说的话写进这个 JSON：
-{"message":"..."}`;
+I 把此刻还想对 you 说的话，也一起说给 you 听。`;
 
 export async function buildSleepFactsMaterial(context: SleepPlanContext, includeAwakeFact = true) {
   const rhythm = await getRhythmSnapshot(context.requestAt).catch(() => null);
@@ -171,7 +161,7 @@ export async function generateSleepPlan(input: {
     let startedAt: number | undefined;
     const result = await fetchAssistantLifeCompletion({
       apiKey: input.apiKey, connection: input.connection, envelope, contextSource: 'sleep-plan',
-      userPrompt: '', apiMessagesOverride: messages, signal: input.signal, timeoutMs: 25_000,
+      userPrompt: '', apiMessagesOverride: messages, textAnswer: true, signal: input.signal, timeoutMs: 25_000,
       onRequestStart: async prepare => {
         await input.onRequestStart();
         await prepare?.();

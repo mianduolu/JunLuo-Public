@@ -77,6 +77,16 @@ async function run(source, extra = {}, responseKind = 'ok') {
 let passed = 0;
 async function test(name, work) { await work(); passed++; console.log(`PASS ${name}`); }
 async function main() {
+  await test('text-answer requests omit JSON mode without changing the configured connection or the tool request', async () => {
+    const enabled = { ...connection, chatJsonOutputEnabled: true };
+    const request = { tools: [{ synthetic: true }], tool_choice: 'auto' };
+    const structured = JSON.parse((await run(candidate, { connection: enabled, request })).bodies[0]);
+    const plain = JSON.parse((await run(candidate, { connection: enabled, request, textAnswer: true })).bodies[0]);
+    assert.deepEqual(structured.response_format, { type: 'json_object' });
+    const { response_format, ...otherwiseIdentical } = structured;
+    assert.deepEqual(plain, otherwiseIdentical);
+    assert.equal(enabled.chatJsonOutputEnabled, true);
+  });
   for (const mode of [undefined, 'server-default']) {
     await test(`default mode ${String(mode)} remains byte-identical`, async () => {
       const extra = { connection: { ...connection, promptCacheMode: mode }, request: { max_tokens: 37, tools: [{ synthetic: true }] } };

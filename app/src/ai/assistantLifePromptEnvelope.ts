@@ -228,6 +228,7 @@ export async function fetchAssistantLifeCompletion({
   timeoutMs = ASSISTANT_LIFE_REQUEST_TIMEOUT_MS,
   userPrompt,
   apiMessagesOverride,
+  textAnswer = false,
 }: {
   apiKey: string;
   connection: AiConnection;
@@ -243,11 +244,12 @@ export async function fetchAssistantLifeCompletion({
   timeoutMs?: number;
   userPrompt: string;
   apiMessagesOverride?: OpenAiCompatibleRequestMessage[];
+  textAnswer?: boolean;
 }) {
   let apiMessages = apiMessagesOverride ?? buildAssistantLifeApiMessages(envelope, userPrompt);
   let requestSignal: ReturnType<typeof createAssistantLifeRequestSignal> | undefined;
   let metric: ReturnType<typeof beginPromptCacheMetric> | undefined;
-  const responseFormatRequested = connection.chatJsonOutputEnabled === true;
+  const responseFormatRequested = !textAnswer && connection.chatJsonOutputEnabled === true;
   let transport: import('./assistantLifeGenerationShared').AssistantLifeTransportDiagnostic | undefined;
   const assertTransportReady = () => {
     if (signal?.aborted) { const error = new Error('assistant-life-request-aborted'); error.name = 'AbortError'; throw error; }

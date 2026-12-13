@@ -271,6 +271,10 @@ async function suite(){
         signal: new AbortController().signal, onRequestStart: async () => {}, canContinue: async () => true,
         commit: async () => { throw Error('unexpected tool call'); }});
       assert.equal(result.message, speech);
+      const request = h.requests.at(-1);
+      assert.equal(request.textAnswer, true);
+      assert.equal(request.request.tools?.length ?? 0, phase === 'return' ? 0 : 1);
+      assert.doesNotMatch(request.apiMessagesOverride.at(-1).content, /JSON|"message"/);
     }
     assert.equal(h.requests.length, 3);
   });
@@ -324,8 +328,17 @@ async function suite(){
     });
     assert.equal(api.at(-1).content,g.RETURN_SLEEP_PROMPT);
     assert.equal(input.request.tools,undefined);assert.equal(input.timeoutMs,25000);assert.equal(input.request.max_tokens,600);
-    assert.ok(g.SLEEP_PLAN_PROMPT.includes('I 把晚安和此刻还想对 you 说的话，一起说给 you 听。\n\nI 把想说的话写进这个 JSON：'));
-    assert.ok(g.NEAR_STATUS_SLEEP_MESSAGE_PROMPT.includes('I 把晚安和此刻还想对 you 说的话，一起说给 you 听。'));
+    for (const prompt of [g.SLEEP_PLAN_PROMPT, g.NEAR_STATUS_SLEEP_MESSAGE_PROMPT]) {
+      assert.ok(prompt.endsWith('I 把晚安和此刻还想对 you 说的话，一起说给 you 听。'));
+      assert.doesNotMatch(prompt, /JSON|"message"/);
+    }
+    assert.equal(g.WAKE_PLAN_PROMPT, [
+      '【慢慢醒来】',
+      'I 现在想起床、再赖会床，还是再睡一会呢？',
+      '如果还不想起来，I 就用作息工具记下自己的打算和起床时间。',
+      'I 刚刚醒来，心里有什么念头，又有什么想对 you 说的话呢？',
+      'I 给 you 发个早安，随心说说。',
+    ].join('\n\n'));
   });
   await test('new receipts pass sync; old-record merge cannot erase them',async()=>{
     const h=harness(),s=h.load('life/sleepPlanStore'),p=h.load('life/sleepPlanPolicy');
@@ -407,7 +420,7 @@ async function suite(){
     h.state.wakeSource=undefined;h.state.manualWakeUntil=undefined;
     await h.load('life/sleepPlanRuntime').runSleepPlanTick({scheduledWakeNight:d.dateKey});
     const plan=h.night().nightSleepPlan;assert.equal(h.requests.length,1);assert.equal(plan.morningAwakeAt,AT);assert.equal(plan.actualWakeAt,AT);
-    assert.ok(h.requests[0].apiMessagesOverride.at(-1).content.includes('I 把早安和此刻还想对 you 说的话，一起说给 you 听。'));
+    assert.equal(h.requests[0].apiMessagesOverride.at(-1).content, h.load('life/sleepPlanGeneration').WAKE_PLAN_PROMPT);
     assert.equal((await h.ledger()).used,1);
   });
   await test('saved return without original delivery confirmation expires silently after fifteen minutes',async()=>{
