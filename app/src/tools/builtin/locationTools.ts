@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { AppState } from 'react-native';
 
 import { loadNearbyWorldSnapshot, type NearbyWorldStatus } from '../../nearby/nearbyWorldStore';
 import {
@@ -46,7 +47,7 @@ async function getCurrentPositionWithTimeout(accuracy: LocationAccuracyInput) {
   return Promise.race([
     Location.getCurrentPositionAsync({
       accuracy: toExpoAccuracy(accuracy),
-      mayShowUserSettingsDialog: true,
+      mayShowUserSettingsDialog: AppState.currentState === 'active',
     }),
     new Promise<Location.LocationObject>((_, reject) => {
       setTimeout(() => reject(new Error('location-timeout')), LOCATION_TIMEOUT_MS);
@@ -94,7 +95,10 @@ function buildCurrentLocationData(
 
 
 async function executeGetCurrentPosition(call: JunLuoToolCall): Promise<JunLuoToolResult<CurrentLocationData>> {
-  const permission = await Location.requestForegroundPermissionsAsync();
+  let permission = await Location.getForegroundPermissionsAsync();
+  if (!permission.granted && AppState.currentState === 'active') {
+    permission = await Location.requestForegroundPermissionsAsync();
+  }
   if (!permission.granted) {
     return validationFailed(call, '没有前台定位权限', '没有获取到当前位置：定位权限未允许');
   }
