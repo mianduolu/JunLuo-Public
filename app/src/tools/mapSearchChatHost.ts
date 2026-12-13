@@ -30,7 +30,6 @@ export function createMapSearchChatHost(input: {
 }): MapSearchHostContext {
   const source = input.sourceMessage;
   const previous = getMapSearchSessionReference(input.sourceSessionId);
-  const numbered = numberCareMessages(input.sources?.messages ?? []);
   const sourceMessageIds = source ? [source.id] : [];
   let bound: CareSourceMessage[] = [];
   let approvedRange: MapSearchSpec | undefined;
@@ -70,6 +69,7 @@ export function createMapSearchChatHost(input: {
       // Without a retry citation the ordinary query policy returns the existing
       // persisted/unsaved-pause receipt; this does not authorize an HTTP retry.
       if (!needsRange && !search.evidence) return { allowed: true, explicitRetry: false };
+      const numbered = numberCareMessages(input.sources?.messages ?? []);
       const evidence = search.evidence;
       const message = evidence && Number.isInteger(evidence.from) && typeof evidence.quote === 'string' && evidence.quote.trim()
         ? numbered.find(item => item.messageIndex === evidence.from) : undefined;
