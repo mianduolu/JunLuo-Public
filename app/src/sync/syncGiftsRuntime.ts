@@ -144,6 +144,7 @@ export async function activateAndroidGiftSyncCapture(identity: SyncDevicePublicI
       await transaction.runAsync('DELETE FROM gift_sync_changes'); await transaction.runAsync('DELETE FROM gift_sync_heads');
     }
     const pending = await transaction.getAllAsync<GiftSyncChange>('SELECT * FROM gift_sync_changes ORDER BY seq');
+    const pendingKeys = new Set(pending.map(row => JSON.stringify([row.kind, row.entity_id])));
     // Only identical raw snapshots are redundant. Offline edits/deletes keep their captured parents.
     for (const row of pending.filter(row => row.mutation_json === null)) {
       const raw = JSON.parse(row.payload_json) as GiftSyncPayload;
@@ -156,11 +157,14 @@ export async function activateAndroidGiftSyncCapture(identity: SyncDevicePublicI
         ON CONFLICT(kind,entity_id) DO UPDATE SET revision_id=excluded.revision_id`, row.kind, row.entity_id, mutation.revision.id);
     }
     for (const spec of GIFT_SYNC_SPECS) {
-      const records = await transaction.getAllAsync<{ entity_id: string; record_json: string }>(
-        `SELECT ${spec.id('r')} AS entity_id, ${spec.record('r')} AS record_json FROM ${spec.table} r ORDER BY entity_id`);
+      const entityId = spec.id('r');
+      const records = await transaction.getAllAsync<{ entity_id: string; record_json: string; has_head: number }>(
+        `SELECT ${entityId} AS entity_id, ${spec.record('r')} AS record_json, h.revision_id IS NOT NULL AS has_head
+         FROM ${spec.table} r LEFT JOIN gift_sync_heads h ON h.kind=? AND h.entity_id=${entityId}
+         ORDER BY entity_id`, spec.kind);
       for (const row of records) {
-        if (await transaction.getFirstAsync('SELECT 1 FROM gift_sync_heads WHERE kind=? AND entity_id=?', spec.kind, row.entity_id)) continue;
-        if (await transaction.getFirstAsync('SELECT 1 FROM gift_sync_changes WHERE kind=? AND entity_id=?', spec.kind, row.entity_id)) continue;
+        // Deduplication above always installs a head when it removes a pending row.
+        if (row.has_head || pendingKeys.has(JSON.stringify([spec.kind, row.entity_id]))) continue;
         const record = JSON.parse(row.record_json) as GiftSyncRow;
         const matching = currentHeads.find(group => group.kind === spec.kind && group.id === row.entity_id)?.mutations
           .filter(mutation => { const payload = mutation.payload as unknown as GiftSyncPayload; return 'record' in payload && json(payload.record) === json(record); }) ?? [];
