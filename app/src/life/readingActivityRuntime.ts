@@ -1,4 +1,5 @@
 import { loadAiConfigPreferencesSnapshot, resolveLifeCreativeConfig } from '../ai/AiConfigPreferences';
+import { isOwnScheduleAutomationEnabled } from './autonomySettings';
 import { beginReadingBudgetRequest, getReadingBudgetRetryAt } from '../ai/aiCallBudget';
 import { isChatReplyInFlight } from '../ai/aiRuntimeScheduler';
 import { loadAutomaticRemoteAiPolicy, isAutomaticRemoteAiAllowed } from '../runtime/automaticRemoteAiPolicy';
@@ -43,7 +44,8 @@ export async function runReadingActivityTick(now = Date.now(), allowRequest = tr
   const selection = (await loadReadingLibraryStrict()).find(book => book.iReading?.activity?.status === 'preparing');
   const selectedActivity = selection?.iReading?.activity;
   if (selection?.programme?.preparation === 'missing' && selectedActivity && !state.sleeping
-    && (!selectedActivity.focusId || state.focus?.sessionId === selectedActivity.focusId && !state.focus.paused && !state.focus.ended)) {
+    && (!selectedActivity.focusId || state.focus?.sessionId === selectedActivity.focusId && !state.focus.paused && !state.focus.ended)
+    && (!selectedActivity.schedule || await isOwnScheduleAutomationEnabled())) {
     // Selection owns this single download. Failed/interrupted preparations require an explicit retry.
     void prepareProgramme(selection.id).then(async () => {
       const at = Date.now();
@@ -81,6 +83,7 @@ export async function getReadingActivityWakeTask(now = Date.now()): Promise<Slee
   if (sleep?.actualPhase === 'sleeping') return null;
   const book = books.find(item => item.iReading?.activity?.status === 'reading');
   const progress = book?.iReading, activity = progress?.activity;
+  if (activity?.schedule && !await isOwnScheduleAutomationEnabled()) return null;
   const config = resolveLifeCreativeConfig(snapshot);
   const canRequest = isAutomaticRemoteAiAllowed(policy) && !!config.connection && !!config.apiKey.trim();
   const freshControl = !!activity && progress?.events.some(event => event.id === activity.operationId
