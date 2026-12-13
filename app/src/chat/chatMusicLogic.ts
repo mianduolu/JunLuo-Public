@@ -19,7 +19,8 @@ const MUSIC_ACCEPTANCE_ONLY_PATTERN =
 const GENERIC_MUSIC_KEYWORD_PATTERN =
   /纯音乐|无歌词|轻音乐|安静|舒缓|温柔|睡前|钢琴独奏|器乐|伴奏|lofi|chillhop|适合|场景|氛围|放松|治愈|平静/i;
 const MAX_MUSIC_CARDS_PER_REPLY = 3;
-const RECENT_MUSIC_HISTORY_LIMIT = 8;
+const MUSIC_AVOIDANCE_LIMIT = 8;
+const RECENT_MUSIC_HISTORY_LIMIT = 6;
 
 export function getMusicCardLimit(multipleCardsEnabled: boolean) {
   return multipleCardsEnabled ? MAX_MUSIC_CARDS_PER_REPLY : 1;
@@ -204,9 +205,9 @@ export function buildMusicAvoidance(messages: SubjectiveMessage[], currentMessag
       seen.add(key);
       songIds.push(card.song.id);
       songKeys.push(`${card.song.name} ${card.song.artist}`);
-      if (songIds.length >= RECENT_MUSIC_HISTORY_LIMIT) break;
+      if (songIds.length >= MUSIC_AVOIDANCE_LIMIT) break;
     }
-    if (songIds.length >= RECENT_MUSIC_HISTORY_LIMIT) break;
+    if (songIds.length >= MUSIC_AVOIDANCE_LIMIT) break;
   }
 
   return { songIds, songKeys };
@@ -223,7 +224,7 @@ export function buildRecentMusicHistoryContext(messages: SubjectiveMessage[]) {
       const key = getMusicSongKey(card.song);
       if (seen.has(key)) continue;
       seen.add(key);
-      lines.push(`- 《${card.song.name}》 - ${card.song.artist || '未知歌手'}（搜索词：${card.keyword}）`);
+      lines.push(`- 《${card.song.name}》 - ${card.song.artist || '未知歌手'}`);
       if (lines.length >= RECENT_MUSIC_HISTORY_LIMIT) break;
     }
     if (lines.length >= RECENT_MUSIC_HISTORY_LIMIT) break;
