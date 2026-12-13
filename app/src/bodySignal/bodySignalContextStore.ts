@@ -116,23 +116,21 @@ export async function loadActiveBodySignalDiscomfortReport(
   };
 }
 
-export async function loadBodySignalEvaluationCursor(
-  deviceProfileId: string,
+export async function loadBodySignalEvaluationCursors(
   kind = 'heart_rate',
-): Promise<{ lastMeasuredAt?: number; lastReadingId?: string } | undefined> {
+): Promise<Map<string, { lastMeasuredAt?: number; lastReadingId?: string }>> {
   const { getBodySignalDatabase } = await import('./bodySignalStore');
   const database = await getBodySignalDatabase();
-  const row = await database.getFirstAsync<any>(
-    `SELECT last_reading_id, last_measured_at
+  const rows = await database.getAllAsync<{ device_profile_id: string; last_reading_id: string | null; last_measured_at: number | null }>(
+    `SELECT device_profile_id, last_reading_id, last_measured_at
        FROM body_signal_evaluation_cursors
-      WHERE device_profile_id = ? AND kind = ?`,
-    deviceProfileId,
+      WHERE kind = ?`,
     kind,
   );
-  return row ? {
+  return new Map(rows.map(row => [row.device_profile_id, {
     ...(row.last_measured_at ? { lastMeasuredAt: row.last_measured_at } : {}),
     ...(row.last_reading_id ? { lastReadingId: row.last_reading_id } : {}),
-  } : undefined;
+  }]));
 }
 
 export async function saveBodySignalEvaluationCursor(input: {
@@ -150,7 +148,11 @@ export async function saveBodySignalEvaluationCursor(input: {
      ON CONFLICT(device_profile_id, kind) DO UPDATE SET
        last_reading_id = excluded.last_reading_id,
        last_measured_at = excluded.last_measured_at,
-       updated_at = excluded.updated_at`,
+       updated_at = excluded.updated_at
+     WHERE body_signal_evaluation_cursors.last_measured_at IS NULL
+        OR excluded.last_measured_at > body_signal_evaluation_cursors.last_measured_at
+        OR (excluded.last_measured_at = body_signal_evaluation_cursors.last_measured_at
+            AND excluded.last_reading_id > COALESCE(body_signal_evaluation_cursors.last_reading_id, ''))`,
     input.deviceProfileId,
     input.kind ?? 'heart_rate',
     input.lastReadingId,

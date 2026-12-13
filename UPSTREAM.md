@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：身体信号按设备批量读取评估进度
+
+从私用 `bc8cc1ac` 选接 `app/src/bodySignal/bodySignalCareRuntime.ts`、`app/src/bodySignal/bodySignalContextStore.ts`。每轮一次读出已有评估进度，每台设备只尝试推进一次，迟到或重复写入不会覆盖新的进度。通过身体信号活动解析专项及 SQLite 定向用例，覆盖并列时间、不同设备、重评与迟到写入。真实设备进件待验。
+
 ## 2026-12-13 公开源码接入：拾荧图片状态可打开对应记录
 
 从私用 `bc8cc1ac` 选接 `app/src/shiying/shiyingImageCoordinator.ts`、`app/src/shiying/ShiyingImageNotes.tsx`、`app/src/shiying/ShiyingRecordsFeature.tsx`。图片状态列出待处理记录并能打开对应日期和图片面板，本地待保存结果可从记录内再存。沿用公开版的任务处理和重试确认。通过拾荧待处理正文专项和状态列表、展开、导航、处理中标记、待保存状态的定向检查。真机点按待验。

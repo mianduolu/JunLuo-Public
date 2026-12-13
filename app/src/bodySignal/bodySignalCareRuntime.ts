@@ -33,7 +33,7 @@ import {
 } from './bodySignalCareStore';
 import { evaluateBodySignalHeartRateEvent, type BodySignalEvaluatedHeartRate } from './bodySignalCareEvents';
 import {
-  loadBodySignalEvaluationCursor,
+  loadBodySignalEvaluationCursors,
   loadRecentBodySignalContextObservations,
   saveBodySignalContextObservation,
   saveBodySignalEvaluationCursor,
@@ -289,6 +289,8 @@ async function evaluateInternal(options: { reconsiderRecent?: boolean } = {}) {
     restingBoundaryTimer = undefined;
   }
   let currentBaseline: BodySignalPersonalBaseline | undefined;
+  const cursors = !options.reconsiderRecent && profiles.length && readings.length
+    ? await loadBodySignalEvaluationCursors() : null;
 
   for (const profile of profiles) {
     const profileReadings = readings.filter((reading) => readingProfile(reading, profiles)?.id === profile.id);
@@ -305,21 +307,19 @@ async function evaluateInternal(options: { reconsiderRecent?: boolean } = {}) {
       if (profile.isPrimary && context === currentContext.context) currentBaseline = baseline;
     }
 
-    const cursor = await loadBodySignalEvaluationCursor(profile.id);
-    const cursorAt = options.reconsiderRecent ? now - EVENT_LOOKBACK_MS : cursor?.lastMeasuredAt ?? now - EVENT_LOOKBACK_MS;
-    const pending = profileReadings.filter((reading) => (
-      reading.measuredAt > cursorAt
-      || (
-        !options.reconsiderRecent
-        && reading.measuredAt === cursorAt
-        && !!cursor?.lastReadingId
-        && reading.id > cursor.lastReadingId
-      )
-    ));
-    for (const reading of pending) {
-      if (!options.reconsiderRecent) {
-        await saveBodySignalEvaluationCursor({ deviceProfileId: profile.id, lastMeasuredAt: reading.measuredAt, lastReadingId: reading.id });
+    if (cursors) {
+      const cursor = cursors.get(profile.id);
+      let measuredAt = cursor?.lastMeasuredAt ?? now - EVENT_LOOKBACK_MS;
+      let readingId = cursor?.lastReadingId;
+      let latest: HeartRateRecord | undefined;
+      for (const reading of profileReadings) {
+        if (reading.measuredAt > measuredAt || (reading.measuredAt === measuredAt && readingId && reading.id > readingId)) {
+          latest = reading;
+          measuredAt = reading.measuredAt;
+          readingId = reading.id;
+        }
       }
+      if (latest) await saveBodySignalEvaluationCursor({ deviceProfileId: profile.id, lastMeasuredAt: latest.measuredAt, lastReadingId: latest.id });
     }
   }
 
