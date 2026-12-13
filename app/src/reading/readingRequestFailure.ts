@@ -4,6 +4,25 @@ type ReadingFailureCode = 'transport' | 'timeout' | 'request-build' | 'response-
 
 const finishReasons = ['stop', 'end_turn', 'length', 'max_tokens', 'content_filter', 'tool_calls', 'function_call'];
 
+const stripFence = (text: string) => (/^```(?:json|text|plaintext|markdown|md)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu.exec(text)?.[1] ?? text).trim();
+
+function unwrapTextAnswer(text: string) {
+  const unfenced = stripFence(text.trim());
+  const reasoning = /^<(think|thinking)\s*>/iu.exec(unfenced);
+  if (!reasoning) return unfenced;
+  const end = new RegExp(`</${reasoning[1]}\\s*>`, 'iu').exec(unfenced);
+  return end ? stripFence(unfenced.slice(end.index + end[0].length).trim()) : '';
+}
+
+function unwrapTruncatedTextAnswer(text: string) {
+  const answer = unwrapTextAnswer(text);
+  const opening = /^```(?:json|text|plaintext|markdown|md)?[ \t]*(?:\r?\n|$)/iu.exec(answer);
+  if (!opening) return answer;
+  const inside = answer.slice(opening[0].length);
+  // A model cut off at the limit can leave its outer answer fence open.
+  return /^[ \t]*```[ \t]*\r?$/mu.test(inside) ? answer : inside;
+}
+
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
@@ -62,8 +81,12 @@ export function readReadingResponseContent(payload: unknown, status: number, max
     text = parts.join('').trim();
   } else if (content != null) return fail('response-shape', '阅读接口的正文格式无法识别。');
   // Keep a real body, even at the limit: the existing annotation parser decides whether it is usable.
+  if (finish === 'length' || finish === 'max_tokens') {
+    const body = unwrapTruncatedTextAnswer(text);
+    if (body.trim()) return body;
+    return fail('output-limit', '阅读输出已达到本次上限，但没有取得正文。');
+  }
   if (text) return text;
-  if (finish === 'length' || finish === 'max_tokens') return fail('output-limit', '阅读输出已达到本次上限，但没有取得正文。');
   if (typeof message.reasoning_content === 'string' && message.reasoning_content.trim()) {
     return fail('reasoning-only', '阅读接口只返回了思考内容，没有正式正文；未将思考内容保存为批注。');
   }
