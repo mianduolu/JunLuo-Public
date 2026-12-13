@@ -1,3 +1,4 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
 import type {
   BodySignalCareEvent,
   BodySignalCareEventEvidence,
@@ -195,6 +196,28 @@ export async function saveBodySignalCareEvent(event: BodySignalCareEvent): Promi
   });
 }
 
+async function careEventFromRow(database: SQLiteDatabase, row: any): Promise<BodySignalCareEvent> {
+  return {
+    ...(row.baseline_id ? { baselineId: row.baseline_id } : {}),
+    context: row.context_bucket,
+    contextConfidence: row.context_confidence,
+    createdAt: row.created_at,
+    dedupeKey: row.dedupe_key,
+    direction: row.direction,
+    ...(row.dismissed_at ? { dismissedAt: row.dismissed_at } : {}),
+    evidence: await readBodySignalCareEvidence(database, row.id),
+    expiresAt: row.expires_at,
+    ...(row.handled_at ? { handledAt: row.handled_at } : {}),
+    id: row.id,
+    kind: row.kind,
+    observedAt: row.observed_at,
+    reason: row.reason_code,
+    severity: row.severity,
+    status: row.status,
+    updatedAt: row.updated_at,
+  };
+}
+
 export async function loadRecentBodySignalCareEvents(limit = 20): Promise<BodySignalCareEvent[]> {
   const { getBodySignalDatabase } = await import('./bodySignalStore');
   const database = await getBodySignalDatabase();
@@ -205,50 +228,25 @@ export async function loadRecentBodySignalCareEvents(limit = 20): Promise<BodySi
   );
   const events: BodySignalCareEvent[] = [];
   for (const row of rows) {
-    const evidenceRows = await database.getAllAsync<any>(
-      `SELECT * FROM body_signal_care_event_evidence
-        WHERE event_id = ? ORDER BY measured_at ASC`,
-      row.id,
-    );
-    const evidence: BodySignalCareEventEvidence[] = evidenceRows.map((item) => ({
-      confidence: item.confidence,
-      eventId: item.event_id,
-      id: item.id,
-      kind: item.kind,
-      measuredAt: item.measured_at,
-      ...(item.reading_id ? { readingId: item.reading_id } : {}),
-      ...(item.source_device_name ? { sourceDeviceName: item.source_device_name } : {}),
-      sourceProvider: item.source_provider,
-      unit: item.unit,
-      value: item.value,
-    }));
-    events.push({
-      ...(row.baseline_id ? { baselineId: row.baseline_id } : {}),
-      context: row.context_bucket,
-      contextConfidence: row.context_confidence,
-      createdAt: row.created_at,
-      dedupeKey: row.dedupe_key,
-      direction: row.direction,
-      ...(row.dismissed_at ? { dismissedAt: row.dismissed_at } : {}),
-      evidence,
-      expiresAt: row.expires_at,
-      ...(row.handled_at ? { handledAt: row.handled_at } : {}),
-      id: row.id,
-      kind: row.kind,
-      observedAt: row.observed_at,
-      reason: row.reason_code,
-      severity: row.severity,
-      status: row.status,
-      updatedAt: row.updated_at,
-    });
+    events.push(await careEventFromRow(database, row));
   }
   return events;
+}
+
+export async function loadBodySignalCareEvent(id: string): Promise<BodySignalCareEvent | undefined> {
+  const { getBodySignalDatabase } = await import('./bodySignalStore');
+  const database = await getBodySignalDatabase();
+  const row = await database.getFirstAsync<any>('SELECT * FROM body_signal_care_events WHERE id = ?', id);
+  return row ? careEventFromRow(database, row) : undefined;
 }
 
 /** Exact source lookup; old care cards must not depend on the latest-100 page. */
 export async function loadBodySignalCareEvidence(eventId: string): Promise<BodySignalCareEventEvidence[]> {
   const { getBodySignalDatabase } = await import('./bodySignalStore');
-  const database = await getBodySignalDatabase();
+  return readBodySignalCareEvidence(await getBodySignalDatabase(), eventId);
+}
+
+async function readBodySignalCareEvidence(database: SQLiteDatabase, eventId: string): Promise<BodySignalCareEventEvidence[]> {
   const rows = await database.getAllAsync<any>(
     'SELECT * FROM body_signal_care_event_evidence WHERE event_id = ? ORDER BY measured_at ASC', eventId,
   );

@@ -3,7 +3,7 @@ import { captureBackupRestoreDataEpoch, canCommitBackupRestoreDataEpoch, runBack
 import { formatSleepLocalTime } from '../life/sleepPlanPolicy';
 import { loadHeartCareObservation } from './bodySignalCareRuntime';
 import { bodySignalBaselineThresholds } from './bodySignalBaseline';
-import { loadRecentBodySignalCareEvents, markBodySignalCareEventsHandled, saveBodySignalCareEvent } from './bodySignalCareStore';
+import { loadBodySignalCareEvent, markBodySignalCareEventsHandled, saveBodySignalCareEvent } from './bodySignalCareStore';
 import { readHeartCareState, writeHeartCareState } from './bodySignalProactiveCareStore';
 import { buildHeartCareFacts, HEART_CARE_FRESH_MS, observeHeartCareEpisode } from './bodySignalProactiveCare';
 import { loadPersistedPrimaryBodySignalDeviceProfile } from './device/bodySignalDeviceRepository';
@@ -24,7 +24,7 @@ async function observe() {
       for (let attempt = 0; attempt < 4 && current(); attempt += 1) {
         try {
           // Do not turn an already handled real event back into pending.
-          if (!(await loadRecentBodySignalCareEvents(100)).some((saved) => saved.id === event.id)) {
+          if (!await loadBodySignalCareEvent(event.id)) {
             await runBackupRestoreDataEpochCommit(epoch, () => saveBodySignalCareEvent(event));
           }
           if (!current()) return;
@@ -57,7 +57,7 @@ export async function loadPriorityHeartContact(now = Date.now()): Promise<{
   if (epoch === null) return null;
   const state = await readHeartCareState(true);
   if (!state?.eventId || (await loadPersistedPrimaryBodySignalDeviceProfile())?.id !== state.deviceProfileId) return null;
-  const event = (await loadRecentBodySignalCareEvents(100)).find((saved) => saved.id === state.eventId);
+  const event = await loadBodySignalCareEvent(state.eventId);
   if (!event || event.kind !== 'heart_rate' || event.status !== 'pending'
     || event.observedAt > now || now - event.observedAt > HEART_CARE_FRESH_MS || event.expiresAt < now) return null;
   // Collection owns draining/acknowledging native events and syncing phone activity.
