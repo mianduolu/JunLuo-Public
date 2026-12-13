@@ -2,6 +2,9 @@ import type { AiConnection } from '../ai/types';
 import { estimateReadingTokens, READING_IMAGE_RESERVED_TOKENS } from '../reading/readingContent';
 import { createShiyingRecordContentHash, parseShiyingRecordV1, type ShiyingRecordV1 } from './shiyingJournalContract';
 import { parseShiyingModelJson } from './shiyingModelJson';
+import { readTextAnswerFields } from '../ai/textAnswerFields';
+import { containsToolProtocolMarkup } from '../ai/visibleReplyExtraction';
+import { unwrapShiyingAnswerText, unwrapShiyingSourceToken } from './shiyingAnswerText';
 import { createShiyingImageUnitId } from './shiyingImageNoteContract';
 export { concatenateShiyingImageNoteResults as joinShiyingImageResults } from './shiyingImageNoteContract';
 import { buildShiyingImageUnitMaterial, type ShiyingImageMaterialRange } from './shiyingImagePrompt';
@@ -230,14 +233,43 @@ function exactFields(value: Record<string, unknown>, fields: readonly string[]) 
   return Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field));
 }
 
+function readShiyingImageText(raw: string, expectedRecordIds: readonly string[]) {
+  if (/^[{\[<]/u.test(raw)) return [];
+  const { fields, leading } = readTextAnswerFields(raw, ['记录编号', '图片记录']);
+  const soleRecord = expectedRecordIds.length === 1 ? expectedRecordIds[0] : undefined;
+  if (soleRecord && !fields.length && leading && !/^(?:null|undefined|[.。…]+)$/iu.test(leading)) {
+    return [{ recordId: soleRecord, text: leading }];
+  }
+  const rows: { recordId: string; text: string }[] = [];
+  let recordId: string | undefined;
+  for (const field of fields) {
+    if (field.name === '记录编号') {
+      if (recordId !== undefined) rows.push({ recordId, text: '' });
+      recordId = unwrapShiyingSourceToken(field.value);
+    } else {
+      rows.push({ recordId: recordId ?? soleRecord ?? '', text: field.value });
+      recordId = undefined;
+    }
+  }
+  if (recordId !== undefined) rows.push({ recordId, text: '' });
+  return rows;
+}
+
 export function projectShiyingImageOutput(raw: string, expectedRecordIds: readonly string[]): ShiyingProjectedImageOutput {
   if (new Set(expectedRecordIds).size !== expectedRecordIds.length) throw new Error('shiying_image_output_expected_duplicate');
   const failed = (): ShiyingProjectedImageOutput => ({ validItems: [], invalidRecordIds: [...expectedRecordIds], hadInvalid: true });
-  let parsed: unknown;
-  try { parsed = parseShiyingModelJson(raw); }
-  catch { return failed(); }
-  if (!plain(parsed) || !exactFields(parsed, ['imageNotes']) || !Array.isArray(parsed.imageNotes)) return failed();
-  const items = parsed.imageNotes;
+  const answer = unwrapShiyingAnswerText(raw);
+  let items: unknown[];
+  try {
+    const parsed = parseShiyingModelJson(answer);
+    if (plain(parsed) && Object.hasOwn(parsed, 'imageNotes')) {
+      if (!exactFields(parsed, ['imageNotes']) || !Array.isArray(parsed.imageNotes)) return failed();
+      items = parsed.imageNotes;
+    } else items = readShiyingImageText(answer, expectedRecordIds);
+  } catch {
+    items = readShiyingImageText(answer, expectedRecordIds);
+  }
+  if (!items.length) return failed();
   const counts = new Map<string, number>();
   for (const item of items) if (plain(item) && typeof item.recordId === 'string') {
     counts.set(item.recordId, (counts.get(item.recordId) ?? 0) + 1);
@@ -259,7 +291,8 @@ export function projectShiyingImageOutput(raw: string, expectedRecordIds: readon
     if (!plain(item) || !exactFields(item, ['recordId', 'text'])
       || typeof item.recordId !== 'string' || counts.get(item.recordId) !== 1
       || !expectedRecordIds.includes(item.recordId) || outOfOrder.has(item.recordId)
-      || typeof item.text !== 'string' || !item.text.trim()) {
+      || typeof item.text !== 'string' || !item.text.trim() || containsToolProtocolMarkup(item.text)
+      || /<\/?(?:think|thinking|state|internal)\b/iu.test(item.text)) {
       hadInvalid = true; continue;
     }
     validItems.push({ recordId: item.recordId, text: item.text });

@@ -42,13 +42,13 @@ export type ShiyingImageCoordinatorPorts = {
   store: typeof store; changed: (workAvailable?: boolean) => void;
 };
 
-export function resolveShiyingImageConfig(config: Config) {
+export function resolveShiyingImageConfig(config: Config, legacyPrompt = false) {
   const connection = config.visionConnection;
   if (!connection || !config.visionKey?.trim()) return null;
   let endpoint: URL;
   try { endpoint = new URL(connection.baseUrl); } catch { return null; }
   if (!['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || !connection.model.trim()) return null;
-  const stablePrompt = buildShiyingImageStablePrompt(config.profile);
+  const stablePrompt = buildShiyingImageStablePrompt(config.profile, legacyPrompt);
   const promptHash = hashShiyingJson(stablePrompt);
   const modelSource = { baseUrl: connection.baseUrl.trim(), model: connection.model.trim() };
   // Keys and display names never enter stable identities, jobs or provenance.
@@ -56,7 +56,17 @@ export function resolveShiyingImageConfig(config: Config) {
     contextWindowTokens: connection.contextWindowTokens ?? 65536,
     outputLimit: connection.modelParameters?.maxTokens?.enabled ? connection.modelParameters.maxTokens.value : 8192,
     temperature: 0.2 });
-  return { apiKey: config.visionKey, connection, stablePrompt, promptHash, modelSource, frozenConfigHash };
+  return { apiKey: config.visionKey, connection, stablePrompt, promptHash, modelSource, frozenConfigHash, legacyPrompt };
+}
+
+function pickShiyingImageBatch(saved: Config, current: NonNullable<ReturnType<typeof resolveShiyingImageConfig>>,
+  jobs: ShiyingRecordImageJobV1[]) {
+  if (jobs.every(job => job.frozenConfigHash === current.frozenConfigHash)) return { config: current, batchJobs: jobs };
+  const legacy = resolveShiyingImageConfig(saved, true);
+  if (!legacy || !jobs.every(job => job.frozenConfigHash === current.frozenConfigHash
+    || job.frozenConfigHash === legacy.frozenConfigHash)) return { config: current, batchJobs: jobs };
+  const config = jobs[0]?.frozenConfigHash === legacy.frozenConfigHash ? legacy : current;
+  return { config, batchJobs: jobs.filter(job => job.frozenConfigHash === config.frozenConfigHash) };
 }
 
 function technicalCode(error: unknown) {
@@ -252,14 +262,18 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
       } else if (targets.length && !options.automatic) {
         result.kind = 'retry_confirmation_required'; result.code = 'request_retry_billing_unknown'; await update(); return result;
       }
-      const config = resolveShiyingImageConfig(await ports.loadConfig({ readOnly: true, maxAgeMs: 0 }));
-      if (!config) { result.kind = 'config_missing'; return result; }
+      const savedConfig = await ports.loadConfig({ readOnly: true, maxAgeMs: 0 });
+      const currentConfig = resolveShiyingImageConfig(savedConfig);
+      if (!currentConfig) { result.kind = 'config_missing'; return result; }
       if (!options.automatic) for (const previous of scopedJobs.filter(job => job.status !== 'pending')) {
         await guarded(() => ports.store.resumeShiyingRecordImageJob({ recordId: previous.recordId, updatedAt: writeTime(previous.updatedAt) }));
       }
       let jobs = (await ports.store.listShiyingRecordImageJobs()).filter(inScope);
       const held = jobs.find(waitsForRetry);
       if (held) jobs = jobs.filter(job => !waitsForRetry(job));
+      const batch = pickShiyingImageBatch(savedConfig, currentConfig, jobs);
+      const config = batch.config;
+      let batchJobs = batch.batchJobs;
       // Existing frozen work wins. New finalized records never enter this opportunity midway.
       if (!jobs.length && !options.retryConfirmation) {
         const ids = (await ports.store.listShiyingImageEligibleRecordIds()).filter(id => !targetRecordId || id === targetRecordId);
@@ -278,7 +292,10 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
             units: plan.units.map(unit => ({ ...unit, status: 'pending', attemptCount: 0, resultText: null,
               errorCode: null, startedAt: null, completedAt: null })) });
         }
-        if (created.length || !held) jobs = await guarded(() => ports.store.createShiyingRecordImageJobs(created));
+        if (created.length || !held) {
+          jobs = await guarded(() => ports.store.createShiyingRecordImageJobs(created));
+          batchJobs = jobs;
+        }
       }
       if (!jobs.length) {
         result.kind = held ? 'blocked' : 'no_material';
@@ -287,13 +304,13 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
         return result;
       }
       // A failed or interrupted request needs an explicit retry, even after restarting the App.
-      const blocked = options.automatic ? jobs.find(job => job.status === 'blocked') : undefined;
+      const blocked = options.automatic ? batchJobs.find(job => job.status === 'blocked') : undefined;
       if (blocked) {
         result.kind = 'blocked'; result.code = blocked.errorCode ?? 'image_preparation_failed';
         await update(); return result;
       }
       const records: ShiyingRecordV1[] = [];
-      for (const job of jobs) {
+      for (const job of batchJobs) {
         const record = await ports.store.getShiyingImageRecordForProcessing(job.recordId);
         const reason = job.frozenConfigHash !== config.frozenConfigHash ? 'frozen_config_mismatch'
           : !store.isShiyingImageNoteSourceCurrent(record, job) ? 'source_mismatch'
@@ -306,7 +323,7 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
         records.push(record!);
       }
       const requests = planShiyingImageRequests({ records, stablePrompt: config.stablePrompt, connection: config.connection,
-        units: jobs.flatMap(job => job.units.filter(unit => unit.status !== 'completed').map(unit => ({ recordId: job.recordId, unit }))) });
+        units: batchJobs.flatMap(job => job.units.filter(unit => unit.status !== 'completed').map(unit => ({ recordId: job.recordId, unit }))) });
       result.estimatedRequests = requests.length;
       await update();
       for (const plan of requests.slice(0, SHIYING_IMAGE_REQUEST_LIMIT)) {
@@ -328,7 +345,7 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
               if (!await requestAllowed()) throw new Error('shiying_image_automatic_paused');
               if (ports.chatBusy()) throw new Error('shiying_image_chat_busy');
               if (!ports.epochCurrent(epoch)) throw new Error('shiying_image_restore_changed');
-              const fresh = resolveShiyingImageConfig(await ports.loadConfig({ readOnly: true, maxAgeMs: 0 }));
+              const fresh = resolveShiyingImageConfig(await ports.loadConfig({ readOnly: true, maxAgeMs: 0 }), config.legacyPrompt);
               if (fresh?.frozenConfigHash !== config.frozenConfigHash) throw new Error('shiying_image_frozen_config_mismatch');
               assertTransportReady();
               flightJobs = await guarded(() => ports.store.markShiyingImageUnitsInFlight({ units: currentRefs,
