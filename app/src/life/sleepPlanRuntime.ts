@@ -15,7 +15,7 @@ import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runt
 import { replaceSleepNativeWakeTasks, type SleepNativeWakeTask } from './sleepNativeWake';
 import { generateSleepPlan } from './sleepPlanGeneration';
 import { runRhythmTick } from './lifeRhythm';
-import { localSleepNightKey, pendingSleepTaskAt, sleepWakeAlarmAt, sleepWakeTarget, isNightWakeDecisionPending, parseSleepScheduleTime, formatSleepLocalTime,
+import { localSleepNightKey, nightSleepPhaseAt, pendingSleepTaskAt, sleepWakeAlarmAt, sleepWakeTarget, isNightWakeDecisionPending, parseSleepScheduleTime, formatSleepLocalTime,
   SLEEP_PREPARE_LEAD_MS, type SleepOpportunity, type SleepReplyDraft, type SleepScheduleResult } from './sleepPlanPolicy';
 import { captureNearStatusSleepContext, commitSleepScheduleDecision, finishChatSleepTurn, markSleepWakeSettled, readRelevantSleepNight, settleSleepNight, sleepContext, upcomingSleepNights, updateSleepOpportunity,
   loadPendingSleepReply, savePendingSleepReply, discardPendingSleepReply, isPendingSleepReplyCurrent } from './sleepPlanStore';
@@ -542,6 +542,7 @@ async function applyNearStatusSleepLocally(nightKey: string, epoch: number | nul
     const plan = night?.nightSleepPlan;
     let state = await loadAssistantState();
     if (night && plan?.actualSleepAt !== undefined && plan.actualWakeAt === undefined
+      && nightSleepPhaseAt(night, now) === 'sleeping'
       && now < sleepWakeTarget(plan, plan.actualSleepAt) && (state.manualWakeUntil ?? 0) <= now) {
       const day = await loadAssistantLifeDay(getLocalDateKey(new Date(now))) ?? night;
       const segment = resolveAssistantLifeSegment(day, now);

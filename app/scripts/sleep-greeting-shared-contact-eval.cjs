@@ -431,6 +431,37 @@ async function suite(){
     assert.equal(h.night().nightSleepPlan.actualSleepAt,undefined);await opportunity.dispose();
     h.time(AT+6*MIN);await h.load('life/sleepPlanStore').settleSleepNight(h.now());assert.equal(h.night().nightSleepPlan.actualSleepAt,h.now());
   });
+  await test('near-status cleanup follows the current phase even when the previous schedule still shows sleep', async () => {
+    for (const phase of ['poke_awake', 'morning_awake', 'sleep']) {
+      const h = harness();
+      const recordedNight = h.night();
+      const beforeSleep = clone(recordedNight);
+      delete beforeSleep.nightSleepPlan.actualSleepAt;
+      beforeSleep.nightSleepPlan.events = [];
+      beforeSleep.nightSleepPlan.originalSleepAt = beforeSleep.sleepTargetAt = AT + 30*MIN;
+      h.writeNight(beforeSleep);
+      delete h.state.manualWakeUntil;
+      delete h.state.wakeSource;
+      const runtime = h.load('life/sleepPlanRuntime');
+      const opportunity = await runtime.createNearStatusSleepOpportunity({
+        operationId: 'near-phase', epoch: 1, signal: new AbortController().signal,
+      });
+      assert.ok(opportunity);
+      h.stubs['ai/assistantLifeTimeline'].resolveAssistantLifeSegment = () => ({lifeMode: 'sleeping'});
+      const writes = [];
+      const save = h.stubs['ai/assistantState'].saveAssistantState;
+      h.stubs['ai/assistantState'].saveAssistantState = async (before, update) => {
+        writes.push(update.lifeMode);
+        return save(before, update);
+      };
+      recordedNight.nightSleepPlan.events = [{id: 'phase', kind: phase, at: AT, until: AT+15*MIN}];
+      h.writeNight(recordedNight);
+      assert.equal(h.phase(), phase === 'sleep' ? 'sleeping' : 'awake');
+      await opportunity.dispose(true);
+      assert.equal(writes.includes('sleeping'), phase === 'sleep', phase);
+      assert.equal(h.requests.length, 0);
+    }
+  });
   await test('real native prepare to checkUnifiedContact reaches exactly one original sleep request under strict scheduler',async()=>{
     const h=harness(),d=h.night();delete d.nightSleepPlan.actualSleepAt;d.sleepTargetAt=AT+30*MIN;
     d.nightSleepPlan.originalSleepAt=d.sleepTargetAt;d.nightSleepPlan.events=[];h.writeNight(d);h.state.wakeSource=undefined;h.state.manualWakeUntil=undefined;h.enableDispatch();
