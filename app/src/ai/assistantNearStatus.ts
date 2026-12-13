@@ -5,6 +5,7 @@ import { ASSISTANT_INTERNAL_PAPER_REQUEST_TIMEOUT_MS, buildAssistantLifeShortJso
 import { isAiCostDeferred, runBudgetedAiCall, runBudgetedAiCallPair, type AiRequestAdmission } from './aiCallBudget';
 import { isChatReplyInFlight } from './aiRuntimeScheduler';
 import { loadAssistantState, type AssistantState } from './assistantState';
+import { isOwnScheduleAutomationEnabled } from '../life/autonomySettings';
 import { loadAssistantLifeDay, listAssistantLifeDays, getLocalDateKey } from './assistantLifeTimeline';
 import { buildNearStatusLifeMaterialSnapshot, lifeMaterialSourceRevision, nearStatusLifeSourcesMatch, type LifeMaterialItem } from './lifeMaterialHub';
 import { sleepMaterialNightKey, formatSleepTransition, sleepTransitionMatches, sleepTransitionConversationKey, isSleepingTransition,
@@ -292,9 +293,10 @@ export async function generateNearStatus(input: {
     ...(item.execution?.activityId ? { activityId: item.execution.activityId } : {}),
   })) : undefined);
   const canSleep = Boolean(opportunity && policy.nativeToolsEnabled);
-  assertToolAgentProviderSupportsCandidates(capability.capabilities, thinkingMode,
-    !!opportunity || (!input.sleepTransition && !!Object.keys(input.materials.scheduleVersions ?? {}).length));
-  let canSchedule = !input.sleepTransition && policy.nativeToolsEnabled && !!Object.keys(input.materials.scheduleVersions ?? {}).length;
+  const hasSchedule = !input.sleepTransition && !!Object.keys(input.materials.scheduleVersions ?? {}).length
+    && await isOwnScheduleAutomationEnabled();
+  assertToolAgentProviderSupportsCandidates(capability.capabilities, thinkingMode, !!opportunity || hasSchedule);
+  let canSchedule = policy.nativeToolsEnabled && hasSchedule;
   let canWrite = canSleep || canSchedule;
   const offeredTools = [...(canSleep ? [sleepScheduleToolFor('whole')] : []), ...(canSchedule ? [nearStatusScheduleTool()] : [])];
   const envelope = await buildAssistantStatePairEnvelope({ contextSource: 'assistant-life.state', materialPrompt: '', profile: input.profile });
@@ -345,6 +347,9 @@ export async function generateNearStatus(input: {
     const invalid = (reason: string) => { interruptionReason = reason; return false; };
     if (controller.signal.aborted) return invalid('request-cancelled');
     if (!canCommitBackupRestoreDataEpoch(input.dataEpoch)) return invalid('data-epoch-changed');
+    if ((input.materials.scheduleRefs?.length || scheduleSources?.length || tool?.toolId === 'schedule.save_own'
+      || received?.kind === 'tool_instruction' && received.toolId === 'schedule.save_own')
+      && !await isOwnScheduleAutomationEnabled()) return invalid('tool-permission-changed');
     if (isChatReplyInFlight()) return invalid('chat-started');
     if (!isAutomaticRemoteAiAllowed(await loadAutomaticRemoteAiPolicy())) return invalid('automatic-calls-disabled');
     if (restored?.sleep && !opportunity) return invalid('sleep-opportunity-unavailable');
@@ -469,7 +474,7 @@ export async function generateNearStatus(input: {
         }
         input.materials.scheduleItems.push(item); input.materials.scheduleVersions[source.id] = source.planVersion;
       }
-      canSchedule = policy.nativeToolsEnabled; canWrite = canSleep || canSchedule;
+      canSchedule = policy.nativeToolsEnabled && await isOwnScheduleAutomationEnabled(); canWrite = canSleep || canSchedule;
     }
   };
   const recoverSleepReceipt = async () => {

@@ -1,4 +1,5 @@
 import { canCommitBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
+import { isOwnScheduleAutomationEnabled } from '../life/autonomySettings';
 import { ownDayPlanIds, parseOwnScheduleEntries } from '../schedule/ownDayPlanPolicy';
 import { loadOwnActiveHabits, saveOwnHabitChanges, type OwnHabitChanges } from '../schedule/habitStore';
 import { prepareOwnedDayPlanBatch, type OwnedDayPlanBatch } from '../schedule/ownedDayPlanStore';
@@ -53,6 +54,7 @@ export async function createOwnScheduleTurn(input: {
   const results = new Map<string, JunLuoToolResult>();
   const valid = async () => !input.signal?.aborted && canCommitBackupRestoreDataEpoch(input.dataEpoch)
     && (!input.isCurrent || await input.isCurrent())
+    && (!input.lifeAgent || await isOwnScheduleAutomationEnabled())
     && (input.lifeAgent || !!input.sourceMessageId && !!input.sourceSessionId);
   const observe = async (result: JunLuoToolResult) => {
     if (!result.ok || result.toolId !== 'schedule.query_agenda') return;
@@ -81,7 +83,10 @@ export async function createOwnScheduleTurn(input: {
     const now = call.createdAt;
     const commit = async <T>(fn: () => Promise<T>) => {
       if (!await valid()) throw new Error('schedule-turn-stale');
-      const outcome = await runBackupRestoreDataEpochCommit(input.dataEpoch, fn);
+      const outcome = await runBackupRestoreDataEpochCommit(input.dataEpoch, async () => {
+        if (input.lifeAgent && !await isOwnScheduleAutomationEnabled()) throw new Error('schedule-turn-stale');
+        return fn();
+      });
       if (!outcome.committed) throw new Error('schedule-turn-stale');
       return outcome.value;
     };
