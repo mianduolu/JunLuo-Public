@@ -18,8 +18,10 @@ export function startShiyingRecordRuntime(options: { onSettled?: () => void } = 
       const settled = await shiyingRecordCoordinator.settle({ notifyFinalized: !restoreCatchUp });
       settledRestoreGeneration = generation;
       if (!stopped && generation === restoreGeneration && !restoreCatchUp && (catchUp || settled.finalizedIds.length)) options.onSettled?.();
+      // The pending pass clears this timer and reads the next deadline itself.
+      if (stopped || queued || AppState.currentState !== 'active') return;
       const at = await shiyingRecordCoordinator.nextDeadline();
-      if (!stopped && AppState.currentState === 'active' && at !== null) {
+      if (!stopped && !queued && AppState.currentState === 'active' && at !== null) {
         timer = setTimeout(() => { timer = null; void check(); }, Math.min(2_147_483_647, Math.max(1, at - Date.now())));
       }
     } catch {

@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：拾荧合并重复的截止时间安排
+
+从私用 `ecaed429` 选接 `app/src/shiying/shiyingRecordRuntime.ts`。处理过程中如果已收到下一轮请求，由下一轮读取截止时间并设置计时器。公开生产函数用可控的异步读取复现旧版的两条重复路径，并验证新版的合并、切到后台和停止监听。TypeScript 通过，手机自然定时整理待验。
+
 ## 2026-12-13 公开源码接入：日程和待办同步各用一次查询检查触发器
 
 从私用 `ecaed429` 选接 `app/src/sync/syncScheduleSemanticSqlitePort.ts` 和 `app/src/sync/syncTodoSemanticSqlitePort.ts`。把版本记录和实际触发器数量合在同一次 SQLite 查询；记录缺失或触发器不齐仍拒绝启用。实际查询和生产函数以内存 SQLite 验证，两域均由两次查询降为一次，覆盖不完整、补齐重试和并发。TypeScript 通过，Android 原生 SQLite 待验。
