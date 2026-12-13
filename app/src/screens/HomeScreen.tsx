@@ -37,6 +37,7 @@ import {
 } from '../backup/backupRestoreCoordinator';
 import { runBackupProtectedTask } from '../backup/backupService';
 import { AppText as Text } from '../components/AppText';
+import { MotionReveal } from '../components/MotionReveal';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { HomeNowScheduleCard } from '../components/HomeNowScheduleCard';
 import { HomeBackgroundAiStatus } from '../components/HomeBackgroundAiStatus';
@@ -111,6 +112,42 @@ function formatFocusCardTimer(totalSeconds: number) {
   const minutes = Math.floor(safeSeconds / 60);
   const seconds = safeSeconds % 60;
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function HomeFocusTimer({ active }: { active: boolean }) {
+  const [session, setSession] = useState<ActiveFocusSession | null>(null);
+  const [seconds, setSeconds] = useState(25 * 60);
+
+  useEffect(() => {
+    if (!active) return;
+    let current = true;
+    const refresh = async () => {
+      try {
+        const nextSession = await loadActiveFocusSession();
+        if (!current) return;
+        setSession(nextSession);
+        setSeconds(nextSession ? getActiveFocusDisplaySeconds(nextSession) : 25 * 60);
+      } catch {
+        // Keep the displayed time when the session cannot be read.
+      }
+    };
+    void refresh();
+    const intervalId = setInterval(() => void refresh(), 30 * 1000);
+    return () => {
+      current = false;
+      clearInterval(intervalId);
+    };
+  }, [active]);
+
+  useEffect(() => {
+    if (!active || !session) return;
+    const updateSeconds = () => setSeconds(getActiveFocusDisplaySeconds(session));
+    updateSeconds();
+    const intervalId = setInterval(updateSeconds, 1000);
+    return () => clearInterval(intervalId);
+  }, [active, session]);
+
+  return <Text style={styles.timerText}>{formatFocusCardTimer(seconds)}</Text>;
 }
 
 function HomeClock({
@@ -214,8 +251,6 @@ export function HomeScreen({
   const lifeCreativeKeyForUse = lifeCreativeConnection ? lifeCreativeKey : chatKey;
   const [assistantStatus, setAssistantStatus] = useState(DEFAULT_ASSISTANT_STATE);
   const assistantDisplayVersionRef = useRef({ version: 0, updatedAt: 0, dataEpoch: null as number | null });
-  const [activeFocus, setActiveFocus] = useState<ActiveFocusSession | null>(null);
-  const [focusCardSeconds, setFocusCardSeconds] = useState(25 * 60);
   const homeMountSpanRef = useRef<ReturnType<typeof beginRuntimeWorkload>>(null);
   const sky = skyTheme;
   const readability = backgroundReadability;
@@ -350,32 +385,6 @@ export function HomeScreen({
     weather.error, weather.isLoading, weather.kind, weather.temperature]);
 
   useEffect(() => {
-    if (!displayActive) return;
-    let current = true;
-    const refreshFocusCard = async () => {
-      const session = await loadActiveFocusSession();
-      if (!current) return;
-      setActiveFocus(session);
-      setFocusCardSeconds(session ? getActiveFocusDisplaySeconds(session) : 25 * 60);
-    };
-    void refreshFocusCard();
-    const intervalId = setInterval(() => void refreshFocusCard(), 30 * 1000);
-    return () => {
-      current = false;
-      clearInterval(intervalId);
-    };
-  }, [displayActive]);
-
-  useEffect(() => {
-    if (!displayActive || !activeFocus) return;
-    setFocusCardSeconds(getActiveFocusDisplaySeconds(activeFocus));
-    const intervalId = setInterval(() => {
-      setFocusCardSeconds(getActiveFocusDisplaySeconds(activeFocus));
-    }, 1000);
-    return () => clearInterval(intervalId);
-  }, [displayActive, activeFocus]);
-
-  useEffect(() => {
     if (!active || !lifeCreativeConnectionForUse || !lifeCreativeKeyForUse.trim()) return;
     let current = true;
     const timerId = setTimeout(() => {
@@ -476,7 +485,9 @@ export function HomeScreen({
               <Text style={styles.aiTitle}>{assistantStatus.title}</Text>
             </ScalePressable>
             <ScrollView style={{ maxHeight: styles.aiStatus.lineHeight * 3 * fontScale + styles.aiStatus.marginTop }} nestedScrollEnabled showsVerticalScrollIndicator>
-              <Text style={styles.aiStatus}>{assistantStatus.activity}</Text>
+              <MotionReveal revision={assistantStatus.activity} enabled={displayActive && !!assistantStatus.activity} fromOpacity={0.64} duration={220}>
+                <Text style={styles.aiStatus}>{assistantStatus.activity}</Text>
+              </MotionReveal>
               <HomeBackgroundAiStatus active={active} />
             </ScrollView>
           </View>
@@ -499,7 +510,7 @@ export function HomeScreen({
           <ScalePressable onPress={() => navigate('focus')} style={[styles.toolCard, { width: toolSize, height: toolSize }]}>
             <Image source={homeImages.focus} resizeMode="contain" style={styles.toolImage} />
             <View style={styles.timerPill}>
-              <Text style={styles.timerText}>{formatFocusCardTimer(focusCardSeconds)}</Text>
+              <HomeFocusTimer active={displayActive} />
             </View>
           </ScalePressable>
 
