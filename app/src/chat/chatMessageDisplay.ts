@@ -1,5 +1,6 @@
 import type { SubjectiveMessage } from '../ai/subjectiveMessages';
 import { cleanReplyTransportFormatting } from '../ai/replyTransportFormatting';
+import { extractVisibleReplyFromRaw } from '../ai/visibleReplyExtraction';
 import { readProactiveHistoryBody } from '../proactive/proactiveLitePrompt';
 
 export function isLetterChatProjection(message: Pick<SubjectiveMessage, 'id' | 'source'>) {
@@ -7,7 +8,13 @@ export function isLetterChatProjection(message: Pick<SubjectiveMessage, 'id' | '
 }
 
 export function getDisplayedChatMessageContent(message: SubjectiveMessage) {
-  return message.role === 'I' ? cleanReplyTransportFormatting(getChatMessageContentWithoutHistoryRecord(message)) : message.content;
+  if (message.role !== 'I') return message.content;
+  const content = getChatMessageContentWithoutHistoryRecord(message);
+  if (message.source === 'proactive-message') {
+    const visible = extractVisibleReplyFromRaw({ raw: content, allowPlainText: false, expectedStructure: 'single_root_json' });
+    if (visible.status === 'visible') return cleanReplyTransportFormatting(visible.messages.join('\n\n'));
+  }
+  return cleanReplyTransportFormatting(content);
 }
 
 export function getChatMessageContentWithoutHistoryRecord(message: SubjectiveMessage) {
