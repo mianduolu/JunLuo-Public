@@ -98,11 +98,13 @@ import { restoreAndroidNewWorldLiveCapture } from './src/sync/syncAndroidNewWorl
 import { AutomaticDataSyncCapsule } from './src/sync/AutomaticDataSyncCapsule';
 import {
   emergencySyncWorldRebuildSnapshot,
-  loadEmergencySyncWorldRebuildSnapshot,
-  recoverEmergencySyncWorldCutover,
-  subscribeEmergencySyncWorldRebuild,
   type EmergencySyncWorldRebuildSnapshot,
-} from './src/sync';
+} from './src/sync/syncEmergencyWorldRebuild';
+import { recoverEmergencySyncWorldCutover } from './src/sync/syncEmergencyWorldRebuildExpo';
+import {
+  loadEmergencySyncWorldRebuildSnapshot,
+  subscribeEmergencySyncWorldRebuild,
+} from './src/sync/syncEmergencyWorldRebuildStore';
 import {
   beginRuntimeWorkload,
   type RuntimeWorkloadStage,
