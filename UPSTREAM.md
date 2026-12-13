@@ -6,6 +6,10 @@
 
 通过系统偏好首次读取、迟到回报、卸载、设置路径方向、共用与独立渐变、图片、天气和前后台计时定向检查，TypeScript 通过。Android 首帧、图层切换和 TalkBack 待验。
 
+## 2026-12-13 公开源码接入：按钮和日期弹窗跟随系统减少动效
+
+从私用 `ecaed429` 选接 `app/src/components/ScalePressable.tsx` 和 `app/src/components/DateTimePickerSheet.tsx`。常规模式的按键回弹更轻，减少动效时只显示按压反馈。日期弹窗下次打开时采用新偏好，已打开的 Android 弹窗保持原动画类型。公开生产组件的按压、松开回调、系统偏好切换及弹窗状态对照通过，TypeScript 通过，真机待验。
+
 ## 2026-12-13 公开源码接入：拾荧合并重复的截止时间安排
 
 从私用 `ecaed429` 选接 `app/src/shiying/shiyingRecordRuntime.ts`。处理过程中如果已收到下一轮请求，由下一轮读取截止时间并设置计时器。公开生产函数用可控的异步读取复现旧版的两条重复路径，并验证新版的合并、切到后台和停止监听。TypeScript 通过，手机自然定时整理待验。

@@ -4,6 +4,7 @@ import { Calendar, type DateData } from 'react-native-calendars';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text, AppTextInput as TextInput } from './AppText';
+import { useReduceMotion } from './MotionPreferences';
 import { homeImages } from '../assets/homeImages';
 import { colors } from '../theme/colors';
 import { dateKey, formatLunarDate, formatRecurrenceLabel, buildRecurrenceRule } from '../schedule/calendarRules';
@@ -70,6 +71,12 @@ function rangeDays(start?: string, end?: string) {
 
 export function DateTimePickerSheet({ dateOnly = false, timeOnly = false, timeOnlyDates, timeOnlyTarget = 'start', onClose, onConfirm, title = '日期和时间', value, visible }: Props) {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReduceMotion();
+  const [presentation, setPresentation] = useState({ visible, reduceMotion });
+  if (presentation.visible !== visible) {
+    // Android recreates an open dialog if its animation type changes.
+    setPresentation({ visible, reduceMotion: visible ? reduceMotion : presentation.reduceMotion });
+  }
   const [selection, setSelection] = useState<DateTimeSelection>(value);
   const [mode, setMode] = useState<SheetMode>(value.endDate ? 'range' : 'date');
   const [detailMode, setDetailMode] = useState<DetailMode>('main');
@@ -376,7 +383,7 @@ export function DateTimePickerSheet({ dateOnly = false, timeOnly = false, timeOn
   );
 
   return (
-    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
+    <Modal animationType={presentation.reduceMotion ? 'none' : 'slide'} transparent visible={visible} onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable style={styles.backdrop} onPress={onClose} />
         <View style={[styles.sheet, detailMode !== 'main' && styles.compactSheet, { paddingBottom: Math.max(insets.bottom + 14, 24) }]}>
