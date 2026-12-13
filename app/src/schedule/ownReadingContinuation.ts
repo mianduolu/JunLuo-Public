@@ -3,6 +3,7 @@ import { loadReadingChapter, loadReadingLibraryStrict, runReadingStoreExclusive,
 import { settleReadingClock } from '../reading/readingDailyPolicy';
 import type { DailyReadingActivity, ReadingBook } from '../reading/readingTypes';
 import { readingHostState } from '../life/readingActivityRuntime';
+import { isOwnScheduleAutomationEnabled } from '../life/autonomySettings';
 import { loadOwnReadingChoice } from './ownedDayPlanStore';
 import { loadScheduleItemById, saveScheduleExecution, type ScheduleItem } from './scheduleStore';
 import { ownReadingAvailability } from './ownReadingSelectionMaterial';
@@ -44,6 +45,7 @@ export async function resolveOwnReadingStart(item: ScheduleItem): Promise<{ item
 
 /** Uses the existing local check and the existing two stores; no request or new wake is created. */
 export async function reconcileOwnReadingContinuation(bookId: string, now: number): Promise<void> {
+  if (!await isOwnScheduleAutomationEnabled()) return;
   const epoch = captureBackupRestoreDataEpoch();
   if (epoch === null) return;
   const host = await readingHostState(now);
@@ -77,7 +79,7 @@ export async function reconcileOwnReadingContinuation(bookId: string, now: numbe
     const available = next ? (await ownReadingAvailability([next], true))[next.id].ready : false;
     const version = recovered ? resolved.choice.version : resolved.choice.version + 1;
     const latestHost = await readingHostState(now);
-    if (latestHost.sleeping || original.focusId && (latestHost.focus?.sessionId !== original.focusId
+    if (!await isOwnScheduleAutomationEnabled() || latestHost.sleeping || original.focusId && (latestHost.focus?.sessionId !== original.focusId
       || latestHost.focus.paused || latestHost.focus.ended)) return;
     // Persist the cursor first. Its operation identity allows a lost acknowledgement to finish
     // from the same A activity, with its actual remaining time, after a process restart.

@@ -7,6 +7,7 @@ import { pendingReadingSettlement, resumeReadingSettlement, retryReadingSave, ru
 import type { DailyReadingActivity, DailyReadingProgress, ReadingBook } from './readingTypes';
 import { prepareReadingRequestSource } from './readingIllustratedRequest';
 import { buildProgrammeCollectionMaterial } from './readingProgrammePolicy';
+import { isOwnScheduleAutomationEnabled } from '../life/autonomySettings';
 
 export type CurrentReadingActivity = DailyReadingActivity & { activityId: string; bookId: string; title: string; contentType?: 'programme' };
 export type ReadingControlResult = { ok: boolean; activity?: CurrentReadingActivity; reason?: string };
@@ -15,9 +16,12 @@ const snapshot = (book: ReadingBook): CurrentReadingActivity | null => book.iRea
 const currentBook = (books: ReadingBook[]) => books.filter(b => b.iReading?.activity && b.iReading.activity.status !== 'ended')
   .sort((a, b) => b.iReading!.activity!.updatedAt - a.iReading!.activity!.updatedAt)[0];
 
-async function scheduledClock(state: DailyReadingProgress, now: number, focus?: ReadingFocusClock) {
+async function scheduledClock(state: DailyReadingProgress, now: number, focus?: ReadingFocusClock): Promise<{
+  now: number; focus?: ReadingFocusClock; automationPaused?: boolean;
+}> {
   const activity = state.activity;
   if (!activity?.schedule || activity.status === 'ended') return { now, focus };
+  if (!await isOwnScheduleAutomationEnabled()) return { now: activity.checkpointAt, automationPaused: true };
   const boundary = await (await import('../schedule/ownScheduleExecution')).readOwnScheduledReadingBoundary(activity.schedule, activity.id);
   if (boundary === null || boundary >= now) return { now, focus };
   if (activity.focusId) {
@@ -32,9 +36,9 @@ async function scheduledClock(state: DailyReadingProgress, now: number, focus?: 
   return { now: Math.max(activity.checkpointAt, boundary), focus };
 }
 
-async function canRequestForActivity(activity?: DailyReadingActivity) {
+async function canRequestForActivity(activity?: DailyReadingActivity, allowPaused = false) {
   return !activity?.schedule || (await import('../schedule/ownScheduleExecution'))
-    .isOwnScheduledReadingRequestAllowed(activity.schedule, activity.id);
+    .isOwnScheduledReadingRequestAllowed(activity.schedule, activity.id, allowPaused);
 }
 
 async function writeBook(books: ReadingBook[], book: ReadingBook) {
@@ -71,7 +75,11 @@ export async function loadCurrentReadingActivity(now = Date.now()): Promise<Curr
   const book = currentBook(await loadReadingLibraryStrict());
   if (!book) return null;
   const clock = await scheduledClock(book.iReading!, now);
-  return snapshot({ ...book, iReading: settleReadingClock(book.iReading!, clock.now, clock.focus).state });
+  const progress = settleReadingClock(book.iReading!, clock.now, clock.focus).state;
+  if (clock.automationPaused && (progress.activity?.status === 'reading' || progress.activity?.status === 'preparing')) {
+    progress.activity.status = 'paused';
+  }
+  return snapshot({ ...book, iReading: progress });
 }
 
 export async function confirmReadingStart(bookId: string, position: { chapterIndex: number; segmentIndex: number }, now = Date.now()) {
@@ -101,16 +109,17 @@ export async function settleReadingActivity(input: { now?: number; focus?: Readi
     const clock = await scheduledClock(book.iReading!, boundary, input.focus);
     const settled = settleReadingClock(book.iReading!, clock.now, clock.focus);
     const a = settled.state.activity;
-    if (a?.status === 'preparing' && book.programme?.preparation === 'ready' && !input.sleeping
+    if (a?.status === 'preparing' && book.programme?.preparation === 'ready' && !input.sleeping && !clock.automationPaused
       && (!a.focusId || input.focus?.sessionId === a.focusId && !input.focus.paused && !input.focus.ended)) {
       a.status = 'reading'; a.startedAt = now; a.checkpointAt = now; a.updatedAt = now;
       a.remainingMs = a.focusId && input.focus?.remainingWorkMs !== undefined
         ? input.focus.remainingWorkMs : a.plannedMs;
       settled.state.events = [...settled.state.events, { id: `${a.id}:prepared`, at: now, change: '开始' as const }].slice(-8);
     }
-    if (input.sleeping && (a?.status === 'reading' || a?.status === 'preparing')) {
+    if ((input.sleeping || clock.automationPaused) && (a?.status === 'reading' || a?.status === 'preparing')) {
       a.status = 'paused';
-      settled.state.events = [...settled.state.events, { id: `${a.id}:sleep:${boundary}`, at: boundary, change: '暂停' as const }].slice(-8);
+      settled.state.events = [...settled.state.events, { id: `${a.id}:${clock.automationPaused ? 'schedule-pause' : 'sleep'}:${boundary}`,
+        at: boundary, change: '暂停' as const }].slice(-8);
     }
     const next = { ...book, iReading: settled.state };
     if (JSON.stringify(book.iReading) !== JSON.stringify(next.iReading)) await writeBook(books, next);
@@ -164,8 +173,13 @@ export async function controlReadingActivity(input: {
           plannedMs, remainingMs: preparing ? null : plannedMs } } };
       } else {
         if (!book) return { ok: false, reason: '没有可以操作的阅读活动。' };
-        if (!await canRequestForActivity(book.iReading!.activity)) return { ok: false, reason: '当前阅读活动已变化，本次操作未执行。' };
-        book = { ...book, iReading: settleReadingClock(book.iReading!, now, input.focus).state };
+        if (!await canRequestForActivity(book.iReading!.activity, input.action === 'pause' || input.action === 'end')) {
+          return { ok: false, reason: '当前阅读活动已变化，本次操作未执行。' };
+        }
+        const automationPaused = !!book.iReading!.activity?.schedule && !await isOwnScheduleAutomationEnabled();
+        if (automationPaused && input.action === 'resume') return { ok: false, reason: '当前阅读活动已变化，本次操作未执行。' };
+        book = { ...book, iReading: settleReadingClock(book.iReading!, automationPaused ? book.iReading!.activity!.checkpointAt : now,
+          automationPaused ? undefined : input.focus).state };
         const activity = book.iReading!.activity!;
         if (activity.status === 'ended') return { ok: false, reason: '当前阅读活动已变化，本次操作未执行。' };
         if (input.action === 'resume' && book.programme?.episodes) {

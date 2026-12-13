@@ -24,7 +24,8 @@ export async function readOwnScheduledReadingBoundary(binding: Binding, activity
     && (item.execution.planRevision ?? 0) !== (binding.planRevision ?? 0)) return item.execution.adjustment.changedAt;
   return item && item.status === 'cancelled' ? item.updatedAt : null;
 }
-export async function isOwnScheduledReadingRequestAllowed(binding: Binding, activityId: string): Promise<boolean> {
+export async function isOwnScheduledReadingRequestAllowed(binding: Binding, activityId: string, allowPaused = false): Promise<boolean> {
+  if (!allowPaused && !await isOwnScheduleAutomationEnabled()) return false;
   if (isOwnScheduleAdjustmentInFlight(binding.itemId)) return false;
   const item = await loadScheduleItemById(binding.itemId);
   return !!item && item.owner === 'I' && item.status === 'pending' && !item.execution?.adjustment?.pending && !item.execution?.durationChange?.pending
