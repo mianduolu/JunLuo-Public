@@ -166,6 +166,10 @@
 
 公开版生产函数和调度接线检查通过，覆盖启动、独立修复、权限拒绝，以及日程、信件、闹钟、任务和原生闹钟各重绑步骤。TypeScript 通过，真实设备的系统通知投递待验。
 
+## 2026-12-12 公开待接：音乐偏好按确认标签入选
+
+私用来源 `ecaed429`，生产文件为 `app/src/memory/memoryTextPaper.ts`、`app/src/music/musicPreferenceMemory.ts`、`app/src/chat/chatMusicRuntime.ts`。验证文件为 `app/scripts/music-preference-dedup-eval.cjs`、`app/scripts/memory-chat-current-materials-eval.ts`、`app/scripts/memory-health-current-eval.ts`。公开版仍有独立偏好匹配和本地搜索补词；改用确认标签会改变旧卡入选和点歌行为，待核对旧卡实际采用并审核公开版出站规则。本轮已独立接入正文去重。
+
 ## 2026-12-13 公开源码接入：音乐偏好完整正文去重
 
 从私用 `ecaed429` 适配 `app/src/music/musicPreferenceMemory.ts`、`app/src/chat/chatReplyRuntime.ts`。仅当普通记忆已经带同一编号、同一版本及完整正文时，省掉音乐栏的重复正文；刷新或撤下材料时重新核对。公开版原有选卡条件、点歌规则及本地搜索补词继续按全部已选资料计算。定向验证精确正文及 11 种回退情形、刷新、旧音乐规则和生产调用处，音乐专项 22 组通过。真实聊天发送及实际用量待验。
@@ -335,6 +339,14 @@
 ## 2026-12-12 公开源码接入：身体数据页复用今日心率统计
 
 从私用 `bc8cc1ac` 选接 `app/src/bodySignal/bodySignalSnapshot.ts` 与 `app/src/bodySignal/useBodySignalSnapshot.ts`。今日样本、最新心率或本地日期改变时才重算今日统计。30 秒刷新仍负责更新近期读数的过期状态，跨午夜从今日统计排除前一天读数。生产函数和 Hook 定向验证 3 组通过，含重复读数、昨日数据、空分组、12 次时间更新只计算一次以及跨日重算。真机刷新节奏与耗电待验。
+
+## 2026-12-12 公开待接：私聊接收礼物重复说明
+
+私用来源 `ecaed429`，准确文件 `app/src/tools/chatDeferredToolCandidates.ts`，普通 Android 私聊的 gift.receive 投影仅撤 choice 重复描述。枚举、必填及其它字段保持，估省 22 token。公开现役普通聊天未注册同名候选，待按需工具入口接入时核对实际投影和生效范围。
+
+## 2026-12-12 公开待接：累计摘要约500字目标
+
+私用来源 `ecaed429`，准确文件 `app/src/chat/contextCompression.ts`，相关验证 `app/scripts/chat-context-summary-request-eval.cjs`。已审约 500 字目标允许重要内容适当超出，无本地截字，私用 38 项请求隔离验证通过。公开当前仍有分段小结及不同的累计摘要请求，待与摘要触发、设置说明一并核对，先确认试用版实际出站位置和生效范围。
 
 ## 2026-12-12 公开源码接入：附近定位只在前台请求权限
 
