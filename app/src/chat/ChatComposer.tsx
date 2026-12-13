@@ -129,19 +129,25 @@ export function ChatComposer({
   voiceStarting,
   waitingModeEnabled,
 }: ChatComposerProps) {
-  const [text, setText] = useState(draftText);
+  const textRef = useRef(draftText);
   const [hasDraft, setHasDraft] = useState(!!draftText.trim());
   const hasDraftRef = useRef(!!draftText.trim());
   const effectiveSendActsAsStop = sendActsAsStop && !hasDraft;
 
   useEffect(() => {
-    setText(draftText);
-    hasDraftRef.current = !!draftText.trim();
-    setHasDraft(hasDraftRef.current);
-  }, [draftResetVersion, draftText]);
+    if (textRef.current !== draftText) {
+      textRef.current = draftText;
+      inputRef.current?.setNativeProps({ text: draftText });
+    }
+    const nextHasDraft = !!draftText.trim();
+    if (hasDraftRef.current !== nextHasDraft) {
+      hasDraftRef.current = nextHasDraft;
+      setHasDraft(nextHasDraft);
+    }
+  }, [draftResetVersion, draftText, inputRef]);
 
   const handleDraftChange = (value: string) => {
-    setText(value);
+    textRef.current = value;
     const nextHasDraft = !!value.trim();
     if (hasDraftRef.current !== nextHasDraft) {
       hasDraftRef.current = nextHasDraft;
@@ -281,7 +287,7 @@ export function ChatComposer({
               placeholder={configured ? '输入消息...' : '请先完成白云与连接'}
               ref={inputRef}
               testID="junluo-chat-draft-input"
-              value={text}
+              defaultValue={textRef.current}
             />
           )}
         </View>
