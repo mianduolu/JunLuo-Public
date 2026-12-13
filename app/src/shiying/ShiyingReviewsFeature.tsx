@@ -143,6 +143,8 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   const [recovery, setRecovery] = useState<Recovery | null>(null);
   const [weekly, setWeekly] = useState<WeeklyState | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [detailLoading, setDetailLoading] = useState<'content' | 'verification' | 'source' | null>(null);
+  const [detailReadError, setDetailReadError] = useState('');
   const [sources, setSources] = useState<SourceDisplay[]>([]);
   const [reviewSources, setReviewSources] = useState<SourceDisplay[]>([]);
   const [sourceOpen, setSourceOpen] = useState(false);
@@ -164,7 +166,13 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   activeRef.current = active;
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { editorPresence.current?.(editing !== null); return () => editorPresence.current?.(false); }, [editing !== null]);
-  useEffect(() => { if (!active) { request.current += 1; actionVersion.current += 1; detailRequest.current += 1; } }, [active]);
+  useEffect(() => {
+    if (!active) {
+      request.current += 1; actionVersion.current += 1; detailRequest.current += 1;
+      if (detailLoading === 'verification') setDetail(null);
+      setDetailLoading(null);
+    }
+  }, [active]);
 
   const refresh = useCallback(async (more = false) => {
     if (!mounted.current || !activeRef.current) return;
@@ -203,6 +211,7 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
     if (state.status !== 'ready') {
       request.current += 1; detailRequest.current += 1; actionVersion.current += 1;
       setLoading(false); setListReadFailed(false); setControlReadFailed(false); setWeekly(null);
+      setDetailLoading(null); setDetailReadError('');
       setDetail(null); setSources([]); setReviewSources([]); setSourceOpen(false); setRecovery(null);
       setEditing(null); setPeriodPicker(false); setRouteWarning('');
       setReviews([]); setEvents([]); setBefore(null);
@@ -218,20 +227,30 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
 
   const openDetail = async (kind: 'review' | 'event', id: string) => {
     const version = ++detailRequest.current, epoch = captureBackupRestoreDataEpoch();
+    const current = () => mounted.current && activeRef.current && version === detailRequest.current && canCommitBackupRestoreDataEpoch(epoch);
+    setDetail(null); setDetailLoading('content'); setDetailReadError('');
+    let verifying = false;
     setDetailReady(false); setSources([]); setReviewSources([]); setSourceOpen(false); setSplitting(false); setSelectedNodes([]); setSplitTitle(''); setRouteWarning('');
     try {
       const value = kind === 'review' ? await getShiyingSummaryAnyById(id) : await getShiyingEventSnapshot(id);
-      if (!mounted.current || !activeRef.current || version !== detailRequest.current || !canCommitBackupRestoreDataEpoch(epoch)) return;
+      if (!current()) return;
       if (!value || kind === 'review' && (value as Summary).status !== 'active') { setStatus('内容已不可用。'); return; }
       const next: Detail = kind === 'review' ? { kind, summary: value as Summary } : { kind, event: value as ShiyingEventV2 };
       setDetail(next);
       if (next.kind === 'review') {
+        verifying = true;
+        setDetailLoading('verification');
         const loaded = await Promise.all(summarySources(next.summary).map(loadSource));
-        if (mounted.current && activeRef.current && version === detailRequest.current && canCommitBackupRestoreDataEpoch(epoch)) {
+        if (current()) {
           setSources(loaded); setReviewSources(loaded); setDetailReady(true);
         }
       } else setDetailReady(true);
-    } catch { if (mounted.current && version === detailRequest.current) setStatus('读取详情失败，请重试。'); }
+    } catch {
+      if (current()) {
+        if (verifying) setDetailReadError('来源暂未核对完成，请关闭后重试。');
+        else setStatus('读取详情失败，请重试。');
+      }
+    } finally { if (mounted.current && version === detailRequest.current) setDetailLoading(null); }
   };
 
   const markPresented = () => {
@@ -304,10 +323,13 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   };
   const showNodeSources = async (values: Source[]) => {
     const version = ++detailRequest.current, epoch = captureBackupRestoreDataEpoch();
+    setDetailLoading('source'); setDetailReadError('');
     try {
       const loaded = await Promise.all(values.map(loadSource));
       if (mounted.current && activeRef.current && version === detailRequest.current && canCommitBackupRestoreDataEpoch(epoch)) { setSources(loaded); setSourceOpen(true); }
-    } catch { if (mounted.current && activeRef.current && version === detailRequest.current) setStatus('读取来源失败，请重试。'); }
+    } catch {
+      if (mounted.current && activeRef.current && version === detailRequest.current && canCommitBackupRestoreDataEpoch(epoch)) setDetailReadError('读取来源失败，请重试。');
+    } finally { if (mounted.current && version === detailRequest.current) setDetailLoading(null); }
   };
   const removeNode = (nodeId: string) => {
     if (detail?.kind !== 'event' || busy) return;
@@ -329,6 +351,7 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   };
   const openInputSource = async (input: ShiyingSummaryInputV1) => {
     const version = ++detailRequest.current, epoch = captureBackupRestoreDataEpoch();
+    setDetailLoading('source'); setDetailReadError('');
     try {
       if (input.kind === 'summary') {
         const summary = await getShiyingSummaryAnyById(input.id);
@@ -359,7 +382,9 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
         setRouteWarning(unchanged ? '' : '这段经过后来改过，当前显示的是最新内容，不是当时读到的版本。');
       }
       setSourceOpen(true);
-    } catch { if (mounted.current && activeRef.current && version === detailRequest.current) setStatus('读取来源失败，请重试。'); }
+    } catch {
+      if (mounted.current && activeRef.current && version === detailRequest.current && canCommitBackupRestoreDataEpoch(epoch)) setDetailReadError('读取来源失败，请重试。');
+    } finally { if (mounted.current && version === detailRequest.current) setDetailLoading(null); }
   };
   const startEditing = () => {
     if (busy || detail?.kind !== 'review') return;
@@ -399,6 +424,12 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
   ]);
   const closeDetail = () => {
     if (busy) return;
+    if (detailLoading) {
+      detailRequest.current += 1;
+      if (detailLoading !== 'source') setDetail(null);
+      setDetailLoading(null); setDetailReadError('');
+      return;
+    }
     if (editing) {
       const epoch = captureBackupRestoreDataEpoch();
       Alert.alert('放下这次修改？', '尚未保存的修改会清除，已保存的回顾不会改变。', [
@@ -487,7 +518,7 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
           <Text numberOfLines={3} style={[styles.previewBody, { color: palette.secondary }]}>{item.overview}</Text>
           {item.dirty ? <Text style={[styles.hint, { color: palette.secondary }]}>概述待更新</Text> : null}
         </Pressable>} />}
-    <Modal visible={active && (!!detail || sourceOpen)} animationType="slide" statusBarTranslucent
+    <Modal visible={active && (!!detail || sourceOpen || !!detailLoading)} animationType="slide" statusBarTranslucent
       backdropColor={palette.surface} onRequestClose={closeDetail}>
       <KeyboardAvoidingView style={[styles.root, { backgroundColor: palette.surface },
         Platform.OS === 'android' && { flex: 0, height: Dimensions.get('screen').height }]} enabled behavior="padding">
@@ -513,6 +544,10 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
           </View>
           {status ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: palette.secondary }]}>{status}</Text> : null}
         </View> : <ScrollView style={styles.root} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.article, { paddingBottom: Math.max(30, insets.bottom + 22) }]}>
+          {detailLoading === 'content' || detailLoading === 'source' ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: palette.secondary }]}>
+            {detailLoading === 'content' ? '正在读取内容…' : '正在读取来源…'}
+          </Text> : null}
+          {detailReadError ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: palette.secondary }]}>{detailReadError}</Text> : null}
           {routeWarning ? <Text style={[styles.hint, { color: palette.secondary }]}>{routeWarning}</Text> : null}
           {sourceOpen ? sources.map(source => <View key={source.key} style={styles.sourceBlock}>
             <Text style={[styles.label, { color: palette.secondary }]}>{source.label}{source.date ? ` · ${source.date}` : ''}</Text>
@@ -536,7 +571,7 @@ export function ShiyingReviewsFeature({ active, visual, backgroundReadability, o
             {detail.summary.dirty ? <Text style={[styles.hint, { color: palette.secondary }]}>待更新</Text> : null}
             {detail.summary.payloadVersion === 3 && detail.summary.editedAt !== null ? <Text style={[styles.hint, { color: palette.secondary }]}>自己改过</Text> : null}
             {detail.summary.payloadVersion === 3 && detail.summary.sourceInvalidated ? <Text style={[styles.hint, { color: palette.secondary }]}>来源已变化，后续整理暂不使用这篇。</Text> : null}
-            {!detailReady ? <Text style={[styles.empty, { color: palette.secondary }]}>正在核对来源…</Text>
+            {!detailReady ? detailLoading === 'verification' ? <Text style={[styles.empty, { color: palette.secondary }]}>正在核对来源…</Text> : null
               : !canDisplayShiyingReview(detail.summary, reviewSources.some(source => !source.unavailable)) ? <Text style={[styles.empty, { color: palette.secondary }]}>原来源已不可用，此回顾暂不展示。</Text>
                 : <View onLayout={markPresented} style={styles.readingContent}>
                   {!reviewSources.some(source => !source.unavailable) ? <Text style={[styles.hint, { color: palette.secondary }]}>原来源已不可用，保留你修改后的文章。</Text> : null}
