@@ -334,7 +334,7 @@ export function ChatScreen({
   const chatOpenScrollStateRef = useRef({ compactionVersion: 0, sessionId: null as string | null });
   const chatTailScrollStateRef = useRef<{ sessionId: string | null; count: number; latestId?: string } | null>(null);
   const requestRef = useRef<AbortController | null>(null);
-  const { draftRef, draftResetVersion, updateDraft, clearDraft, finishSend: finishDraftSend } = useChatComposerDraft(setError);
+  const { draftRef, draftResetVersion, updateDraft, clearDraft, finishSend: finishDraftSend } = useChatComposerDraft(setError, active);
   const clearDraftInput = (preserveStored = false) => {
     const sentDraft = clearDraft(preserveStored);
     inputRef.current?.clear();
