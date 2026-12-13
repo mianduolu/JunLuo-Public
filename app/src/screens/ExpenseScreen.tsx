@@ -773,8 +773,18 @@ export function ExpenseScreen({ navigate }: { navigate: Navigate }) {
       dataEpoch,
       async () => {
         const entries = await loadExpenseEntriesBetween(rangeWindow.startAt, rangeWindow.endAt);
+        const readsByOriginal = new Map<string, ReturnType<typeof loadExpenseRefundOriginalState>>();
         const states = await Promise.all(entries.filter((entry) => entry.type === 'refund')
-          .map(async (entry) => [entry.id, await loadExpenseRefundOriginalState(entry)] as const));
+          .map(async (entry) => {
+            const originalId = entry.originalExpenseId;
+            if (!originalId) return [entry.id, 'unlinked'] as const;
+            let read = readsByOriginal.get(originalId);
+            if (!read) {
+              read = loadExpenseRefundOriginalState(entry);
+              readsByOriginal.set(originalId, read);
+            }
+            return [entry.id, await read] as const;
+          }));
         return { entries, states: Object.fromEntries(states) };
       },
     );
