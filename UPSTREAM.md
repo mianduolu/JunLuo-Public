@@ -1,5 +1,13 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：单删和回溯复用同次已核验原文
+
+从私用 `ecaed429` 适配 `app/src/chat/chatStorage.ts`。在单次串行写入中复用该次已读并核验的原文用于比较。公开版合成样本 2,975 条，分别单删和回溯，正文批读均从两次降到一次，最终存储内容一致，避免把因缓存淘汰而重新写入的未改正文当成变动。异常原文仍停止操作。TypeScript、回溯专项和聊天存储 35 项通过；公开聊天结构核对与基线一致，私用完整脚本仍需要私用变量 `visibleSendPreparing`。真实设备长历史耗时待验。
+
+## 2026-12-13 公开待接：聊天删除后的同步历史清理及索引
+
+私用基线 `8125bbeb`，查询优化源 `ecaed429`。涉及 `app/src/sync/syncDeletedChatContent.ts`、`syncAndroidMutationLedger.ts`、`syncMutationStateStore.ts`、`syncStore.ts`、`syncDatabaseMigration.ts` 和 `syncSchema.ts`。公开版已有删除登记和有限历史维护，现役源码没有私用版以聊天删除状态触发的局部历史清理入口。索引依赖这条清理链，须核对公开版已应用收件箱、待发队列、未结恢复登记及中继留存边界后成套接入。本轮单删和回溯的本地读取优化已另接。
+
 ## 2026-12-13 公开源码接入：设置往返动效及共用天空背景
 
 从私用 `ecaed429` 的已验源码适配 `app/App.tsx` 和组件 `MotionPreferences.tsx`、`MotionReveal.tsx`、`SettingsArrival.tsx`、`SkyGradient.tsx`、`SkyBackground.tsx`、`BackgroundSurface.tsx`。设置与外观、工具、设备同步之间原路往返时轻移淡入，系统减少动效开启时静显。首页、聊天、专注、时间线、与你共用天空底色，后台及非天空页停止自动换色计时。图片仍按原设置显示；减少动效时保留底色，停用天气粒子和动态星空。

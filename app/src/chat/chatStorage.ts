@@ -1072,7 +1072,7 @@ function mergeStoredMessageOrder(
   return [...byId.values()].sort((left, right) => left.createdAt - right.createdAt);
 }
 
-async function loadMessageRecords(sessionId: string, entries: ChatStoredMessageOrderEntry[]) {
+async function loadMessageRecords(sessionId: string, entries: ChatStoredMessageOrderEntry[], originalRecords?: Map<string, string>) {
   if (!entries.length) return [];
   const keys = entries.map((entry) => getSessionMessageKey(sessionId, entry.id));
   const stored = new Map(await AsyncStorage.multiGet(keys));
@@ -1085,6 +1085,7 @@ async function loadMessageRecords(sessionId: string, entries: ChatStoredMessageO
       throw new Error('聊天消息原文缺失或损坏，已经停止读取。');
     }
     cachedSerializedMessageRecords.set(key, raw!);
+    originalRecords?.set(key, raw!);
     messages.push(message);
   }
   return messages;
@@ -1094,6 +1095,7 @@ async function loadSessionMessagePage(
   sessionId: string,
   options: { limit?: number; beforeIndex?: number } = {},
   embeddedLegacyMessages: SubjectiveMessage[] = [],
+  originalRecords?: Map<string, string>,
 ): Promise<ChatMessagePage> {
   const cachedOrder = getCachedMessageOrder(sessionId);
   const orderRaw = cachedOrder ? null : await AsyncStorage.getItem(getSessionMessageOrderKey(sessionId));
@@ -1106,7 +1108,7 @@ async function loadSessionMessagePage(
       ? 0
       : Math.max(0, endIndex - Math.max(0, options.limit));
     return {
-      messages: await loadMessageRecords(sessionId, order.slice(startIndex, endIndex)),
+      messages: await loadMessageRecords(sessionId, order.slice(startIndex, endIndex), originalRecords),
       startIndex,
       totalCount,
     };
@@ -1143,6 +1145,7 @@ async function writeSessionMessagesIncrementally(
   expenseMetadataCommit = false,
   writeStorage = AsyncStorage,
   deferDraftInvalidation?: (clean: () => Promise<void>) => void,
+  originalRecords?: ReadonlyMap<string, string>,
 ) {
   const orderKey = getSessionMessageOrderKey(sessionId);
   const legacyKey = getSessionMessagesKey(sessionId);
@@ -1174,8 +1177,9 @@ async function writeSessionMessagesIncrementally(
     );
   }
 
+  const readOriginalRecord = (key: string) => originalRecords?.get(key) ?? cachedSerializedMessageRecords.get(key);
   const keysToRead = [...candidateByKey.entries()]
-    .filter(([key, candidate]) => existingIds.has(candidate.id) && !cachedSerializedMessageRecords.has(key))
+    .filter(([key, candidate]) => existingIds.has(candidate.id) && readOriginalRecord(key) === undefined)
     .map(([key]) => key);
   if (keysToRead.length) {
     const storedRecords = await AsyncStorage.multiGet(keysToRead);
@@ -1187,8 +1191,9 @@ async function writeSessionMessagesIncrementally(
   const nextOrderRaw = serializeStoredMessageOrder(nextOrder);
   const messageEntries: [string, string][] = [];
   candidateByKey.forEach(({ serialized }, key) => {
-    serialized = preserveStoredReadingReference(serialized, cachedSerializedMessageRecords.get(key), imageMetadataCommit, expenseMetadataCommit);
-    if (cachedSerializedMessageRecords.get(key) !== serialized) messageEntries.push([key, serialized]);
+    const oldRaw = readOriginalRecord(key);
+    serialized = preserveStoredReadingReference(serialized, oldRaw, imageMetadataCommit, expenseMetadataCommit);
+    if (oldRaw !== serialized) messageEntries.push([key, serialized]);
   });
   const invalidateDraft = () => invalidatePendingChatReplyDraftForWrite(sessionId, existingIds, nextOrder, messageEntries);
   if (deferDraftInvalidation) deferDraftInvalidation(invalidateDraft);
@@ -1198,7 +1203,7 @@ async function writeSessionMessagesIncrementally(
   ]);
   const changedBodies = messageEntries.flatMap(([key, raw]) => {
     const next = JSON.parse(raw) as SubjectiveMessage;
-    const oldRaw = cachedSerializedMessageRecords.get(key);
+    const oldRaw = readOriginalRecord(key);
     return oldRaw && bodyKey(JSON.parse(oldRaw) as SubjectiveMessage) === bodyKey(next) ? [] : [next];
   });
   if (!storedOrder) {
@@ -2167,8 +2172,10 @@ export async function replaceChatSessionMessages(
     const targetReadSession = parsed.readSessions.find(({ index }) => index.id === sessionId);
     if (!targetReadSession) return;
     // Read-modify-write callers resolve their change only after owning the chat queue.
+    const originalRecords = (_options.rollback || _options.singleDeleteIsCurrent) && _options.deletedMessageIds?.length
+      ? new Map<string, string>() : undefined;
     const currentMessages = typeof messagesOrUpdate === 'function'
-      ? (await loadSessionMessagePage(sessionId, {}, targetReadSession.legacyMessages)).messages
+      ? (await loadSessionMessagePage(sessionId, {}, targetReadSession.legacyMessages, originalRecords)).messages
       : undefined;
     if (isCurrent && !isCurrent()) return;
     let messages = typeof messagesOrUpdate === 'function'
@@ -2231,7 +2238,7 @@ export async function replaceChatSessionMessages(
     }
     const deferredDraft: { clean?: () => Promise<void> } = {};
     await writeSessionMessagesIncrementally(sessionId, messages, 'replace', targetReadSession.legacyMessages, false, false, writeStorage,
-      _options.singleDeleteIsCurrent ? clean => { deferredDraft.clean = clean; } : undefined);
+      _options.singleDeleteIsCurrent ? clean => { deferredDraft.clean = clean; } : undefined, originalRecords);
     const rawSessionIndexes = JSON.parse(storedSessions) as unknown;
     if (!Array.isArray(rawSessionIndexes)) return;
     const nextSessionIndexes = rawSessionIndexes.map((value) => {
