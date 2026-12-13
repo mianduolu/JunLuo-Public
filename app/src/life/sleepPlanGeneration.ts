@@ -114,7 +114,14 @@ export async function generateSleepPlan(input: {
     { role: 'system', content: material },
     ...(input.ordinaryMaterial ? [{ role: 'system' as const, content: input.ordinaryMaterial }] : []),
     ...input.messages.filter((message) => message.content.trim() && message.deliveryStatus !== 'failed').slice(-24)
-      .map((message) => ({ role: message.role === 'I' ? 'assistant' as const : 'user' as const, content: message.content })),
+      .flatMap((message): OpenAiCompatibleRequestMessage[] => {
+        const time = formatSleepLocalTime(message.createdAt).replace('T', ' ')
+          .replace(/:\d{2}(?=[+-])/u, '').replace(/([+-]\d{2}:\d{2})$/u, ' $1');
+        return [
+          { role: 'system', content: `【聊天记录｜${message.role}｜${time}】` },
+          { role: message.role === 'I' ? 'assistant' : 'user', content: message.content },
+        ];
+      }),
     { role: 'system', content: input.phase === 'prepare' ? SLEEP_PLAN_PROMPT : input.phase === 'wake' ? WAKE_PLAN_PROMPT : RETURN_SLEEP_PROMPT },
   ];
   let savedTool = input.savedTool;

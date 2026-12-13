@@ -294,6 +294,10 @@
 
 从私用 `fc1c4fc4` 选接 `app/src/ai/toolProviderCapabilities.ts`、`app/src/shiying/shiyingExtraction.ts` 和 `app/src/shiying/shiyingReviewRequest.ts`。只在拾荧提取和周／月／年回顾中，给官方 DeepSeek 预设的 `deepseek-flash` 附上原有关闭思考字段。公开版定向拦截 36 组、72 次请求体对照通过，只有目标模型的该字段不同，含旧型号、代理地址和原错误路径。现有待处理正文 13 项与类型检查通过。真实端服务效果和费用待自然使用验证。
 
+## 2026-12-13 公开源码接入：睡眠历史逐条时间标记
+
+从私用 `ecaed429` 选接 `app/src/life/sleepPlanGeneration.ts` 中已审的一行格式 `【聊天记录｜I｜2026-12-12 21:30 +08:00】`，实际填原说话方和时间。睡前、醒来及睡回去的最近 24 条有效旧话前各加一条 system 标记。对照公开生产函数的五份拦截请求，覆盖三个阶段、睡前与醒来的工具续轮、原角色和正文、排除失败及空记录，并核对正负时区偏移。公开版自然生成待真机验收。
+
 ## 2026-12-12 公开源码接入：模型选择保存反馈与同步读取消重
 
 从私用 `fc1c4fc4` 适配 `app/src/screens/AiSettingsScreen.tsx` 和 `app/src/sync/syncAiLogicalConfigStorageBridge.ts`。公开版九个用途继续用各自的原按钮，点选后在对应连接显示保存进度或重试提示，保存期间防止重复提交。单次配对同步的两个配置视图共享底层读取。定向测试中一次配置修改由 11 次读取减到 6 次，前后视图和写入顺序一致，覆盖未配对、后续修改重新读取、读写失败与快速连点。实际保存体感待真机验收。
