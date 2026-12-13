@@ -1,6 +1,6 @@
 import { BlurMask, Canvas, Circle, drawAsImage, Group, Image, Line, LinearGradient, Path, Rect, type SkImage, vec } from '@shopify/react-native-skia';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, PixelRatio, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { PixelRatio, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useDerivedValue, useFrameCallback, useSharedValue, type FrameInfo, type SharedValue } from 'react-native-reanimated';
 
 import {
@@ -8,6 +8,7 @@ import {
   type JunLuoRainRendererState,
 } from './JunLuoRainView';
 import { JunLuoFogView } from './JunLuoFogView';
+import { useAppInForeground } from '../runtime/useAppInForeground';
 import type { WeatherKind } from '../types/weather';
 import type { SkyTheme } from '../utils/sky';
 import {
@@ -201,7 +202,6 @@ export const WeatherOverlay = memo(function WeatherOverlay({
 }: Props) {
   const { width, height } = useWindowDimensions();
   const [time, setTime] = useState(Date.now());
-  const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
   const [layers, setLayers] = useState<ParticleLayer[]>([]);
   const [diagnosticNativePrecipitationContentReady, setDiagnosticNativePrecipitationContentReady] = useState(false);
   const [diagnosticNativeDustContentReady, setDiagnosticNativeDustContentReady] = useState(false);
@@ -362,7 +362,7 @@ export const WeatherOverlay = memo(function WeatherOverlay({
       && (layer.kind !== 'cloudy' || cloudRenderingMode === 'legacy')
       && (layer.kind !== 'dust' || dustRenderingMode === 'legacy'),
   );
-  const surfaceActive = active && isAppActive;
+  const surfaceActive = useAppInForeground(active);
   const shouldAnimate =
     !isDiagnosticPrecipitation
     && !isDiagnosticDustTreatment
@@ -541,14 +541,6 @@ export const WeatherOverlay = memo(function WeatherOverlay({
       });
     };
   }, [starRenderingMode]);
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      setIsAppActive(state === 'active');
-    });
-
-    return () => subscription.remove();
-  }, []);
 
   useEffect(() => {
     if (!shouldAnimate) return;
