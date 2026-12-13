@@ -15,6 +15,7 @@ import {
 import { runMemoryRecordsOutboxPromotionRuntime } from './syncMemoryRecordsRuntime';
 import {
   isScheduleSemanticEntityType,
+  SCHEDULE_SEMANTIC_ENTITY_TYPES,
 } from './syncScheduleSemantic';
 import {
   activateScheduleSemanticCapture,
@@ -26,6 +27,7 @@ import {
 } from './syncScheduleSemanticRuntime';
 import {
   isTodoSemanticEntityType,
+  TODO_SEMANTIC_ENTITY_TYPES,
 } from './syncTodoSemantic';
 import {
   activateTodoSemanticCapture,
@@ -94,16 +96,23 @@ export async function activateAndroidNewWorldLiveCapture(input: {
   }
   // Resume the existing trigger writer, without bootstrapping old business rows.
   await activateMemoryRecordsCapture(input.identity, updatedAt);
-  const heads = await central.getAllAsync<CurrentHeadRow>(
-    `SELECT entity_type, entity_id, revision_id, updated_at
-     FROM sync_entity_heads
-     ORDER BY entity_type ASC, entity_id ASC, revision_id ASC`,
-  );
-
   const [scheduleRuntime, todoRuntime] = await Promise.all([
     loadScheduleSemanticCaptureRuntime(),
     loadTodoSemanticCaptureRuntime(),
   ]);
+  const missingCaptureTypes = [
+    ...(scheduleRuntime.captureEnabled ? [] : SCHEDULE_SEMANTIC_ENTITY_TYPES),
+    ...(todoRuntime.captureEnabled ? [] : TODO_SEMANTIC_ENTITY_TYPES),
+  ];
+  const heads = missingCaptureTypes.length
+    ? await central.getAllAsync<CurrentHeadRow>(
+      `SELECT entity_type, entity_id, revision_id, updated_at
+       FROM sync_entity_heads
+       WHERE entity_type IN (${missingCaptureTypes.map(() => '?').join(', ')})
+       ORDER BY entity_type ASC, entity_id ASC, revision_id ASC`,
+      ...missingCaptureTypes,
+    )
+    : [];
   if (!scheduleRuntime.captureEnabled) {
     const database = await ensureScheduleSemanticCaptureSchema();
     await seedMissingCurrentHeads({

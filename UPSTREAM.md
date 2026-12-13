@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：启用日程和待办同步时按领域读取版本
+
+从私用 `ecaed429` 适配 `app/src/sync/syncAndroidNewWorldLiveCapture.ts`。仅查询尚未启用记录的领域；日程和待办均已启用时省掉这次查询。生产入口在内存 SQLite 的四种启用状态下，新旧补录结果和原有本地版本一致。TypeScript 通过，真实设备的同步启用待验。
+
 ## 2026-12-13 公开源码接入：自动同步先判断有无待处理项
 
 从私用 `ecaed429` 适配 `app/src/sync/automaticDataSyncRuntime.ts` 和 `app/src/sync/syncAndroidMutationLedger.ts`。决定是否执行同步时，只查询有没有待处理项、冲突或隔离项。同步进度仍读取实际数量。生产查询在内存 SQLite 验证十种队列状态，与原计数判断一致，公开调度接线及 TypeScript 通过，真实设备和中继待验。
