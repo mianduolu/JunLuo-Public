@@ -141,15 +141,16 @@ export async function captureNearStatusSleepContext(now = Date.now()): Promise<S
 }
 
 export async function readRelevantSleepNight(now = Date.now()): Promise<AssistantLifeDay | null> {
+  const currentDateKey = getLocalDateKey(new Date(now));
   const previousDate = new Date(now);
   previousDate.setDate(previousDate.getDate() - 1);
   const [previous, current] = await loadAssistantLifeDays([
-    getLocalDateKey(previousDate), getLocalDateKey(new Date(now)),
+    getLocalDateKey(previousDate), currentDateKey,
   ]);
   const keys = await listAssistantLifeDays(Number.MAX_SAFE_INTEGER);
   const candidates = [previous, current].filter((value): value is AssistantLifeDay => !!value);
   const historicalKeys = new Set(keys
-    .filter(key => key <= getLocalDateKey(new Date(now)) && !candidates.some(day => day.dateKey === key)));
+    .filter(key => key <= currentDateKey && !candidates.some(day => day.dateKey === key)));
   const historicalDays = await loadAssistantLifeDays([...historicalKeys], { unfinishedSleepAt: now });
   for (const day of historicalDays) {
     if (day?.nightSleepPlan && (day.nightSleepPlan.actualWakeAt === undefined || day.nightSleepPlan.actualWakeAt > now)) candidates.push(day);
@@ -157,7 +158,7 @@ export async function readRelevantSleepNight(now = Date.now()): Promise<Assistan
   const active = candidates.filter(day => {
     const plan = day.nightSleepPlan;
     return plan && (plan.actualWakeAt === undefined || plan.actualWakeAt > now) && (plan.pendingSleep || plan.actualSleepAt !== undefined
-      || plan.scheduleChangedAt !== undefined || day.dateKey < getLocalDateKey(new Date(now))
+      || plan.scheduleChangedAt !== undefined || day.dateKey < currentDateKey
       && now < sleepWakeTarget(plan, day.sleepTargetAt));
   }).sort((a, b) => {
     const priority = (day: AssistantLifeDay) => day.nightSleepPlan?.actualSleepAt !== undefined ? 3

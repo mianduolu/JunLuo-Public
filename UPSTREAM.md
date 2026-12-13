@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：睡眠历史查询复用当前本地日期
+
+从私用 `ecaed429` 选接 `app/src/life/sleepPlanStore.ts`。每次查询只计算一次今天、一次昨天，筛选历史记录时复用当天日期。公开生产函数对照五组结果、日期参数和读取顺序一致，覆盖跨日、未来记录和旧夜尚未结束；睡眠展示既有专项 15 项通过。戳醒后的本地近况及在途回复保护仍见原待接项。
+
 ## 2026-12-13 公开源码接入：模型连接可取消专用用途
 
 从私用 `bc8cc1ac` 选接 `app/src/ai/AiConfigPreferences.tsx`、`app/src/ai/types.ts`、`app/src/screens/AiSettingsScreen.tsx`、`app/src/sync/syncAiLogicalConfigApply.ts`、`app/src/sync/syncAiLogicalConfigDerivation.ts`、`app/src/sync/syncAiLogicalConfigStorageBridge.ts`。卡片可以解除已指定的用途，取消会在重开、另存新连接和同步后保留。历史设置的默认填充及各用途原有的聊天回退规则仍按公开版处理。定向验证了旧设置、取消后重读、重选、同步删除及重复应用。设置页真机操作与两台设备实联待验。
