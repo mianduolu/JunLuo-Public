@@ -12,7 +12,7 @@ import { registerShiyingBackupParticipant } from './shiyingBackupRuntime';
 
 export type ShiyingImageProgress = {
   records: number; totalUnits: number; completedUnits: number;
-  blocked: Array<{ recordId: string; code: string }>;
+  blocked: Array<{ recordId: string; recordDate: string; code: string; inFlight?: true }>;
   skippedRecordIds: string[];
 };
 export type ShiyingImagePreparationResult = {
@@ -68,9 +68,13 @@ export function projectShiyingImageProgress(jobs: readonly ShiyingRecordImageJob
   const active = jobs.filter(job => job.status !== 'skipped');
   return { records: active.length, totalUnits: active.reduce((n, job) => n + job.units.length, 0),
     completedUnits: active.reduce((n, job) => n + job.units.filter(unit => unit.status === 'completed').length, 0),
-    blocked: active.filter(job => job.status === 'blocked' || job.units.some(unit => unit.status === 'in_flight'))
-      .map(job => ({ recordId: job.recordId, code: job.units.some(unit => unit.status === 'in_flight')
-        ? 'request_interrupted_billing_unknown' : job.errorCode ?? 'image_preparation_failed' })),
+    blocked: active.flatMap(job => {
+      const inFlight = job.units.some(unit => unit.status === 'in_flight');
+      if (job.status !== 'blocked' && !inFlight) return [];
+      return [{ recordId: job.recordId, recordDate: job.recordDate,
+        code: inFlight ? 'request_interrupted_billing_unknown' : job.errorCode ?? 'image_preparation_failed',
+        ...(inFlight ? { inFlight: true as const } : {}) }];
+    }),
     skippedRecordIds: jobs.filter(job => job.status === 'skipped').map(job => job.recordId) };
 }
 

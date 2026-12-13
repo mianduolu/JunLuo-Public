@@ -58,12 +58,18 @@ export function ShiyingRecordsFeature({ active, visual, backgroundReadability, o
   const insets = useSafeAreaInsets();
   const records = useShiyingRecords(active, { onEditorPresenceChange, onEditorClosed });
   const [enlarged, setEnlarged] = useState<ShiyingRecordImageV1 | null>(null);
+  const [imageStatusRecord, setImageStatusRecord] = useState<string>();
   const editorScroll = useRef<ScrollView>(null);
   const readonlyTop = useRef(0);
   const headerText = getOverlayTextStyle(backgroundReadability.headerText);
   const selected = records.selected;
   const content = records.draft ?? selected;
   const blocked = records.busy || !!records.draft?.closing || !!records.draft?.mediaBusy;
+  const openRecord = (id: string, showImageStatus = false) => {
+    if (blocked) return;
+    setImageStatusRecord(showImageStatus ? id : undefined);
+    void records.open(id);
+  };
   const close = () => { if (enlarged) setEnlarged(null); else void records.close(); };
   const confirmDelete = () => {
     if (blocked) return;
@@ -109,17 +115,17 @@ export function ShiyingRecordsFeature({ active, visual, backgroundReadability, o
         </View>
         {records.busy && !selected ? <Text accessibilityLiveRegion="polite" style={[styles.hint, headerText]}>正在打开记录…</Text> : null}
         {records.error ? <Pressable onPress={() => void records.refresh()}><Text style={[styles.error, headerText]}>{records.error}</Text></Pressable> : null}
-        <ShiyingImagePreparationTools active={active} visual={visual} />
+        <ShiyingImagePreparationTools active={active} visual={visual} onOpenRecord={id => openRecord(id, true)} />
       </>}
       renderItem={({ item, index }) => <>
         {(index === 0 || records.records[index - 1].recordDate !== item.recordDate) ?
           <Text style={[styles.date, headerText]}>{dateLabel(item.recordDate)}</Text> : null}
-        <Pressable onPress={() => void records.open(item.id)} disabled={records.busy}
+        <Pressable onPress={() => openRecord(item.id)} disabled={records.busy}
           style={[styles.paper, { backgroundColor: visual.cardSurface, borderColor: visual.cardBorder }]}>
           <View style={styles.metadata}><Text style={{ color: visual.secondaryText, fontSize: 12 }}>{clockLabel(item.createdAt)}</Text>
             <Text style={{ color: item.status === 'draft' ? visual.accent : visual.secondaryText, fontSize: 12 }}>{item.status === 'draft' ? '草稿' : '已定稿'}</Text></View>
           {item.bodyPreview ? <Text numberOfLines={4} style={[styles.body, { color: visual.primaryText }]}>{item.bodyPreview}</Text> : null}
-          {item.images.length ? <View style={styles.images}>{item.images.slice(0, 3).map(image => <RecordImage key={image.id} image={image} visual={visual} onPress={() => void records.open(item.id)} />)}</View> : null}
+          {item.images.length ? <View style={styles.images}>{item.images.slice(0, 3).map(image => <RecordImage key={image.id} image={image} visual={visual} onPress={() => openRecord(item.id)} />)}</View> : null}
           {item.images.length > 3 ? <Text style={[styles.hint, { color: visual.secondaryText, marginTop: 8 }]}>{item.images.length} 张图片</Text> : null}
         </Pressable>
         {item.status === 'finalized' && item.images.length ? <ShiyingRecordImageNotePanel recordId={item.id} visual={visual} active={active} /> : null}
@@ -185,7 +191,8 @@ export function ShiyingRecordsFeature({ active, visual, backgroundReadability, o
               onJump={y => editorScroll.current?.scrollTo({ y: Math.max(0, readonlyTop.current + y - 12), animated: true })} />
           </View> : null}
           {images}
-          {selected?.status === 'finalized' && selected.images.length ? <ShiyingRecordImageNotePanel key={selected.id} recordId={selected.id} visual={visual} active={active} /> : null}
+          {selected?.status === 'finalized' && selected.images.length ? <ShiyingRecordImageNotePanel key={selected.id} recordId={selected.id}
+            visual={visual} active={active} initiallyExpanded={imageStatusRecord === selected.id} /> : null}
           {records.error ? <Text style={[styles.error, { color: visual.secondaryText }]}>{records.error}</Text> : null}
         </ScrollView>}
         {enlarged ? <View style={[styles.imageOverlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>

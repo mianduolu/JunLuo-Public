@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：拾荧图片状态可打开对应记录
+
+从私用 `bc8cc1ac` 选接 `app/src/shiying/shiyingImageCoordinator.ts`、`app/src/shiying/ShiyingImageNotes.tsx`、`app/src/shiying/ShiyingRecordsFeature.tsx`。图片状态列出待处理记录并能打开对应日期和图片面板，本地待保存结果可从记录内再存。沿用公开版的任务处理和重试确认。通过拾荧待处理正文专项和状态列表、展开、导航、处理中标记、待保存状态的定向检查。真机点按待验。
+
 ## 2026-12-13 公开源码接入：聊天草稿合并短时间内的连续保存
 
 从私用 `fc1c4fc4` 选接 `app/src/chat/useChatComposerDraft.ts` 和 `app/src/screens/ChatScreen.tsx` 草稿接线。连续输入每 300 毫秒保存当时的最新稿，离页、切后台、清空和接受发送时立即保全相应状态。通过源专项的精确文字恢复、重开、发送失败后重试、并发输入、写入失败、临时后台和资料代次变化；500 次快速输入在窗口内合成一次写入。TypeScript 通过，手机输入和进程被杀时的体验待验。

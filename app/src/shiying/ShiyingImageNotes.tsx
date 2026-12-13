@@ -75,12 +75,15 @@ async function runImageAction(current: () => boolean, recordId?: string,
     onProgress: value => { if (current()) onProgress?.(value); } });
 }
 const emptyProgress: ShiyingImageProgress = { records: 0, totalUnits: 0, completedUnits: 0, blocked: [], skippedRecordIds: [] };
-export function ShiyingImagePreparationTools({ active, visual }: { active: boolean; visual: Visual }) {
+export function ShiyingImagePreparationTools({ active, visual, onOpenRecord }: {
+  active: boolean; visual: Visual; onOpenRecord(recordId: string): void;
+}) {
   const [progress, setProgress] = useState(emptyProgress);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ShiyingImagePreparationResult | null>(null);
   const [error, setError] = useState('');
   const [savePending, setSavePending] = useState(false);
+  const [showAllNotices, setShowAllNotices] = useState(false);
   const action = useImageActionLifetime(active);
   useEffect(() => {
     if (!active) return;
@@ -102,6 +105,8 @@ export function ShiyingImagePreparationTools({ active, visual }: { active: boole
     catch { if (current()) setError('图片整理未完成。'); }
     finally { action.end(); if (action.mounted()) setBusy(false); }
   };
+  const notices = progress.blocked.filter(row => !row.inFlight || !savePending && !busy && !isShiyingImagePreparationRunning());
+  const feedback = error || (result && result.kind !== 'save_pending' ? resultText(result) : '');
   return <View style={[styles.tools, { backgroundColor: visual.actionSurface }]}>
     <View style={styles.toolRow}>
       <Pressable disabled={busy || isShiyingImagePreparationRunning()} onPress={() => void run()} style={[styles.action, { backgroundColor: visual.buttonSurface, opacity: busy ? 0.5 : 1 }]}>
@@ -112,16 +117,30 @@ export function ShiyingImagePreparationTools({ active, visual }: { active: boole
     <Text style={[styles.hint, { color: visual.secondaryText }]}>定稿后自动整理配文和图片；按钮用于手动检查或重试。自动调用关闭时暂停。</Text>
     <Text style={[styles.hint, { color: visual.secondaryText }]}>分段与费用为本地估算；失败后等待重试，不自动重看。</Text>
     {progress.records ? <Text style={[styles.hint, { color: visual.secondaryText }]}>未完成 {progress.records} 条 · 已保存 {progress.completedUnits}/{progress.totalUnits} 段</Text> : null}
+    {savePending ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: visual.secondaryText }]}>
+      图片结果已收到，点「再存一次」可以接着保存。
+    </Text> : null}
+    {(showAllNotices ? notices : notices.slice(0, 3)).map(row => (
+      <Pressable key={row.recordId} accessibilityRole="button" onPress={() => onOpenRecord(row.recordId)} style={styles.link}>
+        <Text style={{ color: visual.primaryText }}>{row.recordDate} · 查看图片记录　›</Text>
+        <Text style={[styles.hint, { color: visual.secondaryText }]}>{errorText(row.code)}</Text>
+      </Pressable>
+    ))}
+    {notices.length > 3 ? <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAllNotices }}
+      onPress={() => setShowAllNotices(value => !value)} style={styles.link}>
+      <Text style={{ color: visual.accent }}>{showAllNotices ? '收起' : `查看其余 ${notices.length - 3} 条`}</Text>
+    </Pressable> : null}
     {result?.estimatedRequests ? <Text style={[styles.hint, { color: visual.secondaryText }]}>本次机会预计 {result.estimatedRequests} 次请求，最多执行 2 次。</Text> : null}
-    {result || error ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: visual.secondaryText }]}>{error || resultText(result!)}</Text> : null}
-    {progress.blocked.length && !result ? <Text style={[styles.hint, { color: visual.secondaryText }]}>{errorText(progress.blocked[0].code)}</Text> : null}
+    {feedback ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: visual.secondaryText }]}>{feedback}</Text> : null}
   </View>;
 }
 
-export function ShiyingRecordImageNotePanel({ recordId, visual, active }: { recordId: string; visual: Visual; active: boolean }) {
+export function ShiyingRecordImageNotePanel({ recordId, visual, active, initiallyExpanded = false }: {
+  recordId: string; visual: Visual; active: boolean; initiallyExpanded?: boolean;
+}) {
   const insets = useSafeAreaInsets();
   const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof getShiyingImageNoteSnapshot>> | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyExpanded);
   const [editing, setEditing] = useState<{ body: string; expectedResultHash: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -148,7 +167,7 @@ export function ShiyingRecordImageNotePanel({ recordId, visual, active }: { reco
       const result = await runImageAction(current, recordId);
       if (result && current()) {
         setSavePending(result.kind === 'save_pending');
-        if (result.kind !== 'complete' && result.kind !== 'progress') setError(resultText(result));
+        if (result.kind !== 'complete' && result.kind !== 'progress' && result.kind !== 'save_pending') setError(resultText(result));
       }
     } catch { if (current()) setError('图片整理未完成。'); }
     finally { action.end(); if (action.mounted()) setBusy(false); }
@@ -182,7 +201,9 @@ export function ShiyingRecordImageNotePanel({ recordId, visual, active }: { reco
         : <Text style={[styles.hint, { color: visual.secondaryText }]}>{!snapshot ? '正在读取图片记录…' : note && !snapshot.sourceCurrent ? '来源需要核对，旧图片记录暂不用于回顾。'
           : job?.status === 'skipped' ? '图片还没有读完，成功分段仍保留。'
             : job ? `已保存 ${job.units.length - pendingCount}/${job.units.length} 段，全部完成后才显示完整图片记录。` : '尚未整理图片。'}</Text>}
-      {job?.errorCode && job.status !== 'skipped' ? <Text style={[styles.hint, { color: visual.secondaryText }]}>{errorText(job.errorCode)}</Text> : null}
+      {savePending || job?.errorCode && job.status !== 'skipped' ? <Text style={[styles.hint, { color: visual.secondaryText }]}>
+        {savePending ? '图片结果已收到，点「再存一次」可以接着保存。' : errorText(job?.errorCode ?? undefined)}
+      </Text> : null}
       {job || savePending ? <View style={styles.toolRow}>
         <Pressable disabled={busy || isShiyingImagePreparationRunning()} onPress={() => void run()} style={styles.link}><Text style={{ color: visual.accent }}>{savePending ? '再存一次' : job?.status === 'skipped' ? '补看' : '继续整理'}</Text></Pressable>
         {job?.status === 'blocked' || job?.units.some(unit => unit.status === 'in_flight') ? <Pressable disabled={busy || isShiyingImagePreparationRunning()} onPress={() => void skip()} style={styles.link}><Text style={{ color: visual.secondaryText }}>暂时跳过</Text></Pressable> : null}
