@@ -43,6 +43,7 @@ export function BaiyunPostsPanel({ onOpenDrawer, covered = false }: { onOpenDraw
   const tagLock = useRef(false);
   const alive = useRef(false), loadVersion = useRef(0);
   const refreshFlight = useRef<Promise<void> | null>(null), refreshAgain = useRef(false);
+  const initializationFlight = useRef<Promise<void> | null>(null);
   const pageFresh = useRef(false);
   const scroll = useRef<ScrollView>(null), offset = useRef(0), returnOffset = useRef(0);
   const detailOffset = useRef(0);
@@ -75,24 +76,30 @@ export function BaiyunPostsPanel({ onOpenDrawer, covered = false }: { onOpenDraw
     refreshFlight.current = task;
     return task;
   }, [readPage]);
-  const initialize = useCallback(async () => {
-    let stage = 'draft-image-references';
-    let draftReady = false;
-    if (alive.current) setInitializationError('');
-    try {
-      await reconcilePostDraftImages();
-      draftReady = true;
-      stage = 'editor-image-recovery';
-      await recoverPostEditorImages();
-    } catch (cause) {
-      console.warn('[baiyun-post-initialize]', stage, cause instanceof Error ? cause.message : String(cause));
-      if (alive.current) setInitializationError(draftReady
-        ? '临时图片整理未完成，下次打开时重试。不影响查看或发布动态。'
-        : '本地草稿准备未完成，暂时无法发布。已有内容保留，请刷新重试。');
-    }
-    if (alive.current) setReady(draftReady);
-    // Draft readiness gates publication, not reading already published posts.
-    await refresh(true);
+  const initialize = useCallback((): Promise<void> => {
+    if (initializationFlight.current) return initializationFlight.current;
+    // The published feed can load while the draft's image files are being prepared.
+    void refresh(true);
+    const task = (async () => {
+      let stage = 'draft-image-references';
+      let draftReady = false;
+      if (alive.current) setInitializationError('');
+      try {
+        await reconcilePostDraftImages();
+        if (!alive.current) return;
+        draftReady = true;
+        stage = 'editor-image-recovery';
+        await recoverPostEditorImages();
+      } catch (cause) {
+        console.warn('[baiyun-post-initialize]', stage, cause instanceof Error ? cause.message : String(cause));
+        if (alive.current) setInitializationError(draftReady
+          ? '临时图片整理未完成，下次打开时重试。不影响查看或发布动态。'
+          : '本地草稿准备未完成，暂时无法发布。已有内容保留，请刷新重试。');
+      }
+      if (alive.current) setReady(draftReady);
+    })().finally(() => { initializationFlight.current = null; });
+    initializationFlight.current = task;
+    return task;
   }, [refresh]);
   useEffect(() => {
     alive.current = true;
