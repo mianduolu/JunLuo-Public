@@ -7,6 +7,7 @@ import { getDisplayedChatMessageContent, isLetterChatProjection } from '../chat/
 import { loadAssistantState } from '../ai/assistantState';
 import { getAmbientTimeContext } from '../ai/ambientContext';
 import { readJsonObjects } from '../ai/shortJsonObjects';
+import { containsToolProtocolMarkup, extractSafeDirectPlainText } from '../ai/visibleReplyExtraction';
 import { loadJunluoDesirePromptPaper } from './junluoDesireRuntime';
 import { getRhythmSnapshot, getSleepRecoveryProjection } from './lifeRhythm';
 import { formatSleepLocalTime, formatSleepSchedule, type SleepPlanContext, type SleepScheduleResult } from './sleepPlanPolicy';
@@ -113,6 +114,19 @@ function stripCopiedWakeOpening(message: string, history: readonly SubjectiveMes
   return message;
 }
 
+export function readSleepPlanMessage(raw: string) {
+  const text = raw.trim().replace(/^<(think|thinking)\s*>[\s\S]*?<\/\1\s*>\s*/iu, '');
+  const body = /^```(?:json|text|plaintext|markdown|md)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu.exec(text)?.[1] ?? text;
+  if (/<\/?think(?:ing)?(?:\s|>)/iu.test(body)) return '';
+  const legacy = readJsonObjects(body)[0] as { message?: unknown } | undefined;
+  if (typeof legacy?.message === 'string') {
+    const message = cleanAssistantMessageContent(legacy.message).trim();
+    return containsToolProtocolMarkup(message) ? '' : message;
+  }
+  const visible = extractSafeDirectPlainText({ raw: body, forbiddenStandaloneTokens: ['message', 'messages'] });
+  return visible.status === 'visible' ? cleanAssistantMessageContent(visible.messages.join('\n\n')).trim() : '';
+}
+
 export async function generateSleepPlan(input: {
   apiKey: string; connection: AiConnection; profile: AiProfile;
   context: SleepPlanContext; messages: SubjectiveMessage[]; phase: 'prepare' | 'wake' | 'return';
@@ -189,9 +203,7 @@ export async function generateSleepPlan(input: {
       if (toolResult.ok) savedTool = { callId: invocation.callId, input: invocation.input, result: toolResult.data as SleepScheduleResult };
       continue;
     }
-    const parsed = readJsonObjects(result.content)[0] as { message?: unknown } | undefined;
-    if (typeof parsed?.message !== 'string') throw new Error('empty-sleep-message');
-    const message = cleanAssistantMessageContent(parsed.message).trim();
+    const message = readSleepPlanMessage(result.content);
     if (!message) throw new Error('empty-sleep-message');
     return { message: input.phase === 'wake' ? stripCopiedWakeOpening(message, history) : message };
   }

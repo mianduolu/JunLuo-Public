@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const ts = require('typescript');
 const sourceRoot = path.resolve(__dirname, '../src');
 const testedModules = new Set(["ai/assistantNearStatus","chat/chatSleepSchedule","life/sleepPlanGeneration","life/sleepPlanPolicy","life/sleepPlanRuntime","life/sleepPlanStore","proactive/unifiedContact","proactive/unifiedContactDispatch","proactive/unifiedContactHandoff","proactive/unifiedContactRuntime","proactive/unifiedContactStore","sync/syncAssistantLifeState","sync/syncAssistantLifeStateMerge"]);
+for (const name of ['ai/visibleReplyExtraction', 'ai/replyTransportFormatting', 'ai/responseEvidenceWire', 'ai/shortJsonObjects']) testedModules.add(name);
 const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 const MIN = 60000;
 const AT = Date.parse('2026-10-28T01:00:00+08:00');
@@ -65,13 +66,12 @@ function harness() {
         requests.push(input); input.onTransportAttempt?.({outcome:'started',startedAt:now});
         if(h.transportFailure) throw Error('synthetic-transport');
         if(h.onCompletion) await h.onCompletion(input);
-        const content = JSON.stringify({message: h.replyText ?? 'synthetic farewell'});
+        const content = h.rawReply ?? JSON.stringify({message: h.replyText ?? 'synthetic farewell'});
         return {content, payload:{choices:[{message:{content}}]}};
       },
     },
     'ai/assistantLifeShortJsonRequest': {buildAssistantLifeShortJsonRequest:()=>({temperature:0.7})},
     'ai/ambientContext': {getAmbientTimeContext:()=>''},
-    'ai/shortJsonObjects': {readJsonObjects:text=>[JSON.parse(text)]},
     'ai/AiConfigPreferences': {loadAiConfigPreferencesSnapshot:async()=>({profile:{}}),resolveLifeCreativeConfig:()=>({apiKey:'synthetic',connection:{model:'fixture',baseUrl:'https://invalid.example'}})},
     'ai/aiCallBudget': {runBudgetedAiCall:async (kind,priority,work)=>h.strictScheduler? scheduled(kind,priority,work):({ok:true,value:await work()}),getProactiveBudgetRetryAt:async()=>null},
     'ai/aiRuntimeScheduler': { isChatReplyInFlight:()=>chatBusy, runScheduledAiCall:(kind,priority,work)=>h.strictScheduler? scheduled(kind,priority,work):Promise.resolve().then(async()=>({ok:true,value:await work()})) },
@@ -251,6 +251,28 @@ async function suite(){
     const handle=await s.beginSleepGreetingRequest({boundary:b,sessionId:'session',messageId:'m',epoch:1,priorRequests:0});
     assert.equal(await s.releaseUnsentSleepGreeting(handle,1),true);assert.equal((await h.ledger()).used,0);
     await assert.rejects(()=>s.beginSleepGreetingRequest({boundary:{...b,episodeId:'old'},sessionId:'session',messageId:'m',epoch:1,priorRequests:1}));
+  });
+  await test('sleep greetings accept plain speech and legacy messages without exposing broken envelopes', async () => {
+    const speech = '早安。\n\n窗边有一束光。';
+    const h = harness();
+    const g = h.load('life/sleepPlanGeneration');
+    for (const raw of [speech, JSON.stringify({message: speech}), '<think>hidden</think>\n' + speech,
+      '```text\n' + speech + '\n```', '```json\n' + JSON.stringify({message: speech}) + '\n```']) {
+      assert.equal(g.readSleepPlanMessage(raw), speech);
+    }
+    for (const raw of ['', '{"message":"早安', '{"internal":"hidden"}', '<think>hidden', '<state>private</state>',
+      '<tool_call>secret</tool_call>', 'message: "早安"', '```text\n早安']) {
+      assert.equal(g.readSleepPlanMessage(raw), '', raw);
+    }
+    for (const phase of ['wake', 'prepare', 'return']) {
+      h.rawReply = speech;
+      const result = await g.generateSleepPlan({apiKey: 'fixture', connection: {}, profile: {},
+        context: {nightKey: '2026-10-27', requestAt: AT}, messages: [], phase, remainingRequests: 1,
+        signal: new AbortController().signal, onRequestStart: async () => {}, canContinue: async () => true,
+        commit: async () => { throw Error('unexpected tool call'); }});
+      assert.equal(result.message, speech);
+    }
+    assert.equal(h.requests.length, 3);
   });
   await test('wake removes only an exact opening of two adjacent visible old bubbles followed by new speech', async () => {
     const first = '这是专门用来模拟早安开头误抄的足够长的第一条旧消息。';

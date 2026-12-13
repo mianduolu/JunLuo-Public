@@ -14,7 +14,6 @@ import { buildSleepNearStatusFacts, parseSleepNearStatus, SLEEP_NEAR_STATUS_TASK
 import { formatChatAfterglowConversation } from '../chat/chatAfterglowProbe';
 import { estimateApiMessagesTokens, estimateTextTokens } from '../chat/contextCompression';
 import { fingerprintPromptText } from './promptCacheMetrics';
-import { readJsonObjects } from './shortJsonObjects';
 import { containsToolProtocolMarkup } from './visibleReplyExtraction';
 import type { AiConnection, AiProfile } from './types';
 import type { OpenAiCompatibleRequestMessage } from './openAiCompatibleProvider';
@@ -25,7 +24,7 @@ import { isOfficialDeepSeekV4Connection } from './toolProviderCapabilities';
 import { loadChatStateFast, loadChatSessionMessagePage, loadChatSessionMessage } from '../chat/chatStorage';
 import { buildQwenChatLayout, freezeQwenChatSource, isSiliconQwenChatConnection, readQwenChatSource,
   isQwenChatSourceDeferred, QwenChatSourceUnavailable, type QwenChatSource } from './qwenChatLayout';
-import { cleanAssistantMessageContent, type SubjectiveMessage } from './subjectiveMessages';
+import type { SubjectiveMessage } from './subjectiveMessages';
 import { loadJunluoAffectState, loadJunluoThoughtState } from '../life/junluoInnerStateStore';
 import { selectDueJunluoThoughtReview } from '../life/junluoThoughtLifecycle';
 import { canOfferAfterglowCounterIdea } from '../chat/keywordCounterStore';
@@ -37,7 +36,7 @@ import { loadJunluoDesirePromptPaper } from '../life/junluoDesireRuntime';
 import { formatSleepLocalTime } from '../life/sleepPlanPolicy';
 import { createNearStatusSleepOpportunity, type NearStatusSleepContinuation } from '../life/sleepPlanRuntime';
 import { readSleepSchedule } from '../life/sleepPlanStore';
-import { buildSleepFactsMaterial, NEAR_STATUS_SLEEP_MESSAGE_PROMPT } from '../life/sleepPlanGeneration';
+import { buildSleepFactsMaterial, NEAR_STATUS_SLEEP_MESSAGE_PROMPT, readSleepPlanMessage } from '../life/sleepPlanGeneration';
 import { sleepScheduleWriteTool, sleepScheduleToolPackage, sleepScheduleToolFor } from '../tools/builtin/lifeSleepTools';
 import { getToolDefinition, registerToolPackage } from '../tools/toolRegistry';
 import { executeToolCall } from '../tools/toolExecution';
@@ -610,8 +609,7 @@ export async function generateNearStatus(input: {
         failureReason = 'invalid-json'; retryable = !opportunity?.handoff; return;
       }
       if (opportunity?.handoff) {
-        const value = readJsonObjects(completion.content)[0] as { message?: unknown } | undefined;
-        const message = typeof value?.message === 'string' ? cleanAssistantMessageContent(value.message).trim() : '';
+        const message = readSleepPlanMessage(completion.content);
         if (message && !containsToolProtocolMarkup(message)) {
           requestDiagnostics[ordinal - 1].status = 'success';
           received = { subject: 'I', kind: 'sleep_message', content: message };
