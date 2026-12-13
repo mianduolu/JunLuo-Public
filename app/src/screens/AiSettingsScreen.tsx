@@ -1317,6 +1317,13 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               <Text style={styles.connectionDeleteText}>×</Text>
             </Pressable>
             <View style={styles.connectionActions}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`编辑连接：${connection.name}`}
+                disabled={busy} onPress={event => {
+                  event.stopPropagation();
+                  editConnection(connection);
+                }} style={styles.smallButton}>
+                <Text style={styles.smallButtonText}>编辑</Text>
+              </Pressable>
               <Pressable disabled={busy} onPress={() => void applyConnectionChoice('chat', connection.id)} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>用于聊天</Text>
               </Pressable>
