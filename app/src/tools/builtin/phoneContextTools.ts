@@ -9,6 +9,7 @@ import {
 import {
   buildPhoneUsageSummary,
   loadPhoneUsageSummary,
+  loadPhoneForegroundActivityLogs,
   loadRecentPhoneActivityLogs,
   summarizePhoneActivity,
   type PhoneActivityLog,
@@ -277,7 +278,7 @@ async function executeSummarizeRecentActivity(
     });
   }
 
-  const fallbackLogs = (await loadRecentLogs(80, diagnosticParentToken))
+  const fallbackLogs = (await loadPhoneForegroundActivityLogs(minutes, 80, diagnosticParentToken, true))
     .filter(isVisiblePhoneActivityLog)
     .filter((log) => !isBlocked(log))
     .filter((log) => isWithinMinutes(log, minutes))

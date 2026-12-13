@@ -331,8 +331,12 @@ export async function syncNativePhoneActivityLogs(
   sinceMs = 0,
   limit = 200,
   diagnosticParentToken?: number,
+  acceptLog?: (log: PhoneActivityLog) => boolean,
 ) {
-  const loadLogs = () => loadNativePhoneActivityLogs(sinceMs, limit).catch(() => [] as PhoneActivityLog[]);
+  const loadLogs = async () => {
+    const logs = await loadNativePhoneActivityLogs(sinceMs, limit).catch(() => [] as PhoneActivityLog[]);
+    return acceptLog ? logs.filter(acceptLog) : logs;
+  };
   const logs = diagnosticParentToken
     ? await observeRuntimeWorkload(
         'phone_activity.native_read',
@@ -526,35 +530,70 @@ export function buildPhoneUsageSummary(logs: readonly PhoneActivityLog[], days =
   };
 }
 
+const PHONE_SUMMARY_NATIVE_LOG_LIMIT = 5000;
+
+/** Purpose-specific import: notifications stay in their own existing read path. */
+export async function loadPhoneForegroundActivityLogs(
+  minutes: number,
+  limit: number,
+  diagnosticParentToken?: number,
+  durationOnly = false,
+): Promise<PhoneActivityLog[]> {
+  const since = Date.now() - minutes * 60 * 1000;
+  const accepts = (log: PhoneActivityLog) => log.sensitive_level !== 'blocked'
+    && isVisiblePhoneActivityLog(log)
+    && (log.kind === 'foreground_app_duration' || !durationOnly && log.kind === 'foreground_app');
+  // The native API has one existing mixed-record cap; read it once and import
+  // only useful foreground records, rather than persisting thousands of notices.
+  let importFailed = false;
+  await syncNativePhoneActivityLogs(since, PHONE_SUMMARY_NATIVE_LOG_LIMIT, diagnosticParentToken, accepts)
+    .catch(() => { importFailed = true; });
+  const loadRows = async () => {
+    const database = await getDatabase();
+    const selected: PhoneActivityRow[] = [];
+    let before: Pick<PhoneActivityRow, 'created_at' | 'id'> | undefined;
+    // Historical databases may still contain hidden system/own-App records.
+    // Page matching kinds until visibility has been applied to the final limit.
+    while (selected.length < limit) {
+      const rows = await database.getAllAsync<PhoneActivityRow>(
+        `SELECT * FROM phone_activity_logs WHERE created_at >= ? AND sensitive_level != ?
+         AND ${durationOnly ? "kind = 'foreground_app_duration'" : "kind IN ('foreground_app', 'foreground_app_duration')"}
+         ${before ? 'AND (created_at < ? OR (created_at = ? AND id < ?))' : ''}
+         ORDER BY created_at DESC, id DESC LIMIT ?`,
+        since, 'blocked', ...(before ? [before.created_at, before.created_at, before.id] : []), 80,
+      );
+      selected.push(...rows.filter(row => accepts(fromRow(row))).slice(0, limit - selected.length));
+      if (rows.length < 80) break;
+      before = rows[rows.length - 1];
+    }
+    return selected;
+  };
+  try {
+    const rows = diagnosticParentToken
+      ? await observeRuntimeWorkload('phone_activity.summary_query', loadRows,
+        items => ({ itemCount: items.length }), { parentToken: diagnosticParentToken })
+      : await loadRows();
+    const selected = rows.map(fromRow).filter(accepts);
+    if (!selected.length && importFailed) throw new Error('phone-foreground-import-unavailable');
+    return selected;
+  } catch {
+    // Keep the original local/native fallback when the App database cannot be read.
+    return (await loadNativePhoneActivityLogs(since, PHONE_SUMMARY_NATIVE_LOG_LIMIT).catch(() => []))
+      .filter(accepts).filter(log => log.created_at >= since)
+      .sort((left, right) => right.created_at - left.created_at).slice(0, limit);
+  }
+}
+
 export async function summarizePhoneActivity(
   minutes = 30,
   diagnosticParentToken?: number,
 ): Promise<PhoneActivitySummary | null> {
-  const since = Date.now() - minutes * 60 * 1000;
-  await syncNativePhoneActivityLogs(since, 120, diagnosticParentToken);
-  const loadRows = async () => {
-    const database = await getDatabase();
-    return database.getAllAsync<PhoneActivityRow>(
-      'SELECT * FROM phone_activity_logs WHERE created_at >= ? AND sensitive_level != ? ORDER BY created_at DESC LIMIT 20',
-      since,
-      'blocked',
-    );
-  };
-  const rows = diagnosticParentToken
-    ? await observeRuntimeWorkload(
-        'phone_activity.summary_query',
-        loadRows,
-        (items) => ({ itemCount: items.length }),
-        { parentToken: diagnosticParentToken },
-      )
-    : await loadRows();
-  const visibleRows = rows.map(fromRow).filter(isVisiblePhoneActivityLog);
-  const foreground = visibleRows.filter((row) => row.kind === 'foreground_app' || row.kind === 'foreground_app_duration');
+  const foreground = await loadPhoneForegroundActivityLogs(minutes, 20, diagnosticParentToken);
   const names = Array.from(new Set(foreground.map((row) => row.title || row.source).filter(Boolean))).slice(0, 4);
   return {
     status: 'ok',
     minutes,
-    count: visibleRows.length,
+    count: foreground.length,
     summary: names.length ? `最近 ${minutes} 分钟看见：${names.join('、')}` : '最近没有可用的手机活动摘要',
     updatedAt: Date.now(),
   };
