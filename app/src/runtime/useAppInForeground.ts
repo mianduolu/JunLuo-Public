@@ -6,6 +6,13 @@ function subscribe(onChange: () => void) {
   return () => subscription.remove();
 }
 
+function subscribeInactive() {
+  return () => undefined;
+}
+
 export function useAppInForeground(pageActive: boolean) {
-  return useSyncExternalStore(subscribe, () => pageActive && AppState.currentState === 'active');
+  return useSyncExternalStore(
+    pageActive ? subscribe : subscribeInactive,
+    () => pageActive && AppState.currentState === 'active',
+  );
 }
