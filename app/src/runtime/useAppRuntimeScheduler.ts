@@ -410,7 +410,7 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
           await initializeScheduleNotifications();
           await syncScheduleNotifications();
           await initializeLetterNotifications();
-          await healPendingNotificationProjectionIfPermitted();
+          await healPendingNotificationProjectionIfPermitted({ channelsAlreadyInitialized: true });
         }).catch(() => undefined);
         await runBackupProtectedTask(() => syncNearbyWorldBackgroundTask()).catch(() => undefined);
         await runBackupProtectedTask(() => resumeNearbyWorldPrecisionWatcherIfNeeded()).catch(() => undefined);

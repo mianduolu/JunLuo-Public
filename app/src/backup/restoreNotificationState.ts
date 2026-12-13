@@ -94,7 +94,7 @@ export async function runRestoreNotificationCompensation(
   };
 }
 
-export async function healPendingNotificationProjectionIfPermitted() {
+export async function healPendingNotificationProjectionIfPermitted({ channelsAlreadyInitialized = false } = {}) {
   const { cancelRetiredPeriodNotifications } = await import('../period/periodStore');
   await cancelRetiredPeriodNotifications();
   const [
@@ -114,6 +114,7 @@ export async function healPendingNotificationProjectionIfPermitted() {
   return runPendingNotificationProjectionHeal({
     hasNotificationPermission: () => scheduleNotifications.hasNotificationPermission(),
     initializeNotificationChannels: async () => {
+      if (channelsAlreadyInitialized) return;
       await scheduleNotifications.initializeScheduleNotifications();
       await letterNotifications.initializeLetterNotifications();
     },
