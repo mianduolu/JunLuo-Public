@@ -43,7 +43,7 @@ import {
   buildLetterDateTicketMaterial,
   canStartProactiveLetter,
   JUNLUO_LETTER_REPLY_PROMPT,
-  JUNLUO_PROACTIVE_LETTER_PROMPT,
+  buildProactiveLetterPrompt,
   makeLetterGenerationKey,
   parseGeneratedLetters,
   resolveLetterDateTicketWindow,
@@ -394,15 +394,16 @@ async function generateContextualLetter(input: {
       if (!await isAutomaticLetterRequestAllowed()) throw new Error('letter-automatic-disabled');
       input.onMemoryPrepared?.(createMemoryUsageReceipt(input.materials.generationKey, input.materials.usageReferences()));
       return { messages: [], responseInstruction: [latestWritingMaterials, formatContextualLetterMaterials(input.materials),
-        JUNLUO_PROACTIVE_LETTER_PROMPT].filter(Boolean).join('\n\n') };
+        buildProactiveLetterPrompt(!!input.materials.ticket)].filter(Boolean).join('\n\n') };
     },
     messages: [],
     profile: input.profile,
-    responseInstruction: [writingMaterials, materialText, JUNLUO_PROACTIVE_LETTER_PROMPT].filter(Boolean).join('\n\n'),
+    responseInstruction: [writingMaterials, materialText, buildProactiveLetterPrompt(!!input.materials.ticket)].filter(Boolean).join('\n\n'),
   });
   return parseGeneratedLetters(
     result.assistantText,
     input.materials.ticket ? [input.materials.ticket.dateId] : [],
+    result.finishReason == null || result.finishReason === 'stop' || result.finishReason === 'end_turn',
   );
 }
 

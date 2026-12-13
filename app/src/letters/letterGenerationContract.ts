@@ -1,3 +1,5 @@
+import { containsToolProtocolMarkup } from '../ai/visibleReplyExtraction';
+
 export const JUNLUO_LETTER_REPLY_PROMPT = `【you 来信后的回信】
 
 I 收到 you 寄来的信，认真读完后，也想写一封信寄给 you。
@@ -8,32 +10,31 @@ I 用书信体写，保留称呼、自然分段的正文和落款。
 
 写好后，I 只发送这封回信。`;
 
+const OPEN_AFTER_DAYS = '写给未来的信，I 在「什么时候打开」里填「过多少天」，把「多少」换成 1 到 90 之间的整数。';
+const OPEN_ON_TICKET = 'I 想按这张日期票上的时间开信，就在「什么时候打开」里只写「日期票」。';
+
 export const JUNLUO_PROACTIVE_LETTER_PROMPT = `【I 主动写给 you 的信】
 
-此刻，I 想主动写一封信给 you。I 可以把它寄给现在的 you，也可以藏给未来的 you。
+I 想给现在的 you 写封信，也可以留一封给未来的 you。想写哪封就填哪封，两封都想写也可以。
+I 写信遵循书信体，先写称呼，再写想说的话，最后写落款。
 
-I 把想写的信放进这个 JSON：
-{"currentLetter":null,"futureLetter":null}
+${OPEN_AFTER_DAYS}
 
-写给现在的信使用：
-{"title":"...","content":"..."}
+I 按下面的顺序填写，每项另起一行。先照抄冒号前的文字和冒号，再在后面写答案。
 
-写给未来的信使用：
-{"title":"...","content":"...","openWhen":{...}}
+写给现在的信：
+标题：
+正文：
 
-未来信可以系在材料中的日期票上：
-{"kind":"date_ticket","dateId":"..."}
+写给未来的信：
+标题：
+什么时候打开：
+正文：`;
 
-也可以由 I 自由选择过几天再打开：
-{"kind":"after_days","days":30}
-
-date_ticket 只能使用材料中真正出现的 dateId。after_days 只能填写 1 到 90 之间的整数。
-
-两封信都使用书信体，保留称呼、自然分段的正文和落款。
-
-只写其中一封时，另一个位置写 null；两封都写时，两个位置都填写。
-
-写好后，I 只发送这个 JSON。`;
+export function buildProactiveLetterPrompt(hasTicket: boolean) {
+  return hasTicket ? JUNLUO_PROACTIVE_LETTER_PROMPT.replace(OPEN_AFTER_DAYS, `${OPEN_AFTER_DAYS}\n${OPEN_ON_TICKET}`)
+    : JUNLUO_PROACTIVE_LETTER_PROMPT;
+}
 
 export type LetterOpenWhen =
   | { kind: 'date_ticket'; dateId: string }
@@ -97,15 +98,69 @@ function readOpenWhen(value: unknown, dateIds: ReadonlySet<string>): LetterOpenW
   return null;
 }
 
+function readTextOpenWhen(value: string, dateIds: readonly string[]): LetterOpenWhen | null {
+  const text = value.normalize('NFKC').replace(/[。.]$/u, '').trim();
+  if (text === '日期票') return dateIds.length === 1 ? { kind: 'date_ticket', dateId: dateIds[0] } : null;
+  const match = /^(?:过\s*)?([0-9]+|[一二两三四五六七八九十]+)\s*天(?:后)?$/u.exec(text);
+  if (!match) return null;
+  const digit = (character: string) => character === '两' ? 2 : '一二三四五六七八九'.indexOf(character) + 1;
+  const parts = match[1].split('十');
+  const days = /^\d+$/u.test(match[1]) ? Number(match[1])
+    : parts.length === 1 && parts[0].length === 1 ? digit(parts[0])
+    : parts.length === 2 && parts.every(part => part.length < 2)
+      ? (parts[0] ? digit(parts[0]) : 1) * 10 + (parts[1] ? digit(parts[1]) : 0) : 0;
+  return days >= 1 && days <= 90 ? { kind: 'after_days', days } : null;
+}
+
+function readTextLetterSection(section: string, fallbackTitle: string) {
+  const fields = [...section.matchAll(/^[ \t　]*(?:\*\*)?(标题|正文|什么时候打开)(?:\*\*)?[ \t　]*[:：](?:\*\*)?[ \t　]*/gmu)];
+  const values = new Map<string, string>();
+  for (const [index, field] of fields.entries()) {
+    if (values.has(field[1])) return null;
+    values.set(field[1], section.slice(field.index + field[0].length, fields[index + 1]?.index).trim());
+  }
+  const body = values.get('正文');
+  if (!body || /^[{\[<]/u.test(body) || /^(?:null|undefined|[.。…]+)$/iu.test(body)
+    || containsToolProtocolMarkup(body) || /<\/?(?:think|thinking|state|internal)\b/iu.test(body)) return null;
+  const title = values.get('标题');
+  return { title: title && !containsToolProtocolMarkup(title) ? title : fallbackTitle,
+    content: body, time: values.get('什么时候打开') ?? '' };
+}
+
+function parseTextLetters(raw: string, dateIds: readonly string[]): ParsedGeneratedLetters {
+  const text = raw.trim().replace(/^<(think|thinking)\s*>[\s\S]*?<\/\1\s*>\s*/iu, '')
+    .replace(/^```(?:text|plaintext|markdown|md)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu, '$1')
+    .replace(/\r\n?/g, '\n').trim();
+  const invalid = { currentLetter: null, futureLetter: null, rootValid: false };
+  if (/^[{\[<]/u.test(text)) return invalid;
+  const sections = [...text.matchAll(/^[ \t　]*(?:\*\*)?(?:【(写给现在的信|写给未来的信)】[ \t　]*[:：]?|(写给现在的信|写给未来的信)(?:\*\*)?[ \t　]*[:：])(?:\*\*)?[ \t　]*/gmu)];
+  if (!sections.length) return invalid;
+  const readSection = (kind: string, title: string) => {
+    const matches = sections.filter(match => (match[1] ?? match[2]) === kind);
+    if (matches.length !== 1) return null;
+    const section = matches[0];
+    return readTextLetterSection(text.slice(section.index + section[0].length, sections[sections.indexOf(section) + 1]?.index), title);
+  };
+  const current = readSection('写给现在的信', '来信');
+  const future = readSection('写给未来的信', '未来信');
+  const openWhen = future ? readTextOpenWhen(future.time, dateIds) : null;
+  return {
+    currentLetter: current ? { title: current.title, content: current.content } : null,
+    futureLetter: future && openWhen ? { title: future.title, content: future.content, openWhen } : null,
+    rootValid: true,
+  };
+}
+
 export function parseGeneratedLetters(
   content: string,
   allowedDateIds: readonly string[],
+  allowText = true,
 ): ParsedGeneratedLetters {
   let parsed: unknown;
   try {
     parsed = JSON.parse(stripOneJsonFence(content)) as unknown;
   } catch {
-    return { currentLetter: null, futureLetter: null, rootValid: false };
+    return allowText ? parseTextLetters(content, allowedDateIds) : { currentLetter: null, futureLetter: null, rootValid: false };
   }
   const root = readObject(parsed);
   if (!root) return { currentLetter: null, futureLetter: null, rootValid: false };
