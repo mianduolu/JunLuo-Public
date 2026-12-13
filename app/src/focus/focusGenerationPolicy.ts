@@ -6,32 +6,30 @@ export const JUNLUO_FOCUS_INVITATION_TASK_PROMPT = `【I 想和 you 一起专注
 
 I 想专心做一会儿自己的事，也想问问 you，愿不愿意一起来，各自专注一段时间。
 
-I 在 message 里写邀请 you 的话，在 activity 里简短写清楚自己这次准备专注做的一件事。
+I 在「消息正文」里写邀请 you 的话。
+I 在「我想做的事」里写自己打算做的一件事。想读清单里的东西，就写那一项的编号。
 
-如果这次想读点什么，I 就从材料清单里选一项，把编号填进 readingId；做别的事时填 null。
+I 按下面的顺序填写，每项另起一行。先照抄冒号前的文字和冒号，再在后面写答案。
 
-{"message":"...","activity":"...","readingId":null}
-
-写好后，I 只发送这个 JSON。`;
+消息正文：
+我想做的事：`;
 
 export const JUNLUO_FOCUS_CURRENT_READING_INVITATION_PROMPT = `【I 想和 you 一起专注】
 
 I 想接着做手头的事，也想问问 you，愿不愿意一起来，各自专注一段时间。
 I 直接写邀请 you 的话。`;
 
-export const JUNLUO_FOCUS_ACTIVITY_OPENING_PROMPT = `【共同专注中的一小段话】
+export const JUNLUO_FOCUS_ACTIVITY_OPENING_PROMPT = `I 在「消息正文」里写想对 you 说的话。
 
-和 you 一起专注时，I 偶尔也想抬头说说自己这边的动静，再听听 you 那边怎么样了。
+等手上这件事的时间到了，I 想接着做什么？I 把答案写在「接下来」里。
+想换一件事，写想做的事。
+想读清单里的东西，写那一项的编号。
+想接着做同一件事，写「继续」。
 
-I 把想说的话写进 message。
+I 按下面的顺序填写，每项另起一行。先照抄冒号前的文字和冒号，再在后面写答案。
 
-到了原定结束时间，I 想继续现在的活动，就在 next 填 continue；想换一项活动，就填 switch，把接下来要做什么写进 nextActivity。继续时，nextActivity 填 null。
-
-换成阅读时，I 从材料清单里选一项，把编号填进 readingId；构思或整理想法时填 null。继续现在的活动时，也填 null。
-
-{"message":"...","next":"continue","nextActivity":null,"readingId":null}
-
-写好后，I 只发送这个 JSON，you 就能看到啦。`;
+消息正文：
+接下来：`;
 
 import type { ReadingBook } from '../reading/readingTypes';
 import { buildProgrammeCollectionMaterial, interleaveReadingItems, programmePreparationText, readingProgressText } from '../reading/readingProgrammePolicy';

@@ -81,8 +81,35 @@ async function main() {
   reading = { books: [] };
   raw = '{"message":"一起画画吗？","activity":"临摹","readingId":null}';
   assert.equal((await focus.generateFocusInvitation(options)).baiyunActivity, '临摹');
-  assert.match(requests.at(-1).messages.at(-1).content, /readingId/);
+  assert.match(requests.at(-1).messages.at(-1).content, /我想做的事：/);
+  assert.doesNotMatch(requests.at(-1).messages.at(-1).content, /readingId|JSON/);
   console.log('PASS focus opening, companion, sleep logs and current-book invitation');
+
+  reading = { books: [{ id: 'book-1', title: '合成书籍' }] };
+  for (const [activity, expected] of [['编号：book-1', '读《合成书籍》'], ['临摹', '临摹'], ['book-missing', null],
+    ['143', null], ['继续', null], ['book-1\n我想做的事：临摹', null]]) {
+    raw = '消息正文：一起做点什么吧。\n我想做的事：' + activity;
+    const invitation = await focus.generateFocusInvitation(options);
+    assert.equal(invitation?.baiyunActivity ?? null, expected);
+    if (expected) assert.equal(invitation.message, '一起做点什么吧。');
+  }
+  const choices = [];
+  const opening = { ...options, openingActivity: { remainingActivityMinutes: 10, focusMinutes: 25 },
+    onNextActivity: async choice => { choices.push(choice); } };
+  for (const response of ['消息正文：这边快整理好了。\n接下来：继续。',
+    '消息正文：这边快整理好了。\n接下来：book-1', '这边快整理好了。\n接下来：book-missing',
+    '这边快整理好了。', '{"message":"这边快整理好了。","next":"switch","nextActivity":"临摹","readingId":null}']) {
+    raw = response;
+    assert.equal(await focus.generateFocusOpening(opening), '这边快整理好了。');
+  }
+  assert.deepEqual(choices, [
+    { next: 'continue', nextActivity: null, readingId: null },
+    { next: 'switch', nextActivity: '读《合成书籍》', readingId: 'book-1' },
+    { next: 'switch', nextActivity: '临摹', readingId: null },
+  ]);
+  assert.match(requests.at(-1).messages.at(-1).content, /接下来：/);
+  assert.doesNotMatch(requests.at(-1).messages.at(-1).content, /nextActivity|JSON/);
+  console.log('PASS labelled focus choices, legacy choices and unknown reading IDs');
 
   const posts = load('posts/baiyunPostContract');
   const postMaterials = load('posts/baiyunPostReplyMaterials');

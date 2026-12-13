@@ -139,6 +139,34 @@ function parseFocusMessageEnvelope(content: string, onFailure?: AiOptions['onFai
   }
 }
 
+function readFocusChoiceAnswer(raw: string, activityLabel: '接下来' | '我想做的事', books: Array<{ id: string; title: string }>) {
+  const text = stripJsonFence(raw).replace(/\r\n?/g, '\n');
+  if (/^[{\[<]/u.test(text)) return null;
+  const [first, second, extra] = text.matchAll(/^[ \t]*(消息正文|接下来|我想做的事)[ \t]*[:：][ \t]*/gmu);
+  if (!first) return null;
+  const firstIsBody = first[1] === '消息正文';
+  const message = firstIsBody ? text.slice(first.index + first[0].length, second?.index).trim()
+    : text.slice(0, first.index).trim();
+  const activityHeader = firstIsBody ? second : first;
+  if (activityHeader?.[1] !== activityLabel || (firstIsBody ? extra : second)) {
+    return { message, choice: null };
+  }
+  const activity = text.slice(activityHeader.index + activityHeader[0].length).trim().replace(/^编号[：:\s]+/u, '');
+  if (/^继续[。]?$/u.test(activity)) {
+    return { message, choice: activityLabel === '接下来'
+      ? parseFocusNextActivityChoice({ next: 'continue', nextActivity: null, readingId: null }, books) : null };
+  }
+  const book = books.find(item => item.id === activity);
+  if (!book) {
+    const visible = extractSafeDirectPlainText({ raw: activity, forbiddenStandaloneTokens: ['null', 'undefined'] });
+    if (visible.status !== 'visible' || /^(?:\d+$|(?:text-)?book[-_]|programme[-_]|reading[-_])/iu.test(activity)
+      || /<\/?think(?:ing)?(?:\s|>)/iu.test(activity)) return { message, choice: null };
+  }
+  return { message, choice: parseFocusNextActivityChoice({
+    next: 'switch', nextActivity: book ? `读《${book.title}》` : activity, readingId: book?.id ?? null,
+  }, books) };
+}
+
 async function requestRawText({ apiKey, connection, skipGlobalCognition, shortRequestThinkingMode, onFailure, memoryRequest }: AiOptions, messages: ApiChatMessage[],
   readTimerPaused?: () => boolean, memory?: Awaited<ReturnType<typeof import('./focusMemoryRuntime')['prepareFocusMemory']>>,
   onMemoryPrepared?: AiOptions['onMemoryPrepared'], timeoutMs = FOCUS_REQUEST_TIMEOUT_MS) {
@@ -303,6 +331,12 @@ export async function generateFocusOpening(options: AiOptions & FocusContext) {
   ], options.readTimerPaused, memory, options.onMemoryPrepared, FOCUS_OPENING_TIMEOUT_MS);
   if (openingPaper) {
     if (!content.trim()) return '';
+    const textAnswer = readFocusChoiceAnswer(content, '接下来', reading?.books ?? []);
+    if (textAnswer) {
+      const message = parseFocusMessageEnvelope(textAnswer.message, options.onFailure, normalizeFocusOpeningText);
+      if (message && textAnswer.choice) await options.onNextActivity?.(textAnswer.choice).catch(() => undefined);
+      return message;
+    }
     try {
       const parsed = JSON.parse(stripJsonFence(content)) as Record<string, unknown>;
       const message = typeof parsed?.message === 'string' ? normalizeFocusOpeningText(parsed.message) : '';
@@ -311,7 +345,7 @@ export async function generateFocusOpening(options: AiOptions & FocusContext) {
       const choice = parseFocusNextActivityChoice(parsed, reading?.books ?? []);
       if (choice) await options.onNextActivity?.(choice).catch(() => undefined);
       return message;
-    } catch { reportFocusGenerationFailure(options.onFailure, { code: 'visible_envelope_invalid' }); return ''; }
+    } catch { return parseFocusMessageEnvelope(content, options.onFailure, normalizeFocusOpeningText); }
   }
   return parseFocusMessageEnvelope(content, options.onFailure, normalizeFocusOpeningText);
 }
@@ -454,6 +488,13 @@ export async function generateFocusInvitation(options: GenerateFocusInvitationOp
     const message = parseFocusMessageEnvelope(content, options.onFailure);
     return message ? { message, baiyunActivity: `读《${reading.current.title}》`, readingId: reading.current.bookId,
       readingActivityId: reading.current.activityId } : null;
+  }
+  const textAnswer = readFocusChoiceAnswer(content, '我想做的事', reading.books);
+  if (textAnswer) {
+    const message = parseFocusMessageEnvelope(textAnswer.message, options.onFailure);
+    const choice = textAnswer.choice;
+    return message && choice?.nextActivity ? { message, baiyunActivity: normalizeFocusText(choice.nextActivity, true),
+      readingId: choice.readingId, readingActivityId: undefined } : null;
   }
   try {
     const parsed = JSON.parse(stripJsonFence(content)) as Record<string, unknown> | null;
