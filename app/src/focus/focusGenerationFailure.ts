@@ -2,10 +2,24 @@ import { classifyChatReplyFailure, type ChatReplyFailureCode } from '../chat/cha
 import type { ChatReplyDiagnostics } from '../ai/openAiCompatibleProvider';
 
 export type FocusGenerationFailure = {
-  code: ChatReplyFailureCode | 'focus_configuration_missing';
+  code: ChatReplyFailureCode | 'focus_configuration_missing' | 'focus_answer_blocked' | 'focus_answer_tool' | 'focus_answer_interrupted';
   timeoutMs?: number;
   httpStatus?: number;
 };
+
+export function focusAnswerFailure(finish: unknown, value: unknown): FocusGenerationFailure | undefined {
+  const message = value && typeof value === 'object' && !Array.isArray(value)
+    ? value as { refusal?: unknown; tool_calls?: unknown; function_call?: unknown } : undefined;
+  if (finish === 'content_filter' || (typeof message?.refusal === 'string' && message.refusal.trim())) {
+    return { code: 'focus_answer_blocked' };
+  }
+  if (finish === 'tool_calls' || finish === 'function_call'
+    || (Array.isArray(message?.tool_calls) && message.tool_calls.length > 0) || message?.function_call != null) {
+    return { code: 'focus_answer_tool' };
+  }
+  if (finish != null && finish !== '' && finish !== 'stop' && finish !== 'end_turn'
+    && finish !== 'length' && finish !== 'max_tokens') return { code: 'focus_answer_interrupted' };
+}
 
 export function reportFocusGenerationFailure(observer: ((failure: FocusGenerationFailure) => void) | undefined, failure: FocusGenerationFailure) {
   try { observer?.(failure); } catch { /* A technical observer must not change the generation result. */ }
@@ -41,6 +55,9 @@ export function formatFocusGenerationFailure(failure: FocusGenerationFailure | u
     case 'model_authentication_failed': reason = '模型服务拒绝了身份或权限验证。'; break;
     case 'model_http_failed': reason = '模型服务返回错误状态。'; break;
     case 'provider_payload_invalid': reason = '模型服务返回的数据无法解析。'; break;
+    case 'focus_answer_blocked': reason = '模型接口报告过滤或拒答。'; break;
+    case 'focus_answer_tool': reason = '接口返回了工具调用，没有可采用的专注正文。'; break;
+    case 'focus_answer_interrupted': reason = '模型接口未正常结束。'; break;
     case 'visible_envelope_invalid': reason = '回复正文的格式无法解析。'; break;
     case 'model_visible_text_missing': reason = '模型没有返回可显示的正文。'; break;
     case 'model_cancelled': reason = '本次模型请求已取消。'; break;

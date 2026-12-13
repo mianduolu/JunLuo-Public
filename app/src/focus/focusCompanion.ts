@@ -29,7 +29,7 @@ import { loadFocusReadingContext } from './focusReadingRuntime';
 import type { FocusLogEntry, FocusMode } from './focusStore';
 import { buildFocusCareRequestMessages } from './focusChatProtocol';
 import type { FocusSleepLogKind } from './focusSleepPolicy';
-import { classifyFocusGenerationFailure, focusEmptyReplyFailure, reportFocusGenerationFailure, type FocusGenerationFailure } from './focusGenerationFailure';
+import { classifyFocusGenerationFailure, focusAnswerFailure, focusEmptyReplyFailure, reportFocusGenerationFailure, type FocusGenerationFailure } from './focusGenerationFailure';
 import type { FocusMemoryRequest, FocusMemoryReceipt } from './focusMemoryRuntime';
 
 export {
@@ -223,7 +223,12 @@ async function requestRawText({ apiKey, connection, skipGlobalCognition, shortRe
       }
       const first: unknown = choices[0];
       if (!first || typeof first !== 'object' || Array.isArray(first)) return invalidPayload();
-      const message = (first as { message?: unknown }).message;
+      const { message, finish_reason: finishReason } = first as { message?: unknown; finish_reason?: unknown };
+      const failure = focusAnswerFailure(finishReason, message);
+      if (failure) {
+        reportFocusGenerationFailure(onFailure, failure);
+        return '';
+      }
       if (!message || typeof message !== 'object' || Array.isArray(message)
         || !Object.hasOwn(message, 'content')) return invalidPayload();
       const content = (message as { content: unknown }).content;
