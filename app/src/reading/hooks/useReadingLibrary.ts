@@ -134,8 +134,8 @@ export function useReadingLibrary({ busy, openBook, setBusy }: Options) {
     const refreshed = await runBackupRestoreDataEpochCommit(dataEpoch, async () => {
       let maintenanceError: unknown = null;
       try {
-        await migrateReadingStorageIfNeeded({ noteScope: 'library' });
-        await settleInterruptedProgrammePreparations();
+        const currentBooks = await migrateReadingStorageIfNeeded({ noteScope: 'library' });
+        await settleInterruptedProgrammePreparations(currentBooks);
       } catch (error) {
         maintenanceError = error;
       }

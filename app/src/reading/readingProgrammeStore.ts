@@ -42,10 +42,10 @@ export async function addProgrammeToLibrary(input: { title: string; sourceUrl: s
 }
 
 /** An interrupted download is not a live job. Explicit retry may finish a saved source locally. */
-export async function settleInterruptedProgrammePreparations() {
+export async function settleInterruptedProgrammePreparations(knownBooks?: readonly ReadingBook[]) {
   const epoch = captureBackupRestoreDataEpoch();
   if (epoch === null) throw new Error('programme-restore');
-  const snapshot = await loadReadingLibraryStrict();
+  const snapshot = knownBooks ?? await loadReadingLibraryStrict();
   if (!snapshot.some(book => book.programme?.preparation === 'preparing')) return;
   return commit(epoch, async () => {
     const books = await loadReadingLibraryStrict();
