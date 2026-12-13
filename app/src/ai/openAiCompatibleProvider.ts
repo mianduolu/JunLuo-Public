@@ -9,6 +9,7 @@ import { buildChatImageVisionPrompt, type ChatImageVisionMaterial } from './chat
 import { getChatTransportErrorDetails, normalizeChatProviderRequestId, readChatProviderHost, requestObservedChatCompletion } from './chatCompletionTransport';
 import { buildCompiledSystemPromptResult } from './builtInSystemPrompt';
 import { buildAmbientContext } from './ambientContext';
+import { readOrdinaryContactTextAnswer } from '../proactive/ordinaryContactTextAnswer';
 import { isReplyOnlyHistoryLabels } from './replyTransportFormatting';
 import { buildChatModelParameterPayload, buildToolProviderTransportParameters, isOfficialQwen27bConnection, isOfficialQwen397bConnection, isOfficialQwenMaxConnection } from './modelParameters';
 import type { ToolProviderCapabilitySource } from './toolProviderCapabilities';
@@ -190,6 +191,7 @@ export type ChatOptions = TestOptions & {
   signal?: AbortSignal;
   toolAgentProtocolMode?: boolean;
   allowPhoneEmergencySilence?: boolean;
+  ordinaryContactTextAnswer?: boolean;
   wishPackageEntry?: boolean;
   toolMode?: JunLuoChatToolMode;
   toolChoice?: 'auto' | 'required' | 'none';
@@ -1815,6 +1817,8 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
     : connection.preset === 'ollama' && typeof message?.reasoning === 'string' ? message.reasoning.length : 0;
   const finishReason = payload.choices?.[0]?.finish_reason;
   const wasTruncated = finishReason === 'length' || finishReason === 'max_tokens';
+  const readsOrdinaryText = options.ordinaryContactTextAnswer === true && contextSource === 'proactive.ordinary'
+    && toolAgentProtocolMode && responseEnvelopeMode === 'messages_only' && !allowPhoneEmergencySilence;
   const assistantToolCallMessage = buildAssistantToolCallMessage(
     message,
     rawAssistantContent,
@@ -1918,6 +1922,16 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
     rawEnvelopeForSemanticParsing = visibleReply.status === 'visible'
       ? getSemanticEnvelopeForVisibleReply(visibleReply)
       : internalEnvelopeCandidate;
+  } else if (readsOrdinaryText) {
+    const refused = message && 'refusal' in message && typeof message.refusal === 'string' && message.refusal.trim();
+    const complete = !refused && (finishReason == null || finishReason === 'stop' || finishReason === 'end_turn');
+    const hasToolCall = message?.tool_calls?.length || (message && 'function_call' in message && message.function_call != null);
+    const messages = complete && !hasToolCall
+      ? readOrdinaryContactTextAnswer(rawDirectContent) : [];
+    visibleReply = extractVisibleReplyFromRaw({
+      raw: messages.length ? JSON.stringify({ messages }) : complete || wasTruncated ? rawDirectContent : '',
+      allowPlainText: false,
+    });
   } else {
     const directContent = semanticPrefixCompletionRequested
       ? restoreBaiyunSemanticPrefixCompletion(rawDirectContent, semanticEnvelopeProtocol)
@@ -1941,7 +1955,7 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
       : visibleReply.raw;
   const visibleAssistantText = semanticEnvelopeProtocol === 'single_root_json'
     ? (visibleReply.status === 'visible' ? visibleReply.messages.join('\n') : '')
-    : legacyEnvelopeContent;
+    : readsOrdinaryText && visibleReply.status !== 'visible' ? '' : legacyEnvelopeContent;
   const contentForToolParsing = semanticEnvelopeProtocol === 'single_root_json'
     ? visibleAssistantText
     : legacyEnvelopeContent;

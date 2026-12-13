@@ -148,6 +148,7 @@ export async function runOrdinaryProactiveToolTurn({
   dataEpoch,
   profile,
   responseInstruction,
+  ordinaryContactTextAnswer,
   allowPhoneEmergencySilence,
   sourceMessageId,
   sourceSessionId,
@@ -172,6 +173,7 @@ export async function runOrdinaryProactiveToolTurn({
   dataEpoch: number;
   profile: AiProfile;
   responseInstruction: string;
+  ordinaryContactTextAnswer?: boolean;
   allowPhoneEmergencySilence?: boolean;
   sourceMessageId: string;
   sourceSessionId: string;
@@ -253,6 +255,7 @@ export async function runOrdinaryProactiveToolTurn({
       ],
       profile,
       responseInstruction,
+      ordinaryContactTextAnswer,
       allowPhoneEmergencySilence,
       signal,
       ...(refreshTriggerSystemMessage ? { refreshMemoryMaterials: async () => {

@@ -28,7 +28,7 @@ function fixture(root=sourceRoot){
   'ai/promptDiagnostics':{recordPromptRuntimeSnapshot(){},beginProactiveRequestCapture(){},finishProactiveRequestCapture(){}},
   'ai/promptContextProfile':{getPromptContextProfileForSource:()=> 'synthetic',getPromptOutputAudienceForSource:()=> 'you',isPromptContextSource:()=>true},
   'ai/behavior/actionSemantic':{BAIYUN_SEMANTIC_SIGNAL_KINDS:[]},
-  'ai/behavior/actionChatSemantic':{BAIYUN_PROVIDER_EMPTY_SUCCESS_CODE:'provider_empty_success'},
+  'ai/behavior/actionChatSemantic':{BAIYUN_PROVIDER_EMPTY_SUCCESS_CODE:'provider_empty_success',isBaiyunChatSemanticOutputTailProtocol:()=>false},
   'tools/toolCallProtocol':{parseOpenAiToolCalls:()=>({rawCallCount:0,invocations:[],errors:[]}),parsePromptJsonToolInvocations:()=>({rawCallCount:0,invocations:[],errors:[]})},
  };
  const FakeDate=class extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};
@@ -39,7 +39,7 @@ function fixture(root=sourceRoot){
  };
  function load(key){
   if(mocks[key])return mocks[key];if(cache.has(key))return cache.get(key).exports;
-  if(!['ai/openAiCompatibleProvider','ai/chatCompletionTransport','ai/visibleReplyExtraction','ai/replyTransportFormatting','ai/responseEvidenceWire','ai/promptCacheRequest'].includes(key))return {};
+  if(!['ai/openAiCompatibleProvider','ai/chatCompletionTransport','ai/visibleReplyExtraction','ai/replyTransportFormatting','ai/responseEvidenceWire','ai/promptCacheRequest','ai/bailianTextRequestTimeout','proactive/ordinaryContactTextAnswer'].includes(key))return {};
   const file=path.join(key==='ai/openAiCompatibleProvider'?root:workspace,'app/src',key+'.ts'),module={exports:{}};cache.set(key,module);
   const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2023}}).outputText;
   vm.runInNewContext('(function(require,module,exports){'+js+'\n})',context)(name=>load(name.startsWith('.')?path.posix.normalize(path.posix.join(path.posix.dirname(key),name)):name),module,module.exports);
@@ -121,6 +121,46 @@ async function interruptedBody(cause,cooperative){
  return{f,outcome,settledBeforeLateBody,finishedBeforeLateBody,childAborted:child.aborted};
 }
 async function suite(){
+ const contactOptions = {
+  contextSource: 'proactive.ordinary', responseEnvelopeMode: 'messages_only',
+  semanticEnvelopeProtocol: 'legacy_tagged', toolAgentProtocolMode: true, ordinaryContactTextAnswer: true,
+ };
+ await test('ordinary contact first request and tool continuation adopt only the speech in the answer', async () => {
+  const expected = ['这里有个小主意。\n我想试试看。', '还有一件好玩的事。'];
+  for (const withToolReceipt of [false, true]) {
+   const f = fixture(workspace);
+   f.sample.choices[0].message.content = '【消息正文】\n' + expected.join('\n\n');
+   const continuationMessages = withToolReceipt ? [{ subject: 'I', kind: 'tool_result', callId: 'fixture-call',
+    toolId: 'fixture.read', content: 'fixture receipt' }] : [];
+   const result = await f.run({ ...contactOptions, continuationMessages, transportRequestKind: withToolReceipt ? 'tool_continuation' : 'initial' });
+   assert.deepEqual(JSON.parse(result.assistantText).messages, expected);
+   assert.equal(JSON.parse(f.bodies[0]).messages.some(message => message.role === 'tool'), withToolReceipt);
+   clean(f);
+  }
+ });
+ await test('ordinary contact keeps legacy messages and rejects incomplete or technical text', async () => {
+  const f = fixture(workspace);
+  f.sample.choices[0].message.content = '{"messages":["老格式也照常读。"]}';
+  assert.deepEqual(JSON.parse((await f.run(contactOptions)).assistantText).messages, ['老格式也照常读。']);
+  for (const [content, finish_reason] of [
+   ['消息正文：', 'stop'], ['消息正文：还没写完', 'length'], ['消息正文：<tool_call>secret</tool_call>', 'stop'],
+   ['消息正文：你好。\n材料分享：不应传给用户', 'stop'], ['消息正文：供应商拦下了这句。', 'content_filter'],
+  ]) {
+   const rejected = fixture(workspace);
+   rejected.sample.choices[0] = { finish_reason, message: { content } };
+   const { result, error } = await tracked(rejected, contactOptions).work;
+   assert.ok(error || !result.assistantText, content);
+   assert.equal(rejected.fetchCalls(), 1);
+  }
+ });
+ await test('special phone emergency keeps explicit silence', async () => {
+  const f = fixture(workspace);
+  f.sample.choices[0].message.content = '{"messages":[]}';
+  const result = await f.run({ ...contactOptions, allowPhoneEmergencySilence: true });
+  assert.equal(result.silent, true);
+  assert.deepEqual(Array.from(result.contents), []);
+  clean(f);
+ });
  for(const mode of ['fetch','xhr'])await test(mode+': normal request body/counts match production and all listeners are cleaned',async()=>{
   const results=[];
   for(const root of [workspace,sourceRoot]){
@@ -220,7 +260,7 @@ async function suite(){
    assert.equal(f.events.at(-1).outcome,cause==='external'?'aborted':'timeout');
    assert.equal(f.events.at(-1).httpStatus,undefined);assert.equal(f.replies.length,0);clean(f);
   });
- assert.equal(rows.length,20,'all new groups must complete');
+ assert.equal(rows.length,23,'all groups must complete');
  const failed=rows.filter(x=>!x.passed).length;
  console.log(JSON.stringify({sourceRoot,passed:rows.length-failed,failed,externalNetworkCalls:0,legacySuitesRun:0}));
  if(failed)process.exitCode=1;

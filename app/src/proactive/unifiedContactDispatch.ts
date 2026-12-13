@@ -37,7 +37,7 @@ import { getCameraObservationResponse } from '../camera/cameraObservationStore';
 import { runOrdinaryProactiveToolTurn } from './proactiveToolTurn';
 import { parseOrdinaryProactiveLiteResponseWithDiagnostics, recoverCompleteProactiveLiteResponse } from './proactiveLitePrompt';
 import { recordActiveMessageDelivery, loadActiveMessageCoordinatorSnapshot } from './activeMessageCoordinator';
-import { contactIsPaused, contactOpportunityDecision, contactWaitMs, finishContactOpportunity, selectContactMotives, UNIFIED_CONTACT_TASK,
+import { contactIsPaused, contactOpportunityDecision, contactWaitMs, finishContactOpportunity, selectContactMotives, UNIFIED_CONTACT_TASK, ORDINARY_CONTACT_TEXT_TASK,
   SLEEPING_BODY_CONTACT_TASK, CONTACT_DAY_LIMIT, CONTACT_MODEL_REQUEST_TIMEOUT_MS, contactLocalDay, contactMessageId, isContactPastMemorySource, type ContactOpportunity } from './unifiedContact';
 import { changeUnifiedContactState, readUnifiedContactState, readContactPause, recoverStoredUnifiedContactMessages, type ContactToolReceipt } from './unifiedContactStore';
 import { buildUnifiedContactFacts, buildContactHandoffMaterial, buildContactMotivePaper, selectContactMaterialEntries, contactCareSelection, shouldOfferOrdinaryContactLifeItem,
@@ -627,6 +627,9 @@ async function dispatch(input: {
           && (actual.status !== 'finished' || actual.reason === 'delivered')
           && await valid(actual) === 'valid' && Date.now() < actual.expiresAt;
       };
+      const ordinaryContactTextAnswer = !opportunity.important && !opportunity.phoneEmergency;
+      const contactTask = currentActual.asleep && opportunity.important ? SLEEPING_BODY_CONTACT_TASK
+        : ordinaryContactTextAnswer ? ORDINARY_CONTACT_TEXT_TASK : UNIFIED_CONTACT_TASK;
       const cameraContinuation = createCameraReplyContinuation({
         current: currentCameraReply,
         delivered: async () => {
@@ -647,7 +650,8 @@ async function dispatch(input: {
                 ? { qwenChatLayout: contactQwenChatMode(opportunity), messages } : {}),
               sourceSessionId: sessionId, sourceMessageId: opportunity.id, triggerSystemMessage: facts,
               recoveryContext: !opportunity.important && !opportunity.phoneEmergency ? opportunity.scheduleRecovery?.context : undefined,
-              responseInstruction: `${currentActual.asleep && opportunity.important ? SLEEPING_BODY_CONTACT_TASK : UNIFIED_CONTACT_TASK}\n\n${instruction}`,
+              responseInstruction: `${contactTask}\n\n${instruction}`,
+              ordinaryContactTextAnswer,
               bodyOnlyRetry: { continuationMessages: event.continuationMessages, completedResults: [event.result] },
               beforeModelRequest: async () => {
                 if (opportunity.qwenChatSource) await readQwenChatSource(contactQwenChatSource(opportunity), loadChatSessionMessage, input.connection, contactQwenChatMode(opportunity));
@@ -715,7 +719,8 @@ async function dispatch(input: {
         } : {}),
         recoveryContext: !opportunity.important && !opportunity.phoneEmergency ? opportunity.scheduleRecovery?.context : undefined,
         responseInstruction: opportunity.phoneEmergency ? PHONE_EMERGENCY_CONTACT_TASK
-          : currentActual.asleep && opportunity.important ? SLEEPING_BODY_CONTACT_TASK : UNIFIED_CONTACT_TASK,
+          : contactTask,
+        ordinaryContactTextAnswer,
         allowPhoneEmergencySilence: !!opportunity.phoneEmergency,
         bodyOnlyRetry: retry,
         beforeModelRequest: async () => {
