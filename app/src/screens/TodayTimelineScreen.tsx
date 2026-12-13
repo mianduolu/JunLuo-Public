@@ -38,6 +38,7 @@ type HourSection = {
 };
 
 const MAX_ITEMS_PER_COLUMN = 3;
+const HOUR_MS = 60 * 60 * 1000;
 
 function startOfTodayMs(now = new Date()) {
   const date = new Date(now);
@@ -66,8 +67,8 @@ function buildHourSections(dateKey: string, now = Date.now()): HourSection[] {
 
   return Array.from({ length: latestHour + 1 }, (_, index) => {
     const hour = latestHour - index;
-    const startAt = start + hour * 60 * 60 * 1000;
-    const endAt = isToday ? Math.min(now, startAt + 60 * 60 * 1000) : startAt + 60 * 60 * 1000;
+    const startAt = start + hour * HOUR_MS;
+    const endAt = isToday ? Math.min(now, startAt + HOUR_MS) : startAt + HOUR_MS;
     return {
       endAt,
       hour,
@@ -83,10 +84,15 @@ function entryTime(entry: AssistantTimelineEntry | PhoneActivityLog) {
   return entry.started_at ?? entry.created_at;
 }
 
-function inHour(time: number, section: HourSection) {
-  return time >= section.startAt && time < section.startAt + 60 * 60 * 1000;
+function groupByHour<T>(entries: readonly T[], startAt: number, hourCount: number, timeOf: (entry: T) => number) {
+  const grouped = Array.from({ length: hourCount }, (): T[] => []);
+  for (const entry of entries) {
+    const hour = Math.floor((timeOf(entry) - startAt) / HOUR_MS);
+    if (hour >= 0 && hour < hourCount) grouped[hour].push(entry);
+  }
+  for (const hour of grouped) hour.sort((left, right) => timeOf(right) - timeOf(left));
+  return grouped;
 }
-
 
 function sourceLabel(entry: AssistantTimelineEntry) {
   if (entry.source === 'chat-afterglow') return '聊天余韵';
@@ -186,7 +192,16 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
   const loadGeneration = useRef(0);
 
   const sections = useMemo(() => buildHourSections(selectedDateKey, now), [now, selectedDateKey]);
-  const assistantTimelineEntries = useMemo(() => day?.timelineEntries ?? [], [day]);
+  const firstHourAt = sections[sections.length - 1].startAt;
+  const hourCount = sections.length;
+  const assistantEntriesByHour = useMemo(
+    () => groupByHour(day?.timelineEntries ?? [], firstHourAt, hourCount, (entry) => entry.at),
+    [day?.timelineEntries, firstHourAt, hourCount],
+  );
+  const phoneLogsByHour = useMemo(
+    () => groupByHour(phoneLogs, firstHourAt, hourCount, entryTime),
+    [phoneLogs, firstHourAt, hourCount],
+  );
 
   const loadLocalTimeline = useCallback(async (targetDateKey: string, targetNow: number, canCommit: () => boolean) => {
     const today = getLocalDateKey(new Date(targetNow));
@@ -286,31 +301,22 @@ export function TodayTimelineScreen({ backgroundSettings, navigate, skyTheme }: 
 
           {readError ? <Text accessibilityRole="alert" style={styles.moreText}>{readError}</Text> : null}
 
-          {sections.map((section) => {
-            const assistantEntries = assistantTimelineEntries
-              .filter((entry) => inHour(entry.at, section))
-              .sort((left, right) => right.at - left.at);
-            const logs = phoneLogs
-              .filter((log) => inHour(entryTime(log), section))
-              .sort((left, right) => entryTime(right) - entryTime(left));
-
-            return (
-              <View key={section.hour} style={styles.hourRow}>
-                <View style={styles.leftSide}>
-                  <AssistantCard entries={assistantEntries} segments={day?.segments ?? []} />
-                </View>
-                <View style={styles.timelineRail}>
-                  <View style={[styles.vineLine, section.isCurrent && styles.vineLineCurrent]} />
-                  <View style={[styles.vineDot, section.isCurrent && styles.vineDotCurrent]} />
-                  <Text style={[styles.hourLabel, section.isCurrent && styles.hourLabelCurrent]}>{hourRange(section)}</Text>
-                  {section.isCurrent ? <Text style={styles.currentPill}>正在长出来</Text> : null}
-                </View>
-                <View style={styles.rightSide}>
-                  <PhoneCard logs={logs} />
-                </View>
+          {sections.map((section) => (
+            <View key={section.hour} style={styles.hourRow}>
+              <View style={styles.leftSide}>
+                <AssistantCard entries={assistantEntriesByHour[section.hour]} segments={day?.segments ?? []} />
               </View>
-            );
-          })}
+              <View style={styles.timelineRail}>
+                <View style={[styles.vineLine, section.isCurrent && styles.vineLineCurrent]} />
+                <View style={[styles.vineDot, section.isCurrent && styles.vineDotCurrent]} />
+                <Text style={[styles.hourLabel, section.isCurrent && styles.hourLabelCurrent]}>{hourRange(section)}</Text>
+                {section.isCurrent ? <Text style={styles.currentPill}>正在长出来</Text> : null}
+              </View>
+              <View style={styles.rightSide}>
+                <PhoneCard logs={phoneLogsByHour[section.hour]} />
+              </View>
+            </View>
+          ))}
         </ScrollView>
       </View>
     </BackgroundSurface>
