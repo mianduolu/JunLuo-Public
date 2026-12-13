@@ -1,11 +1,14 @@
 import { StatusBar } from 'expo-status-bar';
 import { usePhoneLockChatVisibility } from './src/phoneRestriction/phoneLockChatSurface';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, DeviceEventEmitter, InteractionManager, LogBox, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView as InsetsSafeAreaView } from 'react-native-safe-area-context';
 
 import { AiConfigPreferencesProvider, useAiConfigPreferences } from './src/ai/AiConfigPreferences';
 import { PhoneRestrictionRecoveryNotice } from './src/components/PhoneRestrictionRecoveryNotice';
+import { MotionPreferencesProvider } from './src/components/MotionPreferences';
+import { SettingsArrival } from './src/components/SettingsArrival';
+import { SkySurfaceHost } from './src/components/SkyGradient';
 import { startBodySignalCompanionRuntime } from './src/bodySignal/bodySignalCompanionRuntime';
 import { startBodySignalCareRuntime } from './src/bodySignal/bodySignalCareRuntime';
 import { startBodySignalGuardianRuntime } from './src/bodySignal/bodySignalGuardianRuntime';
@@ -452,11 +455,13 @@ export default function App(props: AppLaunchProps) {
           <AiConfigPreferencesProvider>
             <WeatherAnimationPreferencesProvider>
               <MusicPlayerProvider>
-                <AppContent
-                  emergencyRebuildActive={emergencyRebuildSnapshot.active}
-                  initialRoute={props.initialRoute}
-                  savedResumeScreen={savedResumeScreen ?? null}
-                />
+                <MotionPreferencesProvider>
+                  <AppContent
+                    emergencyRebuildActive={emergencyRebuildSnapshot.active}
+                    initialRoute={props.initialRoute}
+                    savedResumeScreen={savedResumeScreen ?? null}
+                  />
+                </MotionPreferencesProvider>
               </MusicPlayerProvider>
             </WeatherAnimationPreferencesProvider>
           </AiConfigPreferencesProvider>
@@ -492,6 +497,10 @@ function AppContent({
     if (state.status !== 'ready') setShiyingOpenRequest(null);
   }), []);
   const screenRef = useRef<ScreenName>(initialScreen);
+  const lastPresentedScreen = useRef<ScreenName>(initialScreen);
+  useLayoutEffect(() => {
+    lastPresentedScreen.current = screen;
+  }, [screen]);
   const chatRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatRefreshInteractionRef = useRef<ReturnType<typeof InteractionManager.runAfterInteractions> | null>(null);
   const [homeMounted, setHomeMounted] = useState(initialScreen === 'home');
@@ -553,7 +562,7 @@ function AppContent({
   chatMountedStateRef.current = chatMounted;
   const queuedScheduleMessageIdsRef = useRef(new Set<string>());
   const handledNotificationResponseIdsRef = useRef(new Set<string>());
-  const [skyNow, setSkyNow] = useState(() => new Date());
+  const [automaticSky, setAutomaticSky] = useState(getCurrentSkyTheme);
   const {
     chatConnection,
     chatKey,
@@ -581,7 +590,7 @@ function AppContent({
     void recoverInterruptedVoiceCallRecord().catch(() => undefined);
   }, []);
 
-  const sky = backgroundSettings.mode === 'fixed' ? skyThemes[backgroundSettings.fixedPeriod] : getCurrentSkyTheme(skyNow);
+  const sky = backgroundSettings.mode === 'fixed' ? skyThemes[backgroundSettings.fixedPeriod] : automaticSky;
   const displaysImageBackground = backgroundSettings.mode === 'image' && !!backgroundSettings.imageUri;
   const defaultReadability =
     displaysImageBackground
@@ -591,6 +600,7 @@ function AppContent({
   const skyBottomColor = sky.colors[sky.colors.length - 1];
   const usesSkySurface =
     screen === 'home' || screen === 'chat' || screen === 'focus' || screen === 'today-timeline' || screen === 'period';
+  const updatesVisibleSky = usesSkySurface && backgroundSettings.mode !== 'fixed';
 
   useEffect(() => {
     screenRef.current = screen;
@@ -1715,27 +1725,36 @@ function AppContent({
     consumePhoneGuardChatLaunch();
   }, [emergencyRebuildActive]);
 
-  useEffect(() => {
-    if (backgroundSettings.mode === 'fixed') return;
-
-    const refreshSkyNow = () => {
-      setSkyNow((current) => {
-        const next = new Date();
-        return isSameSkyTheme(getCurrentSkyTheme(current), getCurrentSkyTheme(next)) ? current : next;
-      });
+  useLayoutEffect(() => {
+    if (!updatesVisibleSky) return;
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+    let disposed = false;
+    const refreshSky = () => {
+      if (disposed || AppState.currentState !== 'active') return;
+      const next = getCurrentSkyTheme();
+      setAutomaticSky(current => isSameSkyTheme(current, next) ? current : next);
     };
-    const intervalId = setInterval(refreshSkyNow, SKY_THEME_REFRESH_INTERVAL_MS);
-    const appStateSubscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        refreshSkyNow();
-      }
-    });
-
-    return () => {
+    const stopClock = () => {
+      if (intervalId === undefined) return;
       clearInterval(intervalId);
+      intervalId = undefined;
+    };
+    const updateClock = (foreground: boolean) => {
+      if (!foreground) {
+        stopClock();
+      } else if (intervalId === undefined && !disposed) {
+        refreshSky();
+        intervalId = setInterval(refreshSky, SKY_THEME_REFRESH_INTERVAL_MS);
+      }
+    };
+    const appStateSubscription = AppState.addEventListener('change', state => updateClock(state === 'active'));
+    updateClock(AppState.currentState === 'active');
+    return () => {
+      disposed = true;
+      stopClock();
       appStateSubscription.remove();
     };
-  }, [backgroundSettings.mode]);
+  }, [updatesVisibleSky]);
 
   useAppRuntimeScheduler({
     chatConnection,
@@ -1793,7 +1812,10 @@ function AppContent({
   }, [aiConfigLoaded]);
 
   return (
-    <View style={[styles.root, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}>
+    <SkySurfaceHost
+      colors={usesSkySurface && !displaysImageBackground ? sky.colors : null}
+      style={[styles.root, usesSkySurface ? { backgroundColor: skyBottomColor } : null]}
+    >
       <StatusBar
         style={usesSkySurface && homeReadability.headerText === 'light' ? 'light' : 'dark'}
         translucent
@@ -1923,29 +1945,37 @@ function AppContent({
       ) : null}
       {screen === 'settings' ? (
         <InsetsSafeAreaView style={styles.safeArea}>
-          <SettingsScreen navigate={navigate} />
+          <SettingsArrival from={lastPresentedScreen.current} to="settings">
+            <SettingsScreen navigate={navigate} />
+          </SettingsArrival>
         </InsetsSafeAreaView>
       ) : null}
       {screen === 'device-sync' ? (
         <SafeAreaView style={styles.safeArea}>
-          <DeviceSyncSettingsScreen
-            navigate={navigate}
-            onAutomaticSyncExclusiveBusyChange={setAutomaticSyncExclusiveBusy}
-          />
+          <SettingsArrival from={lastPresentedScreen.current} to="device-sync">
+            <DeviceSyncSettingsScreen
+              navigate={navigate}
+              onAutomaticSyncExclusiveBusyChange={setAutomaticSyncExclusiveBusy}
+            />
+          </SettingsArrival>
         </SafeAreaView>
       ) : null}
       {screen === 'tool-settings' ? (
         <SafeAreaView style={styles.safeArea}>
-          <ToolSettingsScreen navigate={navigate} />
+          <SettingsArrival from={lastPresentedScreen.current} to="tool-settings">
+            <ToolSettingsScreen navigate={navigate} />
+          </SettingsArrival>
         </SafeAreaView>
       ) : null}
       {screen === 'appearance' ? (
         <SafeAreaView style={styles.safeArea}>
-          <AppearanceSettingsScreen
-            navigate={navigate}
-            weatherAnimationsEnabled={weatherAnimationsEnabled}
-            setWeatherAnimationsEnabled={setWeatherAnimationsEnabled}
-          />
+          <SettingsArrival from={lastPresentedScreen.current} to="appearance">
+            <AppearanceSettingsScreen
+              navigate={navigate}
+              weatherAnimationsEnabled={weatherAnimationsEnabled}
+              setWeatherAnimationsEnabled={setWeatherAnimationsEnabled}
+            />
+          </SettingsArrival>
         </SafeAreaView>
       ) : null}
       {isAiSettingsSection(screen) ? (
@@ -2026,7 +2056,7 @@ function AppContent({
         state={voiceCallState}
         technicalNotices={[voiceCallBudgetNotice, voiceCallDurationNotice].filter((item): item is string => Boolean(item))}
       />
-    </View>
+    </SkySurfaceHost>
   );
 }
 

@@ -1,10 +1,11 @@
-import { PropsWithChildren } from 'react';
+import { PropsWithChildren, useContext } from 'react';
 import { ImageBackground, StyleSheet } from 'react-native';
 
 import type { BackgroundSettings } from '../backgrounds/BackgroundPreferences';
 import type { WeatherKind } from '../types/weather';
 import type { SkyTheme } from '../utils/sky';
 import { SkyBackground } from './SkyBackground';
+import { SharedSkyGradientContext } from './SkyGradient';
 
 type Props = PropsWithChildren<{
   active?: boolean;
@@ -22,6 +23,7 @@ export function BackgroundSurface({
   skyTheme,
   weatherKind,
 }: Props) {
+  const hasSharedGradient = useContext(SharedSkyGradientContext);
   if (settings.mode === 'image' && settings.imageUri) {
     return (
       <ImageBackground
@@ -35,7 +37,7 @@ export function BackgroundSurface({
   }
 
   return (
-    <SkyBackground active={active} effectsReady={effectsReady} theme={skyTheme} weatherKind={weatherKind}>
+    <SkyBackground active={active} drawGradient={!hasSharedGradient} effectsReady={effectsReady} theme={skyTheme} weatherKind={weatherKind}>
       {children}
     </SkyBackground>
   );

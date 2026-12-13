@@ -1,5 +1,11 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：设置往返动效及共用天空背景
+
+从私用 `ecaed429` 的已验源码适配 `app/App.tsx` 和组件 `MotionPreferences.tsx`、`MotionReveal.tsx`、`SettingsArrival.tsx`、`SkyGradient.tsx`、`SkyBackground.tsx`、`BackgroundSurface.tsx`。设置与外观、工具、设备同步之间原路往返时轻移淡入，系统减少动效开启时静显。首页、聊天、专注、时间线、与你共用天空底色，后台及非天空页停止自动换色计时。图片仍按原设置显示；减少动效时保留底色，停用天气粒子和动态星空。
+
+通过系统偏好首次读取、迟到回报、卸载、设置路径方向、共用与独立渐变、图片、天气和前后台计时定向检查，TypeScript 通过。Android 首帧、图层切换和 TalkBack 待验。
+
 ## 2026-12-13 公开源码接入：拾荧合并重复的截止时间安排
 
 从私用 `ecaed429` 选接 `app/src/shiying/shiyingRecordRuntime.ts`。处理过程中如果已收到下一轮请求，由下一轮读取截止时间并设置计时器。公开生产函数用可控的异步读取复现旧版的两条重复路径，并验证新版的合并、切到后台和停止监听。TypeScript 通过，手机自然定时整理待验。

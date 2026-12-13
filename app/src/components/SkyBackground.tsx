@@ -1,14 +1,17 @@
 import { Children, PropsWithChildren, useEffect, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
+import { useReduceMotion } from './MotionPreferences';
+import { SkyGradient } from './SkyGradient';
 import { WeatherOverlay } from './WeatherOverlay';
+import { useAppInForeground } from '../runtime/useAppInForeground';
 import type { WeatherKind } from '../types/weather';
 import type { SkyTheme } from '../utils/sky';
 import { getCurrentSkyTheme } from '../utils/sky';
 
 type Props = PropsWithChildren<{
   active?: boolean;
+  drawGradient?: boolean;
   effectsReady?: boolean;
   theme?: SkyTheme;
   weatherKind?: WeatherKind;
@@ -16,16 +19,19 @@ type Props = PropsWithChildren<{
 
 export function SkyBackground({
   active = true,
+  drawGradient = true,
   children,
   effectsReady = true,
   theme = getCurrentSkyTheme(),
   weatherKind = 'unknown',
 }: Props) {
+  const reduceMotion = useReduceMotion();
   const [effectsMounted, setEffectsMounted] = useState(false);
   const hasEffects = (weatherKind !== 'clear' && weatherKind !== 'unknown')
     || theme.key === 'night' || theme.key === 'midnight';
+  const canPrepareEffects = useAppInForeground(active && effectsReady && hasEffects && !reduceMotion && !effectsMounted);
   useEffect(() => {
-    if (effectsMounted || !active || !effectsReady || !hasEffects) return;
+    if (!canPrepareEffects) return;
     const startedAt = __DEV__ ? Date.now() : 0;
     // Commit the inexpensive background and controls before mounting the canvas.
     let frame = requestAnimationFrame(() => {
@@ -35,23 +41,15 @@ export function SkyBackground({
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [active, effectsMounted, effectsReady, hasEffects]);
+  }, [canPrepareEffects]);
   const safeChildren = Children.toArray(children).filter(
     (child) => typeof child !== 'string' && typeof child !== 'number',
   );
-
   return (
     <View style={styles.root}>
       {/* The weather canvas keeps its own sky to preserve the original cloud blending. */}
-      {active ? <LinearGradient
-        pointerEvents="none"
-        colors={theme.colors}
-        locations={theme.colors.map((_, index) => index / (theme.colors.length - 1)) as [number, number, ...number[]]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      /> : null}
-      {effectsReady && effectsMounted ? <WeatherOverlay active={active} kind={weatherKind} theme={theme} /> : null}
+      {active && drawGradient ? <SkyGradient colors={theme.colors} /> : null}
+      {effectsReady && effectsMounted && !reduceMotion ? <WeatherOverlay active={active} kind={weatherKind} theme={theme} /> : null}
       {safeChildren}
     </View>
   );
