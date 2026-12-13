@@ -1,6 +1,8 @@
 type ReadingFailureCode = 'transport' | 'timeout' | 'request-build' | 'response-json' | 'response-shape'
   | 'empty-content' | 'output-limit' | 'reasoning-only' | 'response-filtered' | 'response-refusal'
-  | 'unexpected-tool-call' | 'response-error' | 'annotation-json' | 'annotation-shape' | 'annotation-empty' | `http-${number}`;
+  | 'unexpected-tool-call' | 'response-interrupted' | 'response-error' | 'annotation-json' | 'annotation-shape' | 'annotation-empty' | `http-${number}`;
+
+const finishReasons = ['stop', 'end_turn', 'length', 'max_tokens', 'content_filter', 'tool_calls', 'function_call'];
 
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -15,7 +17,7 @@ export function tagReadingResponseFailure(error: Error, code: ReadingFailureCode
   const root = record(payload);
   const choices = Array.isArray(root.choices) ? root.choices : [];
   const choice = record(choices[0]); const message = record(choice.message);
-  const finish = typeof choice.finish_reason === 'string' && ['stop', 'length', 'content_filter', 'tool_calls', 'function_call'].includes(choice.finish_reason)
+  const finish = typeof choice.finish_reason === 'string' && finishReasons.includes(choice.finish_reason)
     ? choice.finish_reason : choice.finish_reason == null ? 'missing' : 'other';
   const content = message.content;
   const kind = content === null ? 'null' : Array.isArray(content) ? 'parts'
@@ -35,6 +37,16 @@ export function readReadingResponseContent(payload: unknown, status: number, max
   if (root.error != null) return fail('response-error', '阅读接口返回了错误，没有取得正文。');
   if (!Array.isArray(root.choices)) return fail('response-shape', '阅读接口返回格式无法识别，没有取得正文。');
   const choice = record(root.choices[0]); const message = record(choice.message);
+  const finish = choice.finish_reason;
+  if (finish === 'content_filter') return fail('response-filtered', '阅读接口报告内容过滤，没有取得正文。');
+  if (typeof message.refusal === 'string' && message.refusal.trim()) return fail('response-refusal', '阅读接口返回了拒绝标记，没有取得正文。');
+  if (finish === 'tool_calls' || finish === 'function_call'
+    || (Array.isArray(message.tool_calls) && message.tool_calls.length) || message.function_call != null) {
+    return fail('unexpected-tool-call', '阅读接口返回了工具调用，没有取得批注正文；未执行工具。');
+  }
+  if (finish != null && finish !== '' && (typeof finish !== 'string' || !finishReasons.includes(finish))) {
+    return fail('response-interrupted', '阅读接口未正常结束，没有取得可采用的正文。');
+  }
   const content = message.content;
   let text = '';
   if (typeof content === 'string') text = content.trim();
@@ -51,13 +63,7 @@ export function readReadingResponseContent(payload: unknown, status: number, max
   } else if (content != null) return fail('response-shape', '阅读接口的正文格式无法识别。');
   // Keep a real body, even at the limit: the existing annotation parser decides whether it is usable.
   if (text) return text;
-  if (choice.finish_reason === 'length') return fail('output-limit', '阅读输出已达到本次上限，但没有取得正文。');
-  if (choice.finish_reason === 'content_filter') return fail('response-filtered', '阅读接口报告内容过滤，没有取得正文。');
-  if (typeof message.refusal === 'string' && message.refusal.trim()) return fail('response-refusal', '阅读接口返回了拒绝标记，没有取得正文。');
-  if (choice.finish_reason === 'tool_calls' || choice.finish_reason === 'function_call'
-    || (Array.isArray(message.tool_calls) && message.tool_calls.length) || message.function_call != null) {
-    return fail('unexpected-tool-call', '阅读接口返回了工具调用，没有取得批注正文；未执行工具。');
-  }
+  if (finish === 'length' || finish === 'max_tokens') return fail('output-limit', '阅读输出已达到本次上限，但没有取得正文。');
   if (typeof message.reasoning_content === 'string' && message.reasoning_content.trim()) {
     return fail('reasoning-only', '阅读接口只返回了思考内容，没有正式正文；未将思考内容保存为批注。');
   }
@@ -71,8 +77,8 @@ export function tagReadingRequestFailure(error: unknown, code: ReadingFailureCod
 
 export function readingRequestFailureMessage(error: unknown) {
   const code = error instanceof Error ? (error as Error & { readingFailureCode?: unknown }).readingFailureCode : undefined;
-  if (typeof code !== 'string' || !/^(?:transport|timeout|request-build|response-json|response-shape|empty-content|output-limit|reasoning-only|response-filtered|response-refusal|unexpected-tool-call|response-error|annotation-json|annotation-shape|annotation-empty|http-[1-5]\d{2})$/.test(code)) return 'reading-request-failed:unknown';
+  if (typeof code !== 'string' || !/^(?:transport|timeout|request-build|response-json|response-shape|empty-content|output-limit|reasoning-only|response-filtered|response-refusal|unexpected-tool-call|response-interrupted|response-error|annotation-json|annotation-shape|annotation-empty|http-[1-5]\d{2})$/.test(code)) return 'reading-request-failed:unknown';
   const diagnostic = (error as Error & { readingResponseDiagnostic?: unknown }).readingResponseDiagnostic;
-  const valid = typeof diagnostic === 'string' && /^h=(-1|\d{1,7});f=(stop|length|content_filter|tool_calls|function_call|missing|other);c=(-1|\d{1,7});k=(null|parts|text|missing|other);r=(-1|\d{1,7});o=(-1|\d{1,7});m=(-1|\d{1,7})$/.test(diagnostic);
+  const valid = typeof diagnostic === 'string' && /^h=(-1|\d{1,7});f=(stop|end_turn|length|max_tokens|content_filter|tool_calls|function_call|missing|other);c=(-1|\d{1,7});k=(null|parts|text|missing|other);r=(-1|\d{1,7});o=(-1|\d{1,7});m=(-1|\d{1,7})$/.test(diagnostic);
   return `reading-request-failed:${code}${valid ? `;${diagnostic}` : ''}`;
 }
