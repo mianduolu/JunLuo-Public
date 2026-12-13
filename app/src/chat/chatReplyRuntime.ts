@@ -782,11 +782,16 @@ export function createChatReplyController({
       ? keywordCounterPreparationRead.value
       : { insightIds: [], preparedAt: Date.now(), prompt: '', taskIds: [] };
     const keywordCounterInsight = keywordCounterPreparation.prompt;
-    let memoryContext = [
-      cognition.memoryContext,
-      completed.musicPreferenceContext,
-    ].filter(Boolean).join('\n\n');
     let postReference = cognition.postReference;
+    const composeMemoryContext = (omitPost = false) => {
+      const ordinary = omitPost && cognition.postContext
+        ? cognition.memoryContext.replace(cognition.postContext, '').trim()
+        : cognition.memoryContext;
+      const music = completed.musicPreferencePreparation?.renderForChat({ ...cognition, memoryContext: ordinary })
+        ?? completed.musicPreferenceContext;
+      return [ordinary, music].filter(Boolean).join('\n\n');
+    };
+    let memoryContext = composeMemoryContext();
     let postRequestStarted = false;
     let readingSources: ReadingMessageSource[] = [];
     const readingCommand = latestYouMessage.id ? { id: latestYouMessage.id, revision: readingMessageRevision(latestYouMessage) } : undefined;
@@ -797,8 +802,8 @@ export function createChatReplyController({
       if (!await readingSourcesCurrent()) throw new Error('reading-chat-source-changed');
       if (await postSourcesCurrent()) return;
       if (postRequestStarted) throw new Error('chat_post_source_changed');
-      if (cognition.postContext) memoryContext = memoryContext.replace(cognition.postContext, '').trim();
       postReference = undefined;
+      memoryContext = composeMemoryContext(true);
     };
     const refreshConversationSummary = async () => {
       try {
@@ -819,17 +824,14 @@ export function createChatReplyController({
           await music.refresh();
           await music.refresh();
         }
-        if (music) completed.musicPreferenceContext = music.render();
       } else {
         await cognition.refreshMemoryMaterials?.();
         if (completed.musicPreferencePreparation) {
-          completed.musicPreferenceContext = await completed.musicPreferencePreparation.refresh();
+          await completed.musicPreferencePreparation.refresh();
           await cognition.refreshMemoryMaterials?.();
-          completed.musicPreferenceContext = completed.musicPreferencePreparation.render();
         }
       }
-      memoryContext = [cognition.memoryContext, completed.musicPreferenceContext].filter(Boolean).join('\n\n');
-      if (!postReference && cognition.postContext) memoryContext = memoryContext.replace(cognition.postContext, '').trim();
+      memoryContext = composeMemoryContext(!postReference);
       const summary = await refreshConversationSummary();
       if (!hasCurrentReplyDataEpoch()) throw new Error('MEMORY_MATERIAL_PREPARATION_CANCELLED');
       return { memoryContext, conversationSummary: summary.text };

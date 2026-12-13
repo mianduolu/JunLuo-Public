@@ -1,5 +1,14 @@
 import { filterCurrentMemories, getMemoryDatabase, loadMemories, type MemoryEntry } from '../memory/memoryStore';
-import { createMemoryMaterialPreparation, type MemoryMaterialPreparation } from '../memory/memoryCurrentMaterials';
+import { createMemoryMaterialPreparation, type MemoryMaterialPreparation, type MemoryUsageReference } from '../memory/memoryCurrentMaterials';
+import type { MemoryReadReference } from '../memory/memoryReadReference';
+import { weeklyTargetHash } from '../memory/memoryWeeklyBasis';
+
+type OrdinaryMusicMemoryContext = {
+  memoryContext: string;
+  memoryMentionItems?: readonly MemoryReadReference[];
+  memoryUsageReferences?: readonly MemoryUsageReference[];
+  visibleMemoryIds?: ReadonlySet<string>;
+};
 
 const MUSIC_PREFERENCE_PATTERN =
   /音乐|歌曲|点歌|纯音乐|器乐|钢琴|古典|爵士|摇滚|民谣|电子|流行|说唱|歌手|乐队|曲风|歌词|旋律|节奏|专辑|原声带|ost/i;
@@ -42,7 +51,28 @@ function sortMusicMaterials(left: MemoryEntry, right: MemoryEntry) {
     || right.updatedAt - left.updatedAt;
 }
 
-function formatMusicPreferenceMemoryContext(relevant: readonly MemoryEntry[]) {
+function hasCompleteMusicMemory(memory: MemoryEntry, ordinary: OrdinaryMusicMemoryContext) {
+  if (!memory.content.trim() || !ordinary.visibleMemoryIds?.has(memory.id)) return false;
+  const hash = weeklyTargetHash(memory);
+  const index = ordinary.memoryMentionItems?.findIndex(reference => 'memory' in reference
+    && reference.memory.id === memory.id && reference.memory.updatedAt === memory.updatedAt
+    && weeklyTargetHash(reference.memory) === hash) ?? -1;
+  if (index < 0 || !ordinary.memoryUsageReferences?.some(reference => reference.memoryId === memory.id
+    && reference.targetHash === hash)) return false;
+  const marker = `\n- [记忆 ${index + 1}] [`;
+  const context = `\n${ordinary.memoryContext}`;
+  const start = context.indexOf(marker);
+  if (start < 0 || context.indexOf(marker, start + marker.length) >= 0) return false;
+  const bodyStart = context.indexOf('] ', start + marker.length);
+  const lineEnd = context.indexOf('\n', start + marker.length);
+  if (bodyStart < 0 || (lineEnd >= 0 && bodyStart >= lineEnd)) return false;
+  const body = context.slice(bodyStart + 2);
+  if (!body.startsWith(memory.content)) return false;
+  const suffix = body.slice(memory.content.length);
+  return !suffix || suffix.startsWith('\n') || suffix.startsWith(' [标签: ');
+}
+
+function formatMusicPreferenceMemoryContext(relevant: readonly MemoryEntry[], ordinary?: OrdinaryMusicMemoryContext) {
   if (!relevant.length) return '';
   const preferenceLines = relevant
     .map((memory) => `- ${memory.content}`)
@@ -50,7 +80,9 @@ function formatMusicPreferenceMemoryContext(relevant: readonly MemoryEntry[]) {
   const policy = prefersInstrumentalMusicPreferenceContext(preferenceLines)
     ? '\n\n【点歌偏好执行规则】小仓鼠明确更喜欢纯音乐/器乐/无歌词音乐。点歌时这是硬约束：默认选择纯音乐、钢琴曲、器乐版、lofi 或无歌词版本；除非她本轮明确要求带歌词/某位歌手的原唱，否则不要点带歌词或明显有人声演唱的歌曲。'
     : '';
-  return `【小仓鼠已确认的音乐偏好】\n${preferenceLines}${policy}`;
+  const visibleLines = ordinary ? relevant.filter(memory => !hasCompleteMusicMemory(memory, ordinary))
+    .map(memory => `- ${memory.content}`).join('\n') : preferenceLines;
+  return visibleLines ? `【小仓鼠已确认的音乐偏好】\n${visibleLines}${policy}` : policy.trimStart();
 }
 
 export async function prepareMusicPreferenceMemoryContext(
@@ -69,6 +101,10 @@ export async function prepareMusicPreferenceMemoryContext(
       }).sort(sortMusicMaterials);
       prepared.context = formatMusicPreferenceMemoryContext(selected);
       return prepared.context;
+    },
+    renderForChat(ordinary: OrdinaryMusicMemoryContext) {
+      prepared.render();
+      return formatMusicPreferenceMemoryContext(selected, ordinary);
     },
     async refresh() {
       // Only reread the selected cards. A card leaving music can still belong to another chat section.
