@@ -8,6 +8,11 @@ function insertOnce(source, anchor, addition) {
   return source.replace(anchor, `${anchor}${addition}`);
 }
 
+function copyFileIfChanged(source, target) {
+  if (fs.existsSync(target) && fs.readFileSync(source).equals(fs.readFileSync(target))) return;
+  fs.copyFileSync(source, target);
+}
+
 module.exports = function withJunLuoIncomingCall(config) {
   return withDangerousMod(config, ['android', async (mod) => {
     const root = mod.modRequest.projectRoot;
@@ -17,11 +22,11 @@ module.exports = function withJunLuoIncomingCall(config) {
     fs.mkdirSync(target, { recursive: true });
     const templates = path.join(root, 'plugins', 'incoming-call', 'android');
     for (const name of fs.readdirSync(templates)) {
-      fs.copyFileSync(path.join(templates, name), path.join(target, name));
+      copyFileIfChanged(path.join(templates, name), path.join(target, name));
     }
     const raw = path.join(androidRoot, 'res', 'raw');
     fs.mkdirSync(raw, { recursive: true });
-    fs.copyFileSync(
+    copyFileIfChanged(
       path.join(root, 'assets', '语音通话', '铃声.wav'),
       path.join(raw, 'junluo_incoming_call.wav'),
     );
@@ -33,11 +38,12 @@ module.exports = function withJunLuoIncomingCall(config) {
       ['接听按钮.png', 'junluo_incoming_answer_button.png'],
       ['挂断按钮.png', 'junluo_incoming_hangup_button.png'],
     ]) {
-      fs.copyFileSync(path.join(root, 'assets', '语音通话', source), path.join(drawable, targetName));
+      copyFileIfChanged(path.join(root, 'assets', '语音通话', source), path.join(drawable, targetName));
     }
 
     const applicationPath = path.join(packageRoot, 'MainApplication.kt');
-    let application = fs.readFileSync(applicationPath, 'utf8');
+    const originalApplication = fs.readFileSync(applicationPath, 'utf8');
+    let application = originalApplication;
     application = insertOnce(
       application,
       'import com.facebook.react.PackageList',
@@ -48,10 +54,11 @@ module.exports = function withJunLuoIncomingCall(config) {
       'PackageList(this).packages.apply {',
       '\n              add(JunLuoIncomingCallPackage())',
     );
-    fs.writeFileSync(applicationPath, application);
+    if (application !== originalApplication) fs.writeFileSync(applicationPath, application);
 
     const activityPath = path.join(packageRoot, 'MainActivity.kt');
-    let activity = fs.readFileSync(activityPath, 'utf8');
+    const originalActivity = fs.readFileSync(activityPath, 'utf8');
+    let activity = originalActivity;
     if (!activity.includes('import android.content.Intent')) {
       activity = insertOnce(activity, 'import android.os.Bundle', '\nimport android.content.Intent');
     }
@@ -96,10 +103,11 @@ module.exports = function withJunLuoIncomingCall(config) {
         'setIntent(intent)\n      IncomingCallWindowController.apply(this, intent)',
       );
     }
-    fs.writeFileSync(activityPath, activity);
+    if (activity !== originalActivity) fs.writeFileSync(activityPath, activity);
 
     const manifestPath = path.join(androidRoot, 'AndroidManifest.xml');
-    let manifest = fs.readFileSync(manifestPath, 'utf8');
+    const originalManifest = fs.readFileSync(manifestPath, 'utf8');
+    let manifest = originalManifest;
     manifest = insertOnce(manifest, '<application ', '');
     if (!manifest.includes('.incomingcall.JunLuoIncomingCallService')) {
       manifest = manifest.replace('</application>', [
@@ -114,10 +122,11 @@ module.exports = function withJunLuoIncomingCall(config) {
       'android:theme="@style/AppTheme" android:name=".incomingcall.JunLuoIncomingCallActivity"',
       'android:theme="@style/JunLuoIncomingCallTheme" android:name=".incomingcall.JunLuoIncomingCallActivity"',
     );
-    fs.writeFileSync(manifestPath, manifest);
+    if (manifest !== originalManifest) fs.writeFileSync(manifestPath, manifest);
 
     const stylesPath = path.join(androidRoot, 'res', 'values', 'styles.xml');
-    let styles = fs.readFileSync(stylesPath, 'utf8');
+    const originalStyles = fs.readFileSync(stylesPath, 'utf8');
+    let styles = originalStyles;
     if (!styles.includes('name="JunLuoIncomingCallTheme"')) {
       styles = styles.replace('</resources>', [
         '  <style name="JunLuoIncomingCallTheme" parent="AppTheme">',
@@ -131,7 +140,7 @@ module.exports = function withJunLuoIncomingCall(config) {
         '</resources>',
       ].join('\n'));
     }
-    fs.writeFileSync(stylesPath, styles);
+    if (styles !== originalStyles) fs.writeFileSync(stylesPath, styles);
     return mod;
   }]);
 };
