@@ -481,6 +481,26 @@ export async function applyVerifiedAndroidSyncMutation(
   return result;
 }
 
+export async function loadAndroidSyncQueueReadiness() {
+  const database = await getLedgerDatabase();
+  return enqueueSyncDatabaseOperation(async () => {
+    const row = await database.getFirstAsync<{ has_work: number; has_conflicts: number }>(
+      `SELECT (
+         EXISTS (SELECT 1 FROM sync_outbox WHERE state IN ('pending', 'leased'))
+         OR EXISTS (SELECT 1 FROM sync_inbox WHERE state = 'received')
+       ) AS has_work, (
+         EXISTS (SELECT 1 FROM sync_entity_conflicts WHERE state = 'pending')
+         OR EXISTS (SELECT 1 FROM sync_inbox WHERE state = 'quarantined')
+       ) AS has_conflicts`,
+    );
+    if (!row) throw new Error('同步队列状态读取没有返回结果。');
+    return {
+      ordinaryWorkAvailable: row.has_work !== 0,
+      conflictAttentionRequired: row.has_conflicts !== 0,
+    };
+  });
+}
+
 export async function androidSyncLedgerSnapshot() {
   const database = await getLedgerDatabase();
   return enqueueSyncDatabaseOperation(async () => {

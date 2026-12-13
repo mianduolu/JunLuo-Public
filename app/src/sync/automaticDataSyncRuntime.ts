@@ -20,7 +20,7 @@ import {
   type AutomaticDataSyncRuntimeStateV1,
 } from './automaticDataSyncPolicy';
 import { createAndroidManualSyncController } from './syncAndroidManualSync';
-import { androidSyncLedgerSnapshot } from './syncAndroidMutationLedger';
+import { androidSyncLedgerSnapshot, loadAndroidSyncQueueReadiness } from './syncAndroidMutationLedger';
 import { loadAndroidSyncNetworkClass } from './syncAndroidNetworkClass';
 import { getAndroidSyncReceiveFetchCursor } from './syncReceiveStore';
 import { prepareAndPromoteHighNoiseDomains } from './syncHighNoiseSummaryPromotion';
@@ -72,12 +72,6 @@ async function canTransferLargeFilesAutomatically() {
       batteryState === Battery.BatteryState.CHARGING
       || batteryState === Battery.BatteryState.FULL
     );
-}
-
-function hasOrdinaryWork(snapshot: Awaited<ReturnType<
-  typeof androidSyncLedgerSnapshot
->>) {
-  return snapshot.pendingOutbox > 0 || snapshot.receivedInbox > 0;
 }
 
 function madeProgress(result: Awaited<ReturnType<
@@ -331,7 +325,7 @@ async function runAutomaticCheck(input: AndroidAutomaticDataSyncRunInput) {
         flushPendingChatStorageSyncCapture()
       ),
     );
-    let before = await androidSyncLedgerSnapshot();
+    let before = await loadAndroidSyncQueueReadiness();
     let cleanupDomain = cleanupDrain && cleanupJournal
       ? await loadMemoryRecordsDomainDrainSnapshot(
         memoryDuplicateCleanupMarkerId(cleanupJournal.startedAt),
@@ -343,7 +337,7 @@ async function runAutomaticCheck(input: AndroidAutomaticDataSyncRunInput) {
         batchLimit: 16,
         maximumBatches: 3,
       });
-      before = await androidSyncLedgerSnapshot();
+      before = await loadAndroidSyncQueueReadiness();
       if (cleanupJournal) {
         cleanupDomain = await loadMemoryRecordsDomainDrainSnapshot(
           memoryDuplicateCleanupMarkerId(cleanupJournal.startedAt),
@@ -352,7 +346,7 @@ async function runAutomaticCheck(input: AndroidAutomaticDataSyncRunInput) {
     }
     if (
       input.allowFullSync
-      && !hasOrdinaryWork(before)
+      && !before.ordinaryWorkAvailable
       && !cleanupDrain
     ) {
       await prepareAndPromoteHighNoiseDomains({
@@ -360,7 +354,7 @@ async function runAutomaticCheck(input: AndroidAutomaticDataSyncRunInput) {
         limit: 16,
         now: startedAt,
       });
-      before = await androidSyncLedgerSnapshot();
+      before = await loadAndroidSyncQueueReadiness();
     }
     const fetchCursor = await getAndroidSyncReceiveFetchCursor();
     const relay = createAndroidSyncRelayClient({
@@ -387,7 +381,6 @@ async function runAutomaticCheck(input: AndroidAutomaticDataSyncRunInput) {
       queues,
       updatedAt: startedAt,
     });
-    const ordinaryWorkAvailable = hasOrdinaryWork(before);
     const runnableObjectJobs = Math.max(
       0,
       queues.objectJobs - queues.blockedObjectJobs,
@@ -397,7 +390,7 @@ async function runAutomaticCheck(input: AndroidAutomaticDataSyncRunInput) {
       ? await canTransferLargeFilesAutomatically()
       : false;
     const remoteHasChanges = changeStatus.hasChanges;
-    const workAvailable = ordinaryWorkAvailable
+    const workAvailable = before.ordinaryWorkAvailable
       || remoteHasChanges
       || (cleanupDomain?.pendingOrLeased ?? 0) > 0
       || (runnableObjectJobs > 0 && allowObjectTransfer);
@@ -414,7 +407,7 @@ async function runAutomaticCheck(input: AndroidAutomaticDataSyncRunInput) {
         ? 'attention-required' as const
         : runnableObjectJobs > 0
           ? 'waiting-large-file-conditions' as const
-        : before.pendingConflicts > 0 || before.quarantined > 0
+        : before.conflictAttentionRequired
           ? 'attention-required' as const
           : 'idle' as const;
       await saveAutomaticDataSyncRuntimeStatus({

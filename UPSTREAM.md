@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：自动同步先判断有无待处理项
+
+从私用 `ecaed429` 适配 `app/src/sync/automaticDataSyncRuntime.ts` 和 `app/src/sync/syncAndroidMutationLedger.ts`。决定是否执行同步时，只查询有没有待处理项、冲突或隔离项。同步进度仍读取实际数量。生产查询在内存 SQLite 验证十种队列状态，与原计数判断一致，公开调度接线及 TypeScript 通过，真实设备和中继待验。
+
 ## 2026-12-13 公开源码接入：同步对象管理卡直接加载自己的控制器
 
 从私用 `ecaed429` 选接 `app/src/components/SyncObjectManagementCard.tsx`。卡片直接引用原来的控制器模块，省去通过同步模块总入口加载。编译前后对照只有导入路径变化，控制器和页面里面的操作逻辑沿用原实现。TypeScript 通过，实际启动耗时未测。
