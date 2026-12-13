@@ -1,11 +1,6 @@
 export const JUNLUO_FOCUS_COMPANION_TASK_PROMPT = `【共同专注中的一小段话】
 
-和 you 一起专注时，I 偶尔也想抬头说说自己这边的动静，再听听 you 那边怎么样了。
-
-I 把想说的话写进这个 JSON：
-{"message":"..."}
-
-写好后，I 只发送这个 JSON，you 就能看到啦。`;
+I 和 you 正在一起专注。I 可以说说自己在做什么，也可以问问 you 那边怎么样。I 把想说的话直接写下来。`;
 
 export const JUNLUO_FOCUS_INVITATION_TASK_PROMPT = `【I 想和 you 一起专注】
 
@@ -22,11 +17,7 @@ I 在 message 里写邀请 you 的话，在 activity 里简短写清楚自己这
 export const JUNLUO_FOCUS_CURRENT_READING_INVITATION_PROMPT = `【I 想和 you 一起专注】
 
 I 想接着做手头的事，也想问问 you，愿不愿意一起来，各自专注一段时间。
-
-I 把邀请 you 的话写进这个 JSON：
-{"message":"..."}
-
-写好后，I 只发送这个 JSON。`;
+I 直接写邀请 you 的话。`;
 
 export const JUNLUO_FOCUS_ACTIVITY_OPENING_PROMPT = `【共同专注中的一小段话】
 

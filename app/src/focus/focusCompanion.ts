@@ -7,6 +7,7 @@ import { buildGlobalCognitionContext } from '../ai/globalCognition';
 import { sendChatCompletionResult } from '../ai/openAiCompatibleProvider';
 import { buildChatModelParameterPayload, buildToolProviderTransportParameters } from '../ai/modelParameters';
 import { beginPromptCacheMetric } from '../ai/promptCacheMetrics';
+import { extractSafeDirectPlainText } from '../ai/visibleReplyExtraction';
 import type { ApiChatMessage } from '../ai/subjectiveMessages';
 import type { AssistantState } from '../ai/assistantState';
 import { listAssistantLifeDays, loadAssistantLifeDay } from '../ai/assistantLifeTimeline';
@@ -128,7 +129,13 @@ function parseFocusMessageEnvelope(content: string, onFailure?: AiOptions['onFai
     if (!text) reportFocusGenerationFailure(onFailure, { code: 'model_visible_text_missing' });
     return text;
   } catch {
-    return invalid();
+    const body = stripJsonFence(content);
+    if (/<\/?think(?:ing)?(?:\s|>)/iu.test(body)) return invalid();
+    const visible = extractSafeDirectPlainText({ raw: body, forbiddenStandaloneTokens: ['message', 'messages'] });
+    if (visible.status !== 'visible') return invalid();
+    const text = normalize(visible.messages.join('\n\n'));
+    if (!text) reportFocusGenerationFailure(onFailure, { code: 'model_visible_text_missing' });
+    return text;
   }
 }
 
@@ -443,15 +450,15 @@ export async function generateFocusInvitation(options: GenerateFocusInvitationOp
       content: reading.current ? JUNLUO_FOCUS_CURRENT_READING_INVITATION_PROMPT : JUNLUO_FOCUS_INVITATION_TASK_PROMPT,
     },
   ]);
+  if (reading.current) {
+    const message = parseFocusMessageEnvelope(content, options.onFailure);
+    return message ? { message, baiyunActivity: `读《${reading.current.title}》`, readingId: reading.current.bookId,
+      readingActivityId: reading.current.activityId } : null;
+  }
   try {
     const parsed = JSON.parse(stripJsonFence(content)) as Record<string, unknown> | null;
     if (!parsed || Array.isArray(parsed) || typeof parsed.message !== 'string') return null;
     const message = normalizeFocusText(parsed.message);
-    if (reading.current) {
-      if (Object.keys(parsed).length !== 1 || !message) return null;
-      return { message, baiyunActivity: `读《${reading.current.title}》`, readingId: reading.current.bookId,
-        readingActivityId: reading.current.activityId };
-    }
     if (Object.keys(parsed).length !== 3 || typeof parsed.activity !== 'string') return null;
     const choice = parseFocusNextActivityChoice({ next: 'switch', nextActivity: parsed.activity, readingId: parsed.readingId }, reading.books);
     const baiyunActivity = choice?.nextActivity ? normalizeFocusText(choice.nextActivity, true) : '';
