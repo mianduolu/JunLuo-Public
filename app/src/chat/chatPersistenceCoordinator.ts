@@ -1,4 +1,5 @@
 import type { ChatSession } from './chatStorage';
+import { withoutDeletedChatMessages } from './chatMessageDeletion';
 
 export type ChatPersistResult = 'persisted' | 'failed';
 
@@ -21,8 +22,7 @@ const pendingMessageSnapshots = new Set<{
 export function retainChatMessageWriteSnapshot<T extends { id: string }>(sessionId: string, messages: T[]) {
   const snapshot = { messages };
   const pending = { sessionId, remove(ids: ReadonlySet<string>) {
-    const kept = snapshot.messages.filter(message => !ids.has(message.id));
-    if (kept.length !== snapshot.messages.length) snapshot.messages = kept;
+    snapshot.messages = withoutDeletedChatMessages(snapshot.messages, ids);
   } };
   pendingMessageSnapshots.add(pending);
   return { get messages() { return snapshot.messages; }, release() { pendingMessageSnapshots.delete(pending); } };
