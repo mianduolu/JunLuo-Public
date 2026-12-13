@@ -509,7 +509,7 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
     } finally { rollbackInFlightRef.current = false; }
   }, [canCommitChatData, commitMessages, commitSessions, filterDeletedMessages, runChatDataWrite, updateLoadedMessageStartIndex]);
 
-  const deleteActiveMessage = useCallback(async (messageId: string) => {
+  const deleteActiveMessage = useCallback(async (messageId: string, onPersisted?: () => void) => {
     const sessionId = activeSessionRef.current;
     const isCurrent = () => mountedRef.current && optionsRef.current.active && activeSessionRef.current === sessionId
       && canCommitChatData() && !optionsRef.current.isSending() && !rollbackInFlightRef.current;
@@ -519,6 +519,7 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
       outcome.saved = await deleteStoredChatMessage(sessionId, messageId, isCurrent);
     });
     if (!committed || !outcome.saved) return false;
+    onPersisted?.();
     if (mountedRef.current && activeSessionRef.current === sessionId && canCommitChatData()) {
       optionsRef.current.onSessionContextLoaded(outcome.saved);
     }

@@ -70,9 +70,11 @@
 
 从私用 `ecaed429` 选接 `app/src/schedule/chatReminderWake.ts`。直接扫描提醒记录找最早唤醒，避开把全部时间作为函数参数传入。生产函数的新旧对照 10 项通过，覆盖准备、已准备、到期和无待执行记录。额外用合成大列表复现旧版参数超限，新版成功取到最早时间。TypeScript 通过，Android 系统实际唤醒及投递待验。
 
-## 2026-12-13 公开待接：聊天单删和回溯的等待提示
+## 2026-12-13 公开源码接入：聊天单删和回溯显示等待提示
 
-私用来源 `ecaed429`，涉及 `app/src/chat/useChatDeletionFeedback.ts`、`app/src/chat/useChatMessageInteractionController.ts`、`app/src/chat/useChatSessionsController.ts`、`app/src/chat/ChatScreenView.tsx`、`app/src/screens/ChatScreen.tsx` 和 `app/src/chat/chatStorage.ts`。公开版已接删除旧消息后保留阅读位置，也已区分删除成功但后续作息撤回失败。仍缺从确认到正文正式保存之间的「正在删除…」「正在回溯…」提示。私用以保存进度事件收起标签，单接提示会把后续作息撤回也算进删除等待。私用本地交互与存储检查已有记录，未见真机采用回执，留待结合公开版保存进度一起定向验证。
+从私用 `ecaed429` 适配 `app/src/chat/useChatDeletionFeedback.ts`、`useChatMessageInteractionController.ts`、`useChatSessionsController.ts`、`ChatScreenView.tsx` 和 `app/src/screens/ChatScreen.tsx`。确认后显示等待提示，单条删除在正文提交后即收起提示，后续作息撤回沿原通知。回溯在保存结果返回时收起。离开聊天或切会话时隐藏，原等待的操作仍按自己的结果收尾。
+
+通过公开生产函数的确认、保存、失败、迟到撤回和会话切换专项，原回溯专项、聊天存储 35 项和 TypeScript 通过。公开结构检查覆盖页面行数与展示层边界；私用完整结构脚本在公开变更前后都缺其私用的 `visibleSendPreparing`，不能作为公开通过凭证。私用的分段诊断涉及额外的 `app/src/chat/chatStorage.ts` 和 `app/src/runtime/backgroundFlowDiagnostics.ts`，等待提示已独立接入。公开真机体验待验。
 
 ## 2026-12-13 公开源码接入：启动时提醒频道只初始化一次
 

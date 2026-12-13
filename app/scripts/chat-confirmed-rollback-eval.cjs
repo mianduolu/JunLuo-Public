@@ -115,13 +115,19 @@ async function main() {
   const cleared = success.index().contextCompression;
   assert.equal(protectChatSummaryAutosave(cleared, { summary: 'old summary' }), cleared);
   const liveOrder = [before, removed];
-  let buttons, sentRange, finishSave, exits = 0;
+  let buttons, sentRange, finishSave, exits = 0, pendingFeedback = false;
   const noop = () => {};
   const { handleRollbackToMessage } = production('screens/ChatScreen.tsx', ['handleRollbackToMessage'], {
     replyBusy: false, activeSessionId: sessionId, activeSessionRef: { current: sessionId },
     captureBackupRestoreDataEpoch: () => 1, canCommitBackupRestoreDataEpoch: () => true,
     loadChatSessionMessageOrder: async () => liveOrder,
     Alert: { alert: (_title, _description, options) => { buttons = options; } },
+    deletionFeedback: { begin: (kind, id) => {
+      assert.equal(kind, 'rollback');
+      assert.equal(id, sessionId);
+      pendingFeedback = true;
+      return () => { pendingFeedback = false; };
+    } },
     rollbackActiveSessionToMessage: async (_id, range) => {
       sentRange = range;
       return new Promise(resolve => { finishSave = resolve; });
@@ -135,18 +141,23 @@ async function main() {
     requestRef: { current: null }, showTransientMemoryNotice: noop, InteractionManager: { runAfterInteractions: noop },
   });
   await handleRollbackToMessage(removed);
+  assert.equal(pendingFeedback, false);
   liveOrder.push(late);
   const rejected = buttons[1].onPress();
   assert.deepEqual(ids(sentRange), ['confirmed']);
   assert.equal(exits, 0);
+  assert.equal(pendingFeedback, true);
   finishSave(null);
   await rejected;
   assert.equal(exits, 0);
+  assert.equal(pendingFeedback, false);
   const saved = buttons[1].onPress();
   assert.equal(exits, 0);
+  assert.equal(pendingFeedback, true);
   finishSave({ keptMessages: [before, late], removedMessages: [removed] });
   await saved;
   assert.equal(exits, 1);
+  assert.equal(pendingFeedback, false);
   console.log('PASS queued confirmed range, late input, quotes, unpublished draft, repeated confirmation, heart cleanup, index and record failures, stale epoch, stale summary.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

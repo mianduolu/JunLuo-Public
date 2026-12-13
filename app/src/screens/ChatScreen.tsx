@@ -104,6 +104,7 @@ import {
 } from '../chat/useChatScheduleController';
 import { useChatSessionsController } from '../chat/useChatSessionsController';
 import { useChatHistorySearchController } from '../chat/useChatHistorySearchController';
+import { useChatDeletionFeedback } from '../chat/useChatDeletionFeedback';
 import { useChatAppLaunchController } from '../chat/ChatAppLaunchPicker';
 import { useChatDialerController } from '../chat/ChatDialerPicker';
 import { useChatToolBridge } from '../chat/useChatToolBridge';
@@ -653,6 +654,7 @@ export function ChatScreen({
         : '#6A9EC8';
   const replyBusy = sending || waitingToReply;
   const visibleReplyPreparing = preparingReplySessionId !== null && preparingReplySessionId === activeSessionId;
+  const deletionFeedback = useChatDeletionFeedback(active, activeSessionId);
   const visibleReplyBusy = visibleReplyPreparing || (replyBusy && replySessionId === activeSessionId);
   const visibleReplyPhase = visibleReplyPreparing ? 'waitingForUser' : replyPhase;
   const sendActsAsStop = sending && replySessionId === activeSessionId;
@@ -1117,6 +1119,7 @@ export function ChatScreen({
       messagesRef,
       presentedMessages: historySearch.browsing ? historySearch.window?.messages ?? [] : messages,
       deleteMessage: deleteActiveMessage,
+      beginDeletion: sessionId => deletionFeedback.begin('delete', sessionId),
       saveMessageContent: async (original, content) => {
         const sessionId = activeSessionRef.current;
         if (!sessionId) return false;
@@ -2042,7 +2045,8 @@ export function ChatScreen({
           style: 'destructive',
           onPress: async () => {
             if (!canCommitBackupRestoreDataEpoch(dataEpoch) || activeSessionRef.current !== targetSessionId) return;
-            const result = await rollbackActiveSessionToMessage(message.id, confirmedMessages);
+            const finishRollback = deletionFeedback.begin('rollback', targetSessionId);
+            const result = await rollbackActiveSessionToMessage(message.id, confirmedMessages).finally(finishRollback);
             if (!result || !canCommitBackupRestoreDataEpoch(dataEpoch) || activeSessionRef.current !== targetSessionId) return;
             historySearch.returnToLatest();
 
@@ -2438,6 +2442,7 @@ export function ChatScreen({
         ref: drawerRef,
       }}
       historySearch={historySearch}
+      deletionLabel={deletionFeedback.label}
       appLaunch={appLaunch}
       dialer={dialer}
       error={{

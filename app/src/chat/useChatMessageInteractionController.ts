@@ -48,6 +48,7 @@ type UseChatMessageInteractionControllerOptions = {
     presentedMessages?: SubjectiveMessage[];
     saveMessageContent?: (message: SubjectiveMessage, content: string) => Promise<boolean>;
     deleteMessage: ChatSessionsController['deleteActiveMessage'];
+    beginDeletion: (sessionId: string) => () => void;
   };
   page: {
     active: boolean;
@@ -410,8 +411,9 @@ export function useChatMessageInteractionController({
         if (pendingMessageEditsRef.current.has(key)) { current.page.onError('请等这条消息保存结束后再删除。'); return; }
         if (current.page.replyBusy) { current.page.onError('请等这一轮回复结束后再删除。'); return; }
         deletionPendingRef.current = key;
+        const finishDeletion = current.messages.beginDeletion(sessionId);
         try {
-          const result = await current.messages.deleteMessage(message.id);
+          const result = await current.messages.deleteMessage(message.id, finishDeletion);
           const latest = currentOptions();
           if (!latest) return;
           if (!result) { latest.page.onError('这条消息未删除，请刷新后重试。'); return; }
@@ -422,7 +424,10 @@ export function useChatMessageInteractionController({
           latest.page.onError(result === 'withdrawal_failed' ? '消息已删除，后续作息处理未完成。' : null);
         } catch {
           currentOptions()?.page.onError('这条消息删除失败，请核对后重试。');
-        } finally { deletionPendingRef.current = null; }
+        } finally {
+          finishDeletion();
+          deletionPendingRef.current = null;
+        }
       } },
     ]);
   };

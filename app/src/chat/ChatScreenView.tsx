@@ -82,6 +82,7 @@ type ChatScreenViewProps = {
     ref: RefObject<ChatDrawerHandle | null>;
   };
   historySearch: ReturnType<typeof useChatHistorySearchController>;
+  deletionLabel: string | null;
   appLaunch: ReturnType<typeof useChatAppLaunchController>;
   dialer: ReturnType<typeof useChatDialerController>;
   error: {
@@ -213,6 +214,7 @@ export function ChatScreenView({
   error,
   header,
   historySearch,
+  deletionLabel,
   appLaunch,
   dialer,
   insets,
@@ -424,6 +426,11 @@ export function ChatScreenView({
             visibleMessageStartIndex={messages.visibleMessageStartIndex}
           />}
           <ChatProfilerBoundary id="ChatPanels">
+          {deletionLabel ? (
+            <Text accessibilityLiveRegion="polite" style={[styles.hiddenHistoryNotice, header.titleTextStyle]}>
+              {deletionLabel}
+            </Text>
+          ) : null}
           {error.message ? (
             <View style={styles.errorBanner}>
               <Text style={styles.errorText}>{error.message}</Text>
