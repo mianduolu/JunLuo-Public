@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：待办数据库初始化按表读取列信息
+
+从私用 `ecaed429` 适配 `app/src/schedule/todoDatabaseSchema.ts`，沿公开版原有字段、变更顺序和捕获触发器。公开生产初始化在内存 SQLite 对照中，空库、已就绪库、旧库的目录查询均从 52 次降到 6 次，模拟失败后重试从 53 次降到 7 次，最终表和触发器一致。TypeScript 通过，Android 旧库原生迁移待验。
+
 ## 2026-12-13 公开源码接入：手机活动摘要优先取实际前台使用
 
 从私用 `ecaed429` 和 `bc8cc1ac` 适配 `app/src/phoneActivity/phoneActivityStore.ts`、`app/src/tools/builtin/phoneContextTools.ts`。活动摘要在限制条数之前先筛出可见前台记录，使用时长的备用入口也单独取相应类型。公开试用版自己的用量识别、系统界面及敏感内容过滤沿现有规则，通知读取仍走原入口。内存 SQLite 和合成原生端口复现旧版被通知挤占，覆盖分页、试用版过滤、读取失败备用和通知入口，TypeScript 通过，实际手机活动及耗时待验。

@@ -278,83 +278,79 @@ CREATE TABLE IF NOT EXISTS task_execution_migrations (
 );
 `;
 
-async function ensureColumn(
-  database: SQLite.SQLiteDatabase,
-  table: string,
-  name: string,
-  definition: string,
-) {
-  const columns = await database.getAllAsync<{ name: string }>(
-    `PRAGMA table_info(${table})`,
-  );
-  if (!columns.some((column) => column.name === name)) {
-    await database.execAsync(
-      `ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`,
-    );
-  }
-}
-
 async function migrateBusinessSchema(database: SQLite.SQLiteDatabase) {
-  await ensureColumn(database, 'todo_items', 'quadrant', "TEXT NOT NULL DEFAULT 'q2'");
-  await ensureColumn(database, 'todo_items', 'category', "TEXT NOT NULL DEFAULT 'other'");
-  await ensureColumn(database, 'todo_items', 'estimated_minutes', 'INTEGER');
-  await ensureColumn(database, 'todo_items', 'tracked_minutes', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn(database, 'todo_items', 'goal_id', 'TEXT');
-  await ensureColumn(database, 'todo_items', 'goal_contribution', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn(database, 'todo_items', 'due_date', 'TEXT');
-  await ensureColumn(database, 'todo_items', 'challenge_id', 'TEXT');
-  await ensureColumn(database, 'todo_items', 'habit_id', 'TEXT');
-  await ensureColumn(database, 'todo_items', 'parent_todo_id', 'TEXT');
-  await ensureColumn(database, 'todo_items', 'parent_occurrence_id', 'TEXT');
-  await ensureColumn(database, 'todo_items', 'step_order', 'INTEGER');
-  await ensureColumn(database, 'todo_items', 'todo_type', "TEXT NOT NULL DEFAULT 'normal'");
-  await ensureColumn(database, 'todo_items', 'inhibit_active_from', 'TEXT');
-  await ensureColumn(database, 'todo_items', 'inhibit_ended_at', 'INTEGER');
-  await ensureColumn(database, 'todo_items', 'postpone_count', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn(database, 'todo_items', 'completion_round', 'INTEGER NOT NULL DEFAULT 0');
+  const columnsByTable = new Map<string, Set<string>>();
+  const ensureColumn = async (table: string, name: string, definition: string) => {
+    let columns = columnsByTable.get(table);
+    if (!columns) {
+      const rows = await database.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
+      columns = new Set(rows.map(column => column.name));
+      columnsByTable.set(table, columns);
+    }
+    if (!columns.has(name)) {
+      await database.execAsync(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
+      columns.add(name);
+    }
+  };
+  await ensureColumn('todo_items', 'quadrant', "TEXT NOT NULL DEFAULT 'q2'");
+  await ensureColumn('todo_items', 'category', "TEXT NOT NULL DEFAULT 'other'");
+  await ensureColumn('todo_items', 'estimated_minutes', 'INTEGER');
+  await ensureColumn('todo_items', 'tracked_minutes', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('todo_items', 'goal_id', 'TEXT');
+  await ensureColumn('todo_items', 'goal_contribution', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('todo_items', 'due_date', 'TEXT');
+  await ensureColumn('todo_items', 'challenge_id', 'TEXT');
+  await ensureColumn('todo_items', 'habit_id', 'TEXT');
+  await ensureColumn('todo_items', 'parent_todo_id', 'TEXT');
+  await ensureColumn('todo_items', 'parent_occurrence_id', 'TEXT');
+  await ensureColumn('todo_items', 'step_order', 'INTEGER');
+  await ensureColumn('todo_items', 'todo_type', "TEXT NOT NULL DEFAULT 'normal'");
+  await ensureColumn('todo_items', 'inhibit_active_from', 'TEXT');
+  await ensureColumn('todo_items', 'inhibit_ended_at', 'INTEGER');
+  await ensureColumn('todo_items', 'postpone_count', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('todo_items', 'completion_round', 'INTEGER NOT NULL DEFAULT 0');
 
-  await ensureColumn(database, 'habits', 'target_count', 'INTEGER NOT NULL DEFAULT 1');
-  await ensureColumn(database, 'habits', 'owner', "TEXT NOT NULL DEFAULT 'you'");
-  await ensureColumn(database, 'habits', 'frequency_period', "TEXT NOT NULL DEFAULT 'legacy'");
-  await ensureColumn(database, 'habits', 'minutes', 'INTEGER');
-  await ensureColumn(database, 'habits', 'notes', 'TEXT');
-  await ensureColumn(database, 'habits', 'interval_days', 'INTEGER');
-  await ensureColumn(database, 'habits', 'schedule_start_at', 'INTEGER');
-  await ensureColumn(database, 'habits', 'schedule_rule_updated_at', 'INTEGER');
-  await ensureColumn(database, 'habits', 'schedule_duration_minutes', 'INTEGER');
-  await ensureColumn(database, 'habits', 'schedule_end_mode', 'TEXT');
-  await ensureColumn(database, 'habits', 'schedule_end_at', 'INTEGER');
-  await ensureColumn(database, 'habits', 'schedule_start_reminder_enabled', 'INTEGER');
-  await ensureColumn(database, 'habits', 'schedule_companion_enabled', 'INTEGER');
-  await ensureColumn(database, 'habit_logs', 'completion_activity_ids', "TEXT NOT NULL DEFAULT '[]'");
-  await ensureColumn(database, 'habits', 'reminder_times', "TEXT NOT NULL DEFAULT '[]'");
-  await ensureColumn(database, 'habits', 'kind', "TEXT NOT NULL DEFAULT 'habit'");
-  await ensureColumn(database, 'habits', 'schedule_enabled', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('habits', 'target_count', 'INTEGER NOT NULL DEFAULT 1');
+  await ensureColumn('habits', 'owner', "TEXT NOT NULL DEFAULT 'you'");
+  await ensureColumn('habits', 'frequency_period', "TEXT NOT NULL DEFAULT 'legacy'");
+  await ensureColumn('habits', 'minutes', 'INTEGER');
+  await ensureColumn('habits', 'notes', 'TEXT');
+  await ensureColumn('habits', 'interval_days', 'INTEGER');
+  await ensureColumn('habits', 'schedule_start_at', 'INTEGER');
+  await ensureColumn('habits', 'schedule_rule_updated_at', 'INTEGER');
+  await ensureColumn('habits', 'schedule_duration_minutes', 'INTEGER');
+  await ensureColumn('habits', 'schedule_end_mode', 'TEXT');
+  await ensureColumn('habits', 'schedule_end_at', 'INTEGER');
+  await ensureColumn('habits', 'schedule_start_reminder_enabled', 'INTEGER');
+  await ensureColumn('habits', 'schedule_companion_enabled', 'INTEGER');
+  await ensureColumn('habit_logs', 'completion_activity_ids', "TEXT NOT NULL DEFAULT '[]'");
+  await ensureColumn('habits', 'reminder_times', "TEXT NOT NULL DEFAULT '[]'");
+  await ensureColumn('habits', 'kind', "TEXT NOT NULL DEFAULT 'habit'");
+  await ensureColumn('habits', 'schedule_enabled', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn(
-    database,
     'habits',
     'schedule_reminder_minutes_before',
     'INTEGER NOT NULL DEFAULT 10',
   );
-  await ensureColumn(database, 'habit_logs', 'completed_count', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('habit_logs', 'completed_count', 'INTEGER NOT NULL DEFAULT 0');
 
-  await ensureColumn(database, 'goal_items', 'goal_type', "TEXT NOT NULL DEFAULT 'direction'");
-  await ensureColumn(database, 'goal_items', 'target_count', 'INTEGER');
-  await ensureColumn(database, 'goal_items', 'target_unit', 'TEXT');
-  await ensureColumn(database, 'goal_items', 'estimated_total_minutes', 'INTEGER');
-  await ensureColumn(database, 'goal_items', 'frequency', "TEXT NOT NULL DEFAULT 'none'");
-  await ensureColumn(database, 'goal_items', 'week_days', "TEXT NOT NULL DEFAULT '[]'");
-  await ensureColumn(database, 'goal_items', 'action_title', 'TEXT');
-  await ensureColumn(database, 'goal_items', 'action_amount', 'INTEGER NOT NULL DEFAULT 1');
-  await ensureColumn(database, 'goal_items', 'last_direction_check_at', 'INTEGER');
+  await ensureColumn('goal_items', 'goal_type', "TEXT NOT NULL DEFAULT 'direction'");
+  await ensureColumn('goal_items', 'target_count', 'INTEGER');
+  await ensureColumn('goal_items', 'target_unit', 'TEXT');
+  await ensureColumn('goal_items', 'estimated_total_minutes', 'INTEGER');
+  await ensureColumn('goal_items', 'frequency', "TEXT NOT NULL DEFAULT 'none'");
+  await ensureColumn('goal_items', 'week_days', "TEXT NOT NULL DEFAULT '[]'");
+  await ensureColumn('goal_items', 'action_title', 'TEXT');
+  await ensureColumn('goal_items', 'action_amount', 'INTEGER NOT NULL DEFAULT 1');
+  await ensureColumn('goal_items', 'last_direction_check_at', 'INTEGER');
 
-  await ensureColumn(database, 'day_reviews', 'habits_done', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn(database, 'day_reviews', 'habits_total', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn(database, 'day_reviews', 'habit_notes', "TEXT NOT NULL DEFAULT '[]'");
-  await ensureColumn(database, 'day_reviews', 'metrics_snapshot', 'TEXT');
-  await ensureColumn(database, 'day_reviews', 'comparison_snapshot', 'TEXT');
-  await ensureColumn(database, 'week_reviews', 'metrics_snapshot', 'TEXT');
-  await ensureColumn(database, 'week_reviews', 'comparison_snapshot', 'TEXT');
+  await ensureColumn('day_reviews', 'habits_done', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('day_reviews', 'habits_total', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('day_reviews', 'habit_notes', "TEXT NOT NULL DEFAULT '[]'");
+  await ensureColumn('day_reviews', 'metrics_snapshot', 'TEXT');
+  await ensureColumn('day_reviews', 'comparison_snapshot', 'TEXT');
+  await ensureColumn('week_reviews', 'metrics_snapshot', 'TEXT');
+  await ensureColumn('week_reviews', 'comparison_snapshot', 'TEXT');
 }
 
 export async function initializeTodoDatabase(database: SQLite.SQLiteDatabase) {
