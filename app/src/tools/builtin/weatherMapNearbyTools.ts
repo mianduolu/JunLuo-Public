@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { AppState } from 'react-native';
 import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch } from '../../backup/backupRestoreCoordinator';
 
 import { AmapServiceError, fetchAmapForwardGeocode, fetchAmapSearchPage, fetchAmapPlaceTextSearch, fetchAmapReverseGeocode, type AmapGeocodeCandidate, type AmapNearbyPlace, type AmapPlaceTextCandidate } from '../../nearby/amapNearbyProvider';
@@ -115,7 +116,7 @@ async function executeGetCurrentWeather(
     const place = readOptionalStringInput(call.input, 'place');
     const resolution = place
       ? await resolveExplicitPlaceLocation(place, context, epoch).then(location => ({ kind: 'available' as const, location }))
-      : await resolveWeatherToolLocation(context, epoch);
+      : await resolveWeatherToolLocation(context, epoch, call.requestedBy !== 'proactive');
     if (resolution.kind !== 'available') return weatherLocationFailure(call, resolution.kind);
     const location = resolution.location;
     let displayLabel: string | undefined;
@@ -165,7 +166,7 @@ async function executeGetForecast(call: JunLuoToolCall, context?: JunLuoToolExec
     const place = readOptionalStringInput(call.input, 'place');
     const resolution = place
       ? await resolveExplicitPlaceLocation(place, context, epoch).then((location): ToolLocationResolution => ({ kind: 'available', location }))
-      : await resolveWeatherToolLocation(context, epoch);
+      : await resolveWeatherToolLocation(context, epoch, call.requestedBy !== 'proactive');
     if (resolution.kind !== 'available') return weatherLocationFailure(call, resolution.kind);
     const location = resolution.location;
     const url = `${FORECAST_URL}?${new URLSearchParams({
@@ -558,7 +559,8 @@ function simpleRainLabel(code?: number) {
     : code !== undefined && [80, 81, 82].includes(code) ? '阵雨' : undefined;
 }
 
-async function resolveWeatherToolLocation(context: JunLuoToolExecutorContext | undefined, epoch: number | null): Promise<ToolLocationResolution> {
+async function resolveWeatherToolLocation(context: JunLuoToolExecutorContext | undefined, epoch: number | null,
+  allowPermissionPrompt: boolean): Promise<ToolLocationResolution> {
   const { status } = await loadNearbyWorldSnapshot(true);
   await assertWeatherSourceCurrent(context, epoch);
   const saved: ToolLocationData = { latitude: status.latitude!, longitude: status.longitude!, accuracy: status.accuracy,
@@ -574,9 +576,15 @@ async function resolveWeatherToolLocation(context: JunLuoToolExecutorContext | u
       : await reverseGeocodeWithSystem(saved.latitude, saved.longitude).catch(() => ({}));
     return { kind: 'available', location: { ...saved, ...place } };
   }
-  if (!(await Location.requestForegroundPermissionsAsync()).granted) return { kind: 'permission_denied' };
+  let permission = await Location.getForegroundPermissionsAsync();
   await assertWeatherSourceCurrent(context, epoch);
-  const point = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced, mayShowUserSettingsDialog: true }).catch(() => null);
+  if (!permission.granted && allowPermissionPrompt && AppState.currentState === 'active') {
+    permission = await Location.requestForegroundPermissionsAsync();
+  }
+  if (!permission.granted) return { kind: 'permission_denied' };
+  await assertWeatherSourceCurrent(context, epoch);
+  const point = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced,
+    mayShowUserSettingsDialog: allowPermissionPrompt && AppState.currentState === 'active' }).catch(() => null);
   await assertWeatherSourceCurrent(context, epoch);
   if (!point || !isFreshLocation({ ...point.coords, timestamp: point.timestamp }, Date.now(), 1000)) return { kind: 'unavailable' };
   const place = await reverseGeocodeWithSystem(point.coords.latitude, point.coords.longitude).catch(() => ({}));

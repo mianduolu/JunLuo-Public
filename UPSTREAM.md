@@ -1,5 +1,11 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：天气位置权限只在前台请求
+
+从私用 `fc1c4fc4` 适配 `app/src/tools/builtin/weatherMapNearbyTools.ts`。使用当前位置查当前天气或预报时先读取已有授权。主动查询或 App 在后台时，缺授权就返回原权限提示，系统定位设置也不会弹出；手动前台查询仍可走原授权入口。指定地点查询沿现有地名解析。
+
+公开版定位函数与两个天气执行入口 11 项通过，覆盖前后台、已有和缺少授权、查询来源、定位系统设置条件。TypeScript 通过，真机权限弹窗待验。
+
 ## 2026-12-13 公开源码接入：暂停自动日程时保留计划阅读进度
 
 从私用 `fc1c4fc4` 适配 `app/src/reading/readingDailyRuntime.ts`、`app/src/schedule/ownScheduleExecution.ts` 和 `app/src/schedule/ownReadingContinuation.ts`。已开始或正在准备的计划阅读停在已经保存的检查点，剩余时间保留；暂停期间不启动下一本或新阅读请求，仍可手动暂停或结束。手动开启的独立阅读沿用自己的时钟，已返回答卷的本地补存仍走原流程。
