@@ -19,8 +19,8 @@ import { planShiyingPeriodReview, buildShiyingPeriodReviewMaterial, buildShiying
 import { buildShiyingPeriodReviewPrompt } from './shiyingPeriodReviewPrompt';
 import { publishShiyingSummaryChanges } from './shiyingSummaryStore';
 import * as store from './shiyingReviewStore';
-import { buildShiyingReviewPrompt } from './shiyingReviewPrompt';
-import { planShiyingReview, buildShiyingReviewMaterial, buildShiyingReviewFinalMaterial, type ReviewPlan, type ReviewEventContext } from './shiyingReviewPlan';
+import { selectShiyingWeeklyPrompt } from './shiyingReviewPrompt';
+import { planShiyingReview, buildShiyingReviewMaterial, buildShiyingReviewFinalMaterial, hashShiyingWeeklyReviewBasis, type ReviewPlan, type ReviewEventContext } from './shiyingReviewPlan';
 import { parseShiyingReviewModelResult, type ShiyingReviewModelResult } from './shiyingReviewValidation';
 import { shiyingReviewFits, requestShiyingWeeklyReview } from './shiyingReviewRequest';
 import { getShiyingReviewWeek, reserveShiyingWeeklyReviewCall, cancelShiyingWeeklyReviewReservation, shiyingWeekForDate } from './shiyingReviewPolicy';
@@ -313,8 +313,10 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
       if (ports.chatBusy()) return { kind: 'busy', code: 'shiying_review_chat_busy' };
       const snapshot = await ports.loadConfig({ maxAgeMs: 0, readOnly: true });
       const config = resolveShiyingPickupModelConfig(snapshot);
-      const finalPrompt = buildShiyingReviewPrompt(snapshot.profile), readPrompt = buildShiyingReviewPrompt(snapshot.profile, true);
-      const promptHash = hash({ finalPrompt, readPrompt });
+      if (current && !config) return { kind: 'blocked', code: 'shiying_review_config' };
+      const prompts = selectShiyingWeeklyPrompt(snapshot.profile, current?.promptHash ?? null, hash);
+      if (!prompts) return { kind: 'blocked', code: 'shiying_review_prompt_changed' };
+      const { finalPrompt, readPrompt, promptHash, legacy, legacyPromptHash } = prompts;
       if (!current) {
         await ports.settle();
         const week = options.periodStart ? shiyingWeekForDate(options.periodStart) : getShiyingReviewWeek(ports.now());
@@ -336,9 +338,11 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
         if (summary?.status === 'rejected') return { kind: 'blocked', code: 'shiying_review_rejected' };
         if (summary?.payloadVersion === 3 && summary.editedAt !== null && !options.regenerate) return { kind: 'blocked', code: 'shiying_review_human_edited' };
         const periodState = await ports.store.getShiyingReviewPeriodState(week.start, week.end);
-        if (!options.regenerate && existing?.basisHash === plan.basisHash) {
+        if (!options.regenerate && existing && (existing.basisHash === plan.basisHash
+          || existing.promptHash === legacyPromptHash
+          && existing.basisHash === hashShiyingWeeklyReviewBasis(plan, sparse ? [] : events, legacyPromptHash))) {
           if (periodState?.dirty) await protect(epoch, () => ports.store.reconcileShiyingUnchangedReview({ periodStart: week.start, periodEnd: week.end,
-            basisHash: plan.basisHash, expectedMaterials: plan.materials, expectedEvents: plan.events }));
+            basisHash: existing.basisHash, expectedMaterials: plan.materials, expectedEvents: plan.events }));
           return { kind: existing.outcome === 'review' ? 'completed' : existing.outcome === 'sparse' ? 'direct' : 'no_material', summaryId: existing.summaryId ?? undefined,
             entryId: existing.outcome === 'sparse' ? usable[0]?.id : undefined };
         }
@@ -363,7 +367,6 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
         await protect(epoch, () => ports.store.createShiyingReviewRun(current!));
       }
       if (!config) return { kind: 'blocked', code: 'shiying_review_config' };
-      if (current.promptHash !== promptHash) return { kind: 'blocked', code: 'shiying_review_prompt_changed' };
       const next = current.chunks.find(chunk => chunk.status !== 'completed')!;
       const remoteRetry = next.status === 'in_flight' || current.status === 'blocked' && next.attempts > 0
         && !['shiying_review_capacity_blocked', 'shiying_review_local_resume'].includes(current.lastErrorCode ?? '');
@@ -389,7 +392,7 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
         }
         const material = chunk.stage === 'read' || plan.direct
           ? buildShiyingReviewMaterial(plan, refs, materials, events, plan.direct ? undefined : { index: chunk.index, total: plan.chunks.length })
-          : buildShiyingReviewFinalMaterial(plan, events, current.chunks.filter(chunk => chunk.stage === 'read').map(chunk => chunk.resultJson!));
+          : buildShiyingReviewFinalMaterial(plan, events, current.chunks.filter(chunk => chunk.stage === 'read').map(chunk => chunk.resultJson!), !legacy);
         const prompt = chunk.stage === 'read' ? readPrompt : finalPrompt;
         const stage = { kind: 'week' as const, reading: chunk.stage === 'read', legacy: current.contractVersion !== 2 };
         if (!shiyingReviewFits(config.connection, prompt, material, stage)) { await protect(epoch, () => ports.store.blockShiyingReviewRun({ runId: current!.id, errorCode: 'shiying_review_capacity_blocked', at: ports.now() })); return { kind: 'blocked', code: 'shiying_review_capacity_blocked', progress: progressOf(current) }; }

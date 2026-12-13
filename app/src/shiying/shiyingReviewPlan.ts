@@ -1,5 +1,6 @@
 import type { ShiyingMixedMaterialV1 } from './shiyingMixedMaterials';
 import { hashShiyingJson as hash } from './shiyingImageNoteContract';
+import type { ShiyingReviewModelResult } from './shiyingReviewValidation';
 
 export type ReviewRange = { start: number; end: number };
 export type ReviewRef = {
@@ -133,14 +134,22 @@ export function planShiyingReview(input: {
   }
   base.inputHash = hash({ periodStart: base.periodStart, periodEnd: base.periodEnd, promptHash: base.promptHash,
     materials: base.materials, events: base.events });
-  base.basisHash = hash({ materials: base.materials.map(({ parent: _parent, ...material }) => material),
-    corrections: input.events.flatMap(event => event.feedback.map(item => ({ nodeId: item.nodeId, body: item.body,
-      fromId: input.events.find(event => event.ref === item.fromRef)?.id ?? item.fromRef,
-      toId: input.events.find(event => event.ref === item.toRef)?.id ?? item.toRef }))).sort((a, b) => a.nodeId < b.nodeId ? -1 : a.nodeId > b.nodeId ? 1 : 0),
-    promptHash: base.promptHash });
+  base.basisHash = hashShiyingWeeklyReviewBasis(base, input.events, base.promptHash);
   return base;
 }
-export function buildShiyingReviewFinalMaterial(plan: ReviewPlan, events: ReviewEventContext[], results: string[]) {
+export function hashShiyingWeeklyReviewBasis(plan: Pick<ReviewPlan, 'materials'>, events: ReviewEventContext[], promptHash: string) {
+  return hash({ materials: plan.materials.map(({ parent: _parent, ...material }) => material),
+    corrections: events.flatMap(event => event.feedback.map(item => ({ nodeId: item.nodeId, body: item.body,
+      fromId: events.find(event => event.ref === item.fromRef)?.id ?? item.fromRef,
+      toId: events.find(event => event.ref === item.toRef)?.id ?? item.toRef }))).sort((a, b) => a.nodeId < b.nodeId ? -1 : a.nodeId > b.nodeId ? 1 : 0),
+    promptHash });
+}
+export function buildShiyingReviewFinalMaterial(plan: ReviewPlan, events: ReviewEventContext[], results: string[], textPaper = false) {
   return [`周期：${plan.periodStart}～${plan.periodEnd}`, reviewContextText(events), ...results.map((json, index) =>
-    `【I｜第 ${index + 1} 段阅读结果】\n${json}`)].filter(Boolean).join('\n\n');
+    `【I｜第 ${index + 1} 段阅读结果】\n${textPaper ? formatReviewNotes(json) : json}`)].filter(Boolean).join('\n\n');
+}
+function formatReviewNotes(json: string) {
+  const result = JSON.parse(json) as ShiyingReviewModelResult;
+  if (result.events.length || result.topics.length) return json;
+  return result.notes?.map(note => `笔记：${note.text}\n出处：${note.sources.join('、')}`).join('\n\n') ?? '';
 }

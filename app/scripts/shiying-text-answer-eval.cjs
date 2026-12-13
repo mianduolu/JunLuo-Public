@@ -115,6 +115,59 @@ async function main() {
   assert.notEqual(resolveShiyingImageConfig({ ...saved, visionConnection: { ...input.connection, model: 'new model' } }, true).frozenConfigHash,
     legacy.frozenConfigHash);
   console.log('PASS Shiying image text, exact record IDs and separate frozen prompt batches');
+
+  const { buildShiyingReviewPrompt, selectShiyingWeeklyPrompt } = load('shiying/shiyingReviewPrompt');
+  const { parseShiyingReviewModelResult } = load('shiying/shiyingReviewValidation');
+  const { hashShiyingWeeklyReviewBasis, buildShiyingReviewFinalMaterial } = load('shiying/shiyingReviewPlan');
+  const { requestShiyingWeeklyReview } = load('shiying/shiyingReviewRequest');
+  const nextReview = selectShiyingWeeklyPrompt(input.profile, null, hashShiyingJson);
+  const oldFinal = buildShiyingReviewPrompt(input.profile, false, true);
+  const oldReading = buildShiyingReviewPrompt(input.profile, true, true);
+  const oldHash = hashShiyingJson({ finalPrompt: oldFinal, readPrompt: oldReading });
+  assert.notEqual(nextReview.promptHash, oldHash);
+  assert.equal(selectShiyingWeeklyPrompt(input.profile, oldHash, hashShiyingJson).finalPrompt, oldFinal);
+  assert.equal(selectShiyingWeeklyPrompt({ ...input.profile, systemPrompt: 'changed' }, oldHash, hashShiyingJson), null);
+  const plan = { periodStart: '2026-12-01', periodEnd: '2026-12-07', materials: [{ parent: 'R1', id: 'm', materialHash: 'first' }] };
+  assert.equal(hashShiyingWeeklyReviewBasis(plan, [], oldHash),
+    hashShiyingJson({ materials: [{ id: 'm', materialHash: 'first' }], corrections: [], promptHash: oldHash }));
+  assert.notEqual(hashShiyingWeeklyReviewBasis({ ...plan, materials: [{ ...plan.materials[0], materialHash: 'changed' }] }, [], oldHash),
+    hashShiyingWeeklyReviewBasis(plan, [], oldHash));
+  const readingPaper = '笔记：窗边多了一盆植物。\n出处：ｒ１\n笔记：不在本段。\n出处：R2';
+  const reviewConfig = { refs: [{ ref: 'R1-1', parent: 'R1' }, { ref: 'R1-2', parent: 'R1' }, { ref: 'R2', parent: 'R2' }],
+    visible: ['R1-1'], events: [{ ref: 'E1', title: '窗边种花', nodes: [] }], summaryTextLimit: 32000 };
+  const notes = parseShiyingReviewModelResult(readingPaper, { ...reviewConfig, reading: true });
+  assert.deepEqual(notes.notes, [{ text: '窗边多了一盆植物。', sources: ['R1-1'] }]);
+  const finalMaterial = buildShiyingReviewFinalMaterial(plan, [], [JSON.stringify(notes)], true);
+  assert.match(finalMaterial, /笔记：窗边多了一盆植物。\n出处：R1-1/u);
+  assert.doesNotMatch(finalMaterial, /"notes"/u);
+  assert.match(buildShiyingReviewFinalMaterial(plan, [], [JSON.stringify(notes)]), /"notes"/u);
+  const article = '【拾荧周回顾】\n标题：窗边\n正文：这一周多了一盆植物。\n\n窗边也亮了一点。\n出处：R1\n'
+    + '【事件脉络】\n事情编号：E1\n这次的经过：把新盆放到了窗边。\n现在怎么样了：等它开花。\n出处：R1\n'
+    + '事情编号：E99\n事情：没根据的事\n这次的经过：无效\n出处：R1\n【话题】\n话题：植物\n出处：R1\n话题：不可见\n出处：R2';
+  completion = { finish_reason: 'stop', message: { content: article } };
+  const returned = await requestShiyingWeeklyReview({ ...input, prompt: nextReview.finalPrompt, material: finalMaterial, stage: { kind: 'week' } });
+  const projected = parseShiyingReviewModelResult(returned, { ...reviewConfig, reading: false });
+  assert.deepEqual(projected.review, { title: '窗边', factSummary: '这一周多了一盆植物。\n\n窗边也亮了一点。', baiyunNote: '', sources: ['R1-1'] });
+  const { createShiyingSummaryId } = load('shiying/shiyingContract');
+  const { parseShiyingSummaryV3 } = load('shiying/shiyingSummaryContract');
+  const summaryPeriod = { kind: 'week', periodStartLifeDate: plan.periodStart, periodEndLifeDate: plan.periodEnd };
+  const summary = { ...summaryPeriod, id: createShiyingSummaryId(summaryPeriod), payloadVersion: 3,
+    title: projected.review.title, factSummary: projected.review.factSummary, baiyunNote: projected.review.baiyunNote,
+    inputHash: oldHash, contractVersion: 2, status: 'active', dirty: false, rejectedAt: null, presentedAt: null,
+    createdAt: 1, updatedAt: 1, editedAt: null, sourceInvalidated: false, inputSources: [],
+    sources: [{ kind: 'entry', id: '36ed4862-e420-4c06-beb7-1424d82bcaa1', contentHash: oldHash,
+      imageIds: [], textRanges: [{ start: 0, end: 9 }], imageNoteRanges: [], imageNoteHash: null }],
+    imageCoverage: { records: [], legacyUnknownSummaryIds: [] } };
+  assert.equal(parseShiyingSummaryV3(summary).baiyunNote, '');
+  assert.deepEqual(projected.events.map(event => event.ref), ['E1']);
+  assert.deepEqual(projected.topics.map(topic => topic.title), ['植物']);
+  assert.match(requests.at(-1).messages[0].content, /PUBLIC CORE[\s\S]*标题：[\s\S]*正文：/u);
+  assert.equal(requests.at(-1).response_format, undefined);
+  assert.throws(() => parseShiyingReviewModelResult('正文：没有可用出处。\n出处：R2', { ...reviewConfig, reading: false }), /output_sources/u);
+  assert.throws(() => parseShiyingReviewModelResult('正文：甲。\n正文：乙。\n出处：R1', { ...reviewConfig, reading: false }), /conflicting_fields/u);
+  const legacyArticle = { review: { title: '旧题面', factSummary: '正文。', baiyunNote: '心里话。', sources: ['R1'] }, events: [], topics: [] };
+  assert.equal(parseShiyingReviewModelResult(JSON.stringify(legacyArticle), { ...reviewConfig, reading: false }).review.title, '旧题面');
+  console.log('PASS Shiying weekly Chinese reading and article, provenance, old paper selection and receipt fingerprint');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
