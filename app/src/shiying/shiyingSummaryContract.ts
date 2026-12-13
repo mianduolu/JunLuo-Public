@@ -166,7 +166,7 @@ export function parseShiyingSummaryV3(value: unknown): ShiyingSummaryV3 {
     && (editedAt === null || input.summaryKind !== kind || input.periodStartLifeDate !== start || input.periodEndLifeDate !== end))) fail('summary_self_input');
   return { payloadVersion: 3, id, kind, periodStartLifeDate: start, periodEndLifeDate: end, title,
     factSummary: text(record.factSummary, 'summary_fact', SHIYING_SUMMARY_TEXT_LIMITS[kind]),
-    baiyunNote: text(record.baiyunNote, 'summary_note', SHIYING_SUMMARY_TEXT_LIMITS[kind], kind === 'week' || editedAt !== null),
+    baiyunNote: text(record.baiyunNote, 'summary_note', SHIYING_SUMMARY_TEXT_LIMITS[kind], true),
     inputHash: hash(record.inputHash, 'summary_input_hash'), contractVersion: integer(record.contractVersion, 'summary_contract_version', 1),
     status, dirty: bool(record.dirty, 'summary_dirty'), rejectedAt, presentedAt, createdAt, updatedAt, editedAt,
     sourceInvalidated: bool(record.sourceInvalidated, 'summary_invalidated'), sources: parsedSources, inputSources,

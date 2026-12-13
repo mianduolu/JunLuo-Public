@@ -151,5 +151,8 @@ export function buildShiyingReviewFinalMaterial(plan: ReviewPlan, events: Review
 function formatReviewNotes(json: string) {
   const result = JSON.parse(json) as ShiyingReviewModelResult;
   if (result.events.length || result.topics.length) return json;
-  return result.notes?.map(note => `笔记：${note.text}\n出处：${note.sources.join('、')}`).join('\n\n') ?? '';
+  return formatShiyingReviewNotes(result.notes ?? []);
+}
+export function formatShiyingReviewNotes(notes: NonNullable<ShiyingReviewModelResult['notes']>) {
+  return notes.map(note => `笔记：${note.text}\n出处：${note.sources.join('、')}`).join('\n\n');
 }

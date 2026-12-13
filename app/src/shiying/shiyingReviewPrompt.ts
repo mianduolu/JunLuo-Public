@@ -80,8 +80,13 @@ export function buildShiyingReviewPrompt(profile: Pick<AiProfile, 'systemPrompt'
 
 export function selectShiyingWeeklyPrompt(profile: Pick<AiProfile, 'systemPrompt' | 'corePersona'>, savedHash: string | null,
   hash: (prompts: { finalPrompt: string; readPrompt: string }) => string) {
+  return selectShiyingReviewPrompts((reading, legacy) => buildShiyingReviewPrompt(profile, reading, legacy), savedHash, hash);
+}
+
+export function selectShiyingReviewPrompts(buildPrompt: (reading: boolean, legacy: boolean) => string, savedHash: string | null,
+  hash: (prompts: { finalPrompt: string; readPrompt: string }) => string) {
   const build = (legacy: boolean) => {
-    const prompts = { finalPrompt: buildShiyingReviewPrompt(profile, false, legacy), readPrompt: buildShiyingReviewPrompt(profile, true, legacy) };
+    const prompts = { finalPrompt: buildPrompt(false, legacy), readPrompt: buildPrompt(true, legacy) };
     return { ...prompts, promptHash: hash(prompts), legacy };
   };
   const current = build(false);

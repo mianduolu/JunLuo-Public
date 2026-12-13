@@ -13,13 +13,13 @@ import { createShiyingSummaryStateHash, type ShiyingSummaryV3 } from './shiyingS
 import { loadShiyingReviewFactsWithDatabase, loadShiyingReviewImageCoverageWithDatabase, loadShiyingPeriodReviewInputs,
   loadShiyingPeriodReviewInputsWithDatabase, assertShiyingPeriodReviewFrozenSources } from './shiyingPeriodReviewStore';
 import { planShiyingPeriodReview, buildShiyingPeriodReviewMaterial, buildShiyingPeriodReviewFinalMaterial,
-  collectShiyingPeriodReviewFinalVisible, projectShiyingPeriodReviewSources, parseShiyingPeriodReviewModelResult,
+  collectShiyingPeriodReviewFinalVisible, projectShiyingPeriodReviewSources, parseShiyingPeriodReviewModelResult, hashShiyingPeriodReviewBasis,
   createShiyingPeriodReviewMembershipHash, shiyingPeriodReviewEligibility, shiyingPeriodForDate, shiyingPeriodReadyAt,
   getShiyingLatestClosedPeriod, type PeriodReviewPlan, type PeriodReviewModelResult } from './shiyingPeriodReview';
 import { buildShiyingPeriodReviewPrompt } from './shiyingPeriodReviewPrompt';
 import { publishShiyingSummaryChanges } from './shiyingSummaryStore';
 import * as store from './shiyingReviewStore';
-import { selectShiyingWeeklyPrompt } from './shiyingReviewPrompt';
+import { selectShiyingReviewPrompts, selectShiyingWeeklyPrompt } from './shiyingReviewPrompt';
 import { planShiyingReview, buildShiyingReviewMaterial, buildShiyingReviewFinalMaterial, hashShiyingWeeklyReviewBasis, type ReviewPlan, type ReviewEventContext } from './shiyingReviewPlan';
 import { parseShiyingReviewModelResult, type ShiyingReviewModelResult } from './shiyingReviewValidation';
 import { shiyingReviewFits, requestShiyingWeeklyReview } from './shiyingReviewRequest';
@@ -574,8 +574,11 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
         return await finishPeriod(current, epoch);
       }
       const configSnapshot = await ports.loadConfig({ maxAgeMs: 0, readOnly: true }), config = resolveShiyingPickupModelConfig(configSnapshot);
-      const finalPrompt = buildShiyingPeriodReviewPrompt(configSnapshot.profile, kind), readPrompt = buildShiyingPeriodReviewPrompt(configSnapshot.profile, kind, true);
-      const promptHash = hash({ finalPrompt, readPrompt });
+      if (current && !config) return { kind: 'blocked', code: 'shiying_review_config' };
+      const prompts = selectShiyingReviewPrompts((reading, legacy) => buildShiyingPeriodReviewPrompt(configSnapshot.profile, kind, reading, legacy),
+        current?.promptHash ?? null, hash);
+      if (!prompts) return { kind: 'blocked', code: 'shiying_review_prompt_changed' };
+      const { finalPrompt, readPrompt, promptHash, legacy, legacyPromptHash } = prompts;
       if (!current) {
         await ports.settle();
         const period = options.periodStart ? shiyingPeriodForDate(kind, options.periodStart) : getShiyingLatestClosedPeriod(kind, ports.now());
@@ -593,10 +596,11 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
           fits: (material, reading) => eligibility !== 'review' || !config || shiyingReviewFits(config.connection, reading ? readPrompt : finalPrompt, material, { kind, reading }) });
         const operationId = createShiyingReviewOperationIdV2(plan);
         const previous = await ports.store.getLatestShiyingReviewReceipt(period.start, kind);
-        if (!options.regenerate && previous?.basisHash === plan.basisHash) {
+        if (!options.regenerate && previous && (previous.basisHash === plan.basisHash
+          || previous.promptHash === legacyPromptHash && previous.basisHash === hashShiyingPeriodReviewBasis(plan, legacyPromptHash))) {
           const state = await ports.store.getShiyingReviewPeriodState(period.start, period.end, kind);
           if (state?.dirty) await protect(epoch, () => ports.store.reconcileShiyingUnchangedPeriodReview({ kind,
-            periodStart: period.start, periodEnd: period.end, basisHash: plan.basisHash,
+            periodStart: period.start, periodEnd: period.end, basisHash: previous.basisHash,
             validateWithDatabase: async db => {
               const current = await loadShiyingPeriodReviewInputsWithDatabase(db, kind, period.start, period.end);
               assertShiyingPeriodReviewFrozenSources(plan, current);
@@ -622,7 +626,6 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
         await protect(epoch, () => ports.store.createShiyingReviewRun(current!));
       }
       if (!config) return { kind: 'blocked', code: 'shiying_review_config' };
-      if (current.promptHash !== promptHash) return { kind: 'blocked', code: 'shiying_review_prompt_changed' };
       const next = current.chunks.find(chunk => chunk.status !== 'completed')!;
       const remoteRetry = next.status === 'in_flight' || current.status === 'blocked' && next.attempts > 0
         && !['shiying_review_capacity_blocked', 'shiying_review_local_resume'].includes(current.lastErrorCode ?? '');
@@ -641,7 +644,8 @@ export function createShiyingReviewCoordinator(overrides: Partial<Ports> = {}) {
         const readResults = current.chunks.filter(value => value.stage === 'read').map(value => ({ visible: JSON.parse(value.payloadJson).refs as string[], resultJson: value.resultJson! }));
         const visible: string[] = chunk.stage === 'final' && !plan.direct ? collectShiyingPeriodReviewFinalVisible(plan, readResults) : JSON.parse(chunk.payloadJson).refs;
         const material = chunk.stage === 'read' || plan.direct ? buildShiyingPeriodReviewMaterial(plan, visible, input.facts, input.lowerReviews, input.events,
-          plan.direct ? undefined : { index: chunk.index, total: plan.chunks.length }) : buildShiyingPeriodReviewFinalMaterial(plan, readResults.map(value => value.resultJson));
+          plan.direct ? undefined : { index: chunk.index, total: plan.chunks.length })
+          : buildShiyingPeriodReviewFinalMaterial(plan, readResults.map(value => value.resultJson), !legacy);
         const prompt = chunk.stage === 'read' ? readPrompt : finalPrompt, stage = { kind, reading: chunk.stage === 'read' };
         if (!shiyingReviewFits(config.connection, prompt, material, stage)) {
           await protect(epoch, () => ports.store.blockShiyingReviewRun({ runId: current!.id, errorCode: 'shiying_review_capacity_blocked', at: ports.now() }));

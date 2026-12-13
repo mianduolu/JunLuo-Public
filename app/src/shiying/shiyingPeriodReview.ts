@@ -2,9 +2,11 @@ import { assertShiyingLifeDate } from './shiyingContract';
 import { parseShiyingModelJson } from './shiyingModelJson';
 import { hashShiyingJson as hash } from './shiyingImageNoteContract';
 import type { ShiyingMixedMaterialV1 } from './shiyingMixedMaterials';
-import { splitShiyingReviewText, type ReviewRange } from './shiyingReviewPlan';
+import { formatShiyingReviewNotes, splitShiyingReviewText, type ReviewRange } from './shiyingReviewPlan';
+import { readShiyingReviewArticle, readShiyingReviewNotes } from './shiyingReviewValidation';
+import { unwrapShiyingAnswerText } from './shiyingAnswerText';
 import type { ShiyingSummarySourceV3, ShiyingSummaryInputV1, ShiyingSummaryImageCoverageV1 } from './shiyingSummaryContract';
-import { SHIYING_MONTH_REVIEW_FINAL_MATERIAL, SHIYING_YEAR_REVIEW_FINAL_MATERIAL,
+import { SHIYING_MONTH_REVIEW_FINAL_MATERIAL, SHIYING_YEAR_REVIEW_FINAL_MATERIAL, SHIYING_PERIOD_REVIEW_FINAL_TEXT_MATERIAL,
   type ShiyingPeriodReviewKind } from './shiyingPeriodReviewPrompt';
 
 export const SHIYING_PERIOD_REVIEW_FLOOR = '2026-10-01';
@@ -276,14 +278,21 @@ export function planShiyingPeriodReview(input: PeriodReviewInputs & { kind: Shiy
   }
   plan.inputHash = hash({ kind: input.kind, periodStart: input.periodStart, periodEnd: input.periodEnd, promptHash: input.promptHash,
     materials: plan.materials, sources: plan.rootSources, imageCoverage: plan.imageCoverage });
-  plan.basisHash = hash({ kind: input.kind, periodStart: input.periodStart, periodEnd: input.periodEnd,
-    materials: plan.materials.map(({ parent: _parent, eventRef: _eventRef, ...value }) => value), sources: plan.rootSources, promptHash: input.promptHash });
+  plan.basisHash = hashShiyingPeriodReviewBasis(plan, input.promptHash);
   return plan;
+}
+export function hashShiyingPeriodReviewBasis(plan: PeriodReviewPlan, promptHash: string) {
+  return hash({ kind: plan.kind, periodStart: plan.periodStart, periodEnd: plan.periodEnd,
+    materials: plan.materials.map(({ parent: _parent, eventRef: _eventRef, ...value }) => value), sources: plan.rootSources, promptHash });
+}
+function findLabelRefs(available: PeriodReviewRef[], label: string) {
+  const exact = available.filter(value => value.ref === label);
+  return exact.length ? exact : available.filter(value => value.parent === label);
 }
 function resolveRefs(plan: PeriodReviewPlan, labels: readonly string[], visible: readonly string[]) {
   const keys = new Set(visible); const available = plan.refs.filter(value => keys.has(value.key)); const result: PeriodReviewRef[] = [];
   for (const label of labels) {
-    const exact = available.filter(value => value.ref === label); const refs = exact.length ? exact : available.filter(value => value.parent === label);
+    const refs = findLabelRefs(available, label);
     if (!refs.length) fail('unknown_source'); refs.forEach(value => { if (!result.some(existing => existing.key === value.key)) result.push(value); });
   }
   return result;
@@ -317,7 +326,29 @@ function object(value: unknown, keys: string[]): Record<string, unknown> {
 }
 function outputText(value: unknown, maximum: number) { if (typeof value !== 'string' || !value.trim() || value.length > maximum) return fail('output_text'); return value.trim(); }
 export function parseShiyingPeriodReviewModelResult(raw: string, input: { plan: PeriodReviewPlan; visible: string[]; reading: boolean }): PeriodReviewModelResult {
-  let value: unknown; try { value = parseShiyingModelJson(raw); } catch { return fail('output_json'); }
+  const answer = unwrapShiyingAnswerText(raw);
+  if (!answer || /<(?:tool_calls?|analysis|think|thinking)\b/iu.test(answer)) return fail('output_text');
+  const keys = new Set(input.visible);
+  const available = input.plan.refs.filter(value => keys.has(value.key));
+  const resolveText = (labels: string[]) => [...new Set(labels)].filter(label => findLabelRefs(available, label).length > 0);
+  const limit = input.plan.kind === 'month' ? 64000 : 128000;
+  if (input.reading) {
+    const notes = readShiyingReviewNotes(answer, resolveText);
+    if (notes) {
+      if (!notes.length) return fail('empty_notes');
+      return { notes: notes.map(note => ({ ...note, text: outputText(note.text, 8000) })) };
+    }
+  } else {
+    const article = readShiyingReviewArticle(answer, { maximum: limit, resolve: resolveText });
+    if (article) {
+      const { review } = article;
+      if (!review.title || review.title.length > 200 || /[\r\n]/u.test(review.title))
+        review.title = input.plan.kind === 'month' ? '拾荧月回顾' : '拾荧年回顾';
+      if (review.baiyunNote.length > limit) review.baiyunNote = '';
+      return { review };
+    }
+  }
+  let value: unknown; try { value = parseShiyingModelJson(answer); } catch { return fail('output_json'); }
   const root = object(value, [input.reading ? 'notes' : 'review']);
   const sources = (value: unknown) => {
     if (!Array.isArray(value) || !value.length || value.some(label => typeof label !== 'string') || new Set(value).size !== value.length) return fail('output_sources');
@@ -328,7 +359,7 @@ export function parseShiyingPeriodReviewModelResult(raw: string, input: { plan: 
     return { notes: root.notes.map(value => { const row = object(value, ['text', 'sources']); return { text: outputText(row.text, 8000), sources: sources(row.sources) }; }) };
   }
   const row = object(root.review, ['title', 'factSummary', 'baiyunNote', 'sources']); const title = outputText(row.title, 200);
-  if (/[\r\n]/u.test(title)) fail('output_title'); const limit = input.plan.kind === 'month' ? 64000 : 128000;
+  if (/[\r\n]/u.test(title)) fail('output_title');
   return { review: { title, factSummary: outputText(row.factSummary, limit), baiyunNote: outputText(row.baiyunNote, limit), sources: sources(row.sources) } };
 }
 export function collectShiyingPeriodReviewFinalVisible(plan: PeriodReviewPlan, results: Array<{ visible: string[]; resultJson: string }>) {
@@ -339,9 +370,13 @@ export function collectShiyingPeriodReviewFinalVisible(plan: PeriodReviewPlan, r
   }
   return plan.refs.filter(ref => keys.has(ref.key)).map(ref => ref.key);
 }
-export function buildShiyingPeriodReviewFinalMaterial(plan: PeriodReviewPlan, results: string[]) {
+export function buildShiyingPeriodReviewFinalMaterial(plan: PeriodReviewPlan, results: string[], textPaper = false) {
   if (plan.direct || results.length !== plan.chunks.length) fail('reading_incomplete');
-  results.forEach((json, index) => parseShiyingPeriodReviewModelResult(json, { plan, visible: plan.chunks[index], reading: true }));
-  return [`周期：${plan.periodStart}～${plan.periodEnd}`, plan.kind === 'month' ? SHIYING_MONTH_REVIEW_FINAL_MATERIAL : SHIYING_YEAR_REVIEW_FINAL_MATERIAL,
-    ...results.map((json, index) => `【I｜第 ${index + 1} 段阅读笔记】\n${json}`)].join('\n\n');
+  const blocks = results.map((json, index) => {
+    const parsed = parseShiyingPeriodReviewModelResult(json, { plan, visible: plan.chunks[index], reading: true });
+    return `【I｜第 ${index + 1} 段阅读笔记】\n${textPaper ? formatShiyingReviewNotes(parsed.notes!) : json}`;
+  });
+  const instruction = textPaper ? SHIYING_PERIOD_REVIEW_FINAL_TEXT_MATERIAL
+    : plan.kind === 'month' ? SHIYING_MONTH_REVIEW_FINAL_MATERIAL : SHIYING_YEAR_REVIEW_FINAL_MATERIAL;
+  return [`周期：${plan.periodStart}～${plan.periodEnd}`, instruction, ...blocks].join('\n\n');
 }

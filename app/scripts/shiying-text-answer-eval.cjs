@@ -168,6 +168,55 @@ async function main() {
   const legacyArticle = { review: { title: '旧题面', factSummary: '正文。', baiyunNote: '心里话。', sources: ['R1'] }, events: [], topics: [] };
   assert.equal(parseShiyingReviewModelResult(JSON.stringify(legacyArticle), { ...reviewConfig, reading: false }).review.title, '旧题面');
   console.log('PASS Shiying weekly Chinese reading and article, provenance, old paper selection and receipt fingerprint');
+
+  const { buildShiyingPeriodReviewPrompt } = load('shiying/shiyingPeriodReviewPrompt');
+  const { selectShiyingReviewPrompts } = load('shiying/shiyingReviewPrompt');
+  const { parseShiyingPeriodReviewModelResult, collectShiyingPeriodReviewFinalVisible,
+    buildShiyingPeriodReviewFinalMaterial, hashShiyingPeriodReviewBasis, projectShiyingPeriodReviewSources } = load('shiying/shiyingPeriodReview');
+  for (const kind of ['month', 'year']) {
+    const make = (reading, old) => buildShiyingPeriodReviewPrompt(input.profile, kind, reading, old);
+    const prompt = selectShiyingReviewPrompts(make, null, hashShiyingJson);
+    assert.match(prompt.readPrompt, /笔记：[\s\S]*出处：/u);
+    assert.match(prompt.finalPrompt, /标题：[\s\S]*正文：[\s\S]*心里话：[\s\S]*出处：/u);
+    assert.doesNotMatch(prompt.finalPrompt, /JSON/u);
+    assert.equal(selectShiyingReviewPrompts(make, prompt.legacyPromptHash, hashShiyingJson).legacy, true);
+    assert.match(selectShiyingReviewPrompts(make, prompt.legacyPromptHash, hashShiyingJson).finalPrompt, /JSON/u);
+    const label = kind === 'month' ? 'W1' : 'M1';
+    const lower = { kind: 'summary', parent: label, id: 'existing-lower-review', periodStart: plan.periodStart, periodEnd: plan.periodEnd, materialHash: oldHash };
+    const knownRef = { kind: 'summary', id: lower.id, key: 'within', parent: label, ref: label, component: 'body', range: { start: 0, end: 5 } };
+    const period = { ...plan, kind, materials: [lower], refs: [knownRef, { ...knownRef, key: 'outside', parent: 'R99', ref: 'R99' }],
+      rootSources: [{ kind: 'summary', id: lower.id, sources: summary.sources }], imageCoverage: summary.imageCoverage,
+      direct: false, chunks: [['within']] };
+    assert.equal(hashShiyingPeriodReviewBasis(period, prompt.legacyPromptHash), hashShiyingJson({
+      kind, periodStart: plan.periodStart, periodEnd: plan.periodEnd,
+      materials: [{ kind: 'summary', id: lower.id, periodStart: plan.periodStart, periodEnd: plan.periodEnd, materialHash: oldHash }],
+      sources: period.rootSources, promptHash: prompt.legacyPromptHash,
+    }));
+    const parsedRead = parseShiyingPeriodReviewModelResult(`笔记：下一级回顾写到了这件事。\n出处：${label}、R99`,
+      { plan: period, visible: ['within'], reading: true });
+    const readingResult = { visible: ['within'], resultJson: JSON.stringify(parsedRead) };
+    const visible = collectShiyingPeriodReviewFinalVisible(period, [readingResult]);
+    assert.deepEqual(visible, ['within']);
+    const material = buildShiyingPeriodReviewFinalMaterial(period, [readingResult.resultJson], true);
+    assert.match(material, /笔记：下一级回顾写到了这件事。/u);
+    assert.doesNotMatch(material, /"notes"|R99/u);
+    assert.match(buildShiyingPeriodReviewFinalMaterial(period, [readingResult.resultJson]), /"notes"/u);
+    const body = `正文：记录里的植物长高了。\n出处：${label}`;
+    completion = { finish_reason: 'stop', message: { content: body } };
+    const raw = await requestShiyingWeeklyReview({ ...input, prompt: prompt.finalPrompt, material, stage: { kind } });
+    assert.equal(requests.at(-1).response_format, undefined);
+    const result = parseShiyingPeriodReviewModelResult(raw, { plan: period, visible, reading: false });
+    assert.equal(result.review.baiyunNote, '');
+    assert.equal(projectShiyingPeriodReviewSources(period, result.review.sources, visible).inputSources[0].id, lower.id);
+    const dates = { ...summaryPeriod, kind };
+    assert.equal(parseShiyingSummaryV3({ ...summary, ...dates, id: createShiyingSummaryId(dates),
+      title: result.review.title, factSummary: result.review.factSummary }).baiyunNote, '');
+    assert.throws(() => parseShiyingPeriodReviewModelResult('正文：引用范围以外的资料。\n出处：R99',
+      { plan: period, visible, reading: false }), /output_sources/u);
+    const old = { review: { title: '旧题面', factSummary: '原正文。', baiyunNote: '原心里话。', sources: [label] } };
+    assert.deepEqual(parseShiyingPeriodReviewModelResult(JSON.stringify(old), { plan: period, visible, reading: false }), old);
+  }
+  console.log('PASS Shiying month and year Chinese papers, lower-review source links and original receipt fingerprints');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
