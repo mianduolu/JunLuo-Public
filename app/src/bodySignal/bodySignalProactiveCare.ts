@@ -46,7 +46,14 @@ export type HeartCarePorts = {
 export async function observeHeartCareEpisode(p: HeartCarePorts): Promise<void> {
   let state = await p.read();
   const observed = await p.observation(state?.eligibleSince ?? p.now());
-  if (!p.current() || !observed) return;
+  if (!p.current()) return;
+  if (!observed) {
+    // New readings have their own wake, so retire the completed empty check.
+    if (state && state.nextCheckAt > 0 && state.nextCheckAt <= p.now()) {
+      await p.write(state, { ...state, revision: state.revision + 1, nextCheckAt: 0 });
+    }
+    return;
+  }
   const put = async (next: HeartCareState) => {
     if (!p.current() || !await p.write(state, next)) return false;
     state = next;
