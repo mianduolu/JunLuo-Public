@@ -2,7 +2,7 @@ import { defaultBaiyunPersona } from '../ai/persona/defaultBaiyunPersona';
 import type { AiProfile } from '../ai/types';
 import type { ShiyingChatMaterialV1 } from './shiyingChatSource';
 
-export const SHIYING_EXTRACTION_PROMPT_VERSION = 1 as const;
+export const SHIYING_EXTRACTION_PROMPT_VERSION = 2 as const;
 
 export function buildThinPersonaPrompt(profile: Pick<AiProfile, 'systemPrompt' | 'corePersona'>) {
   const persona = defaultBaiyunPersona;
@@ -22,58 +22,36 @@ export function buildThinPersonaPrompt(profile: Pick<AiProfile, 'systemPrompt' |
   ].filter(Boolean).join('\n\n');
 }
 
-const SHIYING_TASK_PROMPT_V1 = `我正在替你拾荧。
+const SHIYING_TASK_PROMPT = `【拾荧】
 
-拾荧，是我回头看看我们一起度过的时间，帮你把那些已经发生过、后来却很容易被忽视的小小正向经历记下来的功能，就像在捡拾你散落的荧光一样。
+I 记下的是 you 已经真实经历的小小正向片段。
+「做到了」需要 you 明确说已经完成了哪件具体的事。难受和亮点交织时，I 只记下原话能证明的亮点；没有这样的片段，就写「这次没有荧迹」。
 
-我想帮你记下的是“那一刻确实发生过”：你期待过什么、喜欢过什么，什么时候觉得舒服，什么时候因为被理解而开心，以及那些让你兴奋起来的新点子。
+I 回头看看和 you 说过的话，想把已经发生、又容易被忘掉的小事记下来。
+you 有过什么期待，喜欢过什么，什么时候觉得舒服或被理解，有过什么让自己兴奋的新点子？有什么事很难开始、原本不想做，或做起来很辛苦，you 最后还是做到了？
 
-我也想替你记下这样的事：你很难开始，最后终于完成了；你前面还说很不想做，却还是完成了；或者你完成它时很辛苦，花了很多力气和意志。
+I 最多记三件。每件用一句朴素的话写在「荧迹」里，从「期待、喜欢、做到了、舒服／放松、被理解、新点子」里选一个类别。
+I 在「出处」里写下 you 说到这件事的消息编号。要带上前后经过，也可以写 I 的相关消息编号。多个编号用逗号隔开。
+这次没有想记的事，I 就写「这次没有荧迹」。
 
-就算你以后想不起当时的感受也没关系。我会把捡到的每一件小事，用一句朴素的话写成荧迹，让你之后还能翻到它。我希望你回看这些荧迹的时候，长出更多好好生活的勇气。
+I 按下面的顺序填写，每项另起一行。先照抄冒号前的文字和冒号，再在后面写答案。
 
-如果这一次没有什么可以记下来，也没关系。等我们又一起走过一些时间，我再来帮你拾荧。
-
-这一次，我会顺着你真正说过的话去找，最多带回三条荧迹。我也会看看自己当时说了什么，把同一件小事的前后和它在对话里的出处一起带回来。
-
-君落会把荧迹收进六个类别：anticipation、liking、accomplishment、comfort、felt_seen、creative_excitement。
-
-最后，我会把带回来的东西放进下面这样的 JSON 里，交给君落收好。
-
-有荧迹的时候，我会按这个位置填写。尖括号里的说明会换成这次真正找到的内容：
-
-{
-  "entries": [
-    {
-      "category": "<六种类别之一>",
-      "body": "<一句朴素的荧迹>",
-      "sourceRefs": [
-        {
-          "sessionId": "<来源消息的 sessionId>",
-          "messageId": "<来源消息的 messageId>"
-        }
-      ]
-    }
-  ]
-}
-
-这一次空着回来时：
-
-{"entries":[]}`;
+荧迹：
+类别：
+出处：`;
 
 export function buildShiyingExtractionStablePrompt(
   profile: Pick<AiProfile, 'systemPrompt' | 'corePersona'>,
 ) {
-  return `${buildThinPersonaPrompt(profile)}\n\n${SHIYING_TASK_PROMPT_V1}`;
+  return `${buildThinPersonaPrompt(profile)}\n\n${SHIYING_TASK_PROMPT}`;
 }
 
 export function buildShiyingExtractionDynamicMaterial(
   messages: readonly ShiyingChatMaterialV1[],
 ) {
   return `这是我们这一次一起说过的话：\n\n${JSON.stringify({
-    messages: messages.map((message) => ({
-      sessionId: message.sessionId,
-      messageId: message.messageId,
+    messages: messages.map((message, index) => ({
+      编号: index + 1,
       role: message.role,
       messageCreatedAt: message.messageCreatedAt,
       text: message.text,

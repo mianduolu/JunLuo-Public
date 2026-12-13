@@ -17,6 +17,9 @@ import {
 import type { ShiyingChatMaterialV1 } from './shiyingChatSource';
 import { buildShiyingExtractionApiMessages } from './shiyingPrompt';
 import { parseShiyingModelJson } from './shiyingModelJson';
+import { readAnswerChoice, readAnswerIndex, readTextAnswerFields, unwrapAnswerToken } from '../ai/textAnswerFields';
+import { readShiyingSourceTokens, readShiyingStructuredColumns, unwrapShiyingAnswerText } from './shiyingAnswerText';
+import { containsToolProtocolMarkup } from '../ai/visibleReplyExtraction';
 
 const SHIYING_EXTRACTION_TIMEOUT_MS = 60_000;
 const SHIYING_EXTRACTION_MAX_TOKENS = 1_024;
@@ -78,6 +81,7 @@ function projectCandidate(
   if (
     !body
     || body.length > SHIYING_BODY_MAX_LENGTH
+    || containsToolProtocolMarkup(body)
     || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(body)
   ) {
     return null;
@@ -371,11 +375,11 @@ export function projectShiyingModelChunkResult(input: {
   rawText: string;
   materials: readonly ShiyingChatMaterialV1[];
 }): ShiyingProjectedModelResultV1 {
-  let parsed: unknown;
-  try {
-    parsed = parseShiyingModelJson(input.rawText);
-  } catch {
-    return { kind: 'invalid', candidates: [] };
+  const answer = unwrapShiyingAnswerText(input.rawText);
+  let parsed: unknown = readShiyingExtractionText(answer, input.materials);
+  if (!parsed) {
+    try { parsed = parseShiyingModelJson(answer); }
+    catch { return { kind: 'invalid', candidates: [] }; }
   }
   if (!isPlainRecord(parsed) || !Array.isArray(parsed.entries)) {
     return { kind: 'invalid', candidates: [] };
@@ -397,6 +401,42 @@ export function projectShiyingModelChunkResult(input: {
   return candidates.length
     ? { kind: 'entries', candidates: candidates.slice(0, 3) }
     : { kind: 'zero', candidates: [] };
+}
+
+const SHIYING_TEXT_COLUMNS = ['荧迹', '类别', '出处'] as const;
+
+function readShiyingExtractionText(text: string, materials: readonly ShiyingChatMaterialV1[]) {
+  const zero = unwrapAnswerToken(text.replace(/\*\*/gu, '').replace(/[。.!！]$/u, '').trim());
+  if (zero === '这次没有荧迹') return { entries: [] };
+  const fields = readShiyingStructuredColumns(text, SHIYING_TEXT_COLUMNS, 'entries')
+    ?? readTextAnswerFields(text, SHIYING_TEXT_COLUMNS, { numberedFields: SHIYING_TEXT_COLUMNS }).fields;
+  const categories = { 期待: 'anticipation', 喜欢: 'liking', 做到了: 'accomplishment', 舒服: 'comfort', 放松: 'comfort',
+    '舒服／放松': 'comfort', '舒服/放松': 'comfort', 被理解: 'felt_seen', 新点子: 'creative_excitement' } as const;
+  const entries: { body: string; category?: ShiyingCategory; categoryConflict?: boolean;
+    sourceRefs?: Pick<ShiyingChatMaterialV1, 'sessionId' | 'messageId'>[] }[] = [];
+  let entry: typeof entries[number] | undefined;
+  for (const field of fields) {
+    if (field.name === '荧迹') {
+      entry = { body: field.value };
+      entries.push(entry);
+    } else if (entry && field.name === '类别') {
+      const category = readAnswerChoice(field.value.replace(/^【([^】]+)】/u, '「$1」'), categories) as ShiyingCategory | undefined;
+      if (entry.category && category && entry.category !== category) entry.categoryConflict = true;
+      entry.category = entry.categoryConflict ? undefined : category;
+    } else if (entry && field.name === '出处') {
+      const sourceText = field.value
+        .replace(/第\s*([0-9零〇一二两三四五六七八九十百]+)\s*(?:条|则)(?:消息|原话)/gu, '$1')
+        .replace(/(?:消息\s*)?编号\s*([0-9零〇一二两三四五六七八九十百]+)/gu, '$1');
+      const tokens = readShiyingSourceTokens(sourceText);
+      const refs = tokens.map(token => {
+        const index = readAnswerIndex(unwrapAnswerToken(token).replace(/^#/u, ''));
+        const material = index !== undefined ? materials[index - 1] : undefined;
+        return material ? { sessionId: material.sessionId, messageId: material.messageId } : undefined;
+      });
+      entry.sourceRefs = [...(entry.sourceRefs ?? []), ...refs.filter((ref): ref is NonNullable<typeof ref> => ref !== undefined)];
+    }
+  }
+  return entries.length ? { entries } : undefined;
 }
 
 export function projectShiyingModelResult(input: {
@@ -469,7 +509,6 @@ export async function requestShiyingExtraction(input: {
         max_tokens: Math.min(modelParameters.max_tokens ?? SHIYING_EXTRACTION_MAX_TOKENS, SHIYING_EXTRACTION_MAX_TOKENS),
         ...(isOfficialDeepSeekV4Connection(input.connection) || isOfficialDeepSeekFlashConnection(input.connection)
           ? { thinking: { type: 'disabled' as const } } : {}),
-        ...(input.connection.chatJsonOutputEnabled === true ? { response_format: { type: 'json_object' as const } } : {}),
         stream: false,
       });
       cacheMetric = beginPromptCacheMetric({ connection: input.connection, contextProfile: 'shiying',
