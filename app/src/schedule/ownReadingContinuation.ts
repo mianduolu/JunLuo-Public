@@ -10,6 +10,7 @@ import { ownReadingAvailability } from './ownReadingSelectionMaterial';
 
 /** Resolve the saved shared cursor at actual start, never from the original title/book cache. */
 export async function resolveOwnReadingStart(item: ScheduleItem): Promise<{ item: ScheduleItem; bookId: string; version?: number; sourceId?: string } | null> {
+  if (!await isOwnScheduleAutomationEnabled()) return null;
   if (!item.execution?.readingChoice) return item.readingId ? { item, bookId: item.readingId } : null;
   let source = await loadOwnReadingChoice(item);
   if (!source) return null;
@@ -18,7 +19,9 @@ export async function resolveOwnReadingStart(item: ScheduleItem): Promise<{ item
     let current = books.find(book => book.id === source!.choice.currentReadingId);
     if (current?.iReading && (!current.iReading.activity || current.iReading.activity.status === 'ended')) {
       // Manual co-reading results use the same segment store, before creating any new activity.
-      current = await (await import('../reading/readingDailyRuntime')).advanceSavedSegments(current.id, Date.now()) ?? undefined;
+      const { advanceSavedSegments } = await import('../reading/readingDailyRuntime');
+      if (!await isOwnScheduleAutomationEnabled()) return null;
+      current = await advanceSavedSegments(current.id, Date.now()) ?? undefined;
     }
     if (!current?.iReading?.reachedEnd) break;
     const epoch = captureBackupRestoreDataEpoch();
@@ -27,6 +30,7 @@ export async function resolveOwnReadingStart(item: ScheduleItem): Promise<{ item
       const root = await loadScheduleItemById(source!.root.id);
       const choice = root?.execution?.readingChoice;
       if (!root?.execution || !choice || !('version' in choice) || choice.version !== source!.choice.version) return false;
+      if (!await isOwnScheduleAutomationEnabled()) return false;
       await saveScheduleExecution(root.id, { ...root.execution, readingChoice: { ...choice,
         version: choice.version + 1, currentReadingId: choice.nextReadingId, nextReadingId: null,
         operationId: `reading-start:${item.id}:${choice.version}` } }, root.updatedAt);
@@ -39,7 +43,7 @@ export async function resolveOwnReadingStart(item: ScheduleItem): Promise<{ item
     source = await loadOwnReadingChoice(item);
     books = await loadReadingLibraryStrict();
   }
-  if (!source?.choice.currentReadingId) return null;
+  if (!source?.choice.currentReadingId || !await isOwnScheduleAutomationEnabled()) return null;
   return { item, bookId: source.choice.currentReadingId, sourceId: source.root.id, version: source.choice.version };
 }
 

@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：暂停后不推进定时阅读进度
+
+从私用 `fc1c4fc4` 选接 `app/src/schedule/ownReadingContinuation.ts` 的暂停检查，覆盖进入任务、书架加载期间暂停和排队等待写入时暂停。通过公开版日程暂停专项和本地定向竞争用例。Android 后台定时和页面显示待验。
+
 ## 2026-12-13 公开源码接入：身体信号按设备批量读取评估进度
 
 从私用 `bc8cc1ac` 选接 `app/src/bodySignal/bodySignalCareRuntime.ts`、`app/src/bodySignal/bodySignalContextStore.ts`。每轮一次读出已有评估进度，每台设备只尝试推进一次，迟到或重复写入不会覆盖新的进度。通过身体信号活动解析专项及 SQLite 定向用例，覆盖并列时间、不同设备、重评与迟到写入。真实设备进件待验。
