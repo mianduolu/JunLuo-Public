@@ -1,5 +1,5 @@
 import { AppState, Platform } from 'react-native';
-import { postNotificationBehavior } from '../posts/baiyunPostNotificationPolicy';
+import { isPostNotificationPayload, postNotificationBehavior } from '../posts/baiyunPostNotificationPolicy';
 import { isShiyingNotificationDomain, shiyingNotificationBehavior } from '../shiying/shiyingNotificationPolicy';
 import { initializeScheduleReminderRecovery } from './scheduleReminderRecovery';
 import * as Notifications from 'expo-notifications';
@@ -168,13 +168,18 @@ export async function cancelNotifications(notificationIds: string[]) {
 }
 
 export function observeScheduleNotifications(onReminder: (opened: boolean, companion: boolean) => void) {
+  const isOtherDomain = (data?: Record<string, unknown> | null) =>
+    isShiyingNotificationDomain(data) || data?.kind === 'together-seen'
+      || data?.kind === 'letter' || isPostNotificationPayload(data);
   const received = Notifications.addNotificationReceivedListener((notification) => {
-    if (isShiyingNotificationDomain(notification.request.content.data)) return;
-    onReminder(false, typeof notification.request.content.data?.companionEventId === 'string');
+    const data = notification.request.content.data;
+    if (isOtherDomain(data)) return;
+    onReminder(false, typeof data?.companionEventId === 'string');
   });
   const responded = Notifications.addNotificationResponseReceivedListener((response) => {
-    if (isShiyingNotificationDomain(response.notification.request.content.data)) return;
-    onReminder(true, typeof response.notification.request.content.data?.companionEventId === 'string');
+    const data = response.notification.request.content.data;
+    if (isOtherDomain(data)) return;
+    onReminder(true, typeof data?.companionEventId === 'string');
   });
   return () => {
     received.remove();
