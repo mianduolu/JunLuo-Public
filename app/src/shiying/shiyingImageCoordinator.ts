@@ -389,14 +389,15 @@ export function createShiyingImageCoordinator(overrides: Partial<ShiyingImageCoo
     if (running) throw new Error('shiying_image_single_flight');
     running = true;
     try {
-      discardCachedRecords([recordId]);
       const epoch = ports.captureEpoch();
       const commit = await ports.commitEpoch(epoch, async () => {
-        await ports.store.recoverShiyingImageJobInterruptions(ports.now(), { recordIds: [recordId] });
+        const now = ports.now();
         const job = await ports.store.getShiyingRecordImageJob(recordId);
-        return ports.store.skipShiyingRecordImageJob({ recordId, skippedAt: Math.max(ports.now(), job?.updatedAt ?? 0) });
+        return ports.store.skipShiyingRecordImageJob({ recordId, recoverInterruptions: true,
+          skippedAt: Math.max(now, ports.now(), job?.updatedAt ?? 0) });
       });
       if (!commit.committed) throw new Error('shiying_image_restore_changed');
+      discardCachedRecords([recordId]);
       recoveryConflict = null;
       return commit.value;
     } finally { running = false; ports.changed(true); }

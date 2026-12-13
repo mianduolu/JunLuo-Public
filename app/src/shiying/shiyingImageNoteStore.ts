@@ -305,12 +305,17 @@ export function blockShiyingRecordImageJob(input: { recordId: string; errorCode:
       units: job.units.map((unit) => unit.status === 'in_flight' ? { ...unit, status: 'pending', errorCode: input.errorCode } : unit) });
   }));
 }
-export function skipShiyingRecordImageJob(input: { recordId: string; skippedAt: number }) {
+export function skipShiyingRecordImageJob(input: { recordId: string; skippedAt: number; recoverInterruptions?: boolean }) {
   assertShiyingUuidV4(input.recordId, 'image_record_id'); time(input.skippedAt);
   return safe(() => runShiyingTransaction(async (db) => {
-    const job = await loadJob(db, input.recordId);
+    let job = await loadJob(db, input.recordId);
     if (!job) fail('job_missing', input.recordId);
     if (job.status === 'skipped') return { job, note: await loadNote(db, input.recordId) };
+    if (input.recoverInterruptions && job.units.some(unit => unit.status === 'in_flight')) {
+      job = { ...job, status: 'blocked', errorCode: 'request_interrupted_billing_unknown',
+        units: job.units.map(unit => unit.status === 'in_flight'
+          ? { ...unit, status: 'pending', errorCode: 'request_interrupted_billing_unknown' } : unit) };
+    }
     if (job.status !== 'blocked') fail('skip_requires_blocked', job.recordId);
     if (input.skippedAt < job.updatedAt) fail('stale_time', job.recordId);
     if (job.units.some((unit) => unit.status === 'in_flight')) fail('request_in_flight', job.recordId);
