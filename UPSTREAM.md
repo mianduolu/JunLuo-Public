@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：日期和时间选项按压可见
+
+从私用 `ecaed429` 部分接入 `app/src/components/DateTimePickerSheet.tsx`。日期、时间及选项行按住时略微淡化。实际行组件的按压样式、点击回调及 TypeScript 检查通过，真机视觉待验。对话框跟随减少动效另依赖私用 `app/src/components/MotionPreferences.tsx` 及 App 级接线。
+
 ## 2026-12-13 公开源码接入：同一原账的退款共用一次查询
 
 从私用 `ecaed429` 选接 `app/src/screens/ExpenseScreen.tsx`。一次列表读取内，多笔退款关联同一笔原账时合用一次状态查询，下次刷新重新读。用合成账目并行验证，示例查询从四次降到两次，显示结果、刷新状态和读取失败处理一致。TypeScript 通过，真机界面待验。

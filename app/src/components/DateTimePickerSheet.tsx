@@ -513,7 +513,7 @@ function WheelColumn({ onPick, value, values }: { onPick: (value: string) => voi
 
 function PickerRow({ icon, label, onPress, value }: { icon: string; label: string; onPress: () => void; value: string }) {
   return (
-    <Pressable onPress={onPress} style={styles.pickerRow}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.pickerRow, pressed && styles.rowPressed]}>
       <Text style={styles.rowIcon}>{icon}</Text>
       <Text style={styles.rowLabel}>{label}</Text>
       <Text style={styles.rowValue}>{value}</Text>
@@ -524,7 +524,7 @@ function PickerRow({ icon, label, onPress, value }: { icon: string; label: strin
 
 function OptionRow({ label, onPress, selected }: { label: string; onPress: () => void; selected: boolean }) {
   return (
-    <Pressable onPress={onPress} style={styles.optionRow}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.optionRow, pressed && styles.rowPressed]}>
       <Text style={[styles.radio, selected && styles.radioSelected]}>{selected ? '✓' : ''}</Text>
       <Text style={styles.optionLabel}>{label}</Text>
     </Pressable>
@@ -539,6 +539,7 @@ const styles = StyleSheet.create({
   routineDateValue: { color: '#6484AA', fontSize: 12, marginTop: 3 },
   overlay: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.56)' },
+  rowPressed: { opacity: 0.72 },
   sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', paddingHorizontal: 22, paddingTop: 20 },
   compactSheet: { maxHeight: '62%', minHeight: 430 },
   peekPortrait: { height: 104, position: 'absolute', right: 42, top: -76, width: 128 },
