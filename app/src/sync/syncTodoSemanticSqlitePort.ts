@@ -53,6 +53,7 @@ type SchemaMetadataRow = {
   storage_schema_version: number;
   capture_schema_version: number;
   trigger_count: number;
+  actual_trigger_count: number;
 };
 
 const MAX_CLAIM_LIMIT = 100;
@@ -158,7 +159,9 @@ export async function ensureTodoSemanticCaptureSchema() {
     const promise = (async () => {
       const database = await getTodoDatabase();
       const metadata = await database.getFirstAsync<SchemaMetadataRow>(
-        `SELECT storage_schema_version, capture_schema_version, trigger_count
+        `SELECT storage_schema_version, capture_schema_version, trigger_count,
+           (SELECT COUNT(*) FROM sqlite_master
+            WHERE type = 'trigger' AND name LIKE 'todo_sync_capture_%') AS actual_trigger_count
          FROM todo_sync_schema_meta
          WHERE singleton_id = 1`,
       );
@@ -173,15 +176,9 @@ export async function ensureTodoSemanticCaptureSchema() {
           'todo.semantic 静态 schema 元数据不完整，拒绝启用捕获。',
         );
       }
-      const triggers = await database.getFirstAsync<{ count: number }>(
-        `SELECT COUNT(*) AS count
-         FROM sqlite_master
-         WHERE type = 'trigger'
-           AND name LIKE 'todo_sync_capture_%'`,
-      );
-      if (triggers?.count !== TODO_SEMANTIC_EXPECTED_CAPTURE_TRIGGER_COUNT) {
+      if (metadata.actual_trigger_count !== TODO_SEMANTIC_EXPECTED_CAPTURE_TRIGGER_COUNT) {
         throw new Error(
-          `todo.semantic 捕获触发器不完整：${triggers?.count ?? 0}/`
+          `todo.semantic 捕获触发器不完整：${metadata.actual_trigger_count}/`
           + `${TODO_SEMANTIC_EXPECTED_CAPTURE_TRIGGER_COUNT}。`,
         );
       }

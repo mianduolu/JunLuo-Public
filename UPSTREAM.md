@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：日程和待办同步各用一次查询检查触发器
+
+从私用 `ecaed429` 选接 `app/src/sync/syncScheduleSemanticSqlitePort.ts` 和 `app/src/sync/syncTodoSemanticSqlitePort.ts`。把版本记录和实际触发器数量合在同一次 SQLite 查询；记录缺失或触发器不齐仍拒绝启用。实际查询和生产函数以内存 SQLite 验证，两域均由两次查询降为一次，覆盖不完整、补齐重试和并发。TypeScript 通过，Android 原生 SQLite 待验。
+
 ## 2026-12-13 公开源码接入：启用日程和待办同步时按领域读取版本
 
 从私用 `ecaed429` 适配 `app/src/sync/syncAndroidNewWorldLiveCapture.ts`。仅查询尚未启用记录的领域；日程和待办均已启用时省掉这次查询。生产入口在内存 SQLite 的四种启用状态下，新旧补录结果和原有本地版本一致。TypeScript 通过，真实设备的同步启用待验。
