@@ -70,7 +70,7 @@ export const ChatTokenDetailsModal = memo(function ChatTokenDetailsModal({
           </View>
           <Text style={styles.tokenDetailsLine}>
             自动压缩：{compressionEnabled ? `${Math.round(compressionThresholdPercentage)}%` : '关闭'}
-            {compressionMessageThresholdEnabled ? ` 或 ${compressionMessageThreshold} 条小仓鼠消息` : ''}
+            {compressionEnabled && compressionMessageThresholdEnabled ? ` 或 ${compressionMessageThreshold} 条可整理的旧消息（双方合计）` : ''}
           </Text>
           <Text style={styles.tokenDetailsLine}>
             上次压缩：{compressionState.lastCompressedAt

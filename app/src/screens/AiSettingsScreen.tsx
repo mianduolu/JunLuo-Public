@@ -1490,7 +1490,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
             <View style={styles.parameterPanel}>
               <View style={styles.parameterHeading}>
                 <Text style={styles.parameterTitle}>上下文与压缩</Text>
-                <Text style={styles.parameterHint}>完整聊天仍会保留；达到任一阈值后，只向模型发送累计摘要和最近六轮。</Text>
+                <Text style={styles.parameterHint}>完整聊天保留。达到阈值时，后台整理可纳入摘要的旧消息。之后按上下文预算发送摘要和未纳入摘要的聊天。</Text>
               </View>
               <View style={styles.parameterRow}>
                 <View style={styles.parameterCopy}>
@@ -1539,7 +1539,7 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               <View style={styles.parameterRow}>
                 <View style={styles.parameterCopy}>
                   <Text style={styles.parameterName}>按消息数触发</Text>
-                  <Text style={styles.parameterApiName}>与 Token 阈值满足任一项即可</Text>
+                  <Text style={styles.parameterApiName}>有可整理的旧消息时，消息数与 Token 阈值满足任一项即可</Text>
                 </View>
                 <Switch
                   onValueChange={(value) => setDraft((current) => current ? { ...current, contextCompressionByMessageCount: value } : current)}
@@ -1550,8 +1550,8 @@ export function AiSettingsScreen({ navigate, section }: Props) {
               </View>
               <View style={styles.parameterRow}>
                 <View style={styles.parameterCopy}>
-                  <Text style={styles.parameterName}>小仓鼠消息阈值</Text>
-                  <Text style={styles.parameterApiName}>可设置 4–100 条</Text>
+                  <Text style={styles.parameterName}>旧消息条数阈值</Text>
+                  <Text style={styles.parameterApiName}>双方可整理的旧消息合计，可设置 4–100 条</Text>
                 </View>
                 <TextInput
                   editable={draft.contextCompressionByMessageCount !== false}

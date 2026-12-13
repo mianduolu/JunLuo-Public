@@ -138,6 +138,7 @@ export function createChatContextCompressor({
           messages: candidates,
           previousSummary: currentState.summary,
           corrections: materials.corrections,
+          cumulative: true,
         });
         await assertCurrent();
         const endId = boundary?.id ?? currentState.summarizedThroughMessageId;

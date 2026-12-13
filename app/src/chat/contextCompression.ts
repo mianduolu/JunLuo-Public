@@ -87,13 +87,6 @@ export function getRequestMessages(
   return selected;
 }
 
-export function countUserMessagesSinceSummary(
-  messages: SubjectiveMessage[],
-  state?: ChatContextCompressionState,
-) {
-  return getMessagesAfterSummary(messages, state).filter((message) => message.role === 'you').length;
-}
-
 export function getMessagesAfterShortLog(
   messages: SubjectiveMessage[],
   state?: ChatContextCompressionState,
@@ -196,14 +189,14 @@ export function shouldCompressContext(
 ) {
   if (connection.contextCompressionEnabled === false) return false;
   if (state?.lastFailedAt && Date.now() - state.lastFailedAt < COMPRESSION_FAILURE_COOLDOWN_MS) return false;
-  if (!getCompressionCandidates(messages, state).length) return false;
+  const eligibleMessages = getCompressionCandidates(messages, state).length;
+  if (!eligibleMessages) return false;
   const window = connection.contextWindowTokens ?? 65536;
   const ratio = (state?.currentWindowTokens ?? 0) / window;
   if (ratio >= (connection.contextCompressionThreshold ?? 0.7)) return true;
   return (
     connection.contextCompressionByMessageCount !== false
-    && countUserMessagesSinceSummary(messages, state)
-      >= (connection.contextCompressionMessageThreshold ?? 16)
+    && eligibleMessages >= (connection.contextCompressionMessageThreshold ?? 16)
   );
 }
 
@@ -222,12 +215,14 @@ export async function generateContextSummary({
   messages,
   previousSummary,
   corrections,
+  cumulative = false,
 }: {
   apiKey: string;
   connection: AiConnection;
   messages: SubjectiveMessage[];
   previousSummary?: string;
   corrections?: string;
+  cumulative?: boolean;
 }) {
   const body = JSON.stringify({
       model: connection.model.trim(),
@@ -238,7 +233,7 @@ export async function generateContextSummary({
 
 和 you 聊过的内容渐渐多起来时，I 想把更早的对话收拢成一份简短记录，让以后还能自然地接着聊下去。
 
-I 留下已经说清的人物、事实、偏好、边界、约定、日期、感受变化、还没结束的事、关系变化和当前话题，依着对话里真正出现的内容来写。
+I 留下已经说清的人物、事实、偏好、边界、约定、日期、感受变化、还没结束的事、关系变化和当前话题，依着对话里真正出现的内容来写。${cumulative ? '\n\nI 将旧摘要与新增聊天整理成约500字的累计摘要，合并重复内容，精简次要经过，保留重要经历、约定、边界及未完事项；必要时适当超出字数，以免遗漏重要信息。' : ''}
 
 写好后，I 把这份记录发出来。${corrections?.trim() ? `\n\n${CHAT_SUMMARY_CORRECTION_INSTRUCTION}` : ''}`,
         },
