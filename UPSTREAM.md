@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：小赖字体就绪后复用已加载字体
+
+从私用 `ecaed429` 选接 `app/src/fonts/FontPreferences.tsx`。字体加载成功后，改用系统字体再切回时，直接复用本次运行中已加载的字体。公开版生产组件的合成检查覆盖首次选用、等待就绪、切出与切回，TypeScript 通过，真机显示待验。
+
 ## 2026-12-13 公开源码接入：日期和时间选项按压可见
 
 从私用 `ecaed429` 部分接入 `app/src/components/DateTimePickerSheet.tsx`。日期、时间及选项行按住时略微淡化。实际行组件的按压样式、点击回调及 TypeScript 检查通过，真机视觉待验。对话框跟随减少动效另依赖私用 `app/src/components/MotionPreferences.tsx` 及 App 级接线。

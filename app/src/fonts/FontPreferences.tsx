@@ -85,7 +85,7 @@ export function FontPreferencesProvider({ children }: PropsWithChildren) {
   return (
     <FontPreferencesContext.Provider value={value}>
       {children}
-      {choice === 'xiaolai' ? <XiaolaiFontLoader onReady={handleXiaolaiReady} /> : null}
+      {choice === 'xiaolai' && !xiaolaiReady ? <XiaolaiFontLoader onReady={handleXiaolaiReady} /> : null}
     </FontPreferencesContext.Provider>
   );
 }
