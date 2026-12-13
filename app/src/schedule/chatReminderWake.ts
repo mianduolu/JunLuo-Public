@@ -8,12 +8,19 @@ export async function loadChatReminderWakeTasks(): Promise<ScheduleNativeWakeTas
     .map(record => ({ eventId: `${CHAT_REMINDER_WAKE_PREFIX}${record.id}`, scheduledAt: record.triggerAt, prepareAheadMs: CHAT_REMINDER_PREPARE_MS }));
 }
 export async function nextChatReminderWakeAt(now = Date.now()) {
-  const records = (await loadChatReminderOccurrences()).filter(record => record.status === 'pending');
+  const records = await loadChatReminderOccurrences();
   if (!records.length) return null;
-  return Math.min(...records.map(record => !isIndependentReminderPreparationActive()
-    && !record.chatReminder.prepareClaim && !record.chatReminder.preparedBody
-    && record.triggerAt - CHAT_REMINDER_PREPARE_MS > now
-    ? record.triggerAt - CHAT_REMINDER_PREPARE_MS : record.triggerAt <= now ? now + 1000 : record.triggerAt));
+  const preparationActive = isIndependentReminderPreparationActive();
+  let next: number | null = null;
+  for (const record of records) {
+    if (record.status !== 'pending') continue;
+    const prepareAt = record.triggerAt - CHAT_REMINDER_PREPARE_MS;
+    const wakeAt = !preparationActive && !record.chatReminder.prepareClaim && !record.chatReminder.preparedBody
+      && prepareAt > now
+      ? prepareAt : record.triggerAt <= now ? now + 1000 : record.triggerAt;
+    next = next === null ? wakeAt : Math.min(next, wakeAt);
+  }
+  return next;
 }
 export async function handleChatReminderWake(payload: ScheduleNativeWakePayload) {
   if (!payload.eventId.startsWith(CHAT_REMINDER_WAKE_PREFIX)) return;
