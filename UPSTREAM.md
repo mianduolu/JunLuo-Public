@@ -14,6 +14,10 @@
 
 从私用 `ecaed429` 选接 `app/src/chat/ChatDrawer.tsx` 的动效及无障碍改动。侧栏按实际布局宽度移动，遮罩单独淡变，关闭后屏幕阅读器跳过侧栏内容。减少动效时直接开关。生产组件定向检查覆盖布局宽度、开关、点击边界及无障碍属性，TypeScript 通过，真机视觉及 TalkBack 待验。
 
+## 2026-12-13 公开源码接入：聊天气泡有按压反馈
+
+从私用 `ecaed429` 选接 `app/src/chat/ChatMessageBubble.tsx` 和 `app/src/screens/ChatScreen.styles.ts` 的按压样式。按下略微淡化，普通、附件和选中状态沿用原样式组合。实际样式与长按及选择接线通过定向检查，TypeScript 通过，真实触感、滑动与长按待验。
+
 ## 2026-12-13 公开源码接入：拾荧合并重复的截止时间安排
 
 从私用 `ecaed429` 选接 `app/src/shiying/shiyingRecordRuntime.ts`。处理过程中如果已收到下一轮请求，由下一轮读取截止时间并设置计时器。公开生产函数用可控的异步读取复现旧版的两条重复路径，并验证新版的合并、切到后台和停止监听。TypeScript 通过，手机自然定时整理待验。

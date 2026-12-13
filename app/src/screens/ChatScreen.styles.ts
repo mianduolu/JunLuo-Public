@@ -902,6 +902,7 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   wideCardMessageRow: { width: '100%', maxWidth: '100%' },
+  messageBubblePressed: { opacity: 0.86 },
   wideCardMessageBody: { flex: 1, minWidth: 0, maxWidth: '100%' },
   youMessageBody: {
     alignItems: 'flex-end',

@@ -209,9 +209,10 @@ export function ChatMessageBubble({
             <Pressable
               onLongPress={onLongPress}
               onPress={messageSelectionMode ? onToggleSelection : undefined}
-              style={[
+              style={({ pressed }) => [
                 hasVoice || hasImages || hasSticker ? styles.voiceOuterBubble : message.role === 'I' ? styles.iBubble : styles.youBubble,
                 messageSelectionMode && messageSelected ? styles.favoriteSelectedBubble : null,
+                pressed && styles.messageBubblePressed,
               ]}
             >
               {!imageTextBubble ? replyQuote : null}
