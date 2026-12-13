@@ -387,9 +387,11 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
       delayMs: number,
       trigger: 'cold' | 'foreground',
     ) => {
+      if (stopped) return;
       if (deferredAiTimer) clearTimeout(deferredAiTimer);
       deferredAiTimer = setTimeout(() => {
         deferredAiTimer = null;
+        if (stopped) return;
         const triggerSpan = beginRuntimeWorkload(
           trigger === 'cold'
             ? 'runtime.deferred_trigger_cold'
