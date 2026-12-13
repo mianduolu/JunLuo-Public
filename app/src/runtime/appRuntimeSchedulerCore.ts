@@ -31,15 +31,25 @@ export function createCoalescedSingleFlightTask(
       return running;
     }
 
-    const current = (async () => {
-      do {
-        rerunRequested = false;
-        await task();
-      } while (rerunRequested);
-    })().finally(() => {
-      if (running === current) running = null;
+    let start!: () => Promise<void>;
+    const current = new Promise<void>((resolve, reject) => {
+      start = async () => {
+        try {
+          do {
+            rerunRequested = false;
+            await task();
+          } while (rerunRequested);
+          resolve();
+        } catch (error) {
+          reject(error);
+        } finally {
+          // Release in the same turn that checks for a queued trigger.
+          running = null;
+        }
+      };
     });
     running = current;
+    void start();
     return current;
   };
 
