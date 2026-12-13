@@ -30,8 +30,8 @@ export function parsePostLookDecision(raw: string): boolean | undefined {
 
 export function postReplyTask(initial: boolean): string {
   return `【评论动态】\n\n${initial
-    ? 'I 看到 you 发的新动态啦，想给you留评论。'
-    : 'I 看到 you 在动态下新留的评论啦，想接着和you聊聊。'}\n\n{"content":"..."}`;
+    ? 'I 看到 you 发的新动态啦，想给 you 留条评论。'
+    : 'I 看到 you 在动态下的新留言啦，想接着和 you 聊聊。'}I 直接写评论正文。`;
 }
 
 type PublishTag = { id: string; name: string; scope: 'I' | 'you' | 'both' };

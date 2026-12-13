@@ -1,5 +1,6 @@
 import { rankMemoryEntriesForRecall } from '../memory/memoryRecallScoring';
 import { readJsonObjects } from '../ai/shortJsonObjects';
+import { extractSafeDirectPlainText, normalizeVisibleReplyRaw } from '../ai/visibleReplyExtraction';
 import type { PostReplyState } from './baiyunPostReplyState';
 
 export const BAIYUN_POST_SOURCE = 'baiyun-post';
@@ -143,6 +144,15 @@ export function parseBaiyunPostContent(raw: string): string | null {
   if (values.length !== 1) return null;
   const content = (values[0] as { content?: unknown }).content;
   return typeof content === 'string' && content.trim() ? content.trim() : null;
+}
+
+export function readPostCommentBody(raw: string): string | null {
+  const legacy = parseBaiyunPostContent(raw);
+  if (legacy !== null) return legacy;
+  const body = normalizeVisibleReplyRaw(raw);
+  if (/^(?:null|true|false)$/iu.test(body) || /<\/?think(?:ing)?(?:\s|>)/iu.test(body)) return null;
+  const visible = extractSafeDirectPlainText({ raw: body, forbiddenStandaloneTokens: ['content', 'comment', 'reply'] });
+  return visible.status === 'visible' ? visible.messages.join('\n\n') : null;
 }
 
 export function selectBaiyunPostRecall(posts: readonly BaiyunPost[], comments: readonly BaiyunPostComment[], query: string) {

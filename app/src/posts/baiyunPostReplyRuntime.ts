@@ -12,7 +12,7 @@ import { loadActiveFocusSession } from '../focus/focusStore';
 import { isJunluoWantsAwake, isWantsClockOwner } from '../life/junluoDesireRuntime';
 import { isAutomaticRemoteAiAllowed, loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
 import { loadAndroidSyncNetworkClass } from '../sync/syncAndroidNetworkClass';
-import { buildBaiyunPostReplyMaterials, parseBaiyunPostContent } from './baiyunPostContract';
+import { buildBaiyunPostReplyMaterials, readPostCommentBody } from './baiyunPostContract';
 import { capturePostReplySnapshot, isPostReplySnapshotCurrent, orderPostComments, type PostCommentData } from './baiyunPostData';
 import { loadPostImageUnderstanding, understandPostImageGroup } from './baiyunPostImageVision';
 import type { PostImageOwner, PostImageReceipt } from './baiyunPostImageData';
@@ -279,6 +279,7 @@ async function runReply(original: PostReplyWork, epoch: number | null): Promise<
       let started = false;
       try {
         const reply = await fetchAssistantLifeCompletion({ apiKey, connection, contextSource: 'assistant-life.post-reply', envelope,
+          textAnswer: true,
           apiMessagesOverride: messages(), userPrompt: task, request: { ...buildAssistantLifeShortJsonRequest(connection, .8), max_tokens: 700 },
           onRequestStart: async () => {
             if (!await allowed(epoch) || !await stillCurrent(work, epoch)) throw new Error('baiyun-post-deferred');
@@ -289,7 +290,7 @@ async function runReply(original: PostReplyWork, epoch: number | null): Promise<
           at: Math.max(Date.now(), (runtime.replies?.reading?.activatedAt ?? 0) + 1),
           refs: [postReadRef(post, images), ...[...oldComments, ...newComments].map(line => postReadRef(line, images))] } };
         const complete = reply.finishReason == null || reply.finishReason === 'stop' || reply.finishReason === 'end_turn';
-        const content = complete ? parseBaiyunPostContent(reply.content) : null;
+        const content = complete ? readPostCommentBody(reply.content) : null;
         const generated: PostReplyWork = { ...work, phase: content ? 'generated' : 'failed', ...(content ? { content } : {}) };
         unsaved.set(work.source, { epoch, work: generated });
         await saveWork(generated, epoch);
