@@ -65,7 +65,7 @@ function harness() {
         requests.push(input); input.onTransportAttempt?.({outcome:'started',startedAt:now});
         if(h.transportFailure) throw Error('synthetic-transport');
         if(h.onCompletion) await h.onCompletion(input);
-        const content = '{"message":"synthetic farewell"}';
+        const content = JSON.stringify({message: h.replyText ?? 'synthetic farewell'});
         return {content, payload:{choices:[{message:{content}}]}};
       },
     },
@@ -80,6 +80,8 @@ function harness() {
       canCommitBackupRestoreDataEpoch:value=>value===epoch,
       runBackupRestoreDataEpochCommit:async(value,work)=>value===epoch?{committed:true,value:await work()}:{committed:false} },
     'chat/chatStorage': chat, 'chat/chatMessageEvents': {emitChatMessagesAppended:event=>events.push(clone(event))},
+    'chat/chatMessageDisplay': {getDisplayedChatMessageContent: row => row.content,
+      isLetterChatProjection: row => row.source === 'letter' || /^letter-.+-(original|reply)$/.test(row.id)},
     'chat/chatSleepSchedule': {isLiveChatSleepTurn:()=>false},
     'focus/focusStore': {loadActiveFocusSession:async()=>h.focus ?? null},
     'runtime/automaticRemoteAiPolicy': {loadAutomaticRemoteAiPolicy:async()=>({enabled:auto}),isAutomaticRemoteAiAllowed:policy=>policy.enabled},
@@ -250,6 +252,38 @@ async function suite(){
     assert.equal(await s.releaseUnsentSleepGreeting(handle,1),true);assert.equal((await h.ledger()).used,0);
     await assert.rejects(()=>s.beginSleepGreetingRequest({boundary:{...b,episodeId:'old'},sessionId:'session',messageId:'m',epoch:1,priorRequests:1}));
   });
+  await test('wake removes only an exact opening of two adjacent visible old bubbles followed by new speech', async () => {
+    const first = '这是专门用来模拟早安开头误抄的足够长的第一条旧消息。';
+    const second = '这是紧接在第一条之后同样足够长、专门留给测试的第二条旧消息。';
+    const fresh = '早安，窗边有一束光。';
+    const copied = first + '\n\n' + second;
+    const combined = copied + '\n' + fresh;
+    const row = (id, content, extra = {}) => ({id, role: 'I', content, createdAt: AT, ...extra});
+    const pair = [row('first', first), row('second', second)];
+    for (const [phase, messages, reply, expected] of [
+      ['wake', pair, combined, fresh],
+      ['wake', pair, copied, copied],
+      ['wake', pair, first + fresh, first + fresh],
+      ['wake', pair, first + second.replace('第二条', '另一条') + fresh, first + second.replace('第二条', '另一条') + fresh],
+      ['wake', [pair[0], row('you-between', '你好', {role: 'you'}), pair[1]], combined, combined],
+      ['wake', [pair[0], row('letter-2-original', second)], combined, combined],
+      ['wake', [pair[0], row('tool', second, {source: 'tool-call'})], combined, combined],
+      ['wake', [pair[0], row('failed', second, {deliveryStatus: 'failed'})], combined, combined],
+      ['wake', [...pair, ...Array.from({length: 24}, (_, index) => row(`other-${index}`, '另一次说话'))], combined, combined],
+      ['return', pair, combined, combined],
+      ['prepare', pair, combined, combined],
+    ]) {
+      const h = harness(); h.replyText = reply;
+      const g = h.load('life/sleepPlanGeneration');
+      const result = await g.generateSleepPlan({apiKey: 'fixture', connection: {}, profile: {},
+        context: {nightKey: '2026-10-27', requestAt: AT}, messages, phase, remainingRequests: 1,
+        signal: new AbortController().signal, onRequestStart: async () => {}, canContinue: async () => true,
+        commit: async () => { throw Error('unexpected tool call'); }});
+      assert.equal(result.message, expected);
+      assert.equal(h.requests.length, 1);
+      if (phase === 'wake') assert.equal(h.requests[0].apiMessagesOverride.at(-1).content, g.WAKE_PLAN_PROMPT);
+    }
+  });
   await test('approved task text and real history order; return offers no scheduling tools',async()=>{
     const h=harness(),g=h.load('life/sleepPlanGeneration');
     const source=Array.from({length:28},(_,n)=>({id:`m${n}`,role:n%2?'I':'you',content:`real-${n}`,createdAt:AT+n}));
@@ -258,7 +292,15 @@ async function suite(){
       ordinaryMaterial:'SELECTED ORIGINAL MATERIAL',commit:async()=>{throw Error('not allowed');}});
     const input=h.requests[0], api=input.apiMessagesOverride;
     assert.equal(api[0].content,'PERSONA'); assert.equal(api[2].content,'SELECTED ORIGINAL MATERIAL');
-    assert.equal(api.slice(3,-1).length,24);assert.equal(api[3].content,'real-4');assert.equal(api.at(-1).content,g.RETURN_SLEEP_PROMPT);
+    const history=api.slice(3,-1);
+    assert.equal(history.length,48);
+    source.slice(-24).forEach(({role,content}, index)=>{
+      assert.equal(history[index*2].role,'system');
+      assert.match(history[index*2].content,new RegExp(`^【聊天记录｜${role}｜.+】$`,'u'));
+      assert.equal(history[index*2+1].role,role==='I'?'assistant':'user');
+      assert.equal(history[index*2+1].content,content);
+    });
+    assert.equal(api.at(-1).content,g.RETURN_SLEEP_PROMPT);
     assert.equal(input.request.tools,undefined);assert.equal(input.timeoutMs,25000);assert.equal(input.request.max_tokens,600);
     assert.ok(g.SLEEP_PLAN_PROMPT.includes('I 把晚安和此刻还想对 you 说的话，一起说给 you 听。\n\nI 把想说的话写进这个 JSON：'));
     assert.ok(g.NEAR_STATUS_SLEEP_MESSAGE_PROMPT.includes('I 把晚安和此刻还想对 you 说的话，一起说给 you 听。'));
@@ -424,7 +466,7 @@ async function suite(){
     assert.equal(h.messages.length,2);
   });
   await test('lifeEngine public sleep entry routes a ready ordinary through selection before activeTick',async()=>{
-    assert.match(fs.readFileSync(path.join(sourceRoot,'life/lifeEngine.ts'),'utf8'),/runSleepPlanTick\(\{ now, allowRequest: !localOnly \}\)/);
+    assert.match(fs.readFileSync(path.join(sourceRoot,'life/lifeEngine.ts'),'utf8'),/runSleepPlanTick\(\{ now, allowRequest: !localOnly, naturalEarlyWakeOwner \}\)/);
     const h=harness(),d=h.night();delete d.nightSleepPlan.actualSleepAt;d.sleepTargetAt=AT+30*MIN;
     d.nightSleepPlan.originalSleepAt=d.sleepTargetAt;d.nightSleepPlan.events=[];h.writeNight(d);h.state.wakeSource=undefined;h.state.manualWakeUntil=undefined;
     h.enableDispatch();const s=h.load('proactive/unifiedContactStore');

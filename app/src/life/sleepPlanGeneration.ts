@@ -3,6 +3,7 @@ import { buildAssistantLifeShortJsonRequest } from '../ai/assistantLifeShortJson
 import type { OpenAiCompatibleRequestMessage } from '../ai/openAiCompatibleProvider';
 import type { AiConnection, AiProfile } from '../ai/types';
 import { cleanAssistantMessageContent, type SubjectiveMessage } from '../ai/subjectiveMessages';
+import { getDisplayedChatMessageContent, isLetterChatProjection } from '../chat/chatMessageDisplay';
 import { loadAssistantState } from '../ai/assistantState';
 import { getAmbientTimeContext } from '../ai/ambientContext';
 import { readJsonObjects } from '../ai/shortJsonObjects';
@@ -96,6 +97,22 @@ export async function buildSleepDecisionMaterial(context: SleepPlanContext) {
   ].filter(Boolean).join('\n\n');
 }
 
+function stripCopiedWakeOpening(message: string, history: readonly SubjectiveMessage[]) {
+  const bubbles = history.map(item => item.role === 'I' && item.source !== 'tool-call'
+    && !item.voiceCallRecord && !isLetterChatProjection(item)
+    ? cleanAssistantMessageContent(getDisplayedChatMessageContent(item)).trim() : '');
+  for (let index = bubbles.length - 2; index >= 0; index--) {
+    const first = bubbles[index];
+    const second = bubbles[index + 1];
+    if (first.length < 24 || second.length < 24 || !message.startsWith(first)) continue;
+    const rest = message.slice(first.length).trimStart();
+    if (!rest.startsWith(second)) continue;
+    const newSpeech = rest.slice(second.length).trimStart();
+    if (newSpeech) return newSpeech;
+  }
+  return message;
+}
+
 export async function generateSleepPlan(input: {
   apiKey: string; connection: AiConnection; profile: AiProfile;
   context: SleepPlanContext; messages: SubjectiveMessage[]; phase: 'prepare' | 'wake' | 'return';
@@ -109,12 +126,12 @@ export async function generateSleepPlan(input: {
 }) {
   const material = await buildSleepDecisionMaterial(input.context);
   const envelope = await buildAssistantStatePairEnvelope({ contextSource: 'assistant-life.state', materialPrompt: '', profile: input.profile });
+  const history = input.messages.filter(message => message.content.trim() && message.deliveryStatus !== 'failed').slice(-24);
   const messages: OpenAiCompatibleRequestMessage[] = [
     { role: 'system', content: envelope.stableSystemPrompt },
     { role: 'system', content: material },
     ...(input.ordinaryMaterial ? [{ role: 'system' as const, content: input.ordinaryMaterial }] : []),
-    ...input.messages.filter((message) => message.content.trim() && message.deliveryStatus !== 'failed').slice(-24)
-      .flatMap((message): OpenAiCompatibleRequestMessage[] => {
+    ...history.flatMap((message): OpenAiCompatibleRequestMessage[] => {
         const time = formatSleepLocalTime(message.createdAt).replace('T', ' ')
           .replace(/:\d{2}(?=[+-])/u, '').replace(/([+-]\d{2}:\d{2})$/u, ' $1');
         return [
@@ -176,7 +193,7 @@ export async function generateSleepPlan(input: {
     if (typeof parsed?.message !== 'string') throw new Error('empty-sleep-message');
     const message = cleanAssistantMessageContent(parsed.message).trim();
     if (!message) throw new Error('empty-sleep-message');
-    return { message };
+    return { message: input.phase === 'wake' ? stripCopiedWakeOpening(message, history) : message };
   }
   throw new Error('sleep-opportunity-request-limit');
 }
