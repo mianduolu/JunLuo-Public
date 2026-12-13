@@ -24,8 +24,10 @@ async function performCapturedChanges<T>(
   const [
     {
       aiLogicalConfigStorageOverrides,
+      AI_LOGICAL_CONFIG_CONNECTIONS_KEY,
       deriveAiLogicalConfigMutations,
       readAiLogicalConfigProjection,
+      readNewlyClearedAiLogicalAliases,
     },
     { AI_LOGICAL_CONFIG_BATCH_CAPTURE_POLICY },
     { runAiLogicalConfigCaptureExclusive },
@@ -78,6 +80,10 @@ async function performCapturedChanges<T>(
     const mutations = await deriveAiLogicalConfigMutations({
       previous,
       next,
+      clearedAliases: overrides.has(AI_LOGICAL_CONFIG_CONNECTIONS_KEY)
+        ? readNewlyClearedAiLogicalAliases(await reader.getItem(AI_LOGICAL_CONFIG_CONNECTIONS_KEY),
+          overrides.get(AI_LOGICAL_CONFIG_CONNECTIONS_KEY) ?? null)
+        : undefined,
       capturedAt: now,
       envelopeFactory: (entity) => createSyncMutationEnvelope({
         identity: currentDevice.identity,

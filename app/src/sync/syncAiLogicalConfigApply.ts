@@ -360,7 +360,7 @@ async function tombstoneConnection(entityId: string) {
   };
   for (const aliasId of AI_LOGICAL_CONFIG_ALIAS_IDS) {
     const key = ALIAS_STORAGE_KEYS[aliasId];
-    if (next[key] === target.id) delete next[key];
+    if (next[key] === target.id) next[key] = null;
   }
   await RawAsyncStorage.setItem(
     AI_LOGICAL_CONFIG_CONNECTIONS_KEY,
@@ -376,7 +376,7 @@ async function tombstoneAlias(entityId: string) {
   const root = parseObject(
     await RawAsyncStorage.getItem(AI_LOGICAL_CONFIG_CONNECTIONS_KEY),
   );
-  delete root[ALIAS_STORAGE_KEYS[aliasId]];
+  root[ALIAS_STORAGE_KEYS[aliasId]] = null;
   await RawAsyncStorage.setItem(
     AI_LOGICAL_CONFIG_CONNECTIONS_KEY,
     JSON.stringify(root),

@@ -300,6 +300,15 @@ export function projectAiLogicalConnections(raw: string | null) {
   return result;
 }
 
+export function readNewlyClearedAiLogicalAliases(previous: string | null, next: string | null) {
+  const before = recordOf(parseJson(previous));
+  const after = recordOf(parseJson(next));
+  return AI_LOGICAL_CONFIG_ALIAS_IDS.filter(alias => {
+    const key = ALIAS_STORAGE_KEYS[alias];
+    return after?.[key] === null && before?.[key] !== null;
+  });
+}
+
 export function projectAiLogicalProfile(raw: string | null) {
   if (!raw) return [] as AiLogicalConfigProjection[];
   const candidate = recordOf(parseJson(raw));
@@ -450,13 +459,14 @@ function canonicalJson(value: unknown): string {
     .join(',')}}`;
 }
 
-function projectionKey(value: AiLogicalConfigProjection) {
+function projectionKey(value: Pick<AiLogicalConfigProjection, 'kind' | 'entityId'>) {
   return `${value.kind}\u0000${value.entityId}`;
 }
 
 export async function deriveAiLogicalConfigMutations(input: {
   previous: readonly AiLogicalConfigProjection[];
   next: readonly AiLogicalConfigProjection[];
+  clearedAliases?: readonly AiLogicalConfigAliasId[];
   capturedAt: number;
   envelopeFactory: AiLogicalConfigEnvelopeFactory;
 }) {
@@ -466,7 +476,11 @@ export async function deriveAiLogicalConfigMutations(input: {
   const next = new Map(
     input.next.map((record) => [projectionKey(record), record]),
   );
-  const keys = [...new Set([...previous.keys(), ...next.keys()])].sort();
+  const cleared = new Map((input.clearedAliases ?? []).map(alias => {
+    const record = { kind: 'service-alias' as const, localId: alias, entityId: aiLogicalConfigEntityId('service-alias', alias) };
+    return [projectionKey(record), record] as const;
+  }));
+  const keys = [...new Set([...previous.keys(), ...next.keys(), ...cleared.keys()])].sort();
   const mutations: PlainMutationV1[] = [];
   for (const key of keys) {
     const before = previous.get(key);
@@ -478,7 +492,7 @@ export async function deriveAiLogicalConfigMutations(input: {
     ) {
       continue;
     }
-    const identity = after ?? before;
+    const identity = after ?? before ?? cleared.get(key);
     if (!identity) continue;
     const envelope = await input.envelopeFactory({
       domain: 'ai-config',
@@ -494,8 +508,8 @@ export async function deriveAiLogicalConfigMutations(input: {
     } else {
       mutations.push(buildAiLogicalConfigDeleteMutation({
         envelope: { ...envelope, createdAt: input.capturedAt },
-        kind: before!.kind,
-        localId: before!.localId,
+        kind: identity.kind,
+        localId: identity.localId,
         deletedAt: input.capturedAt,
       }));
     }

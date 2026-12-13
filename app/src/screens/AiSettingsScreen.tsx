@@ -655,13 +655,13 @@ export function AiSettingsScreen({ navigate, section }: Props) {
     setParameterTextValues({});
   };
 
-  const applyConnectionChoice = async (purpose: Parameters<typeof selectConnection>[0], id: string) => {
+  const applyConnectionChoice = async (purpose: Parameters<typeof selectConnection>[0], id: string, clear = false) => {
     if (busy || savingSelection.current) return;
     savingSelection.current = true;
     setBusy(true);
     setSelectionStatus({ id, error: false });
     try {
-      await selectConnection(purpose, id);
+      await selectConnection(purpose, clear ? undefined : id);
       setSelectionStatus(null);
     } catch {
       setSelectionStatus({ id, error: true });
@@ -670,6 +670,18 @@ export function AiSettingsScreen({ navigate, section }: Props) {
       setBusy(false);
     }
   };
+
+  const connectionPurposes = [
+    ['chat', '聊天', chatConnection],
+    ['memoryOrganizer', '整理', memoryOrganizerConnection],
+    ['memoryReranker', '重排', memoryRerankerConnection],
+    ['vision', '看图', visionConnection],
+    ['audioUnderstanding', '声音／音乐理解', audioUnderstandingConnection],
+    ['utilityJson', '小任务', utilityJsonConnection],
+    ['imageGeneration', '生图', imageGenerationConnection],
+    ['financeReasoning', '财务', financeReasoningConnection],
+    ['lifeCreative', '生活创作', lifeCreativeConnection],
+  ] as const;
 
   const handleSaveConnection = async () => {
     const validationError = validateConnection();
@@ -1324,33 +1336,13 @@ export function AiSettingsScreen({ navigate, section }: Props) {
                 }} style={styles.smallButton}>
                 <Text style={styles.smallButtonText}>编辑</Text>
               </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('chat', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于聊天</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('memoryOrganizer', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于整理</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('memoryReranker', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于重排</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('vision', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于看图</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('audioUnderstanding', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于声音／音乐理解</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('utilityJson', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于小任务</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('imageGeneration', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于生图</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('financeReasoning', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于财务</Text>
-              </Pressable>
-              <Pressable disabled={busy} onPress={() => void applyConnectionChoice('lifeCreative', connection.id)} style={styles.smallButton}>
-                <Text style={styles.smallButtonText}>用于生活创作</Text>
-              </Pressable>
+              {connectionPurposes.map(([purpose, label, selected]) => {
+                const isSelected = selected?.id === connection.id;
+                return <Pressable key={purpose} accessibilityRole="button" disabled={busy}
+                  onPress={() => void applyConnectionChoice(purpose, connection.id, isSelected)} style={styles.smallButton}>
+                  <Text style={styles.smallButtonText}>{isSelected ? `取消用于${label}` : `用于${label}`}</Text>
+                </Pressable>;
+              })}
             </View>
             {selectionStatus?.id === connection.id ? (
               <Text accessibilityLiveRegion="polite" style={styles.sectionHint}>

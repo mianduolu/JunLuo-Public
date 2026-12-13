@@ -159,15 +159,16 @@ function normalizeStoredSettings(savedSettings: string | null) {
     return {
       ...parsed,
       connections,
-      memoryRerankerConnectionId:
-        parsed.memoryRerankerConnectionId ?? parsed.memoryOrganizerConnectionId ?? parsed.chatConnectionId,
+      memoryRerankerConnectionId: parsed.memoryRerankerConnectionId === undefined
+        ? parsed.memoryOrganizerConnectionId ?? parsed.chatConnectionId
+        : parsed.memoryRerankerConnectionId,
     };
   } catch {
     return { connections: [] } as AiConnectionSettings;
   }
 }
 
-function getConnectionById(settings: AiConnectionSettings, id?: string) {
+function getConnectionById(settings: AiConnectionSettings, id?: string | null) {
   return settings.connections.find((connection) => connection.id === id);
 }
 
@@ -377,7 +378,7 @@ export function AiConfigPreferencesProvider({ children }: { children: ReactNode 
         const next = Object.fromEntries(
           Object.entries({ ...settings, connections: nextConnections }).map(([key, entryValue]) => [
             key,
-            key.endsWith('ConnectionId') && entryValue === id ? undefined : entryValue,
+            key.endsWith('ConnectionId') && entryValue === id ? null : entryValue,
           ]),
         ) as AiConnectionSettings;
         await Promise.all([
@@ -406,9 +407,9 @@ export function AiConfigPreferencesProvider({ children }: { children: ReactNode 
         const next: AiConnectionSettings = {
           ...settings,
           connections: nextConnections,
-          chatConnectionId: settings.chatConnectionId ?? normalized.id,
-          memoryOrganizerConnectionId: settings.memoryOrganizerConnectionId ?? normalized.id,
-          memoryRerankerConnectionId: settings.memoryRerankerConnectionId ?? normalized.id,
+          chatConnectionId: settings.chatConnectionId === undefined ? normalized.id : settings.chatConnectionId,
+          memoryOrganizerConnectionId: settings.memoryOrganizerConnectionId === undefined ? normalized.id : settings.memoryOrganizerConnectionId,
+          memoryRerankerConnectionId: settings.memoryRerankerConnectionId === undefined ? normalized.id : settings.memoryRerankerConnectionId,
         };
         await Promise.all([
           persistSettings(next),
@@ -428,7 +429,7 @@ export function AiConfigPreferencesProvider({ children }: { children: ReactNode 
         clearSnapshotCache();
         const next = {
           ...settings,
-          [aiConnectionIdKeyByPurpose[purpose]]: id,
+          [aiConnectionIdKeyByPurpose[purpose]]: id ?? null,
         };
         await persistSettings(next);
         notifyMemoryProcessingWorkAvailable('configuration_changed');

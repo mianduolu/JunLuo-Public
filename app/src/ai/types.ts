@@ -65,17 +65,18 @@ export function normalizeAiConnection(connection: AiConnection): AiConnection {
 
 export type AiConnectionSettings = {
   connections: AiConnection[];
-  chatConnectionId?: string;
-  baiyunBehaviorConnectionId?: string;
-  visionConnectionId?: string;
-  audioUnderstandingConnectionId?: string;
-  utilityJsonConnectionId?: string;
-  memoryOrganizerConnectionId?: string;
-  memoryRerankerConnectionId?: string;
-  imageGenerationConnectionId?: string;
-  financeReasoningConnectionId?: string;
-  lifeCreativeConnectionId?: string;
-  asrConnectionId?: string;
+  // An absent field can use the legacy default. Null is an explicit choice.
+  chatConnectionId?: string | null;
+  baiyunBehaviorConnectionId?: string | null;
+  visionConnectionId?: string | null;
+  audioUnderstandingConnectionId?: string | null;
+  utilityJsonConnectionId?: string | null;
+  memoryOrganizerConnectionId?: string | null;
+  memoryRerankerConnectionId?: string | null;
+  imageGenerationConnectionId?: string | null;
+  financeReasoningConnectionId?: string | null;
+  lifeCreativeConnectionId?: string | null;
+  asrConnectionId?: string | null;
 };
 
 export type AiConnectionIdSettingKey = Exclude<keyof AiConnectionSettings, 'connections'>;
@@ -94,7 +95,7 @@ export const aiConnectionIdKeyByPurpose: Record<AiConnectionPurpose, AiConnectio
 };
 
 export function getConnectionIdForPurpose(settings: AiConnectionSettings, purpose: AiConnectionPurpose) {
-  return settings[aiConnectionIdKeyByPurpose[purpose]];
+  return settings[aiConnectionIdKeyByPurpose[purpose]] ?? undefined;
 }
 
 export function canConnectionPurposeFallbackToChat(purpose: AiConnectionPurpose) {

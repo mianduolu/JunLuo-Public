@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-13 公开源码接入：模型连接可取消专用用途
+
+从私用 `bc8cc1ac` 选接 `app/src/ai/AiConfigPreferences.tsx`、`app/src/ai/types.ts`、`app/src/screens/AiSettingsScreen.tsx`、`app/src/sync/syncAiLogicalConfigApply.ts`、`app/src/sync/syncAiLogicalConfigDerivation.ts`、`app/src/sync/syncAiLogicalConfigStorageBridge.ts`。卡片可以解除已指定的用途，取消会在重开、另存新连接和同步后保留。历史设置的默认填充及各用途原有的聊天回退规则仍按公开版处理。定向验证了旧设置、取消后重读、重选、同步删除及重复应用。设置页真机操作与两台设备实联待验。
+
 ## 2026-12-13 公开源码接入：阅读输出截断时保留有效正文
 
 从私用 `bc8cc1ac` 选接 `app/src/reading/readingRequestFailure.ts` 的截断恢复，沿用公开版解析入口。以长度原因中断时，跳过未结束的思考块，有正文时可去掉未闭合的外层代码围栏继续解析。定向验证了正常响应、可恢复正文、无正文、未结束思考和不同终止原因。未请求真实模型。
