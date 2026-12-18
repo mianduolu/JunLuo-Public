@@ -212,6 +212,18 @@ export async function resolveToolPermissionForCall(
   return { permission: riskDefault, source: 'risk_default', silent: true };
 }
 
+export function isAutonomousPhoneRead(toolId: string): boolean {
+  return toolId === 'phone_context.get_recent_activity' || toolId === 'phone_context.get_window_summary';
+}
+
+export async function canOfferAutonomousPhoneRead(tool: JunLuoToolDefinition | undefined, requestedBy: 'chat' | 'proactive') {
+  if (!tool || (await resolveToolPermissionForCall(tool, { input: {}, requestedBy })).permission !== 'allow') return false;
+  if (tool.id !== 'phone_context.get_window_summary') return true;
+  const { getPhoneActivityPermissionStatusResult } = await import('../backend/phoneActivityNative');
+  const { available, status } = await getPhoneActivityPermissionStatusResult();
+  return available && status.accessibility && status.windowSummaryEnabled;
+}
+
 export async function checkToolPermission(
   tool: JunLuoToolDefinition,
   call: JunLuoToolCall,

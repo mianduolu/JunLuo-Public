@@ -5,6 +5,7 @@ import {
 import type { AiConnection, AiProfile } from '../ai/types';
 import { CONTACT_MODEL_REQUEST_TIMEOUT_MS } from './unifiedContact';
 import type { SubjectiveMessage } from '../ai/subjectiveMessages';
+import { canOfferAutonomousPhoneRead, isAutonomousPhoneRead } from '../tools/toolPermissions';
 import { isSiliconQwenChatConnection, type QwenChatLayoutMode } from '../ai/qwenChatLayout';
 import { prepareCameraModelObservationHost } from '../camera/cameraModelObservationRuntime';
 import { CAMERA_LOOK_ONCE_TOOL_ID } from '../camera/cameraModelObservationMaterials';
@@ -232,6 +233,7 @@ export async function runOrdinaryProactiveToolTurn({
     candidates,
     hostOnlyAllowedToolIds: cameraHost ? [CAMERA_LOOK_ONCE_TOOL_ID] : [],
     isToolAvailableForRequest: async toolId => {
+      if (isAutonomousPhoneRead(toolId)) return canOfferAutonomousPhoneRead(getToolDefinition(toolId), 'proactive');
       if (isPhoneLimitToolId(toolId)) {
         if (!phoneLimit || !availablePhoneLimitToolIds().includes(toolId)
           || modelAdmitted && !await phoneLimit.available()) return false;

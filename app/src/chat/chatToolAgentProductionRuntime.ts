@@ -86,7 +86,7 @@ import { createExpenseChatHost } from '../tools/expenseChatHost';
 import { createReminderChatHost } from '../tools/chatReminderHost';
 import { isReminderPlanSourceCurrent, type ChatReminderPlanCard } from './chatReminderPlan';
 import { DESKTOP_REMINDER_DRAFT_CONTINUATION_INSTRUCTION } from '../ai/behavior/actionChatSemantic';
-import { checkToolPermission } from '../tools/toolPermissions';
+import { canOfferAutonomousPhoneRead, checkToolPermission, isAutonomousPhoneRead } from '../tools/toolPermissions';
 import { createAppLaunchChatHost, type AppLaunchPicker } from '../tools/appLaunchChatHost';
 import { createDialerChatHost, type DialerPicker } from '../tools/dialerChatHost';
 import { createBackendOverviewChatHost } from '../tools/backendOverviewChatHost';
@@ -580,7 +580,8 @@ export async function runProductionChatToolAgent(
     dataEpoch: input.dataEpoch,
     candidates: selected.selection,
     hostOnlyAllowedToolIds: [...(imageHost ? [CHAT_IMAGE_TOOL_ID] : []), ...(cameraHost ? [CAMERA_LOOK_ONCE_TOOL_ID] : []), ...(sleepHost ? ['life.set_sleep_schedule'] : [])],
-    isToolAvailableForRequest: async toolId => toolId === 'life.set_sleep_schedule' ? !!await sleepHost?.available()
+    isToolAvailableForRequest: async toolId => isAutonomousPhoneRead(toolId) ? canOfferAutonomousPhoneRead(getToolDefinition(toolId), 'chat')
+      : toolId === 'life.set_sleep_schedule' ? !!await sleepHost?.available()
       : toolId === DIALER_TOOL_ID ? dialerHost.available()
       : toolId === CHAT_IMAGE_TOOL_ID ? !!await imageHost?.available()
       : toolId === 'reading.read_material' ? hasReadingReferences
