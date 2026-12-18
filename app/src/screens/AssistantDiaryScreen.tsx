@@ -52,6 +52,7 @@ import { BaiyunContinuityContextSummaryCard } from '../memory/BaiyunContinuityCo
 import type { JunluoThoughtStateV2 } from '../life/junluoInnerState';
 import { loadJunluoThoughtState } from '../life/junluoInnerStateStore';
 import { loadWebVoyageLog, type WebVoyageLogEntry } from '../life/webVoyage';
+import { describeWebVoyageTopicFailure, webVoyageStatusLabel } from '../life/webVoyageDiaryStatus';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
 
@@ -90,19 +91,6 @@ function formatLogTimestamp(timestamp?: number) {
   return `生成于 ${datePart} ${timePart}`;
 }
 
-
-function webVoyageStatusLabel(entry: WebVoyageLogEntry) {
-  if (entry.status === 'skipped' && entry.stage === 'waiting') return '未出门';
-  if (entry.status === 'skipped' && entry.stage === 'query') return '未形成';
-  switch (entry.status) {
-    case 'completed': return '完成';
-    case 'skipped': return '跳过';
-    case 'blocked': return '被挡住';
-    case 'failed': return '失败';
-    case 'searching': return '搜索中';
-    default: return status;
-  }
-}
 
 function webVoyageStageLabel(entry: WebVoyageLogEntry) {
   if (entry.sourceType === 'github') {
@@ -420,7 +408,8 @@ export function AssistantDiaryScreen({ navigate }: Props) {
     };
   }, []);
 
-  const visibleWebVoyageLog = webVoyageLog.filter(shouldShowWebVoyageLogEntry).slice(0, 3);
+  const visibleWebVoyageLog = webVoyageLog.filter(shouldShowWebVoyageLogEntry).slice(0, 3)
+    .map(entry => ({ entry, topicFailure: describeWebVoyageTopicFailure(entry) }));
   return (
     <View style={styles.root}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -654,7 +643,7 @@ export function AssistantDiaryScreen({ navigate }: Props) {
 
         <View style={styles.webVoyageCard}>
             <Text style={styles.sectionTitle}>她带回的远方</Text>
-            {visibleWebVoyageLog.length ? visibleWebVoyageLog.map((entry) => (
+            {visibleWebVoyageLog.length ? visibleWebVoyageLog.map(({ entry, topicFailure }) => (
               <View key={entry.id} style={styles.webVoyageRow}>
                 <View style={styles.socialMetaRow}>
                   <Text style={styles.webVoyageQuery}>{entry.query ? `${entry.sourceType === 'github' ? 'GitHub' : '公开网页'} · ${entry.query}` : (entry.sourceType === 'github' ? 'GitHub 逛街' : '公开网页远游')}</Text>
@@ -679,8 +668,10 @@ export function AssistantDiaryScreen({ navigate }: Props) {
                   {entry.providerLabel ? ` · 来源：${entry.providerLabel}` : ''}
                   {webVoyageFetchModeLabel(entry) ? ` · 读取：${webVoyageFetchModeLabel(entry)}` : ''}
                 </Text>
-                <Text style={styles.socialReason}>{entry.title ?? entry.failureReason ?? entry.reason}</Text>
-                {entry.summary ? (
+                <Text style={styles.socialReason}>{topicFailure?.title ?? entry.title ?? entry.failureReason ?? entry.reason}</Text>
+                {topicFailure ? (topicFailure.detail ? (
+                  <Text style={styles.socialDetail}>{topicFailure.detail}</Text>
+                ) : null) : entry.summary ? (
                   <Text style={styles.socialDetail}>{entry.summary}</Text>
                 ) : (
                   <Text style={styles.socialDetail}>{entry.detail}</Text>
@@ -699,7 +690,7 @@ export function AssistantDiaryScreen({ navigate }: Props) {
                 {webVoyageEvidenceWarningsText(entry) ? (
                   <Text style={styles.webVoyageEvidenceText}>提示：{webVoyageEvidenceWarningsText(entry)}</Text>
                 ) : null}
-                {entry.failureReason ? (
+                {entry.failureReason && !topicFailure ? (
                   <Text style={styles.webVoyageFailure}>原因：{entry.failureReason}</Text>
                 ) : null}
                 {entry.shareError ? (

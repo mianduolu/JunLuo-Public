@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-18 公开源码接入：远游日记按阶段显示原因
+
+从私用 `098d19372` 适配 `app/src/life/webVoyageDiaryStatus.ts`、`app/src/screens/AssistantDiaryScreen.tsx`。区分主动跳过、选题 HTTP 拒绝、超时、断网、中断、缺连接、选页和读取失败；公开版依原日志实际标记判断。定向分类验证通过，日记真机画面待验。
+
 ## 2026-12-18 公开源码接入：记忆整理超时阶段细分
 
 从私用 `098d19372` 适配 `app/src/memory/{memoryOrganizer,chatMemoryRuntime,memoryOrganizationFailure}.ts`。公开版直接请求入口观察准备材料、发出请求、响应正文与结果校验；手动整理显示实际超时阶段，自动建议记录技术阶段，沿用已接期限与资料代次守卫。两生产请求的等待与正文阶段、手动准备共五组模拟期限检查通过。供应商真实超时和显示待验。

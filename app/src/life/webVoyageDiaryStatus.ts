@@ -5,6 +5,39 @@ import { isWebVoyageShareableReading } from './webVoyageReading';
 type DiaryEntry = Pick<WebVoyageLogEntry, 'at' | 'id' | 'sourceType' | 'stage' | 'status'
   | 'detail' | 'summary' | 'readingStatus' | 'failureReason'>;
 
+export function describeWebVoyageTopicFailure(entry: Pick<DiaryEntry, 'stage' | 'status' | 'failureReason' | 'detail'>) {
+  if (entry.stage !== 'query' || entry.status !== 'failed' || entry.failureReason !== 'query_failed') return undefined;
+  const detail = entry.detail.trim();
+  const http = /^query_http_([45]\d{2})(?:\s+(.*))?$/us.exec(detail);
+  if (http) return { title: `选题接口拒绝请求（HTTP ${http[1]}）`, detail: http[2] };
+  if (/^(?:timeout|timed out)$/iu.test(detail)) return { title: '选题超时', detail: '没能在等待时间内收到模型的完整回复。' };
+  if (/^(?:Network request failed|Failed to fetch|fetch failed)$/iu.test(detail)) {
+    return { title: '选题时网络请求失败', detail: '这次没能取得搜索词。' };
+  }
+  if (/^(?:AbortError|Aborted|The operation was aborted\.?|The user aborted a request\.?)$/iu.test(detail)) {
+    return { title: '选题请求中断', detail: '这次没有记录到中断原因。' };
+  }
+  if (detail === 'query_config_missing') return { title: '选题缺少模型连接', detail: '请检查生活创作模型的连接设置。' };
+  return { title: '选题失败', detail: detail === 'unknown_error' ? undefined : detail };
+}
+
+export function webVoyageStatusLabel(entry: Pick<DiaryEntry, 'stage' | 'status' | 'detail' | 'failureReason'>) {
+  if (entry.status === 'skipped' && entry.stage === 'waiting') return '未出门';
+  if (entry.status === 'skipped' && entry.stage === 'query' && entry.detail === '本次选择暂不探索。') return '这次先不逛';
+  if (entry.status === 'skipped' && entry.stage === 'search' && entry.detail === '本次没有选择网页。') return '这次先不看';
+  if (entry.status === 'failed' && entry.stage === 'query') return '选题失败';
+  if (entry.status === 'failed' && entry.stage === 'search') return entry.failureReason?.startsWith('page_choice') ? '选页失败' : '搜索失败';
+  if (entry.status === 'failed' && entry.stage === 'fetch') return '正文读取失败';
+  switch (entry.status) {
+    case 'completed': return '完成';
+    case 'skipped': return '跳过';
+    case 'blocked': return '被挡住';
+    case 'failed': return '失败';
+    case 'searching': return '搜索中';
+    default: return '状态未知';
+  }
+}
+
 function outcomeLabel(entry: DiaryEntry): string | undefined {
   if (entry.status === 'skipped') {
     if (entry.stage === 'query' && entry.detail === '本次选择暂不探索。') return '先不逛';
