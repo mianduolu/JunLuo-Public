@@ -839,7 +839,7 @@ export async function runWebVoyageTick({
       }
       if (!await isCurrent()) return null;
       return await finish({ status: 'failed', stage, query: query || undefined,
-        detail: compactErrorMessage(error), failureReason: error instanceof WebVoyageDecisionResponseError
+        detail: compactErrorMessage(error, stage === 'query' ? 360 : 120), failureReason: error instanceof WebVoyageDecisionResponseError
           ? error.reason : stage === 'query' ? 'query_failed' : stage + '_failed' });
     }
   } finally { voyageInFlight = false; }

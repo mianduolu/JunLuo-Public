@@ -1,6 +1,7 @@
 import { loadAiConfigPreferencesSnapshot, resolveLifeCreativeConfig } from '../ai/AiConfigPreferences';
 import { buildCompiledSystemPrompt } from '../ai/builtInSystemPrompt';
-import { buildAssistantLifeShortJsonRequest } from '../ai/assistantLifeShortJsonRequest';
+import { ASSISTANT_INTERNAL_PAPER_REQUEST_TIMEOUT_MS, buildAssistantLifeShortJsonRequest } from '../ai/assistantLifeShortJsonRequest';
+import { sanitizeTechnicalErrorMessage } from '../ai/chatCompletionTransport';
 import { AiCostDeferredError, checkAutomaticRequestCost } from '../ai/aiCallBudget';
 import { beginPromptCacheMetric } from '../ai/promptCacheMetrics';
 import { loadAutomaticRemoteAiPolicy } from '../runtime/automaticRemoteAiPolicy';
@@ -164,7 +165,9 @@ export async function requestWebVoyageDecision(
       now: Date.now(), purpose: 'web-voyage' });
     if (cost.mode === 'wait') throw new AiCostDeferredError('cost-window', cost.retryAt);
   } catch (error) { await onUnsent?.(); throw error; }
+  const isTopic = instruction === WEB_VOYAGE_TOPIC_INSTRUCTION;
   let cacheMetric: ReturnType<typeof beginPromptCacheMetric> | undefined;
+  let topicHttpError: Error | undefined;
   try {
     const payload = await withRequestBodyDeadline(async signal => {
       const body = JSON.stringify({ model: connection.model.trim(), ...buildAssistantLifeShortJsonRequest(connection, 0.45), max_tokens: buildChatModelParameterPayload(connection.modelParameters).max_tokens,
@@ -178,9 +181,20 @@ export async function requestWebVoyageDecision(
         body,
       });
       if (signal.aborted) throw new Error('timeout');
-      if (!response.ok) throw new Error(`query_http_${response.status}`);
+      if (!response.ok) {
+        const status = `query_http_${response.status}`;
+        if (!isTopic) throw new Error(status);
+        topicHttpError = new Error(status);
+        const payload = await response.json().catch(() => undefined);
+        const error = payload?.error;
+        const message = typeof error === 'string' ? error
+          : error?.message ?? payload?.message ?? error?.code ?? error?.type;
+        const explanation = sanitizeTechnicalErrorMessage(message, config.apiKey)?.message;
+        if (explanation) topicHttpError = new Error(`${status} ${explanation}`);
+        throw topicHttpError;
+      }
       return response.json();
-    }, 60_000);
+    }, isTopic ? ASSISTANT_INTERNAL_PAPER_REQUEST_TIMEOUT_MS : 60_000);
     cacheMetric?.recordUsage(payload?.usage);
     const text = answerText(payload);
     const choice = payload?.choices?.[0];
@@ -196,5 +210,6 @@ export async function requestWebVoyageDecision(
       catch { throw new WebVoyageDecisionResponseError('decision_response_truncated', `探索答卷输出到顶，未取得完整答卷。${metadata}`); }
     }
     return text;
-  } finally { cacheMetric?.finish(); }
+  } catch (error) { throw topicHttpError ?? error; }
+  finally { cacheMetric?.finish(); }
 }
