@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-19 公开源码接入：普通联系近期手机时间线
+
+从私用 `72c9f53d`、`098d19372` 适配 `app/src/phoneActivity/phoneActivityTimeline.ts`、`app/src/chat/chatReplyRuntime.ts`、`app/src/proactive/{unifiedContactDispatch,proactiveToolTurn}.ts` 和 `app/src/tools/toolPermissions.ts`。普通聊天在现有环境材料中显示最近半小时的前台记录，公开原有明确询问手机用量的摘要入口继续照常工作。普通主动消息按自身上次真实回复后的记录取材。使用公开版同源应用过滤、两项工具权限、Android 使用权限及采集状态，领取前后检查权限，权限设置读取失败不自动提供记录。前台重叠记录合并，排除被拦截、外平台和未来记录，限制五个时间段。生产读取与双入口定向检查通过，独立操作观察、详细引导文案与实际发送待验。
+
 ## 2026-12-19 公开源码接入：多选删除共用原提交路径
 
 从私用 `72c9f53d` 适配 `app/src/chat/chatStorage.ts`、`app/src/chat/useChatSessionsController.ts`。本地入口可把确认的多个普通消息编号合成一次原串行保存，重复编号去重，已缺失、语音通话记录及资料过期整批拒绝。关联引用、摘要失效与接续游标沿公开单删的现役路径，保存成功后才撤回睡眠待回复来源。生产写入流程的 RAM 定向验证与原回溯专项通过，多选界面和 Android 实际删除仍留原待接项。

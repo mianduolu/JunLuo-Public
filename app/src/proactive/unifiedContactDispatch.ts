@@ -579,7 +579,12 @@ async function dispatch(input: {
     generate: async ({ opportunity, retry, beforeRequest, beforeTransport, onTransportStarted, onTransportFinished, onTools }) => {
       if (phoneLocal && !isPhoneLocalContactOpportunity(opportunity)) throw Error('contact-local-legacy-request-sealed');
       const currentActual = await actualContactState();
-      const handoff = buildContactHandoffMaterial(await readUnifiedContactState());
+      const currentContactState = await readUnifiedContactState();
+      const handoff = buildContactHandoffMaterial(currentContactState);
+      const phoneActivityTimeline = phoneLocal && !opportunity.important && !opportunity.phoneEmergency && !opportunity.sleepGreeting
+        ? await import('../phoneActivity/phoneActivityTimeline').then(({ loadPhoneActivityTimeline }) =>
+          loadPhoneActivityTimeline(currentContactState.lastOrdinaryReplyAt || currentContactState.initializedAt, 'proactive')).catch(() => '')
+        : undefined;
       const waiting = opportunity.materialVersion === 2 && !opportunity.important && !opportunity.phoneEmergency
         ? await loadContactWaitingMessages(sessionId).then(rows => selectContactWaiting(sessionId, rows, Date.now()))
           .catch(() => undefined) : undefined;
@@ -650,6 +655,7 @@ async function dispatch(input: {
           let transported = false;
           try {
             const continued = await runOrdinaryProactiveToolTurn({ ...input, dataEpoch: epoch, signal: roundController.signal,
+              phoneActivityTimeline,
               ...(opportunity.qwenChatSource
                 ? { qwenChatLayout: contactQwenChatMode(opportunity), messages } : {}),
               sourceSessionId: sessionId, sourceMessageId: opportunity.id, triggerSystemMessage: facts,
@@ -699,6 +705,7 @@ async function dispatch(input: {
       let requestIndex = 0;
       let lastRequestToken: string | undefined;
       const turn = await runOrdinaryProactiveToolTurn({ ...input, dataEpoch: epoch, signal: roundController.signal,
+        phoneActivityTimeline,
         ...(opportunity.qwenChatSource
           ? { qwenChatLayout: contactQwenChatMode(opportunity), messages } : {}),
         sourceSessionId: sessionId, sourceMessageId: opportunity.id,

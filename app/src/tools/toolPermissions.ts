@@ -79,13 +79,14 @@ export async function resolveToolPermissionForCall(
   tool: JunLuoToolDefinition,
   call: Pick<JunLuoToolCall, 'input'> & Partial<Pick<JunLuoToolCall, 'requestedBy'>>,
   readSettings?: () => Promise<string | null>,
+  strictRead = false,
 ): Promise<JunLuoToolPermissionResolution> {
   if (tool.id === DIALER_TOOL_ID) call = dialerPermissionCall(call);
   const backendOverviewChat = tool.id === BACKEND_OVERVIEW_TOOL_ID && call.requestedBy === 'chat';
   if (backendOverviewChat) call = backendOverviewPermissionCall(call);
   const riskDefault = getDefaultPermissionForRisk(tool.riskLevel);
   try {
-    const settings = await loadToolPermissionSettings(backendOverviewChat || isExpenseChatTool(tool.id) || isReminderChatTool(tool.id) || tool.packageId === 'phone_limit' || tool.id === DIALER_TOOL_ID ? { strict: true } : undefined, readSettings);
+    const settings = await loadToolPermissionSettings(strictRead || backendOverviewChat || isExpenseChatTool(tool.id) || isReminderChatTool(tool.id) || tool.packageId === 'phone_limit' || tool.id === DIALER_TOOL_ID ? { strict: true } : undefined, readSettings);
     const toolOverride = settings.toolOverrides[tool.id];
     if (toolOverride) return { permission: toolOverride, source: 'tool_override', silent: true };
     const sessionToolGrant = listSessionToolPermissionGrants().find((grant) =>
@@ -203,7 +204,7 @@ export async function resolveToolPermissionForCall(
     }
     if (settings.globalDefault) return { permission: settings.globalDefault, source: 'global_default', silent: true };
   } catch {
-    if (backendOverviewChat || tool.id === DIALER_TOOL_ID || tool.packageId === 'phone_limit' || ['files.pick_document', 'files.write_text', 'image.describe_local'].includes(tool.id) || isExpenseChatTool(tool.id) || isReminderChatTool(tool.id)) {
+    if (strictRead || backendOverviewChat || tool.id === DIALER_TOOL_ID || tool.packageId === 'phone_limit' || ['files.pick_document', 'files.write_text', 'image.describe_local'].includes(tool.id) || isExpenseChatTool(tool.id) || isReminderChatTool(tool.id)) {
       return { permission: 'deny', source: 'tool_definition', silent: true };
     }
     // Broken permission storage should fall back to static tool metadata.
@@ -217,7 +218,7 @@ export function isAutonomousPhoneRead(toolId: string): boolean {
 }
 
 export async function canOfferAutonomousPhoneRead(tool: JunLuoToolDefinition | undefined, requestedBy: 'chat' | 'proactive') {
-  if (!tool || (await resolveToolPermissionForCall(tool, { input: {}, requestedBy })).permission !== 'allow') return false;
+  if (!tool || (await resolveToolPermissionForCall(tool, { input: {}, requestedBy }, undefined, true)).permission !== 'allow') return false;
   if (tool.id !== 'phone_context.get_window_summary') return true;
   const { getPhoneActivityPermissionStatusResult } = await import('../backend/phoneActivityNative');
   const { available, status } = await getPhoneActivityPermissionStatusResult();

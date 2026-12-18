@@ -166,6 +166,7 @@ export async function runOrdinaryProactiveToolTurn({
   phoneLimitValidity,
   qwenChatLayout,
   messages,
+  phoneActivityTimeline,
   refreshTriggerSystemMessage,
 }: {
   apiKey: string;
@@ -191,6 +192,7 @@ export async function runOrdinaryProactiveToolTurn({
   phoneLimitValidity?: () => Promise<boolean>;
   qwenChatLayout?: QwenChatLayoutMode;
   messages?: readonly SubjectiveMessage[];
+  phoneActivityTimeline?: string;
   refreshTriggerSystemMessage?: () => Promise<string>;
 }) {
   const cameraHost = bodyOnlyRetry ? undefined : await prepareCameraModelObservationHost({
@@ -254,6 +256,7 @@ export async function runOrdinaryProactiveToolTurn({
         triggerPreamble,
         ...(recoveryContext ? [{ role: 'system' as const, content: recoveryContext }] : []),
         ...(todoContext ? [{ role: 'system' as const, content: todoContext }] : []),
+        ...(phoneActivityTimeline ? [{ role: 'system' as const, content: phoneActivityTimeline }] : []),
       ],
       profile,
       responseInstruction,

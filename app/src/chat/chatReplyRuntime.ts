@@ -670,6 +670,7 @@ export function createChatReplyController({
       dreamSurface?: DreamSurfacePreparation;
       musicPreferenceContext?: string;
       musicPreferencePreparation?: Awaited<ReturnType<typeof prepareMusicPreferenceMemoryContext>>;
+      phoneActivityTimeline?: string;
       scheduleNudgeContext?: string;
     } = {};
     const cache = replyContextCacheRef.current;
@@ -688,6 +689,15 @@ export function createChatReplyController({
       tasks.push(guarded);
       return guarded;
     };
+
+    if (Platform.OS === 'android' && useStoredRequestHistory && !readOnly && !wantsPhoneActivity) {
+      capture(import('../phoneActivity/phoneActivityTimeline').then(({ CHAT_PHONE_ACTIVITY_WINDOW_MS, loadPhoneActivityTimeline }) => {
+        const now = Date.now();
+        return loadPhoneActivityTimeline(now - CHAT_PHONE_ACTIVITY_WINDOW_MS, 'chat', now);
+      }), timeline => {
+        if (!cognitionClosed && hasCurrentReplyDataEpoch()) completed.phoneActivityTimeline = timeline;
+      });
+    }
 
     capture(
       buildGlobalCognitionContext(query, 'chat', {
@@ -887,6 +897,7 @@ export function createChatReplyController({
     const enrichedAmbientContext = [
       currentTimeContext,
       currentAmbientContext.includes(currentTimeContext) ? '' : currentAmbientContext,
+      completed.phoneActivityTimeline,
       scheduleReminderContext,
       scheduleNudgeContext,
       cameraObservationContext,
