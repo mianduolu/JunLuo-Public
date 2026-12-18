@@ -439,7 +439,7 @@ export async function analyzeMemoryContinuation(
         candidates: eventCandidates,
         signal,
       })
-    ));
+    ), { timeoutMs: 60_000, modelBaseUrl: ai.connection.baseUrl });
   } catch (error) {
     if (options.throwOnProviderError) throw error;
     return null;

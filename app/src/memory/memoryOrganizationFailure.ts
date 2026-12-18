@@ -1,4 +1,6 @@
 export type MemoryOrganizationFailureKind =
+  | 'timeout'
+  | 'cancelled'
   | 'network'
   | 'http'
   | 'empty'
@@ -12,6 +14,7 @@ export type MemoryOrganizationFailure = {
   httpStatus?: number;
   kind: MemoryOrganizationFailureKind;
   technicalCode: string;
+  timeoutMs?: number;
 };
 
 function readErrorMessage(error: unknown) {
@@ -21,6 +24,14 @@ function readErrorMessage(error: unknown) {
 
 export function classifyMemoryOrganizationFailure(error: unknown): MemoryOrganizationFailure {
   const message = readErrorMessage(error);
+  if (message === 'memory-organizer-timeout') {
+    const ms = error instanceof Error && 'timeoutMs' in error ? error.timeoutMs : undefined;
+    return { kind: 'timeout', technicalCode: 'organizer_timeout',
+      ...(typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? { timeoutMs: ms } : {}) };
+  }
+  if (message === 'memory-organizer-cancelled' || error instanceof Error && error.name === 'AbortError') {
+    return { kind: 'cancelled', technicalCode: 'organizer_cancelled' };
+  }
   if (message === 'MEMORY_SOURCE_CHANGED') return { kind: 'source_changed', technicalCode: 'source_changed' };
   const httpMatch = /^memory-organize-http-(\d{3})$/i.exec(message);
   if (httpMatch) {
@@ -51,6 +62,12 @@ export function classifyMemoryOrganizationFailure(error: unknown): MemoryOrganiz
 
 export function getMemoryOrganizationFailureNotice(failure: MemoryOrganizationFailure) {
   switch (failure.kind) {
+    case 'timeout': {
+      const duration = failure.timeoutMs ? `（${Math.ceil(failure.timeoutMs / 1000)} 秒）` : '';
+      return `记忆整理超时${duration}，原消息仍保留。`;
+    }
+    case 'cancelled':
+      return '本次记忆整理已停止，原消息仍保留。';
     case 'network':
       return '整理服务这次没有连通，原消息仍可重试。';
     case 'http':
