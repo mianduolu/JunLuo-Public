@@ -152,6 +152,9 @@ type ChatScreenViewProps = {
   };
   selection: {
     composerKeyboardStyle: StyleProp<ViewStyle>;
+    deleteCount: number | null;
+    onCancelDelete: () => void;
+    onConfirmDelete: () => void;
     memoryOpen: boolean;
     onCancelMemory: () => void;
     onConfirmMemory: () => void;
@@ -399,7 +402,7 @@ export function ChatScreenView({
                 </Text>
               </Pressable>
               <Pressable
-                disabled={tools.replyBusy || tools.organizing}
+                  disabled={tools.replyBusy || tools.organizing || selection.deleteCount !== null}
                 onPress={tools.onOrganizeSelected}
                 style={styles.clearButton}
               >
@@ -618,22 +621,24 @@ export function ChatScreenView({
             <ChatWishDiscussion {...wishDiscussion} />
           </Animated.View> : null}
 
-          {selection.memoryOpen ? (
-            <Animated.View style={[styles.favoriteSelectionBar, selection.composerKeyboardStyle]}>
-              <Text style={styles.favoriteSelectionText}>已选择 {selection.selectedMemoryCount} 条</Text>
+          {selection.deleteCount !== null || selection.memoryOpen ? (
+            <Animated.View style={[styles.favoriteSelectionBar, selection.deleteCount !== null
+              ? [{ marginBottom: composer.bottomPadding }, composer.dockKeyboardStyle] : selection.composerKeyboardStyle]}>
+              <Text style={styles.favoriteSelectionText}>已选择 {selection.deleteCount ?? selection.selectedMemoryCount} 条</Text>
               <View style={styles.favoriteSelectionActions}>
-                <Pressable onPress={selection.onCancelMemory} style={styles.favoriteSelectionCancel}>
+                <Pressable onPress={selection.deleteCount !== null ? selection.onCancelDelete : selection.onCancelMemory}
+                  disabled={selection.deleteCount !== null && !!deletionLabel} style={styles.favoriteSelectionCancel}>
                   <Text style={styles.favoriteSelectionCancelText}>取消</Text>
                 </Pressable>
                 <Pressable
-                  disabled={!selection.selectedMemoryCount}
-                  onPress={selection.onConfirmMemory}
+                  disabled={selection.deleteCount !== null ? !selection.deleteCount || !!deletionLabel || tools.replyBusy : !selection.selectedMemoryCount}
+                  onPress={selection.deleteCount !== null ? selection.onConfirmDelete : selection.onConfirmMemory}
                   style={[
                     styles.favoriteSelectionConfirm,
-                    !selection.selectedMemoryCount && styles.disabledButton,
+                    !(selection.deleteCount ?? selection.selectedMemoryCount) && styles.disabledButton,
                   ]}
                 >
-                  <Text style={styles.favoriteSelectionConfirmText}>整理已选</Text>
+                  <Text style={styles.favoriteSelectionConfirmText}>{selection.deleteCount !== null ? '删除已选' : '整理已选'}</Text>
                 </Pressable>
               </View>
             </Animated.View>
@@ -647,6 +652,7 @@ export function ChatScreenView({
             onLayout={composer.onLayout}
             style={[
               styles.composerDock,
+              selection.deleteCount !== null && { display: 'none' },
               { paddingBottom: composer.bottomPadding },
               composer.dockKeyboardStyle,
             ]}

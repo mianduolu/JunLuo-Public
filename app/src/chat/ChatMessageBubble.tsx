@@ -38,6 +38,7 @@ type ChatMessageBubbleProps = {
   messageMusicCards: MessageMusicCard[];
   messageSelected: boolean;
   messageSelectionMode: boolean;
+  deletionSelectionMode?: boolean;
   memoryOrganizing: boolean;
   notebookRecorded?: boolean;
   musicIsPlaying: boolean;
@@ -80,6 +81,7 @@ export function ChatMessageBubble({
   messageMusicCards,
   messageSelected,
   messageSelectionMode,
+  deletionSelectionMode,
   memoryOrganizing,
   notebookRecorded = false,
   musicIsPlaying,
@@ -299,6 +301,8 @@ export function ChatMessageBubble({
   return (
     <View key={message.id} style={styles.favoriteSelectableRow}>
       <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: messageSelected }}
         accessibilityLabel={messageSelected ? '取消选择这条消息' : '选择这条消息'}
         onPress={onToggleSelection}
         style={[styles.favoriteCheck, messageSelected && styles.favoriteCheckSelected]}
@@ -307,7 +311,11 @@ export function ChatMessageBubble({
           {messageSelected ? '✓' : ''}
         </Text>
       </Pressable>
-      <View style={styles.favoriteSelectableContent}>{bubble}</View>
+      {deletionSelectionMode ? (
+        <Pressable onPress={onToggleSelection} accessible={false} style={styles.favoriteSelectableContent}>
+          <View pointerEvents="none">{bubble}</View>
+        </Pressable>
+      ) : <View style={styles.favoriteSelectableContent}>{bubble}</View>}
     </View>
   );
 }

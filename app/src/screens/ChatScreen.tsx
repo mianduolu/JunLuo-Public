@@ -1071,10 +1071,12 @@ export function ChatScreen({
       beginReplyToMessage,
       clearReplyingToMessage,
       closeEditingMessage,
+      closeDeleteSelection,
       closeMemorySelection,
       closeOrganizationModal,
       confirmOrganizeMemories,
       confirmSelectedMemoryMessages,
+      confirmDeleteSelection,
       discardMemoryCandidate,
       getAssistantReplyRound,
       handleMessageLongPress,
@@ -1089,6 +1091,7 @@ export function ChatScreen({
       toggleMemoryCandidatePinned,
       toggleAssistantReplyRoundHeart,
       toggleSelectedMemoryMessage,
+      toggleSelectedDeleteMessage,
       updateEditingMessageText,
       updateMemoryCandidate,
     },
@@ -1098,6 +1101,7 @@ export function ChatScreen({
       editingMessageText,
       editingMessageSaving,
       editingMessageError,
+      selectedDeleteMessageIds,
       likedStyleReferenceIds,
       memorySelectionOpen,
       pendingOrganizationMessages,
@@ -1134,6 +1138,7 @@ export function ChatScreen({
     },
     page: {
       active,
+      deleteSelectionAvailable: !phoneLockChatVisible,
       onError: setError,
       onOpenAiSettings: () => navigate('ai-settings'),
       onRollbackToMessage: (message) => handleRollbackToMessage(message),
@@ -1504,7 +1509,7 @@ export function ChatScreen({
     resume?: () => Promise<void>,
     input?: { fact: PokeInteraction; dataEpoch: number | null },
   ): Promise<void> => {
-    if (memorySelectionOpen && !phoneLockChatVisible) return;
+    if ((memorySelectionOpen || selectedDeleteMessageIds !== null) && !phoneLockChatVisible) return;
     if (pokeInteractionInFlightRef.current) return;
     input ??= { fact: createPokeInteraction(anchorId, activeSessionRef.current), dataEpoch: captureBackupRestoreDataEpoch() };
     const cancellationVersion = pokeCancellationVersionRef.current;
@@ -2173,6 +2178,7 @@ export function ChatScreen({
     replyBusy,
     schedulePlanSaving,
     selectedMemoryMessageIds,
+    selectedDeleteMessageIds,
     titleTextStyle,
     transcriptTextStyle: exposedLabelTextStyle,
   }), [
@@ -2187,6 +2193,7 @@ export function ChatScreen({
     replyBusy,
     schedulePlanSaving,
     selectedMemoryMessageIds,
+    selectedDeleteMessageIds,
     titleTextStyle,
   ]);
 
@@ -2206,7 +2213,9 @@ export function ChatScreen({
       const index = messages.findIndex(item => item.id === message.id);
       messageIndex = index < 0 ? -1 : loadedMessageStartIndex + index;
     }
-    const messageSelectionMode = memorySelectionOpen && !phoneLockChatVisible;
+    const deleteSelectionMode = selectedDeleteMessageIds !== null && !phoneLockChatVisible;
+    const canSelectForDeletion = deleteSelectionMode && !message.voiceCallRecord;
+    const messageSelectionMode = (memorySelectionOpen && !phoneLockChatVisible) || canSelectForDeletion;
     const displayedContent = getDisplayedChatMessageContent(message);
     const messageMusicCards = getMessageMusicCards(message);
     const messageToolCallCards = message.toolCallCards ?? [];
@@ -2223,12 +2232,14 @@ export function ChatScreen({
       message.role === 'you'
       && message.deliveryStatus === 'failed'
       && (isLatestMessage || (!historySearch.browsing && sendPersistenceRef.current.canRetryAfterMessages(message.id, messagesRef.current)))
-      && !messageSelectionMode
+      && !messageSelectionMode && !deleteSelectionMode
       && !replyBusy;
     const memorySelected = !phoneLockChatVisible && selectedMemoryMessageIds.includes(message.id);
-    const messageSelected = memorySelected;
+    const messageSelected = deleteSelectionMode ? selectedDeleteMessageIds?.includes(message.id) === true : memorySelected;
     const toggleMessageSelection = () => {
-      if (memorySelectionOpen) {
+      if (canSelectForDeletion) {
+        toggleSelectedDeleteMessage(message);
+      } else if (memorySelectionOpen) {
         toggleSelectedMemoryMessage(message.id);
       }
     };
@@ -2317,18 +2328,20 @@ export function ChatScreen({
         message={message}
         messageMusicCards={messageMusicCards}
         messageSelected={messageSelected}
+        deletionSelectionMode={canSelectForDeletion}
         messageSelectionMode={messageSelectionMode} memoryOrganizing={organizing}
         notebookRecorded={notebookMarkedMessageIds.has(message.id)}
         musicIsPlaying={musicPlayer.isPlaying}
         musicShowCandidates={musicMultipleCardsEnabled}
         onLike={() => { void toggleAssistantReplyRoundHeart(message); }}
-        onLongPress={phoneLockChatVisible ? undefined : () => message.voiceCallRecord ? void deleteActiveVoiceCallRecordMessage(message.id) : handleMessageLongPress(message)} onOrganizeVoiceCallRecord={phoneLockChatVisible ? undefined : () => { void chatMemory.organizeVoiceCallRecord(message); }}
+        onLongPress={phoneLockChatVisible || deleteSelectionMode ? undefined : () => message.voiceCallRecord ? void deleteActiveVoiceCallRecordMessage(message.id) : handleMessageLongPress(message)} onOrganizeVoiceCallRecord={phoneLockChatVisible || deleteSelectionMode ? undefined : () => { void chatMemory.organizeVoiceCallRecord(message); }}
         onMusicError={setError}
         onControlMusic={(action) => controlMusic(action, message.id)}
         onPlayMusic={(song) => playMusicSong(song, message.id)}
         onPoke={() => { void handlePoke(message.id); }}
         onPreviewImage={openImagePreview}
         onReply={() => {
+          if (deleteSelectionMode) return;
           beginReplyToMessage(message);
           historySearch.returnToLatest();
         }}
@@ -2634,6 +2647,9 @@ export function ChatScreen({
       }}
       selection={{
         composerKeyboardStyle,
+        deleteCount: phoneLockChatVisible ? null : selectedDeleteMessageIds?.length ?? null,
+        onCancelDelete: closeDeleteSelection,
+        onConfirmDelete: confirmDeleteSelection,
         memoryOpen: memorySelectionOpen,
         onCancelMemory: closeMemorySelection,
         onConfirmMemory: confirmSelectedMemoryMessages,
