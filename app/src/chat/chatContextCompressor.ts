@@ -209,6 +209,9 @@ export function createChatContextCompressor({
           : '这段聊天的小便签已经整理好，完整聊天记录还在。');
       }
     } catch (error) {
+      if (activeSessionRef.current !== targetSessionId || !canCommitBackupRestoreDataEpoch(dataEpoch)
+        || error instanceof Error && ['chat-summary-correction-stale', 'chat-summary-correction-source-changed',
+          'chat-summary-correction-material-changed'].includes(error.message)) return;
       const message = error instanceof Error ? error.message : 'summary-failed';
       if (attemptedCompression || manual) {
         const failed: ChatContextCompressionState = {
