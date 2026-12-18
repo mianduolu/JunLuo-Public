@@ -436,9 +436,9 @@
 
 从私用 `bc8cc1ac` 选接 `app/src/bodySignal/bodySignalSnapshot.ts` 与 `app/src/bodySignal/useBodySignalSnapshot.ts`。今日样本、最新心率或本地日期改变时才重算今日统计。30 秒刷新仍负责更新近期读数的过期状态，跨午夜从今日统计排除前一天读数。生产函数和 Hook 定向验证 3 组通过，含重复读数、昨日数据、空分组、12 次时间更新只计算一次以及跨日重算。真机刷新节奏与耗电待验。
 
-## 2026-12-12 公开待接：私聊接收礼物重复说明
+## 2026-12-12 公开现役不适用：私聊接收礼物重复说明
 
-私用来源 `ecaed429`，准确文件 `app/src/tools/chatDeferredToolCandidates.ts`，普通 Android 私聊的 gift.receive 投影仅撤 choice 重复描述。枚举、必填及其它字段保持，估省 22 token。公开现役普通聊天未注册同名候选，待按需工具入口接入时核对实际投影和生效范围。
+私用来源 `ecaed429`，准确文件 `app/src/tools/chatDeferredToolCandidates.ts`，普通 Android 私聊的 gift.receive 投影仅撤 choice 重复描述。枚举、必填及其它字段保持，估省 22 token。12/18 复核公开 `app/src` 无 `gift.receive` 工具标识，礼物接收沿独立 `giftReceptionRuntime.ts`、`giftReceptionDecision.ts`，没有相同字段的模型工具投影。本项对现役公开版不适用，今后接入该工具时再核对实际定义。
 
 ## 2026-12-13 公开源码接入：累计摘要约500字目标
 
