@@ -303,6 +303,7 @@ async function executeSummarizeRecentActivity(
 function collectTextSnippets(nodes: AccessibilitySnapshotNode[] | undefined) {
   const snippets: string[] = [];
   for (const node of nodes ?? []) {
+    if (node.editable) continue;
     const text = compactText(node.text || node.description, 50);
     if (!text || snippets.includes(text)) continue;
     snippets.push(text);
