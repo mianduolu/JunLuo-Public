@@ -1160,12 +1160,15 @@ async function handleSleepPlanTaskOwned(payload: SleepNativeWakeTask, naturalOwn
   if (payload.phase === 'unified_contact') {
     const epoch = captureBackupRestoreDataEpoch();
     if (epoch === null) return;
-    const { getNextUnifiedContactAt, checkUnifiedContact } = await import('../proactive/unifiedContactDispatch');
     const now = Date.now();
+    if (payload.id !== 'unified-contact'
+      || payload.nightKey !== getLocalDateKey(new Date(payload.at)) || now < payload.at) return;
+    const { getNextUnifiedContactAt, checkUnifiedContact } = await import('../proactive/unifiedContactDispatch');
     const currentAt = await getNextUnifiedContactAt(now);
     if (!canCommitBackupRestoreDataEpoch(epoch)) return;
-    if (payload.id !== 'unified-contact' || currentAt === null || currentAt !== payload.at
-      || payload.nightKey !== getLocalDateKey(new Date(currentAt)) || now < currentAt) {
+    // The native receiver has already checked the registered alarm. Recheck
+    // whether the current opportunity is due, even if its calculated time moved.
+    if (currentAt === null || !Number.isFinite(currentAt) || now < currentAt) {
       await reconcileSleepPlanLocally(Date.now(), epoch); return;
     }
     // The shared replacement queue is not held during network work.
