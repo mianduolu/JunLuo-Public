@@ -213,6 +213,9 @@ export function makeAssistantScheduleLifeMaterial(input: {
 }
 
 export async function collectAssistantSchedule(now: number, options: SleepMaterialWindow = {}) {
+  // Frozen papers can include sleep events after the last chat. Reread their
+  // original IDs up to now, without applying the new-paper cutoff a second time.
+  if (options.sleepRefs !== undefined) options = { ...options, sleepThrough: now };
   const days = await loadSleepMaterialDays(now, options);
   // Concrete own-activity schedules are not implemented yet. Their saved changes join
   // this collector through makeAssistantScheduleLifeMaterial, never a second request path.
