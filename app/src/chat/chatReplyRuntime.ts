@@ -1,7 +1,7 @@
 import { Platform, unstable_batchedUpdates } from 'react-native';
 import type { AiConnection, AiProfile } from '../ai/types';
 import { beginChatReplyBackground, notifySavedBackgroundChatReply } from './chatReplyBackground';
-import { loadChatRequestHistory } from './chatRequestHistory';
+import { loadCheckedChatRequestHistory } from './chatRequestHistory';
 import { recordChatReplySourceCoverage } from './chatReplySourceCoverage';
 import { assertQwenChatMessages, isLocalQwenChatConnection, isSiliconQwenChatConnection } from '../ai/qwenChatLayout';
 import { isOfficialQwen397bConnection } from '../ai/modelParameters';
@@ -921,19 +921,16 @@ export function createChatReplyController({
     const conversationSummary = checkedSummary.text;
     const requestMessageBudget = Math.max(2048, contextWindow - getReplyTokenReserve(chatConnection) - estimateTextTokens(conversationSummary));
     const historySessionAtRead = activeSessionRef.current;
-    const requestHistory = useStoredRequestHistory && outgoingMessages.at(-1)
-      ? await loadChatRequestHistory({ sessionId, throughMessage: outgoingMessages.at(-1)!,
+    const checkedHistory = useStoredRequestHistory && outgoingMessages.at(-1)
+      ? await loadCheckedChatRequestHistory({ sessionId, throughMessage: outgoingMessages.at(-1)!,
           summarizedThroughMessageId: requestCompressionState.summarizedThroughMessageId,
           summarizedThroughAt: requestCompressionState.summarizedThroughAt,
           summaryPaused,
+          selectMessages: messages => getRequestMessages(messages, requestCompressionState, requestMessageBudget),
           isCurrent: () => !controller.signal.aborted && canCommitReplySideEffects()
             && hasCurrentReplyDataEpoch() && activeSessionRef.current === historySessionAtRead })
-      : outgoingMessages;
-    let selectedRequestMessages = getRequestMessages(
-      requestHistory,
-      requestCompressionState,
-      requestMessageBudget,
-    );
+      : undefined;
+    let selectedRequestMessages = checkedHistory?.messages ?? getRequestMessages(outgoingMessages, requestCompressionState, requestMessageBudget);
     if (!isInteractionReply && !wishMode) {
       const preparedReferences = await prepareChatReadingReferences(selectedRequestMessages, id => loadChatSessionMessage(sessionId, id));
       selectedRequestMessages = preparedReferences.messages;
@@ -1019,6 +1016,7 @@ export function createChatReplyController({
       refreshConversationSummary: async () => {
         const summary = await refreshConversationSummary();
         if (!hasCurrentReplyDataEpoch()) throw new Error('MEMORY_MATERIAL_PREPARATION_CANCELLED');
+        await checkedHistory?.assertSourcesCurrent();
         return summary.text;
       }, query, actionInstruction, memoryRoute, bodySignalCareDoorbell,
       currentSituationMessage, previousSituationMessages, currentUnansweredYouSituationMessage, continuityContext,
