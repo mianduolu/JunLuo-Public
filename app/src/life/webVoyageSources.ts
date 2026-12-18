@@ -33,7 +33,15 @@ export function buildWebVoyageTopicMaterial(
   messages: SubjectiveMessage[], logs: WebVoyageLogEntry[], intent: ExplorationExecutionIntent,
   maxChars = 6000, now = Date.now(),
 ) {
-  const chats = messages.filter(isWebVoyageChatSource).slice(-6);
+  const history = messages.filter(message => isWebVoyageChatSource(message)
+    && (!message.source || message.source === 'chat'));
+  let end = history.length;
+  while (end && history[end - 1].role === 'you') end--;
+  let start = end;
+  while (start && history[start - 1].role === 'I') start--;
+  const replyStart = start;
+  while (start && history[start - 1].role === 'you') start--;
+  const chats = start < replyStart && replyStart < end ? history.slice(start, end) : [];
   const voyages = logs.filter(entry => entry.status === 'completed'
     && entry.shareCancelledAt === undefined && selectWebVoyageLifeMaterials([entry], now).length > 0
     && (!entry.readingStatus || entry.readingStatus === 'body_excerpt'))
@@ -45,7 +53,7 @@ export function buildWebVoyageTopicMaterial(
     当前探索状态: { [EXPLORATION_DRIVE_LABELS[intent.driveKey]]: Math.round(intent.score * 100) + '%' },
   });
   while (material().length > maxChars && (chats.length || voyages.length)) {
-    if (chats.length && (!voyages.length || chats[0].createdAt <= voyages[0].at)) chats.shift();
+    if (chats.length) chats.length = 0;
     else voyages.shift();
   }
   return { chats, voyages, material: material() };
