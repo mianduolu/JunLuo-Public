@@ -123,6 +123,7 @@ import {
   estimateTextTokens,
   getReplyTokenReserve,
   getRequestMessages,
+  selectSummarySource,
 } from './contextCompression';
 import {
   commitPreparedKeywordCounterInsights,
@@ -904,7 +905,8 @@ export function createChatReplyController({
 记录时间：${updatedAtText}`;
     const contextWindow = chatConnection.contextWindowTokens ?? 65536;
     const checkedSummary = await refreshConversationSummary();
-    const requestCompressionState = checkedSummary.state;
+    const summaryPaused = checkedSummary.failed || !!checkedSummary.state.correctionReview?.pending.length;
+    const requestCompressionState = summaryPaused ? checkedSummary.state : selectSummarySource(checkedSummary.state);
     const conversationSummary = checkedSummary.text;
     const requestMessageBudget = Math.max(2048, contextWindow - getReplyTokenReserve(chatConnection) - estimateTextTokens(conversationSummary));
     const historySessionAtRead = activeSessionRef.current;
@@ -912,7 +914,7 @@ export function createChatReplyController({
       ? await loadChatRequestHistory({ sessionId, throughMessage: outgoingMessages.at(-1)!,
           summarizedThroughMessageId: requestCompressionState.summarizedThroughMessageId,
           summarizedThroughAt: requestCompressionState.summarizedThroughAt,
-          summaryPaused: checkedSummary.failed || !!requestCompressionState.correctionReview?.pending.length,
+          summaryPaused,
           isCurrent: () => !controller.signal.aborted && canCommitReplySideEffects()
             && hasCurrentReplyDataEpoch() && activeSessionRef.current === historySessionAtRead })
       : outgoingMessages;

@@ -40,6 +40,11 @@ export function findRecentTurnStart(messages: SubjectiveMessage[], turns = RECEN
   return 0;
 }
 
+/** An empty saved summary cannot stand in for the original messages it formerly covered. */
+export function selectSummarySource(state: ChatContextCompressionState): ChatContextCompressionState {
+  return state.summary.trim() ? state : { ...state, summarizedThroughMessageId: null, summarizedThroughAt: null };
+}
+
 export function getMessagesAfterSummary(
   messages: SubjectiveMessage[],
   state?: ChatContextCompressionState,

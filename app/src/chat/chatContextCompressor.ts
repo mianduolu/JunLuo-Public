@@ -15,6 +15,7 @@ import {
   generateContextSummary,
   getCompressionCandidates,
   getShortLogCandidates,
+  selectSummarySource,
   shouldCompressContext,
   shouldGenerateShortLog,
 } from './contextCompression';
@@ -59,7 +60,7 @@ export function createChatContextCompressor({
     if (!targetSessionId) return;
     const dataEpoch = captureBackupRestoreDataEpoch();
     const initialState = compressionStateRef.current;
-    if (!manual && !shouldCompressContext(currentMessages, initialState, chatConnection)
+    if (!manual && !shouldCompressContext(currentMessages, selectSummarySource(initialState), chatConnection)
       && !shouldGenerateShortLog(currentMessages, initialState, false)) return;
     const summaryConnection = memoryOrganizerConnection ?? chatConnection;
     const summaryKey = memoryOrganizerConnection ? memoryOrganizerKey : chatKey;
@@ -73,7 +74,7 @@ export function createChatContextCompressor({
     setCompressingContext(true);
     try {
       const prepared = await prepareChatSummaryCorrectionState(targetSessionId, initialState);
-      const currentState = prepared.state;
+      const currentState = selectSummarySource(prepared.state);
       const storage = await import('./chatStorage');
       const memoryStore = await import('../memory/memoryStore');
       const usedMemories = new Map<string, MemoryEntry>();
@@ -102,9 +103,9 @@ export function createChatContextCompressor({
       };
       await assertCurrent();
       // Preparation has already persisted new pauses; publish that same durable draft before generation.
-      compressionStateRef.current = currentState;
-      setCompressionState(currentState);
-      patchSession(targetSessionId, { contextCompression: currentState });
+      compressionStateRef.current = prepared.state;
+      setCompressionState(prepared.state);
+      patchSession(targetSessionId, { contextCompression: prepared.state });
       const shouldCompress = manual || shouldCompressContext(currentMessages, currentState, chatConnection);
       const shouldCreateShortLog = shouldGenerateShortLog(currentMessages, currentState, manual);
       const candidates = shouldCompress ? getCompressionCandidates(currentMessages, currentState) : [];
@@ -118,7 +119,7 @@ export function createChatContextCompressor({
         return;
       }
       let next: ChatContextCompressionState = {
-        ...currentState,
+        ...prepared.state,
         shortLogs: currentState.shortLogs ?? [],
       };
       let compressed = false;
@@ -197,7 +198,7 @@ export function createChatContextCompressor({
       }
       await assertCurrent();
       const committed = await storage.commitChatContextCompressionState(targetSessionId, next, {
-        expected: currentState, dataEpoch: prepared.dataEpoch, shouldCommit: () => activeSessionRef.current === targetSessionId,
+        expected: prepared.state, dataEpoch: prepared.dataEpoch, shouldCommit: () => activeSessionRef.current === targetSessionId,
       });
       if (activeSessionRef.current !== targetSessionId) return;
       compressionStateRef.current = committed;

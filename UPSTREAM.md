@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-18 公开源码接入：空摘要重新从原话选材
+
+从私用 `bdaf8349`、`098d19372` 的摘要源选择适配 `app/src/chat/{contextCompression,chatContextCompressor,chatReplyRuntime}.ts`。空摘要的旧边界不再从首次整理及已确认的聊天取材中截去原话。实际有正文的摘要仍按已存边界接续，读取失败及更正待处理保留公开版原暂停条件，保存仍核对原记录。生产压缩与聊天历史选材定向验证了手动／自动、空／非空摘要、暂停和原版本保护。累计摘要分批与真实长聊天待验。
+
 ## 2026-12-18 公开源码接入：到点问候等待忙碌任务
 
 从私用 `bdaf8349` 适配 `app/src/ai/aiRuntimeScheduler.ts`、`app/src/life/sleepPlanRuntime.ts`、`app/src/proactive/unifiedContactDispatch.ts`。到点的原问候等现役任务释放后重查原作息、资料代次和期限，重复通知共用原检查。仅未开始的忙碌请求可再检查一次，已保存或已开始的机会仍沿既有回执规则。本地生产请求接线与原回归 35 项、睡眠交付竞态 12 项及原来源的等待／期限／恢复定向检查通过。Android 实际自然唤醒与后台接力待验。
