@@ -114,16 +114,12 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
     let receiveQueuedIncludeAi = false;
 
     const receiveIncomingMessages = async (
-      opened: boolean,
       includeAi = false,
       diagnosticParentToken?: number,
     ) => {
       if (receiveInFlight) {
         receiveQueued = true;
         receiveQueuedIncludeAi = receiveQueuedIncludeAi || includeAi;
-        if (opened && optionsRef.current.screenRef.current !== 'focus') {
-          optionsRef.current.navigate('chat');
-        }
         return;
       }
       receiveInFlight = true;
@@ -208,16 +204,7 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
             }
           }
         }
-        if (inserted) {
-          if (opened && current.screenRef.current !== 'focus') {
-            current.navigate('chat');
-            current.scheduleChatRefresh(700);
-          } else {
-            current.scheduleChatRefresh(current.screenRef.current === 'chat' ? 700 : 0);
-          }
-        } else if (opened && current.screenRef.current !== 'focus') {
-          current.navigate('chat');
-        }
+        if (inserted) current.scheduleChatRefresh(current.screenRef.current === 'chat' ? 700 : 0);
       } finally {
         receiveInFlight = false;
         if (receiveQueued && !stopped) {
@@ -226,7 +213,7 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
           receiveQueuedIncludeAi = false;
           setTimeout(() => {
             void runBackupProtectedTask(
-              () => receiveIncomingMessages(false, nextIncludeAi),
+              () => receiveIncomingMessages(nextIncludeAi),
             ).catch(() => undefined);
           }, 200);
         }
@@ -234,14 +221,13 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
     };
 
     const receiveProtected = (
-      opened: boolean,
       includeAi = false,
       diagnosticParentToken?: number,
     ) => (
       observeRuntimeWorkload(
         'runtime.incoming_messages',
         (span) => runBackupProtectedTask(
-          () => receiveIncomingMessages(opened, includeAi, span?.token),
+          () => receiveIncomingMessages(includeAi, span?.token),
         )
           .catch(() => undefined),
         undefined,
@@ -376,7 +362,7 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
         );
         await observeRuntimeWorkload(
           'runtime.deferred_incoming',
-          (childSpan) => receiveProtected(false, true, childSpan?.token),
+          (childSpan) => receiveProtected(true, childSpan?.token),
           undefined,
           { parentToken: span?.token },
         );
@@ -417,7 +403,7 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
         await runBackupProtectedTask(() => syncNearbyWorldBackgroundTask()).catch(() => undefined);
         await runBackupProtectedTask(() => resumeNearbyWorldPrecisionWatcherIfNeeded()).catch(() => undefined);
         await runBackupProtectedTask(() => resumeBodySignalRuntime('startup')).catch(() => undefined);
-        await receiveProtected(false, false, span?.token);
+        await receiveProtected(false, span?.token);
         await phoneActivityTask.run();
       })
     )));
@@ -443,7 +429,7 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
           undefined,
           { parentToken: span?.token },
         ).catch(() => undefined);
-        await receiveProtected(false, false, span?.token);
+        await receiveProtected(false, span?.token);
         await observeRuntimeWorkload(
           'runtime.foreground.phone_activity',
           () => phoneActivityTask.run(),
@@ -489,15 +475,12 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
       { identifier: 'reminder-snooze', buttonTitle: '稍后十分钟', options: { opensAppToForeground: true } },
     ]).catch(() => undefined);
     const stopScheduleObserver = observeScheduleNotifications((opened, companion) => {
-      if (companion) {
-        // Notification taps, including cold launches, are handled once below.
-        if (!opened) receiveScheduleCompanionNotification(false);
-        return;
-      }
-      void receiveProtected(opened, opened);
+      if (opened || stopped) return;
+      if (companion) receiveScheduleCompanionNotification(false);
+      else void receiveProtected();
     });
     const stopLetterObserver = observeLetterNotifications((opened) => {
-      void receiveProtected(false, opened);
+      void receiveProtected(opened);
       if (opened && optionsRef.current.screenRef.current !== 'focus') {
         requestCorrespondenceTab('letters');
         optionsRef.current.navigate('letter');
@@ -505,7 +488,8 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
     });
 
     const stopPostObserver = observePostNotifications();
-    const handleNotificationResponse = (response: Notifications.NotificationResponse) => {
+    const handleNotificationResponse = (response: Notifications.NotificationResponse, allowChatNavigation = true) => {
+      if (stopped) return;
       const current = optionsRef.current;
       const postData = response.notification.request.content.data;
       if (typeof postData.reminderOccurrenceId === 'string' && typeof postData.reminderAttemptId === 'string') {
@@ -516,7 +500,10 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
         if (response.actionIdentifier === 'reminder-stop' || response.actionIdentifier === 'reminder-snooze') {
           void handleChatReminderMusicAction({ occurrenceId: postData.reminderOccurrenceId, attemptId: postData.reminderAttemptId,
             operationId, action: response.actionIdentifier === 'reminder-stop' ? 'stop' : 'snooze' }).then(() => chatReminderArmTask.run()).catch(() => undefined);
-        } else current.openChatFromMessageSurface();
+        } else {
+          if (allowChatNavigation) current.openChatFromMessageSurface();
+          void receiveProtected(true);
+        }
         return;
       }
       if (isShiyingNotificationDomain(postData)) {
@@ -543,28 +530,39 @@ export function useAppRuntimeScheduler(options: RuntimeOptions) {
         return;
       }
       const identifier = response.notification.request.identifier;
-      if (current.handledNotificationResponseIdsRef.current.has(identifier)) return;
-      current.handledNotificationResponseIdsRef.current.add(identifier);
+      if (!identifier || current.handledNotificationResponseIdsRef.current.has(identifier)) return;
       const data = response.notification.request.content.data;
       if (typeof data?.companionEventId === 'string') {
-        receiveScheduleCompanionNotification(true);
-      } else if (current.isChatMessageNotificationData(data)) {
-        current.openChatFromMessageSurface();
-      } else if (current.isReminderNotificationData(data)) {
-        void receiveProtected(true, true);
+        current.handledNotificationResponseIdsRef.current.add(identifier);
+        receiveScheduleCompanionNotification(allowChatNavigation);
+      } else if (current.isChatMessageNotificationData(data) || current.isReminderNotificationData(data)
+        || typeof data?.alarmId === 'string' || typeof data?.agentTaskId === 'string') {
+        current.handledNotificationResponseIdsRef.current.add(identifier);
+        if (allowChatNavigation) current.openChatFromMessageSurface();
+        void receiveProtected(true);
       }
     };
+    const clearHandledNotificationResponse = (response: Notifications.NotificationResponse) => {
+      try {
+        const latest = Notifications.getLastNotificationResponse();
+        if (latest?.notification.request.identifier === response.notification.request.identifier
+          && latest?.actionIdentifier === response.actionIdentifier) {
+          void Notifications.clearLastNotificationResponseAsync().catch(() => undefined);
+        }
+      } catch { /* The in-memory receipt still owns deduplication. */ }
+    };
     const notificationResponseSubscription =
-      Notifications.addNotificationResponseReceivedListener(handleNotificationResponse);
+      Notifications.addNotificationResponseReceivedListener(response => {
+        handleNotificationResponse(response);
+        if (!stopped) clearHandledNotificationResponse(response);
+      });
     const coldNotificationEpoch = captureBackupRestoreDataEpoch();
+    const coldNotificationScreen = optionsRef.current.screenRef.current;
     void Notifications.getLastNotificationResponseAsync()
       .then((response) => {
-        if (!response) return;
-        if ((isShiyingNotificationDomain(response.notification.request.content.data)
-          || isPostNotificationPayload(response.notification.request.content.data))
-          && (stopped || !canCommitBackupRestoreDataEpoch(coldNotificationEpoch))) return;
-        handleNotificationResponse(response);
-        void Notifications.clearLastNotificationResponseAsync().catch(() => undefined);
+        if (!response || stopped || !canCommitBackupRestoreDataEpoch(coldNotificationEpoch)) return;
+        handleNotificationResponse(response, optionsRef.current.screenRef.current === coldNotificationScreen);
+        clearHandledNotificationResponse(response);
       })
       .catch(() => undefined);
 
