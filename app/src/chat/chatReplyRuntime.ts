@@ -25,7 +25,8 @@ import {
 import type { AssistantState } from '../ai/assistantState';
 
 
-import { attachGlobalMemoryBundle, buildGlobalMemoryBundle, buildGlobalCognitionContext, type GlobalCognitionContext } from '../ai/globalCognition';
+import { attachGlobalMemoryBundle, buildGlobalMemoryBundle, buildGlobalCognitionContext, formatActiveFocus, type GlobalCognitionContext } from '../ai/globalCognition';
+import { loadActiveFocusSession } from '../focus/focusStore';
 import { prepareChatMemoryRecall, type MemoryRecallPreparationDiagnostic } from '../memory/memoryChatPreparation';
 import { loadMemories, type MemoryRecallItem } from '../memory/memoryStore';
 import { referenceKey, isShiyingReference, isPostReference } from '../memory/memoryReadReference';
@@ -774,6 +775,7 @@ export function createChatReplyController({
       memoryItems: [],
       runtimeContext: getCachedAmbientContext({ categories: ambientCategories, includeUnavailable: ambientIncludeUnavailable }),
     };
+    const originalFocusActivity = !readOnly && useStoredRequestHistory ? formatActiveFocus(cognition.activeFocus) : '';
     const memoryRoute = memoryPreparation?.route ?? null;
     if (memoryPreparation?.bundle) attachGlobalMemoryBundle(cognition, memoryPreparation.bundle);
     if (memoryPreparation) cognition.memoryDebug = {
@@ -844,8 +846,13 @@ export function createChatReplyController({
       }
       memoryContext = composeMemoryContext(!postReference);
       const summary = await refreshConversationSummary();
+      const currentFocusActivity = originalFocusActivity ? await Promise.race([
+        loadActiveFocusSession(true).then(formatActiveFocus).catch(() => ''),
+        wait(120).then(() => ''),
+      ]) : undefined;
       if (!hasCurrentReplyDataEpoch()) throw new Error('MEMORY_MATERIAL_PREPARATION_CANCELLED');
-      return { memoryContext, conversationSummary: summary.text };
+      return { memoryContext, conversationSummary: summary.text,
+        ...(currentFocusActivity !== undefined ? { focusActivityReplacement: { previous: originalFocusActivity, current: currentFocusActivity } } : {}) };
     };
     const cameraObservationContext = await cameraObservationPromise;
     if (!hasCurrentReplyDataEpoch()) return false;

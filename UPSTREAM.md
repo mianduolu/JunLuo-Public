@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-19 公开源码接入：普通聊天发送前刷新原共同专注事实
+
+从私用 `72c9f53d` 适配 `app/src/ai/{globalCognition,openAiCompatibleProvider}.ts`、`app/src/chat/chatReplyRuntime.ts`。仅对材料中已经存在的共同专注记录复查当前本地状态，继续采用公开现有文案和位置。暂停或事项变化时更新，结束、读取失败或超时后撤下旧事实，其他材料不受影响。生产格式化及发送前替换定向覆盖这几种情况，首页缘由、私用短文案及实际发送仍待审验。
+
 ## 2026-12-19 公开源码接入：聊天多选删除界面与确认
 
 从私用 `72c9f53d` 适配 `app/src/chat/useChatMessageInteractionController.ts`、`app/src/chat/{ChatScreenView,ChatMessageBubble}.tsx` 及 `app/src/screens/ChatScreen.tsx`，使用上一批已接的多编号原串行保存。长按更多操作进入选择，勾选确认后仅删除准确普通消息，语音通话记录排除。页面切换、资料代次变化、回复占用、重复确认与失败保留选择已用生产 Hook 定向验证，原回溯与批量保存专项通过。底部栏沿私用已提交安全区写法，Android 实际点击、输入法和旧历史连续删除待真机验收。

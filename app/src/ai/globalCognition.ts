@@ -193,7 +193,8 @@ export async function recordGlobalInteraction(source: GlobalCognitionSource, occ
   return interactionWriteQueue;
 }
 
-function formatActiveFocus(activeFocus: ActiveFocusSession) {
+export function formatActiveFocus(activeFocus: ActiveFocusSession | null) {
+  if (!activeFocus) return '';
   const recentConversation = activeFocus.logs
     .filter((log) => log.role !== 'system')
     .slice(-6)

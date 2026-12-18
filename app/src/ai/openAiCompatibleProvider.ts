@@ -164,6 +164,7 @@ export type ChatOptions = TestOptions & {
   refreshMemoryMaterials?: (input?: { continuationMessages: readonly OpenAiCompatibleContinuationMessage[] }) => Promise<{
     memoryContext?: string; conversationSummary?: string; messages?: SubjectiveMessage[]; continuationMessages?: OpenAiCompatibleContinuationMessage[];
     responseInstruction?: string;
+    focusActivityReplacement?: { previous: string; current: string };
   }>;
   /** Summary-only check after all other asynchronous preflight, immediately before transport. */
   refreshConversationSummary?: () => Promise<string>;
@@ -279,7 +280,8 @@ export type ChatCompletionPromptEnvelopeOptions = Pick<
 };
 
 export type ChatCompletionPromptEnvelope = {
-  reassembleMaterials?: (materials: { memoryContext?: string; conversationSummary?: string; messages?: SubjectiveMessage[]; responseInstruction?: string }) => ChatCompletionPromptEnvelope;
+  reassembleMaterials?: (materials: { memoryContext?: string; conversationSummary?: string; messages?: SubjectiveMessage[]; responseInstruction?: string;
+    focusActivityReplacement?: { previous: string; current: string } }) => ChatCompletionPromptEnvelope;
   apiMessages: ApiChatMessage[];
   compiledPrompt: CompiledPromptResult;
   contextProfile: CompiledPromptResult['contextProfile'];
@@ -1135,7 +1137,7 @@ export async function buildChatCompletionPromptEnvelope(options: ChatCompletionP
       ? buildRecentMissedVoiceCallContext().catch(() => '')
       : Promise.resolve(''),
   ]);
-  const runtimeAmbientContext = [baseAmbientContext, missedCallContext].filter(Boolean).join('\n\n');
+  const originalRuntimeAmbientContext = [baseAmbientContext, missedCallContext].filter(Boolean).join('\n\n');
   const contextProfile = getPromptContextProfileForSource(resolvedContextSource);
   const outputAudience = getPromptOutputAudienceForSource(resolvedContextSource);
   const independentContact = resolvedContextSource === 'proactive.ordinary';
@@ -1164,7 +1166,10 @@ export async function buildChatCompletionPromptEnvelope(options: ChatCompletionP
   const originalMessages = messages;
   const originalConversationSummary = conversationSummary;
   const originalResponseInstruction = responseInstruction;
-  const assembleUnfitted = (materials: { memoryContext?: string; conversationSummary?: string; messages?: SubjectiveMessage[]; responseInstruction?: string } = {}): ChatCompletionPromptEnvelope => {
+  const assembleUnfitted: NonNullable<ChatCompletionPromptEnvelope['reassembleMaterials']> = (materials = {}): ChatCompletionPromptEnvelope => {
+  const focusActivity = materials.focusActivityReplacement;
+  const runtimeAmbientContext = resolvedContextSource === 'chat.main' && focusActivity?.previous
+    ? originalRuntimeAmbientContext.replace(focusActivity.previous, focusActivity.current) : originalRuntimeAmbientContext;
   const conversationSummary = materials.conversationSummary === undefined ? originalConversationSummary : materials.conversationSummary;
   const messages = materials.messages ?? originalMessages;
   const responseInstruction = materials.responseInstruction === undefined ? originalResponseInstruction : materials.responseInstruction;
