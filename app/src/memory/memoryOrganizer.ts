@@ -11,6 +11,7 @@ import { memoryDehydrationSource } from './memoryCurrentMaterials';
 import { isCurrentStateProposal, parseCurrentStateProposal, validateCurrentStateCandidates, CURRENT_STATE_ORGANIZER_PROMPT } from './memoryCurrentStateReview';
 import type { AiConnection } from '../ai/types';
 import { beginPromptCacheMetric } from '../ai/promptCacheMetrics';
+import type { MemoryOrganizationStep } from './memoryOrganizationFailure';
 import {
   getMemoryOccurrenceStart,
   isModelMemoryAtomicKind,
@@ -635,6 +636,7 @@ export async function organizeConversationMemories({
   chatFactualityEnabled = false,
   giftSourceEnvelope,
   beforeTransport,
+  onStep,
 }: {
   apiKey: string;
   connection: AiConnection;
@@ -645,7 +647,9 @@ export async function organizeConversationMemories({
   chatFactualityEnabled?: boolean;
   giftSourceEnvelope?: string;
   beforeTransport?: () => Promise<void>;
+  onStep?: (step: MemoryOrganizationStep) => void;
 }) {
+  onStep?.('materials');
   if (understandingMaterials?.continuationEnabled && !understandingMaterials.readingMaterials?.length && !understandingMaterials.shiyingMaterials?.length && messages.length - nonCountingWishCount(messages, understandingMaterials) > 30) throw new Error('memory-organizer-batch-too-large');
   const sourceMessages = understandingMaterials?.continuationEnabled ? messages : messages.slice(-30);
   if (understandingMaterials?.observations?.length) {
@@ -679,13 +683,17 @@ export async function organizeConversationMemories({
   };
   const cacheMetric = beginPromptCacheMetric({ contextProfile: 'memory-organizer', contextSource: 'memory.organize-chat', connection });
   try {
+  onStep?.('admission');
   await beforeTransport?.();
   if (understandingMaterials?.lifeSelfMaterials?.length || understandingMaterials?.messages.some(source => source.lifeSelfSource)) {
     await validateLifeSelfBatch(understandingMaterials, sourceMessages);
   }
+  onStep?.('request');
   const response = await fetch(requestUrl, request);
   if (!response.ok) throw new Error(`memory-organize-http-${response.status}`);
+  onStep?.('response-body');
   const payload = await response.json();
+  onStep?.('materials');
   cacheMetric.recordUsage(payload?.usage);
   const content = readOrganizerContent(payload, 'memory-organize-empty');
   await validateUnderstandingMaterials(understandingMaterials);
@@ -954,6 +962,7 @@ export async function proposeConversationMemory({
   signal,
   episodeSummaryEnabled = false,
   chatFactualityEnabled = false,
+  onStep,
 }: {
   apiKey: string;
   connection: AiConnection;
@@ -962,7 +971,9 @@ export async function proposeConversationMemory({
   signal?: AbortSignal;
   episodeSummaryEnabled?: boolean;
   chatFactualityEnabled?: boolean;
+  onStep?: (step: MemoryOrganizationStep) => void;
 }) {
+  onStep?.('materials');
   if (understandingMaterials?.continuationEnabled && !understandingMaterials.readingMaterials?.length && !understandingMaterials.shiyingMaterials?.length && messages.length - nonCountingWishCount(messages, understandingMaterials) > 30) throw new Error('memory-organizer-batch-too-large');
   const sourceMessages = understandingMaterials?.continuationEnabled ? messages : messages.slice(-12);
   if (understandingMaterials?.observations?.length) {
@@ -995,9 +1006,12 @@ export async function proposeConversationMemory({
   };
   const cacheMetric = beginPromptCacheMetric({ contextProfile: 'memory-organizer', contextSource: 'memory.suggestions', connection });
   try {
+  onStep?.('request');
   const response = await fetch(requestUrl, request);
   if (!response.ok) throw new Error(`memory-propose-http-${response.status}`);
+  onStep?.('response-body');
   const payload = await response.json();
+  onStep?.('materials');
   cacheMetric.recordUsage(payload?.usage);
   const content = readOrganizerContent(payload, 'memory-propose-empty');
   await validateUnderstandingMaterials(understandingMaterials);

@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-18 公开源码接入：记忆整理超时阶段细分
+
+从私用 `098d19372` 适配 `app/src/memory/{memoryOrganizer,chatMemoryRuntime,memoryOrganizationFailure}.ts`。公开版直接请求入口观察准备材料、发出请求、响应正文与结果校验；手动整理显示实际超时阶段，自动建议记录技术阶段，沿用已接期限与资料代次守卫。两生产请求的等待与正文阶段、手动准备共五组模拟期限检查通过。供应商真实超时和显示待验。
+
 ## 2026-12-18 公开源码接入：远游今日兴趣栏
 
 从私用 `bdaf8349` 适配 `app/src/life/{webVoyage,webVoyageDiaryStatus}.ts`、`app/src/screens/JunluoInnerStateDiaryCard.tsx`。只读公开版网页／GitHub 共用额度与现有结果记录，区分有见闻、主动跳过及失败；排除未来、跨日、重复记录和只有搜索预览的见闻。额度与日志读取独立，同日结果及异常读取定向通过，画面与真机刷新待验。

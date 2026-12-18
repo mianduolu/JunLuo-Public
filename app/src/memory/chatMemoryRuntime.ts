@@ -51,7 +51,7 @@ import {
   organizeConversationMemories,
   proposeConversationMemory,
 } from './memoryOrganizer';
-import { classifyMemoryOrganizationFailure, getMemoryOrganizationFailureNotice } from './memoryOrganizationFailure';
+import { classifyMemoryOrganizationFailure, getMemoryOrganizationFailureNotice, type MemoryOrganizationStep } from './memoryOrganizationFailure';
 import {
   annotateManualMemoryCandidates,
   filterAutomaticMemoryCandidates,
@@ -659,6 +659,7 @@ export function createChatMemoryController({
     setOrganizing(true);
     let batchId: string | null = null;
     let committed = false;
+    let organizerStep: MemoryOrganizationStep | undefined;
     const timingStartedAt = Date.now();
     try {
       newMessages = newMessages.filter(message => !isLetterChatCopy(message) && !message.voiceCallRecord);
@@ -845,7 +846,9 @@ export function createChatMemoryController({
         episodeSummaryEnabled: true,
         chatFactualityEnabled: true,
         signal,
+        onStep: step => { if (!signal.aborted) organizerStep = step; },
       }), { signal: owner.signal, timeoutMs: 120_000, modelBaseUrl: ai.connection!.baseUrl }) : [];
+      organizerStep = undefined;
       const modelCompletedAt = Date.now();
       if (!organizationIsCurrent(sourceSessionId, uiRevision) || !canCommitBackupRestoreDataEpoch(dataEpoch)) return { status: 'skipped' as const };
       const reviewCandidates = makeReviewCandidates(candidates, 'digest', {
@@ -906,7 +909,7 @@ export function createChatMemoryController({
       if (batchId && !committed) await runBackupRestoreDataEpochCommit(dataEpoch,
         () => markMemoryIngestionBatchFailed(batchId!)).catch(() => undefined);
       if (owner.signal.aborted) return { status: 'stopped' as const };
-      const failure = classifyMemoryOrganizationFailure(error);
+      const failure = classifyMemoryOrganizationFailure(error, organizerStep);
       console.warn('[memory-organize]', failure.technicalCode);
       return { failure, status: 'failed' as const };
     } finally {
@@ -1109,6 +1112,7 @@ export function createChatMemoryController({
     proactiveReviewingRef.current = true;
     let attemptedBatchId: string | null = null;
     let committed = false;
+    let organizerStep: MemoryOrganizationStep | undefined;
     try {
       const legacyMessage = proactiveReviewedThroughId
         ? currentMessages.find((message) => message.id === proactiveReviewedThroughId) ?? null
@@ -1286,7 +1290,9 @@ export function createChatMemoryController({
           episodeSummaryEnabled: true,
           chatFactualityEnabled: true,
           signal,
+          onStep: step => { if (!signal.aborted) organizerStep = step; },
         }), { signal: owner.signal, timeoutMs: 120_000, modelBaseUrl: ai.connection!.baseUrl }) : [];
+        organizerStep = undefined;
         if (!canCommitBackupRestoreDataEpoch(dataEpoch) || !organizationIsCurrent(sessionId, uiRevision)) return;
         const range = {
           messages: materialMessages,
@@ -1330,7 +1336,9 @@ export function createChatMemoryController({
         if (!synced.committed) return;
       }
 
-    } catch {
+    } catch (error) {
+      const failure = classifyMemoryOrganizationFailure(error, organizerStep);
+      if (failure.kind === 'timeout') console.warn('[memory-propose]', failure.technicalCode, failure.timeoutStep);
       if (attemptedBatchId && !committed) await runBackupRestoreDataEpochCommit(
         dataEpoch,
         () => markMemoryIngestionBatchFailed(attemptedBatchId!),

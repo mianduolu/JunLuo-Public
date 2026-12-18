@@ -15,18 +15,21 @@ export type MemoryOrganizationFailure = {
   kind: MemoryOrganizationFailureKind;
   technicalCode: string;
   timeoutMs?: number;
+  timeoutStep?: MemoryOrganizationStep;
 };
+
+export type MemoryOrganizationStep = 'materials' | 'admission' | 'request' | 'response-body';
 
 function readErrorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
   return typeof error === 'string' ? error : '';
 }
 
-export function classifyMemoryOrganizationFailure(error: unknown): MemoryOrganizationFailure {
+export function classifyMemoryOrganizationFailure(error: unknown, step?: MemoryOrganizationStep): MemoryOrganizationFailure {
   const message = readErrorMessage(error);
   if (message === 'memory-organizer-timeout') {
     const ms = error instanceof Error && 'timeoutMs' in error ? error.timeoutMs : undefined;
-    return { kind: 'timeout', technicalCode: 'organizer_timeout',
+    return { kind: 'timeout', technicalCode: 'organizer_timeout', ...(step ? { timeoutStep: step } : {}),
       ...(typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? { timeoutMs: ms } : {}) };
   }
   if (message === 'memory-organizer-cancelled' || error instanceof Error && error.name === 'AbortError') {
@@ -64,6 +67,9 @@ export function getMemoryOrganizationFailureNotice(failure: MemoryOrganizationFa
   switch (failure.kind) {
     case 'timeout': {
       const duration = failure.timeoutMs ? `（${Math.ceil(failure.timeoutMs / 1000)} 秒）` : '';
+      if (failure.timeoutStep === 'request') return `等待整理模型回复超时${duration}，原消息仍保留。`;
+      if (failure.timeoutStep === 'response-body') return `整理服务已响应，读取结果超时${duration}，原消息仍保留。`;
+      if (failure.timeoutStep === 'materials' || failure.timeoutStep === 'admission') return `处理记忆材料超时${duration}，原消息仍保留。`;
       return `记忆整理超时${duration}，原消息仍保留。`;
     }
     case 'cancelled':
