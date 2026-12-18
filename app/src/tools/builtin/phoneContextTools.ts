@@ -18,6 +18,7 @@ import {
 import { isVisiblePhoneActivityLog } from '../../phoneActivity/phoneActivityVisibility';
 import { createToolError } from '../toolErrors';
 import { createToolErrorResult, createToolSuccessResult } from '../toolResult';
+import { phoneActivityReading } from '../phoneActivityReading';
 import type {
   JunLuoToolCall,
   JunLuoToolDefinition,
@@ -225,7 +226,7 @@ async function executeGetRecentActivity(
       '没有读取到近期手机活动记录',
     );
   }
-  return createToolSuccessResult(call, `最近手机活动摘要：${logs.slice(0, 5).map((item) => item.title || item.summary || item.source).join('、')}`, data);
+  return createToolSuccessResult(call, phoneActivityReading(logs), data);
 }
 
 async function executeGetAppUsage(call: JunLuoToolCall): Promise<JunLuoToolResult<PhoneContextAppUsageData>> {

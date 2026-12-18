@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-19 公开源码接入：近期手机记录保留事件类型与时间
+
+从私用 `fc1c4fc4` 适配 `app/src/tools/phoneActivityReading.ts`、`app/src/tools/builtin/phoneContextTools.ts` 的现役近期活动读取工具。摘要区分通知到达、应用进入前台与前台停留，使用真实原记录时间和时段并保留五条上限。公开试用的自身应用和敏感活动过滤继续使用原生产入口。定向验证了时间、排除记录、段落容量与原结构。独立操作观察、自动聊天时间线与实际真机读取仍待接验。
+
 ## 2026-12-19 公开源码接入：现役主动读取手机工具先核对权限
 
 从私用 `72c9f53d` 适配 `app/src/tools/toolPermissions.ts`、`app/src/chat/chatToolAgentProductionRuntime.ts`、`app/src/proactive/proactiveToolTurn.ts`。普通聊天与普通主动工具清单中的近期手机读取，只有当前权限允许时才作为可用候选发出。现有窗口摘要候选还核对本机无障碍权限与窗口摘要开关。本地允许、询问、拒绝及本机能力缺失定向检查通过。自主新增窗口入口、模型说明及真实手机权限变化待审验。
