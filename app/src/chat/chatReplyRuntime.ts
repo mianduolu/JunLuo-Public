@@ -936,6 +936,7 @@ export function createChatReplyController({
       directReplyTargetId: latestYouMessage.replyTo?.id, now: replyTiming.startedAt,
     });
     const numberedCareMessages = numberCareMessages(careSourceMessages);
+    const numberedCareById = new Map(numberedCareMessages.map(source => [source.id, source.content]));
     const contactHandoffRead = !wishMode && !isInteractionReply ? await runChatAuxiliaryOperation(
       { phase: 'prepare', stage: 'continuity_ledger' },
       async () => (await import('../proactive/unifiedContactHandoff')).prepareUnifiedContactChatHandoff(readOnly),
@@ -943,7 +944,7 @@ export function createChatReplyController({
     const unifiedContactHandoff = contactHandoffRead?.ok ? contactHandoffRead.value : null;
     const requestMessages = isInteractionReply || wishMode ? selectedRequestMessages
       : selectedRequestMessages.map((message) => ({
-          ...message, content: numberedCareMessages.find((source) => source.id === message.id)!.content,
+          ...message, content: numberedCareById.get(message.id)!,
         }));
     const musicRead = !isInteractionReply && requestMessages.length ? await runChatAuxiliaryOperation(
       { phase: 'prepare', stage: 'continuity_ledger', step: 'music_playback_context' },

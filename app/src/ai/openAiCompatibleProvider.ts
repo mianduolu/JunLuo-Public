@@ -1436,7 +1436,8 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
       : left.function.name > right.function.name ? 1 : 0);
   }
   // Include structured calls, reasoning and real receipts, not just visible text.
-  const requestOverheadTokens = (openAiTools ? estimateTextTokens(JSON.stringify(openAiTools)) : 0)
+  const toolTokens = openAiTools ? estimateTextTokens(JSON.stringify(openAiTools)) : 0;
+  const requestOverheadTokens = toolTokens
     + (continuationMessages.length ? estimateTextTokens(JSON.stringify(mapContinuationMessages(continuationMessages))) : 0);
   const envelopeInput: ChatCompletionPromptEnvelopeOptions = {
     ambientContext,
@@ -1503,7 +1504,7 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
         const { content, ...metadata } = message;
         return metadata;
       }))) : 0)
-      + (openAiTools ? estimateTextTokens(JSON.stringify(openAiTools)) : 0) > receiptInputBudget) {
+      + toolTokens > receiptInputBudget) {
       throw new Error('UNIFIED_CONTACT_CONTEXT_TOO_LONG');
     }
     const transportToolChoice = options.desktopReminderDraftContinuation === true
@@ -1564,7 +1565,7 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
     'Content-Type': 'application/json',
   };
   if (enforceCapacity) {
-    const currentRequestOverheadTokens = (openAiTools ? estimateTextTokens(JSON.stringify(openAiTools)) : 0)
+    const currentRequestOverheadTokens = toolTokens
       + (currentContinuationMessages.length ? estimateTextTokens(JSON.stringify(mapContinuationMessages(currentContinuationMessages))) : 0);
     if (estimatedPromptTokens + currentRequestOverheadTokens
       + getReplyTokenReserve(connection) + 512 > (connection.contextWindowTokens ?? 65536)) {
@@ -1595,7 +1596,7 @@ async function requestChatCompletion(options: ChatOptions): Promise<ChatCompleti
     ({ apiMessages, contextProfile, estimatedCacheStats, estimatedPromptTokens, promptBreakdown, stablePrefixText } = envelope);
     body = serializeRequest(envelope, currentContinuationMessages);
     if (enforceCapacity && estimatedPromptTokens
-      + (openAiTools ? estimateTextTokens(JSON.stringify(openAiTools)) : 0)
+      + toolTokens
       + (currentContinuationMessages.length ? estimateTextTokens(JSON.stringify(mapContinuationMessages(currentContinuationMessages))) : 0)
       + getReplyTokenReserve(connection) + 512 > (connection.contextWindowTokens ?? 65536)) {
       throw new Error('UNIFIED_CONTACT_CONTEXT_TOO_LONG');
