@@ -74,7 +74,7 @@ function harness() {
     'ai/ambientContext': {getAmbientTimeContext:()=>''},
     'ai/AiConfigPreferences': {loadAiConfigPreferencesSnapshot:async()=>({profile:{}}),resolveLifeCreativeConfig:()=>({apiKey:'synthetic',connection:{model:'fixture',baseUrl:'https://invalid.example'}})},
     'ai/aiCallBudget': {runBudgetedAiCall:async (kind,priority,work)=>h.strictScheduler? scheduled(kind,priority,work):({ok:true,value:await work()}),getProactiveBudgetRetryAt:async()=>null},
-    'ai/aiRuntimeScheduler': { isChatReplyInFlight:()=>chatBusy, runScheduledAiCall:(kind,priority,work)=>h.strictScheduler? scheduled(kind,priority,work):Promise.resolve().then(async()=>({ok:true,value:await work()})) },
+    'ai/aiRuntimeScheduler': { isChatReplyInFlight:()=>chatBusy, waitForBusyAiRuntime:()=>h.busyOwner, runScheduledAiCall:(kind,priority,work)=>h.strictScheduler? scheduled(kind,priority,work):Promise.resolve().then(async()=>({ok:true,value:await work()})) },
     'ai/retiredAssistantFeatureData': {RETIRED_SOCIAL_SHARE_QUEUE_KEY:'retired'},
     'backup/backupRestoreCoordinator': {captureBackupRestoreDataEpoch:()=>epoch,
       canCommitBackupRestoreDataEpoch:value=>value===epoch,
@@ -514,6 +514,17 @@ async function suite(){
     h.state.wakeSource=undefined;h.state.manualWakeUntil=undefined;h.enableDispatch();
     await h.load('proactive/unifiedContactDispatch').checkUnifiedContact();assert.equal(h.requests.length,0);assert.equal(h.night().nightSleepPlan.wake,undefined);
     await h.load('life/sleepPlanRuntime').handleSleepPlanTask({id:`${d.dateKey}:wake`,nightKey:d.dateKey,phase:'wake',at:AT});
+    assert.equal(h.requests.length,1);assert.equal((await h.ledger()).used,1);
+  });
+  await test('duplicate native wake waits for actual busy owner and resumes once without consuming a second slot',async()=>{
+    const h=harness(),d=h.night();d.nightSleepPlan.events=[];d.nightSleepPlan.originalWakeAt=AT;h.writeNight(d);
+    h.state.wakeSource=undefined;h.state.manualWakeUntil=undefined;h.enableDispatch();
+    let release;h.busyOwner=new Promise(resolve=>{release=resolve;});h.busy(true);
+    const runtime=h.load('life/sleepPlanRuntime'),payload={id:`${d.dateKey}:wake`,nightKey:d.dateKey,phase:'wake',at:AT};
+    const first=runtime.handleSleepPlanTask(payload),second=runtime.handleSleepPlanTask(payload);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(h.requests.length,0);assert.equal((await h.ledger()).used,0);
+    h.busy(false);h.busyOwner=undefined;release();await Promise.all([first,second]);
     assert.equal(h.requests.length,1);assert.equal((await h.ledger()).used,1);
   });
   await test('real ready ordinary is merged before transport with only its selected motive/life material',async()=>{

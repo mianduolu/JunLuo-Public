@@ -3,9 +3,9 @@ import { Platform } from 'react-native';
 import { loadAiConfigPreferencesSnapshot, resolveLifeCreativeConfig } from '../ai/AiConfigPreferences';
 import { loadAssistantState, saveAssistantState } from '../ai/assistantState';
 import { refreshAssistantLifeState } from '../ai/assistantLife';
-import { getLifeScheduleSlot, getLocalDateKey, listAssistantLifeDays, loadAssistantLifeDay, resolveAssistantLifeSegment } from '../ai/assistantLifeTimeline';
+import { getLifeScheduleSlot, getLocalDateKey, listAssistantLifeDays, loadAssistantLifeDay, resolveAssistantLifeSegment, type AssistantLifeDay } from '../ai/assistantLifeTimeline';
 import { runBudgetedAiCall } from '../ai/aiCallBudget';
-import { isChatReplyInFlight, runScheduledAiCall } from '../ai/aiRuntimeScheduler';
+import { isChatReplyInFlight, runScheduledAiCall, waitForBusyAiRuntime } from '../ai/aiRuntimeScheduler';
 import { type SubjectiveMessage } from '../ai/subjectiveMessages';
 import { fingerprintPromptText } from '../ai/promptCacheMetrics';
 import { canCommitBackupRestoreDataEpoch, captureBackupRestoreDataEpoch, runBackupRestoreDataEpochCommit } from '../backup/backupRestoreCoordinator';
@@ -31,6 +31,7 @@ import { captureUnifiedContactRun } from '../proactive/unifiedContactDispatch';
 
 type SleepTickOptions = { now?: number; allowRequest?: boolean; scheduledWakeNight?: string;
   ordinary?: { candidate: ContactOpportunity; material: string }; contactDispatchOwned?: boolean;
+  onScheduledGreetingBusy?: (owner: Promise<unknown>) => void;
   freshEarlyWake?: FreshEarlyWakeAdmission; naturalEarlyWakeOwner?: NaturalEarlyWakeOwner };
 
 export type FreshEarlyWakeAdmission = { fact: FreshEarlyWake; epoch: number };
@@ -285,6 +286,73 @@ let activeTickScope: FreshWakeScope | null = null;
 let activeRequest: AbortController | null = null;
 let activeNearStatus: FreshWakeScope | null = null;
 let pendingReconcile: Promise<unknown> = Promise.resolve();
+const nativeGreetingChecks = new Map<string, { wakeNight?: string; epoch: number; deadlineAt: number; task: Promise<void> }>();
+
+function hasPendingNativeWake(nightKey: string, now: number) {
+  return [...nativeGreetingChecks.values()].some(entry => entry.wakeNight === nightKey
+    && now < entry.deadlineAt && canCommitBackupRestoreDataEpoch(entry.epoch));
+}
+
+function checkNativeSleepGreeting(payload: SleepNativeWakeTask, day: AssistantLifeDay, naturalOwner: NaturalEarlyWakeOwner): Promise<void> {
+  const plan = day.nightSleepPlan!;
+  const { revision, actualSleepAt } = plan;
+  const epoch = captureBackupRestoreDataEpoch();
+  if (epoch === null) return Promise.resolve();
+  const isWake = payload.phase === 'wake';
+  const key = `${epoch}:${payload.phase}:${payload.nightKey}:${payload.at}`;
+  const previous = nativeGreetingChecks.get(key);
+  if (previous) return previous.task;
+  const formalWakeAt = sleepWakeTarget(plan, actualSleepAt ?? day.sleepTargetAt);
+  const deadlineAt = isWake ? payload.at < formalWakeAt ? formalWakeAt : Number.MAX_SAFE_INTEGER : day.sleepTargetAt;
+  const canResume = async () => {
+    if (!canCommitBackupRestoreDataEpoch(epoch) || Date.now() >= deadlineAt) return false;
+    const now = Date.now();
+    const latest = await readRelevantSleepNight(now);
+    const current = latest?.nightSleepPlan;
+    if (latest?.dateKey !== payload.nightKey || !current || current.revision !== revision
+      || current.actualWakeAt !== undefined || !canCommitBackupRestoreDataEpoch(epoch) || Date.now() >= deadlineAt) return false;
+    if (!isWake) return !current.prepare && !current.prepareStatus && !current.pendingSleep && current.actualSleepAt === undefined;
+    if (current.wake && ['complete', 'failed', 'skipped'].includes(current.wake.status)) return false;
+    if (current.actualSleepAt !== actualSleepAt || sleepWakeTarget(current, actualSleepAt ?? latest.sleepTargetAt) !== formalWakeAt) return false;
+    const state = await loadAssistantState();
+    return (state.manualSleepUntil ?? 0) <= now && !(state.wakeSource === 'poke' && (state.manualWakeUntil ?? 0) > now)
+      && canCommitBackupRestoreDataEpoch(epoch) && Date.now() < deadlineAt;
+  };
+  const waitForOwners = async (owners: Promise<unknown>[]) => {
+    if (!owners.length) return;
+    const released = Promise.allSettled(owners);
+    if (deadlineAt === Number.MAX_SAFE_INTEGER) await released;
+    else {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([released, new Promise<void>(resolve => {
+          timer = setTimeout(resolve, Math.max(0, deadlineAt - Date.now()));
+        })]);
+      } finally { clearTimeout(timer); }
+    }
+  };
+  const task = Promise.resolve().then(async () => {
+    const owners = [activeTick, activeNearStatus?.done, captureUnifiedContactRun()?.done, waitForBusyAiRuntime()];
+    await waitForOwners(owners.filter(owner => owner != null));
+    if (!await canResume()) return;
+    const { checkUnifiedContact } = await import('../proactive/unifiedContactDispatch');
+    let blockedBy: Promise<unknown> | undefined;
+    const options = {
+      ...(isWake ? { scheduledWakeNight: payload.nightKey } : {}), naturalEarlyWakeOwner: naturalOwner,
+      canResumeScheduledGreeting: canResume,
+      onScheduledGreetingBusy: (owner: Promise<unknown>) => { blockedBy ??= owner; },
+    };
+    await checkUnifiedContact(options);
+    if (blockedBy) {
+      await waitForOwners([blockedBy]);
+      if (!await canResume()) return;
+      blockedBy = undefined;
+      await checkUnifiedContact(options);
+    }
+  }).finally(() => { nativeGreetingChecks.delete(key); });
+  nativeGreetingChecks.set(key, { wakeNight: isWake ? payload.nightKey : undefined, epoch, deadlineAt, task });
+  return task;
+}
 
 async function appendSleepMessage(sessionId: string, message: SubjectiveMessage, epoch: number | null, valid: () => Promise<boolean>, reconcileExisting = false,
   writerValid?: (messages: readonly SubjectiveMessage[]) => Promise<boolean>) {
@@ -828,7 +896,11 @@ async function runSleepPlanTickOwned(options: SleepTickOptions): Promise<boolean
   if (!options.scheduledWakeNight && before?.dateKey === after?.dateKey
     && before?.nightSleepPlan?.morningAwakeAt === undefined && after?.nightSleepPlan?.morningAwakeAt === now
     && !after.nightSleepPlan.wake) options = { ...options, scheduledWakeNight: after.dateKey };
-  if (activeNearStatus) return false;
+  if (activeNearStatus) { options.onScheduledGreetingBusy?.(activeNearStatus.done); return false; }
+  if (activeTick && options.onScheduledGreetingBusy) {
+    options.onScheduledGreetingBusy(activeTick);
+    return false;
+  }
   if (activeTick) return activeTick;
   if (options.allowRequest !== false && !options.contactDispatchOwned && !options.ordinary) {
     const contact = (await readUnifiedContactState()).current;
@@ -871,6 +943,7 @@ async function performSleepPlanTick(options: SleepTickOptions, scope: FreshWakeS
       const target = sleepWakeTarget(plan, plan.actualSleepAt ?? previous.sleepTargetAt);
       const awakeChoiceDue = isNightWakeDecisionPending(previous, now);
       if (previous.dateKey !== options.scheduledWakeNight && previous.dateKey !== scope.fresh?.fact.nightKey
+        && !hasPendingNativeWake(previous.dateKey, now)
         && !plan.actualWakeAt && (now >= target || awakeChoiceDue)) {
         await updateSleepOpportunity(previous.dateKey, 'wake', (current) => ({ ...current,
           requestCount: current?.requestCount ?? 0, status: current?.status === 'complete' ? 'complete' : 'skipped' }));
@@ -888,6 +961,7 @@ async function performSleepPlanTick(options: SleepTickOptions, scope: FreshWakeS
   const isWake = (now >= wakeAt || day.nightSleepPlan.morningAwakeAt !== undefined
     && now >= day.nightSleepPlan.morningAwakeAt) && !day.nightSleepPlan.actualWakeAt;
   const phase = isWake ? 'wake' as const : 'prepare' as const;
+  if (isWake && options.scheduledWakeNight !== key && hasPendingNativeWake(key, now)) return false;
   let opportunity = day.nightSleepPlan[phase];
   if (phase === 'prepare' && opportunity?.status === 'requesting') {
     const currentDay = await loadAssistantLifeDay(getLocalDateKey(new Date(now)));
@@ -968,10 +1042,19 @@ async function performSleepPlanTick(options: SleepTickOptions, scope: FreshWakeS
     await update((current) => ({ ...current!, status: 'failed', retryAt: undefined }));
     await reconcileSleepPlan(now, epoch, false, scope.allowRequest, scope.naturalOwner); return false;
   }
+  if (options.allowRequest !== false && options.onScheduledGreetingBusy && !opportunity?.requestCount) {
+    const busy = waitForBusyAiRuntime();
+    if (busy) { options.onScheduledGreetingBusy(busy); return false; }
+  }
   const allowed = options.allowRequest !== false && await sleepGreetingAllowed();
   if (isWake) await reconcileSleepPlan(now, epoch, false, scope.allowRequest, scope.naturalOwner);
   const state = await loadAssistantState();
   if (!allowed || (!isWake && state.lifeMode === 'sleeping')) {
+    if (!allowed && options.allowRequest !== false && options.onScheduledGreetingBusy
+      && !opportunity?.requestCount && isChatReplyInFlight()) {
+      options.onScheduledGreetingBusy(waitForBusyAiRuntime() ?? Promise.resolve());
+      return false;
+    }
     if (isWake || !isAutomaticRemoteAiAllowed(await loadAutomaticRemoteAiPolicy())) {
       await update((current) => ({ ...current, requestCount: current?.requestCount ?? 0, status: 'skipped' }));
     }
@@ -1013,6 +1096,7 @@ async function performSleepPlanTick(options: SleepTickOptions, scope: FreshWakeS
   };
   let attempted = false;
   let deliveryStarted = false;
+  let deferredBusy = false;
   try {
     const generate = async () => {
       // Advance actual sleep before supplying D, without crossing its pending wake boundary.
@@ -1076,6 +1160,12 @@ async function performSleepPlanTick(options: SleepTickOptions, scope: FreshWakeS
       : await runBudgetedAiCall('proactive', 'background', generate,
         { connection, dataEpoch: epoch, shouldRecordSuccess: () => attempted });
     if (!budgeted.ok) {
+      const busy = budgeted.reason.startsWith('busy:') || budgeted.reason === 'chat-in-flight';
+      if (busy && options.onScheduledGreetingBusy && !opportunity?.requestCount && !attempted) {
+        deferredBusy = true;
+        options.onScheduledGreetingBusy(waitForBusyAiRuntime() ?? Promise.resolve());
+        return false;
+      }
       if (isWake) await update((current) => ({ ...current, requestCount: current?.requestCount ?? 0, status: 'skipped' }));
       return false;
     }
@@ -1119,7 +1209,7 @@ async function performSleepPlanTick(options: SleepTickOptions, scope: FreshWakeS
   } finally {
     if (activeRequest === controller) activeRequest = null;
     if (canCommitBackupRestoreDataEpoch(epoch)) {
-      if (isWake) await finishWake();
+      if (isWake && !deferredBusy) await finishWake();
       if (!deliveryStarted && opportunity?.status === 'failed') await runBackupRestoreDataEpochCommit(epoch, () => finishFailedSleepFarewell(key, messageId));
       await reconcileSleepPlan(Date.now(), epoch, false, scope.allowRequest, scope.naturalOwner);
     }
@@ -1202,11 +1292,10 @@ async function handleSleepPlanTaskOwned(payload: SleepNativeWakeTask, naturalOwn
     await reconcileSleepPlan(Date.now(), captureBackupRestoreDataEpoch(), true, true, naturalOwner);
     return;
   }
-  if (activeTick) await activeTick;
   if (payload.phase === 'prepare' || payload.phase === 'wake') {
-    await (await import('../proactive/unifiedContactDispatch')).checkUnifiedContact(payload.phase === 'wake'
-      ? { scheduledWakeNight: payload.nightKey, naturalEarlyWakeOwner: naturalOwner } : { naturalEarlyWakeOwner: naturalOwner }); return;
+    await checkNativeSleepGreeting(payload, day, naturalOwner); return;
   }
+  if (activeTick) await activeTick;
   await runSleepPlanTick({ now: Date.now(), allowRequest: true, naturalEarlyWakeOwner: naturalOwner });
 }
 

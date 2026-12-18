@@ -192,6 +192,7 @@ async function dispatch(input: {
   schedulerHeld?: boolean;
   sleepOnly?: boolean;
   scheduledWakeNight?: string;
+  onScheduledGreetingBusy?: (owner: Promise<unknown>) => void;
   freshEarlyWake?: import('../life/sleepPlanRuntime').FreshEarlyWakeAdmission;
   naturalEarlyWakeOwner?: NaturalEarlyWakeOwner;
   priority?: PriorityBodyContact;
@@ -224,7 +225,8 @@ async function dispatch(input: {
     const sleep = await import('../life/sleepPlanRuntime');
     if (!input.sleepOnly || input.schedulerHeld) return 0;
     return await sleep.runSleepPlanTick({ scheduledWakeNight: input.scheduledWakeNight,
-      freshEarlyWake: input.freshEarlyWake, naturalEarlyWakeOwner: input.naturalEarlyWakeOwner, contactDispatchOwned: true }) ? 1 : 0;
+      freshEarlyWake: input.freshEarlyWake, naturalEarlyWakeOwner: input.naturalEarlyWakeOwner, contactDispatchOwned: true,
+      onScheduledGreetingBusy: input.onScheduledGreetingBusy }) ? 1 : 0;
   }
   if (current && !phoneLocal) {
     const round = shared!.current;
@@ -301,6 +303,7 @@ async function dispatch(input: {
     scheduledWakeNight: input.scheduledWakeNight,
     freshEarlyWake: input.freshEarlyWake,
     naturalEarlyWakeOwner: input.naturalEarlyWakeOwner,
+    onScheduledGreetingBusy: input.onScheduledGreetingBusy,
   }) ? 1 : 0;
   if (!current && !decision.allowed) {
     console.info('[unified-contact-check]', { stage: 'opportunity_not_created', reason: decision.reason,
@@ -444,6 +447,7 @@ async function dispatch(input: {
       scheduledWakeNight: input.scheduledWakeNight,
       freshEarlyWake: input.freshEarlyWake,
       naturalEarlyWakeOwner: input.naturalEarlyWakeOwner,
+      onScheduledGreetingBusy: input.onScheduledGreetingBusy,
     }) ? 1 : 0;
   }
   // No model/slot/motive consumption occurs on a lost reservation.
@@ -965,6 +969,11 @@ export async function prepareUnifiedContactWaitingAffect(supplied?: Parameters<t
 export function runUnifiedContact(input: Parameters<typeof dispatch>[0]): Promise<number> {
   if (contactHostPaused) return Promise.resolve(0);
   if (input.freshEarlyWake && (completingRun || input.schedulerHeld)) return Promise.resolve(0);
+  const greetingOwner = running ?? completingRun?.done;
+  if (greetingOwner && input.onScheduledGreetingBusy) {
+    input.onScheduledGreetingBusy(greetingOwner);
+    return Promise.resolve(0);
+  }
   const hostGeneration = contactHostGeneration;
   const epoch = captureBackupRestoreDataEpoch();
   if (!running) {
@@ -1028,7 +1037,8 @@ export function runUnifiedContact(input: Parameters<typeof dispatch>[0]): Promis
 }
 
 export async function checkUnifiedContact(options: { scheduledWakeNight?: string;
-  freshEarlyWake?: import('../life/sleepPlanRuntime').FreshEarlyWakeAdmission; naturalEarlyWakeOwner?: NaturalEarlyWakeOwner } = {}): Promise<number> {
+  freshEarlyWake?: import('../life/sleepPlanRuntime').FreshEarlyWakeAdmission; naturalEarlyWakeOwner?: NaturalEarlyWakeOwner;
+  canResumeScheduledGreeting?: () => Promise<boolean>; onScheduledGreetingBusy?: (owner: Promise<unknown>) => void } = {}): Promise<number> {
   if (Platform.OS !== 'android' && Platform.OS !== 'windows') return 0;
   if (contactHostPaused) return 0;
   const hostGeneration = contactHostGeneration;
@@ -1036,6 +1046,7 @@ export async function checkUnifiedContact(options: { scheduledWakeNight?: string
   const snapshot = await loadAiConfigPreferencesSnapshot();
   const config = resolveLifeCreativeConfig(snapshot);
   if (!config.connection || !config.apiKey.trim()) return 0;
+  if (options.canResumeScheduledGreeting && !await options.canResumeScheduledGreeting()) return 0;
   if (contactHostPaused || hostGeneration !== contactHostGeneration) return 0;
   return runUnifiedContact({ apiKey: config.apiKey, connection: config.connection, profile: snapshot.profile, ...options });
 }

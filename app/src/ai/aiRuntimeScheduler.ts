@@ -30,6 +30,7 @@ const scheduledTasks = new Set<AiRuntimeRecord>();
 let chatTask: AiRuntimeRecord | null = null;
 let criticalDepth = 0;
 let persistenceInFlight = false;
+let idle: { promise: Promise<void>; resolve: () => void } | undefined;
 
 async function persistWithinBudget(task: () => Promise<void>) {
   if (persistenceInFlight) return;
@@ -67,6 +68,21 @@ function refreshCurrentTask() {
     if (!next || priorityRank(task.priority) > priorityRank(next.priority)) next = task;
   }
   currentTask = next;
+  if (!next && idle) {
+    idle.resolve();
+    idle = undefined;
+  }
+}
+
+/** Wait for the process's actual owner, without polling persisted diagnostics. */
+export function waitForBusyAiRuntime(): Promise<void> | undefined {
+  if (!currentTask) return undefined;
+  if (!idle) {
+    let resolve!: () => void;
+    const promise = new Promise<void>(done => { resolve = done; });
+    idle = { promise, resolve };
+  }
+  return idle.promise;
 }
 
 function normalizeRecord(value: unknown): AiRuntimeRecord | null {
