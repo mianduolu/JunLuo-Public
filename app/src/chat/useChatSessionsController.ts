@@ -509,14 +509,16 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
     } finally { rollbackInFlightRef.current = false; }
   }, [canCommitChatData, commitMessages, commitSessions, filterDeletedMessages, runChatDataWrite, updateLoadedMessageStartIndex]);
 
-  const deleteActiveMessage = useCallback(async (messageId: string, onPersisted?: () => void) => {
+  const deleteActiveMessage = useCallback(async (messageId: string | readonly string[], onPersisted?: () => void) => {
+    const ids = typeof messageId === 'string' ? [messageId] : [...new Set(messageId)];
+    if (!ids.length) return false;
     const sessionId = activeSessionRef.current;
     const isCurrent = () => mountedRef.current && optionsRef.current.active && activeSessionRef.current === sessionId
       && canCommitChatData() && !optionsRef.current.isSending() && !rollbackInFlightRef.current;
     if (!sessionId || !isCurrent()) return false;
     const outcome: { saved: ChatSession | null } = { saved: null };
     const committed = await runChatDataWrite(async () => {
-      outcome.saved = await deleteStoredChatMessage(sessionId, messageId, isCurrent);
+      outcome.saved = await deleteStoredChatMessage(sessionId, ids, isCurrent);
     });
     if (!committed || !outcome.saved) return false;
     onPersisted?.();
@@ -525,7 +527,7 @@ export function useChatSessionsController(options: UseChatSessionsControllerOpti
     }
     try {
       const { withdrawSleepingMessages } = await import('./sleepInteraction');
-      await runChatDataWrite(() => withdrawSleepingMessages(sessionId, [messageId]));
+      await runChatDataWrite(() => withdrawSleepingMessages(sessionId, ids));
     } catch { return 'withdrawal_failed' as const; }
     return 'deleted' as const;
   }, [canCommitChatData, runChatDataWrite]);

@@ -39,7 +39,7 @@ function fixture(failure) {
       index = JSON.parse(value)[0];
     },
   };
-  const storage = production('chat/chatStorage.ts', ['replaceChatSessionMessages', 'rollbackStoredChatMessages'], {
+  const storage = production('chat/chatStorage.ts', ['replaceChatSessionMessages', 'contextAfterSingleDeletion', 'deleteStoredChatMessage', 'rollbackStoredChatMessages'], {
     PRIMARY_CHAT_SESSION_ID: sessionId, CHAT_SESSIONS_KEY: 'sessions', ACTIVE_CHAT_SESSION_KEY: 'active',
     SLEEP_REPLY_DRAFT_KEY: 'sleep', RawAsyncStorage: { getItem: async () => null }, readSleepReplyDraft: () => null,
     AsyncStorage: appStorage, enqueueChatStateWrite: work => queued.then(work),
@@ -68,12 +68,43 @@ function fixture(failure) {
     updateChatSession: (session, messages) => ({ ...session, messages }),
     removeHeartCorpusEntriesForMessageIds: () => { heartCalled = true; return new Promise(() => {}); },
   });
-  return { rollback, events, errors, view: () => shown, records: () => records, index: () => index, heartCalled: () => heartCalled,
+  return { rollback, storage, isCurrent: () => current, events, errors, view: () => shown, records: () => records, index: () => index, heartCalled: () => heartCalled,
     append: message => { records = [...records, message]; shown = [...shown, message]; },
     hold: promise => { queued = promise; }, invalidate: () => { current = false; } };
 }
 
 async function main() {
+  const second = { id: 'second-selected', role: 'I', createdAt: 3 };
+  const survivor = { id: 'kept-quote', role: 'you', createdAt: 4, replyTo: second };
+  const batch = fixture();
+  batch.append(second);
+  batch.append(survivor);
+  batch.index().contextCompression.summarizedThroughMessageId = second.id;
+  batch.index().contextCompression.summarizedThroughAt = second.createdAt;
+  const savedBatch = await batch.storage.deleteStoredChatMessage(sessionId, [removed.id, second.id, removed.id], batch.isCurrent);
+  assert(savedBatch);
+  assert.deepEqual(ids(batch.records()), [before.id, survivor.id]);
+  assert.equal(batch.records()[1].replyTo, undefined);
+  assert.deepEqual(batch.events, [[removed.id, second.id]]);
+  assert.equal(batch.index().contextCompression.reasoningRevision, 1);
+  assert.equal(batch.index().contextCompression.summary, '');
+
+  for (const invalid of ['missing', 'voice', 'stale']) {
+    const f = fixture();
+    f.append({ ...second, voiceCallRecord: invalid === 'voice' ? {} : undefined });
+    if (invalid === 'stale') f.invalidate();
+    const selected = [removed.id, invalid === 'missing' ? 'missing-message' : second.id];
+    assert.equal(await f.storage.deleteStoredChatMessage(sessionId, selected, f.isCurrent), null);
+    assert.deepEqual(ids(f.records()), [before.id, removed.id, second.id]);
+    assert.deepEqual(f.events, []);
+  }
+  const failedBatch = fixture('records');
+  failedBatch.append(second);
+  await assert.rejects(failedBatch.storage.deleteStoredChatMessage(sessionId, [removed.id, second.id], failedBatch.isCurrent));
+  assert.deepEqual(ids(failedBatch.records()), [before.id, removed.id, second.id]);
+  assert.deepEqual(failedBatch.events, []);
+  console.log('PASS batch deletion: exact IDs, quotes, one revision, missing/voice/stale rejection and failed write');
+
   const order = [removed];
   const success = fixture();
   let release;

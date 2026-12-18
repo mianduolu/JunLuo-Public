@@ -2273,12 +2273,14 @@ function contextAfterSingleDeletion(state: ChatContextCompressionState, messages
   };
 }
 
-export function deleteStoredChatMessage(sessionId: string, messageId: string, isCurrent: () => boolean) {
-  const deleted = new Set([messageId]);
+export function deleteStoredChatMessage(sessionId: string, messageId: string | readonly string[], isCurrent: () => boolean) {
+  const deleted = new Set(typeof messageId === 'string' ? [messageId] : messageId);
+  if (!deleted.size) return Promise.resolve(null);
   return replaceChatSessionMessages(sessionId, current => {
-    const target = current.find(message => message.id === messageId);
-    return target && !target.voiceCallRecord ? withoutDeletedChatMessages(current, deleted) : current;
-  }, { deletedMessageIds: [messageId], singleDeleteIsCurrent: isCurrent });
+    const targets = current.filter(message => deleted.has(message.id));
+    return targets.length === deleted.size && targets.every(message => !message.voiceCallRecord)
+      ? withoutDeletedChatMessages(current, deleted) : current;
+  }, { deletedMessageIds: [...deleted], singleDeleteIsCurrent: isCurrent });
 }
 
 export type StoredChatRollback = {
