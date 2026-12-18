@@ -34,7 +34,7 @@ export const WEB_VOYAGE_SHARE_QUEUE_KEY = 'junluo.life.webVoyage.shareQueue.v1';
 
 const HOUR_MS = 60 * 60 * 1000;
 const MIN_ATTEMPT_INTERVAL_MS = 2 * HOUR_MS;
-const MAX_ATTEMPTS_PER_DAY = 3;
+export const MAX_WEB_VOYAGE_ATTEMPTS_PER_DAY = 3;
 const MAX_CONSECUTIVE_FAILURES = 3;
 const MAX_LOG_ITEMS = 10;
 const MAX_SHARE_QUEUE_ITEMS = 8;
@@ -340,6 +340,10 @@ async function loadWebVoyageState(now = Date.now()) {
     pending: readPending(web ? JSON.parse(web).pending : undefined) };
 }
 
+export async function readWebVoyageDailyAttemptCount(now = Date.now()) {
+  return (await loadWebVoyageState(now)).attemptCountToday;
+}
+
 async function saveWebVoyageState(state: WebVoyageState, now = Date.now()) {
   const normalized = { ...normalizePublicExplorationQuota(JSON.stringify(state), undefined, now),
     pending: readPending(state.pending) };
@@ -563,7 +567,7 @@ type WebVoyageSkipReason = 'drive-not-matching' | 'daily-cap' | 'failure-stop' |
 
 function canTryWebVoyage(intent: ExplorationExecutionIntent, state: WebVoyageState, now: number): { ok: true } | { nextAt?: number; reason: WebVoyageSkipReason; ok: false } {
   if (intent.driveKey !== 'curiosity' && intent.driveKey !== 'social') return { ok: false, reason: 'drive-not-matching' };
-  if (state.attemptCountToday >= MAX_ATTEMPTS_PER_DAY) return { ok: false, reason: 'daily-cap' };
+  if (state.attemptCountToday >= MAX_WEB_VOYAGE_ATTEMPTS_PER_DAY) return { ok: false, reason: 'daily-cap' };
   if (state.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) return { ok: false, reason: 'failure-stop' };
   if (typeof state.lastAttemptAt === 'number' && now - state.lastAttemptAt < MIN_ATTEMPT_INTERVAL_MS) {
     return { nextAt: state.lastAttemptAt + MIN_ATTEMPT_INTERVAL_MS, ok: false, reason: 'cooldown' };

@@ -1,5 +1,9 @@
 # 功能来源
 
+## 2026-12-18 公开源码接入：远游今日兴趣栏
+
+从私用 `bdaf8349` 适配 `app/src/life/{webVoyage,webVoyageDiaryStatus}.ts`、`app/src/screens/JunluoInnerStateDiaryCard.tsx`。只读公开版网页／GitHub 共用额度与现有结果记录，区分有见闻、主动跳过及失败；排除未来、跨日、重复记录和只有搜索预览的见闻。额度与日志读取独立，同日结果及异常读取定向通过，画面与真机刷新待验。
+
 ## 2026-12-18 公开源码接入：记忆整理与接续等待时间
 
 从私用 `098d19372` 适配 `app/src/memory/{chatMemoryRuntime,memoryContinuation,memoryOrganizationFailure}.ts`。整理两处请求 120 秒，接续判断 60 秒，沿用公开供应商期限规则；超时显示实际期限，取消与网络故障分开说明。实际本地期限、取消、错误分类和两入口定向检查通过，真实供应商及细分阶段待验。

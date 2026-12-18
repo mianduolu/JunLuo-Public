@@ -24,6 +24,8 @@ import {
   loadJunluoDesireState,
 } from '../life/junluoInnerStateStore';
 import { colors } from '../theme/colors';
+import { loadWebVoyageLog, MAX_WEB_VOYAGE_ATTEMPTS_PER_DAY, readWebVoyageDailyAttemptCount } from '../life/webVoyage';
+import { formatDailyWebVoyageStatus } from '../life/webVoyageDiaryStatus';
 
 type Snapshot = {
   affect: JunluoAffectStateV1;
@@ -83,15 +85,24 @@ function EmotionRecord({ entry }: { entry: NonNullable<JunluoAffectStateV1['emot
 export function JunluoInnerStateDiaryCard({ refreshVersion }: { refreshVersion: number }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [readStatus, setReadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [interestNote, setInterestNote] = useState<string>();
 
   useEffect(() => {
     let active = true;
+    const now = Date.now();
     setReadStatus('loading');
+    setInterestNote(undefined);
+    void Promise.allSettled([readWebVoyageDailyAttemptCount(now), loadWebVoyageLog({ unpruned: true })])
+      .then(([quota, log]) => {
+        if (active) setInterestNote(formatDailyWebVoyageStatus(now,
+          quota.status === 'fulfilled' ? quota.value : undefined, MAX_WEB_VOYAGE_ATTEMPTS_PER_DAY,
+          log.status === 'fulfilled' ? log.value : undefined));
+      });
     // Only bound the display wait; do not retry or cancel a business write.
     const timeout = setTimeout(() => {
       if (active) setReadStatus('error');
     }, 15_000);
-    void loadSnapshot()
+    void loadSnapshot(now)
       .then((next) => {
         if (active) {
           setSnapshot(next);
@@ -173,7 +184,7 @@ export function JunluoInnerStateDiaryCard({ refreshVersion }: { refreshVersion: 
             label={JUNLUO_DIARY_DESIRE_LABELS[id]}
             value={effectiveDesire.desires[id].effectiveValue}
             signed={id !== 'remind_you'}
-            note={id === 'rest' ? formatJunluoRestSources(effectiveDesire) : undefined}
+            note={id === 'rest' ? formatJunluoRestSources(effectiveDesire) : id === 'explore_world' ? interestNote : undefined}
           />
         ))}
       </View>
