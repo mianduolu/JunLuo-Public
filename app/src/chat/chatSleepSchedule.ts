@@ -12,7 +12,7 @@ import { recordSleepingMessage } from './sleepInteraction';
 
 export const CHAT_SLEEP_TOOL_ID = 'life.set_sleep_schedule';
 // Live turn identities only; a cold start has none. This is not a second reply queue.
-const liveSleepTurns = new Set<string>();
+const liveSleepTurns = new Map<string, true | symbol>();
 const turnKey = (sessionId: string, turnId: string) => JSON.stringify([sessionId, turnId]);
 export const SLEEP_FAREWELL_FIRST_PROMPT = `【困困了】
 
@@ -22,9 +22,14 @@ export const SLEEP_FAREWELL_SECOND_PROMPT = `【要睡啦】
 I 想和 you 说声晚安，说完这几句话，就睡啦。`;
 export const isLiveChatSleepTurn = (sessionId: string, turnId: string) => liveSleepTurns.has(turnKey(sessionId, turnId));
 
+function releaseAcceptedSleepTurn(sessionId: string, turnId: string) {
+  const key = turnKey(sessionId, turnId);
+  if (liveSleepTurns.get(key) === true) liveSleepTurns.delete(key);
+}
+
 /** Preparation stopped before dispatch; existing reconciliation owns the persisted round. */
 export function releaseAcceptedChatSleepMessage(input: { sessionId: string; turnId: string }) {
-  liveSleepTurns.delete(turnKey(input.sessionId, input.turnId));
+  releaseAcceptedSleepTurn(input.sessionId, input.turnId);
 }
 
 /** Called only after a real you message is saved, not from refresh or a synthetic poke instruction. */
@@ -32,7 +37,8 @@ export async function acceptChatSleepMessage(input: {
   sessionId: string; turnId: string; sourceMessageIds: string[]; now: number; dataEpoch: number | null;
 }) {
   if (Platform.OS !== 'android' || !canCommitBackupRestoreDataEpoch(input.dataEpoch)) return;
-  liveSleepTurns.add(turnKey(input.sessionId, input.turnId));
+  const key = turnKey(input.sessionId, input.turnId);
+  if (!liveSleepTurns.has(key)) liveSleepTurns.set(key, true);
   try {
     const { recoverDeliveredSleepGreeting, reconcileSleepPlanLocally } = await import('../life/sleepPlanRuntime');
     await runBackupRestoreDataEpochCommit(input.dataEpoch, async () => {
@@ -42,7 +48,7 @@ export async function acceptChatSleepMessage(input: {
     });
     await reconcileSleepPlanLocally(Date.now(), input.dataEpoch);
   } catch (error) {
-    liveSleepTurns.delete(turnKey(input.sessionId, input.turnId));
+    releaseAcceptedSleepTurn(input.sessionId, input.turnId);
     throw error;
   }
 }
@@ -50,7 +56,8 @@ export async function acceptChatSleepMessage(input: {
 export async function finishAcceptedChatSleepMessage(input: {
   sessionId: string; turnId: string; dataEpoch: number | null;
 }) {
-  liveSleepTurns.delete(turnKey(input.sessionId, input.turnId));
+  releaseAcceptedSleepTurn(input.sessionId, input.turnId);
+  if (isLiveChatSleepTurn(input.sessionId, input.turnId)) return;
   if (Platform.OS !== 'android') return;
   await runBackupRestoreDataEpochCommit(input.dataEpoch, () => finishChatSleepTurn(input));
   const { reconcileSleepPlan } = await import('../life/sleepPlanRuntime');
@@ -68,31 +75,41 @@ export function createChatSleepReplyLifecycle(input: {
   sessionId: string; turnId: string; sourceMessageIds: string[]; startedAt: number; dataEpoch: number | null;
 }) {
   let expired = false;
-  if (Platform.OS === 'android') liveSleepTurns.add(turnKey(input.sessionId, input.turnId));
+  const key = turnKey(input.sessionId, input.turnId);
+  const owner = Symbol('sleep-chat-turn');
+  if (Platform.OS === 'android') liveSleepTurns.set(key, owner);
+  const ownsTurn = () => Platform.OS !== 'android' || liveSleepTurns.get(key) === owner;
   const unsubscribe = Platform.OS === 'android' ? subscribeAssistantStateChanged(state => {
     if (state.lifeMode === 'sleeping') expired = true;
   }) : () => undefined;
   return {
-    active: () => !expired,
+    active: () => !expired && ownsTurn(),
     async current() {
       if (Platform.OS !== 'android') return true;
-      if (expired || !canCommitBackupRestoreDataEpoch(input.dataEpoch)) return false;
+      if (expired || !ownsTurn() || !canCommitBackupRestoreDataEpoch(input.dataEpoch)) return false;
       const checked = await runBackupRestoreDataEpochCommit(input.dataEpoch, async () => {
+        if (!ownsTurn()) return false;
         await settleSleepNight(Date.now());
+        if (!ownsTurn()) return false;
         // Rechecks can bind a merged batch, but only accepting a new saved you message may open the next round.
         await beginChatSleepTurn({ ...input, now: Date.now() }, false);
         return isChatSleepReplyCurrent(input);
       });
       if (!checked.committed || !checked.value) expired = true;
-      return !expired;
+      return !expired && ownsTurn();
     },
     material: () => readChatSleepFarewellMaterial(input),
     async finish(replyIds: string[], replySaved: boolean) {
       unsubscribe();
-      for (const id of [input.turnId, ...input.sourceMessageIds]) liveSleepTurns.delete(turnKey(input.sessionId, id));
+      // An older model attempt must not close a replacement for the same saved message.
+      if (!ownsTurn()) return;
+      liveSleepTurns.delete(key);
+      for (const id of input.sourceMessageIds) releaseAcceptedSleepTurn(input.sessionId, id);
       if (Platform.OS !== 'android' || !canCommitBackupRestoreDataEpoch(input.dataEpoch)) return;
       await runBackupRestoreDataEpochCommit(input.dataEpoch, async () => {
+        if (isLiveChatSleepTurn(input.sessionId, input.turnId)) return;
         const replyCurrent = !expired && await isChatSleepReplyCurrent(input);
+        if (isLiveChatSleepTurn(input.sessionId, input.turnId)) return;
         await finishChatSleepTurn({ ...input, replySaved, sourceMessageIds: [...input.sourceMessageIds, ...(replySaved ? replyIds : [])] });
         await settleSleepNight(Date.now());
         if (!replySaved && !replyCurrent) {
