@@ -152,7 +152,12 @@ export function useChatMemoryController({
         });
         const retainedInputs = [...dirtyCandidateDrafts.current.values()].filter(draft => !restored.some(item => item.reviewId === draft.reviewId))
           .map(draft => ({ ...draft, reviewStatus: 'missing' as const }));
-        const next = replace ? [...restored, ...retainedInputs] : appendMemoryCandidateReviews(memoryCandidatesRef.current, restored);
+        const previous = memoryCandidatesRef.current;
+        const positions = new Map(previous.map((candidate, index) => [candidate.reviewId, index]));
+        // Editing changes the ledger timestamp, but cards already on screen keep their positions.
+        const next = replace ? [...restored, ...retainedInputs].sort((left, right) =>
+          (positions.get(left.reviewId) ?? previous.length) - (positions.get(right.reviewId) ?? previous.length))
+          : appendMemoryCandidateReviews(previous, restored);
         memoryCandidatesRef.current = next;
         setMemoryCandidateState(next);
         try {
