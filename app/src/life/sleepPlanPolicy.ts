@@ -170,7 +170,8 @@ const NEAR_STATUS_SLEEP_CHANGE_INTERVAL_MS = 6 * 60 * 60_000;
 /** Existing homepage schedule events carry the same operation ID in both refs, without a chat session. */
 export function canNearStatusChangeSleepSchedule(day: AssistantLifeDay, now: number): boolean {
   const plan = day.nightSleepPlan;
-  if (!plan || plan.actualSleepAt !== undefined || plan.actualWakeAt !== undefined || now >= day.sleepTargetAt) return false;
+  if (!plan || plan.actualSleepAt !== undefined || plan.actualWakeAt !== undefined
+    || now < day.sleepTargetAt - CHAT_SLEEP_LEAD_MS || now >= day.sleepTargetAt) return false;
   const changes = new Map((plan.events ?? []).filter(event => event.kind === 'schedule'
     && event.sessionId === undefined && event.toolCallId !== undefined && event.turnId === event.toolCallId)
     .map(event => [event.id, event.at]));

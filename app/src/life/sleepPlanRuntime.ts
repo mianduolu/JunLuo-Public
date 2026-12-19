@@ -16,7 +16,7 @@ import { replaceSleepNativeWakeTasks, type SleepNativeWakeTask } from './sleepNa
 import { generateSleepPlan } from './sleepPlanGeneration';
 import { runRhythmTick } from './lifeRhythm';
 import { localSleepNightKey, nightSleepPhaseAt, pendingSleepTaskAt, sleepWakeAlarmAt, sleepWakeTarget, isNightWakeDecisionPending, parseSleepScheduleTime, formatSleepLocalTime,
-  SLEEP_PREPARE_LEAD_MS, type SleepOpportunity, type SleepReplyDraft, type SleepScheduleResult } from './sleepPlanPolicy';
+  SLEEP_PREPARE_LEAD_MS, CHAT_SLEEP_LEAD_MS, type SleepOpportunity, type SleepReplyDraft, type SleepScheduleResult } from './sleepPlanPolicy';
 import { captureNearStatusSleepContext, commitSleepScheduleDecision, finishChatSleepTurn, markSleepWakeSettled, readRelevantSleepNight, settleSleepNight, sleepContext, upcomingSleepNights, updateSleepOpportunity,
   loadPendingSleepReply, savePendingSleepReply, discardPendingSleepReply, isPendingSleepReplyCurrent } from './sleepPlanStore';
 import { ensureSleepNearStatusSlots, getSleepNearStatusWakeTasks, resetSleepNearStatusAfterRestore, runSleepNearStatusUpdate } from './sleepNearStatusRuntime';
@@ -643,7 +643,10 @@ export async function createNearStatusSleepOpportunity(input: {
     const captured = input.resume ? { committed: true, value: input.resume.context }
       : await runBackupRestoreDataEpochCommit(input.epoch, () => captureNearStatusSleepContext(input.now ?? Date.now()));
     const context = captured.committed ? captured.value : null;
-    if (!context) { activeNearStatus = null; owner.finish(); return null; }
+    if (!context || !input.resume?.savedResult?.ok
+      && (input.now ?? Date.now()) < context.currentSleepAt - CHAT_SLEEP_LEAD_MS) {
+      activeNearStatus = null; owner.finish(); return null;
+    }
     const chat = await loadChatStateFast({ activeMessageLimit: 25 });
     const session = chat.sessions.find((item) => item.id === (input.resume?.sessionId ?? chat.activeSessionId));
     if (!session) { activeNearStatus = null; owner.finish(); return null; }
@@ -671,7 +674,8 @@ export async function createNearStatusSleepOpportunity(input: {
           && Date.now() >= (await import('./sleepPlanPolicy')).pendingSleepDueAt(latest.nightSleepPlan)!)) return false;
       return latest?.nightSleepPlan?.revision === expectedRevision && latest.nightSleepPlan.actualWakeAt === undefined
         && (state.manualWakeUntil ?? 0) <= Date.now() && (state.manualSleepUntil ?? 0) <= Date.now()
-        && (!!savedResult?.ok || state.lifeMode !== 'sleeping' && Date.now() < latest.sleepTargetAt);
+        && (!!savedResult?.ok || state.lifeMode !== 'sleeping'
+          && Date.now() >= latest.sleepTargetAt - CHAT_SLEEP_LEAD_MS && Date.now() < latest.sleepTargetAt);
     };
     const update = (fn: (current: SleepOpportunity | undefined) => SleepOpportunity | undefined) =>
       runBackupRestoreDataEpochCommit(input.epoch, () => updateSleepOpportunity(context.nightKey, 'prepare', fn));
