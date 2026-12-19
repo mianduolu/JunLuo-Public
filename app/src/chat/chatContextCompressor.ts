@@ -1,5 +1,5 @@
 import type { AiConnection } from '../ai/types';
-import type { SubjectiveMessage } from '../ai/subjectiveMessages';
+import { getTheaterBackstageContext, type SubjectiveMessage } from '../ai/subjectiveMessages';
 import type { ChatContextCompressionState } from './chatStorage';
 import type { useChatSessionsController } from './useChatSessionsController';
 import type { MemoryEntry } from '../memory/memoryStore';
@@ -197,8 +197,31 @@ export function createChatContextCompressor({
         return;
       }
       await assertCurrent();
-      const committed = await storage.commitChatContextCompressionState(targetSessionId, next, {
+      const commitState = () => storage.commitChatContextCompressionState(targetSessionId, next, {
         expected: prepared.state, dataEpoch: prepared.dataEpoch, shouldCommit: () => activeSessionRef.current === targetSessionId,
+      });
+      const committed = await commitState().catch(async error => {
+        if (!compressed || !canCommitBackupRestoreDataEpoch(dataEpoch) || activeSessionRef.current !== targetSessionId
+          || error instanceof Error && ['chat-summary-correction-stale', 'chat-summary-correction-source-changed',
+            'chat-summary-correction-material-changed', 'chat-summary-correction-session-missing'].includes(error.message)) throw error;
+        // Keep the generated answer and recheck its sources before retrying only the local save.
+        await assertCurrent();
+        const stored = await storage.loadChatSessionMessages(targetSessionId);
+        for (const source of [candidates, shortLogCandidates]) {
+          if (!source.length) continue;
+          const start = stored.findIndex(message => message.id === source[0].id);
+          if (start < 0 || source.some((message, index) => {
+            const current = stored[start + index];
+            return !current || current.id !== message.id || current.role !== message.role
+              || current.createdAt !== message.createdAt || current.content !== message.content
+              || getTheaterBackstageContext(current, index ? stored[start + index - 1] : undefined)
+                !== getTheaterBackstageContext(message, source[index - 1]);
+          })) {
+            throw new Error('chat-summary-correction-source-changed');
+          }
+        }
+        await assertCurrent();
+        return commitState();
       });
       if (activeSessionRef.current !== targetSessionId) return;
       compressionStateRef.current = committed;

@@ -1,5 +1,17 @@
 # 功能来源
 
+## 2026-12-19 公开源码接入：累计摘要首次保存失败补存原答
+
+从私用 `5881b053d` 适配 `app/src/chat/chatContextCompressor.ts`。主摘要已经生成时，首次本地保存失败可重查当前会话、资料代次、更正与原话范围，再用原答及原状态提交一次；公开仍须通过原 CAS，已失效或连续失败保留旧摘要。公开现有小便签仅在同一主摘要提交中随原答保存。9 组生产控制器 RAM 检查通过，含原话编辑、切换会话、资料恢复、更正变化、旧状态变化、连续失败与生成失败。TypeScript 与聊天回溯专项通过；私用聊天结构检查仍在公开基线缺 `visibleSendPreparing`，未放宽。分批摘要和实际长聊天待验。
+
+## 2026-12-17 公开待接：稍后看看
+
+同批补充连续两次写入失败时的进程内原答补存与停用作废，文件及来源同下。
+
+12/19 私用来源 `5881b053d` 已备份。app/src/proactive/laterNotes.ts、app/src/proactive/unifiedContactDispatch.ts、app/scripts/later-notes-eval.cjs 新增草稿首写失败补存、连续失败后的进程内原答补存和停用后旧请求失效。模拟通过，公开尚无基础功能，须随便签、额度及唤醒主线一起接入，真机待验。
+
+私用基础功能来源 `098d19372`，公开目前未接。仅评估通用便签、额度及唤醒能力，私用生活背景和角色文案明确不移植。源文件在 app/src 下，proactive/{laterNotes,proactiveToolTurn,unifiedContactDispatch,unifiedContactMaterials}.ts、chat/{chatReplyRuntime,chatReplyDraft,chatReplyDraftRecovery,chatSleepSchedule}.ts、ai/{assistantLife,assistantState,openAiCompatibleProvider}.ts、life/{sleepPlanPolicy,sleepPlanRuntime,sleepPlanStore,sleepExperienceMaterial}.ts、screens/AiSettingsScreen.tsx。定向验证在 app/scripts/{later-notes,chat-reply-draft-recovery,chat-reply-draft-receipts,contact-period-quota}-eval.cjs。待私用真机验证后台、睡中接续和消息展示后再核对公开适配，保留公开自身权限及用量过滤。
+
 ## 2026-12-19 公开源码接入：聊天待确认记忆编辑后保持位置
 
 从私用 `5881b053d` 适配 `app/src/memory/useChatMemoryController.ts`。按已有 reviewId 保留已展示顺序，以最新读取卡片作为内容，新增卡片排后。私用新增的合成用例在公开生产 Hook 上通过，包含编辑、刷新逆序、已有卡消失和新卡出现。公开实际点击与卡片视觉位置待真机验收。
